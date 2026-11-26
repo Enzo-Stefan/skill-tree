@@ -6,6 +6,7 @@ import './nav.css'
 import './tree.css'
 import './motion.css'
 import './skeleton.css'
+import './touch.css'
 import App from './App.tsx'
 
 // /#admin loads the admin page as its own chunk, so players never download it. Anyone who is not an admin
