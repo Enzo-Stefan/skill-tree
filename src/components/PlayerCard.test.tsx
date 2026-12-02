@@ -18,7 +18,6 @@ const fourBranchTree = {
 } as unknown as Tree;
 const snap = (week: string, overall: number): RatingSnapshot => ({ week, ratings: { bc: overall }, overall, at: "2026-11-25T10:00:00Z" });
 const WEEKS = ["2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"];
-/** Five weeks rising 2, 3, 4, 4, 5. */
 const climb = WEEKS.map((week, i) => snap(week, [2, 3, 4, 4, 5][i]));
 
 afterEach(cleanup);

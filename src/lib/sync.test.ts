@@ -75,7 +75,6 @@ describe("when to merge instead of letting the account win", () => {
 
 const empty: SavedProgress = { done: [], playerLevel: null, playerStep: 1, practiceDays: [], streak: { since: null, askedWeek: null } };
 
-/** A stand-in for the Supabase client: one stored row, and a record of what was saved. */
 function fakeClient(row: object | null) {
   const upserts: Record<string, unknown>[] = [];
   const query = {
@@ -239,7 +238,6 @@ describe("upgrading a browser that synced before lifts were kept", () => {
   beforeEach(memoryStorage);
 
   it("merges once, then lets the account win again", () => {
-    // Synced with an older version: only the account marker is set.
     store.set("skill-tree:weights:synced-account", "u1");
     expect(liftsSyncedHere("weights", "u1")).toBe(false);
     expect(shouldMerge("weights", "u1")).toBe(true);
@@ -251,7 +249,6 @@ describe("upgrading a browser that synced before lifts were kept", () => {
   it("uploads the lifts saved here instead of taking the account's empty log", async () => {
     store.set("skill-tree:weights:synced-account", "u1");
     const squat = { skillId: "lg1", date: "2026-11-20", kg: 40 };
-    // The account copy this browser kept from before has no lift log; the account's new column is empty.
     const base = { ...empty };
     const row = { done: [], player_level: null, player_step: 1, practice_days: [], streak_since: null, streak_asked_week: null, lift_log: [] };
     const upserts: unknown[] = [];

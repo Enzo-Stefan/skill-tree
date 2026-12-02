@@ -9,15 +9,9 @@ const STRENGTH_ID = "weights";
 
 interface Props {
   trees: TreeSummary[];
-  /** Switch to this tree. Resolves once the switch has been started: on success the page reloads right after, so the panel is only usable again for that moment. */
   onSwitch: (treeId: string) => Promise<void>;
 }
 
-/**
- * A handle for the Train header that slides out a side panel offering the Strength tree.
- * Hidden unless Strength is built and isn't the tree already open. Picking it uses the same switch as the
- * Areas tab, so the save is flushed and the page reloads.
- */
 export function StrengthPanel({ trees, onSwitch }: Props) {
   const strength = trees.find((tr) => tr.id === STRENGTH_ID && !tr.active && !tr.soon);
   const [open, setOpen] = useState(false);
@@ -38,7 +32,6 @@ function Panel({ tree, onSwitch, onClose }: { tree: TreeSummary; onSwitch: Props
   const dialog = useRef<HTMLDivElement | null>(null);
   const [switching, setSwitching] = useState(false);
   const [closing, setClosing] = useState(false);
-  // The panel slides in once, when it first mounts.
   const started = useRef(false);
 
   function close() {

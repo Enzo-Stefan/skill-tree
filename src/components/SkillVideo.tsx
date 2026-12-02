@@ -5,7 +5,6 @@ import { t } from "../i18n";
 
 interface Props {
   link: string;
-  /** Skill name, used for the player's accessible label. */
   title: string;
 }
 

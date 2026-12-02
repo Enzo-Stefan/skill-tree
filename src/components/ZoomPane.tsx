@@ -3,9 +3,7 @@ import { t } from "../i18n";
 import { baseView, centerOn, constrain, distance, fitView, minScale, pinchView, wheelFactor, zoomAt, type Pt, type Size, type View } from "./zoomPan";
 
 export interface ZoomPaneHandle {
-  /** Shows the whole map. */
   fit: () => void;
-  /** Moves a skill in the map to the middle of the pane. */
   centerOn: (el: HTMLElement) => void;
 }
 
@@ -15,17 +13,11 @@ interface Props {
   className?: string;
 }
 
-/** Finger or mouse movement (px) before a press becomes a drag. Below it, a tap still opens the skill. */
 const DRAG_PX = 6;
 const ZOOM_STEP = 1.4;
 const HINT_KEY = "zoom-hint-seen";
 const NONE: Size = { width: 0, height: 0 };
 
-/**
- * A pane the map can be zoomed and moved around in: two fingers to pinch and move, the mouse or a sideways
- * finger drag to pan (an up/down finger drag scrolls the page), Ctrl or Cmd plus the wheel, or a trackpad pinch, to zoom (plain scrolling scrolls the page), and buttons for zoom in, zoom out and fit.
- * The map is drawn at its own size and scaled with a CSS transform; the maths is in zoomPan.ts.
- */
 export function ZoomPane({ ref, children, className = "" }: Props) {
   const paneRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLDivElement>(null);
@@ -39,7 +31,6 @@ export function ZoomPane({ ref, children, className = "" }: Props) {
   const smoothTimer = useRef<number | undefined>(undefined);
   const [hint, setHint] = useState(false);
 
-  // Touch screens: say once that moving the map takes two fingers (one finger scrolls the page).
   useEffect(() => {
     try {
       if (!window.matchMedia("(pointer: coarse)").matches || localStorage.getItem(HINT_KEY)) return;
@@ -141,7 +132,6 @@ export function ZoomPane({ ref, children, className = "" }: Props) {
     restart();
   }
 
-  // A drag that ends over a skill must not open it.
   function onClickCapture(e: PointerEvent | React.MouseEvent) {
     if (!dragged.current) return;
     e.preventDefault();
@@ -173,7 +163,6 @@ export function ZoomPane({ ref, children, className = "" }: Props) {
     if (v) setView(zoomAt(v, centre(), v.scale * factor, lowest()), !calm());
   };
 
-  // Keyboard focus on a skill that is off screen brings it into view.
   function onFocus(e: FocusEvent<HTMLDivElement>) {
     const pane = paneRef.current;
     if (!pane) return;

@@ -5,7 +5,6 @@ import { en } from "../i18n/en";
 import { es } from "../i18n/es";
 
 const LINK = "https://skill.example.app/app/";
-// 2026-11-25 is a Wednesday (plan index 2).
 const WEDNESDAY_9AM = new Date(2026, 10, 25, 9, 0, 0);
 
 const input = (overrides: Partial<TrainingCalendarInput> = {}): TrainingCalendarInput => ({
@@ -17,7 +16,6 @@ const input = (overrides: Partial<TrainingCalendarInput> = {}): TrainingCalendar
   ...overrides,
 });
 
-/** The calendar's lines with folding undone, so long values can be compared whole. */
 function unfold(text: string): string[] {
   return text.replace(/\r\n[ ]/g, "").split("\r\n");
 }
@@ -43,18 +41,15 @@ describe("trainingIcs", () => {
   });
 
   it("starts on the first training day on or after today, at 17:00 for an hour, floating", () => {
-    // Wednesday is a training day, so the series starts today.
     const today = trainingIcs(input());
     expect(field(today, "DTSTART")).toBe("20261125T170000");
     expect(field(today, "DTEND")).toBe("20261125T180000");
-    // Only Monday and Friday: from Wednesday, the next one is Friday.
     const friday = trainingIcs(input({ days: [0, 4] }));
     expect(field(friday, "DTSTART")).toBe("20261127T170000");
     expect(field(friday, "DTEND")).toBe("20261127T180000");
   });
 
   it("wraps to the next week when no training day is left this week", () => {
-    // Saturday 2026-11-28 and Sunday 2026-11-29 are rest days; the next training day is Monday 30th.
     const saturday = trainingIcs(input({ days: [0, 2], now: new Date(2026, 10, 28, 12, 0) }));
     expect(field(saturday, "DTSTART")).toBe("20261130T170000");
   });
@@ -94,13 +89,10 @@ describe("trainingIcs", () => {
   });
 
   it("starts next week when today's session has already begun", () => {
-    // Only Wednesday, exported on Wednesday 18:30: the next Wednesday is 2026-12-02.
     const late = trainingIcs(input({ days: [2], now: new Date(2026, 10, 25, 18, 30) }));
     expect(field(late, "DTSTART")).toBe("20261202T170000");
-    // Wednesday and Friday: the next valid day is Friday, this week.
     const friday = trainingIcs(input({ days: [2, 4], now: new Date(2026, 10, 25, 17, 0) }));
     expect(field(friday, "DTSTART")).toBe("20261127T170000");
-    // Before the start, today still counts.
     const early = trainingIcs(input({ days: [2], now: new Date(2026, 10, 25, 16, 59) }));
     expect(field(early, "DTSTART")).toBe("20261125T170000");
   });

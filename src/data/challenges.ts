@@ -20,7 +20,6 @@ export interface Challenge {
   period: "daily" | "weekly";
   goal: ChallengeGoal;
   title: string;
-  /** One line for the card. */
   text: string;
 }
 

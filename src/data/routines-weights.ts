@@ -1,15 +1,9 @@
 import type { PerLevel, Routine } from "../types";
 
-// Training routines for the strength tree (#18, #80), one per skill, keyed by skill id. weights.ts
-// attaches them to its skills. The tree has no player levels, so every number is the same for
-// everyone ("all"). A player trains each lift with the heaviest weight they can manage with good
-// form, like the tests say; the app doesn't prescribe a weight.
-//
 // A FIRST DRAFT: sets, reps and rest are sensible starting numbers for young players, and a coach
 // should look at them before they are treated as final. Under 16, lifts are done with an adult
 // who knows them (the drills already say so).
 
-/** The same number at every level. */
 const all = (n: number): PerLevel => ({ all: n });
 
 const WARM_GYM =

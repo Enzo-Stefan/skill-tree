@@ -19,9 +19,7 @@ export interface SeasonChallenge {
 export interface Season {
   id: string;
   title: string;
-  /** First day of the season. */
   start: string;
-  /** Last day of the season. */
   end: string;
   challenges: SeasonChallenge[];
 }

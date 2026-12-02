@@ -1,12 +1,7 @@
-/* The skill tree (Train tab). It grows upward: the first skill at the bottom, the final skill on top.
-   Wide screens: every skill on its own spot (tier and slot from the tree data) with lines drawn between
-   them, one band per branch. Phones: one column, and the whole Train tab scrolls as one page. */
 .tree-wrap { flex: 1; min-width: 0; overflow: auto; padding: 20px 24px 32px; }
 .tree { position: relative; max-width: 1100px; margin: 0 auto; }
 .tree-end { display: flex; justify-content: center; position: relative; z-index: 1; }
 
-/* Wide: a grid with half a slot per column. The branch bands and their lists are subgrids, so a skill
-   placed inside a band lines up with the skills in the other bands, row by row. */
 .tree.wide { display: grid; row-gap: 2.75rem; container-type: inline-size; }
 .tree.wide .branch-col {
   display: grid;
@@ -24,7 +19,6 @@
   background: var(--glass-faint);
   border: 1px solid var(--glass-border);
 }
-/* The branch picked in the switcher. */
 .branch-col.focused { border-color: var(--c-ink); background: color-mix(in srgb, var(--c-ink) 12%, transparent); }
 .branch-head { grid-column: 1 / -1; grid-row: 1; padding: 0 4px; text-align: center; }
 .branch-head h3 { margin: 0; font-size: var(--fs-15); font-weight: 700; }
@@ -43,11 +37,8 @@
 
 .skill-li { position: relative; display: flex; flex-direction: column; align-items: center; }
 
-/* The lines between skills, drawn behind them. Each is drawn from the lower skill up to the one it
-   unlocks, so a line that grows when a skill opens moves upward. */
 .edges { position: absolute; inset: 0; z-index: 0; overflow: visible; pointer-events: none; }
 .edge { fill: none; stroke-width: 2; stroke-linecap: round; }
-/* Locked: thin, dashed and dim. Open (the lower skill is passed): solid, thicker and in the branch colour. */
 .edge.base { stroke: var(--line-faint); stroke-width: 1.5; stroke-dasharray: 2 7; opacity: 0.8; }
 .edge.lit { stroke: var(--c-ink); stroke-width: 3; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--c-ink) 55%, transparent)); }
 .edge.grow { stroke-dasharray: 1; animation: edge-grow 0.7s ease-out 0.35s backwards; }
@@ -85,7 +76,6 @@
 .skill-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--fg); }
 .skill.available .skill-node svg { width: 1.25rem; height: 1.25rem; }
 
-/* Mastery on a passed skill: a medal on the circle's corner, one, two or three pips for bronze, silver, gold. */
 .skill-node { position: relative; }
 .mastery {
   --m: #b4783c;
@@ -106,7 +96,6 @@
 .mastery i { width: 4px; height: 4px; border-radius: 50%; background: #1a1206; }
 .mastery.silver { --m: #c3cad2; }
 .mastery.gold { --m: #f0bf3a; }
-/* Open: brighter glass and a crisp border. Passed: solid with a soft glow. Locked: dim. */
 .skill.available .skill-node { border: 2px solid var(--fg); border-radius: 32%; background: var(--glass-strong); box-shadow: 0 0 0 4px var(--node-ring); }
 .skill.done .skill-node { border-color: var(--btn-primary-bg); background: var(--btn-primary-bg); color: var(--btn-primary-fg); box-shadow: var(--node-done-glow); }
 .skill.locked .skill-node { border: 1.5px dashed var(--fg-3); border-radius: 12%; background: var(--glass-faint); color: var(--fg-2); }
@@ -127,28 +116,21 @@
   white-space: nowrap;
 }
 
-/* On the wide tree: circle above the name. The names are small so the longest words fit one slot. */
 .skill.card { width: 100%; min-height: 2.75rem; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: 8px 0; text-align: center; }
 .skill.card .skill-name {
-  /* Scales with the tree's width (a container query unit), so the longest words fit one slot: about 10px
-     when the tree is as narrow as it gets, 13px when there is plenty of room. */
   font-size: clamp(0.6rem, 1.1cqw, 0.8125rem);
   hyphens: auto;
-  /* Lines run behind the names: a soft halo in the page colour keeps the words readable where they cross. */
   text-shadow: 0 0 3px var(--grass), 0 0 3px var(--grass), 0 0 6px var(--grass);
 }
 .tree-end .skill.card { width: auto; min-width: 10rem; padding: 8px 16px; }
-/* Out of the flow, so the suggested skill's badge never moves the skills around it (and their lines). */
 .skill.card .skill-badge { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 1px 7px; font-size: var(--fs-11); }
 
-/* The phone's single column: circle, then name and status. */
 .tree.stacked { display: flex; flex-direction: column; gap: 14px; max-width: 36rem; padding: 12px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left)); }
 .tree.stacked .tree-end { display: block; }
 .tree.stacked .branch-col { padding: 12px 6px 8px; }
 .tree.stacked .branch-head { padding: 0 8px; text-align: left; }
 .tree.stacked .skill-list { width: 100%; padding: 0; }
 .skill-list .skill-li + .skill-li { margin-top: 14px; }
-/* The line down to the skill below, lit once that one is passed. It grows upward when the skill opens. */
 .skill-li.has-rail::after {
   content: "";
   position: absolute;
@@ -158,7 +140,6 @@
   height: 30px;
   background: var(--line-faint);
 }
-/* The first skill of a branch: a short line down to the edge of the branch, towards the start. */
 .skill-li.rail-stub::after { bottom: -10px; height: 18px; }
 .skill-li.rail-lit::after { background: var(--c-ink); width: 3px; margin-left: -0.5px; }
 .skill-li.rail-grow::after { transform-origin: bottom; animation: rail-grow 0.6s ease-out 0.35s backwards; }
@@ -172,7 +153,6 @@
 .skill.row .skill-text { flex: 1; }
 .skill.row .skill-name { font-size: var(--fs-17); }
 
-/* The suggested skill, above the tree. */
 .next-up {
   display: flex;
   align-items: center;
@@ -198,13 +178,10 @@
   .train > * { flex-shrink: 0; }
   .train main { flex: none; }
   .train .tree-wrap { overflow: visible; padding: 0; }
-  /* Both rows of pills stay at the top while the tree scrolls under them. */
   .train .switcher { position: sticky; top: 0; z-index: 2; }
   .next-up { margin: 12px max(16px, env(safe-area-inset-right)) 4px max(16px, env(safe-area-inset-left)); }
 }
 
-/* The zoomable map: wide screens always, phones through the List / Map toggle. The map has its own fixed
-   size (set in SkillTree) and a transform scales it, so everything inside keeps its proportions. */
 .tree-wrap.zoomed { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
 .zoom-wrap { position: relative; flex: 1; min-height: 28rem; }
 .zoom-pane { position: absolute; inset: 0; overflow: clip; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -253,7 +230,6 @@
 .zoom-btn svg { width: 1.25rem; height: 1.25rem; }
 .zoom-btn:hover { border-color: var(--btn-border-hover); }
 
-/* List / Map, phones only. */
 .view-toggle {
   display: flex;
   width: max-content;
@@ -277,7 +253,6 @@
   .zoom-wrap { flex: none; height: clamp(26rem, 68dvh, 60rem); min-height: 0; }
 }
 
-/* A skill's own page. The panel under the blocks drops its side-panel layout. */
 .skill-page { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 .skill-back { align-self: flex-start; min-height: 2.75rem; }
 .skill-page-head { display: flex; flex-direction: column; gap: var(--space-2); }

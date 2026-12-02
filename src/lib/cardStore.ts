@@ -1,13 +1,9 @@
 import { FEET, NO_STAMPS, POSITIONS, type CardStamps, type PlayerCard, type StampedCard } from "./ratingHistory";
 
-// The player's position and preferred foot (#123), kept in this browser and, when signed in, in the account
-// (public.player_cards, private to the owner). One card per player, not per tree.
-
 const KEY = "skill-tree:card";
 
 export const EMPTY_CARD: PlayerCard = { position: null, foot: null };
 
-/** A card from untrusted data: anything outside the allowed lists becomes null. */
 export function cleanCard(raw: unknown): PlayerCard {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   return {
@@ -16,14 +12,12 @@ export function cleanCard(raw: unknown): PlayerCard {
   };
 }
 
-/** One field: the later change wins, and a change to "none" counts. On a tie (or no stamps) the account's value wins and this browser fills a gap. */
 function pickField<T>(account: T | null, accountAt: number | null, local: T | null, localAt: number | null): { value: T | null; at: number | null } {
   if ((localAt ?? 0) > (accountAt ?? 0)) return { value: local, at: localAt };
   if ((accountAt ?? 0) > (localAt ?? 0)) return { value: account, at: accountAt };
   return { value: account ?? local, at: accountAt ?? localAt };
 }
 
-/** Per field, the later change wins, so a field cleared on one device stays cleared on the others. */
 export function mergeCard(account: StampedCard, local: StampedCard): StampedCard {
   const position = pickField(account.position, account.at.position, local.position, local.at.position);
   const foot = pickField(account.foot, account.at.foot, local.foot, local.at.foot);
@@ -36,13 +30,11 @@ export const sameStamped = (a: StampedCard, b: StampedCard): boolean => sameCard
 
 const cleanStamp = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : null);
 
-/** Which fields the player changed by hand since the account sync started. */
 export interface Touched {
   position: boolean;
   foot: boolean;
 }
 
-/** The card this browser holds and whose account it belongs to; null when it was made while signed out. */
 export interface StoredCard {
   card: PlayerCard;
   at: CardStamps;
@@ -51,11 +43,6 @@ export interface StoredCard {
 
 const EMPTY_STORED: StoredCard = { card: EMPTY_CARD, at: NO_STAMPS, userId: null };
 
-/**
- * The card to show after the account's card has been fetched. This browser's card only fills the account's empty
- * fields when it was made signed out or belongs to this same user; another user's card is ignored. Fields the player
- * changed during the fetch keep the player's value.
- */
 export function reconcileCard(account: StampedCard, local: StampedCard, owner: string | null, userId: string, touched: Touched): StampedCard {
   const base = owner === null || owner === userId ? mergeCard(account, local) : account;
   return {
@@ -79,12 +66,10 @@ export function loadStored(): StoredCard {
   }
 }
 
-export const loadCard = (): PlayerCard => loadStored().card;
-
 export function storeCard(card: PlayerCard, userId: string | null = null, at: CardStamps = NO_STAMPS): void {
   try {
     localStorage.setItem(KEY, JSON.stringify({ ...card, userId, at }));
   } catch {
     // Storage can be full or blocked. The choice is still kept in memory and in the account.
-  }
+}
 }

@@ -9,13 +9,10 @@ interface Props {
   done: Set<string>;
   trees: TreeSummary[];
   branchId: string | null;
-  /** Switch to this tree. The page reloads on Train when it works. */
   onSwitchTree: (treeId: string) => Promise<void>;
-  /** A branch was picked: the app goes back to the tree and shows it. */
   onPickBranch: (branchId: string | null) => void;
 }
 
-/** The "Areas" tab: pick Football or Strength, then a branch of it. Picking opens that part of Train. */
 export function AreasScreen({ tree, done, trees, branchId, onSwitchTree, onPickBranch }: Props) {
   return (
     <section className="screen areas-screen" aria-labelledby="areas-title">
