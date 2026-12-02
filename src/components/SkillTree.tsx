@@ -255,12 +255,25 @@ function Connectors({ tree, done, effects, colorOf, container }: ConnectorsProps
       setDrawn({ width: container.scrollWidth, height: container.scrollHeight, paths });
     };
     measure();
-    const observer = new ResizeObserver(measure);
+    // A burst of resizes or font loads measures once, on the next frame.
+    let frame = 0;
+    let active = true;
+    const later = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (active) measure();
+      });
+    };
+    const observer = new ResizeObserver(later);
     observer.observe(container);
     // Web fonts change how names wrap, which moves the skills.
-    void document.fonts?.ready.then(measure);
-    return () => observer.disconnect();
-  }, [tree, done, container]);
+    void document.fonts?.ready.then(later);
+    return () => {
+      active = false;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [tree, container]);
 
   return (
     <svg className="edges" width={drawn.width} height={drawn.height} aria-hidden="true">

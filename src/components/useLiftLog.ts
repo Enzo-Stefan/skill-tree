@@ -34,7 +34,11 @@ export function useLiftLog(tree: Tree): LiftLog {
 
   // Another tab saved: show its entries here too. The event only fires in the other tabs.
   useEffect(() => {
-    const reload = () => setLog(loadLiftLog(tree));
+    // Keep the same array when nothing changed, so an unrelated storage event doesn't rebuild the progress.
+    const reload = () => setLog((current) => {
+      const next = loadLiftLog(tree);
+      return JSON.stringify(next) === JSON.stringify(current) ? current : next;
+    });
     window.addEventListener("storage", reload);
     return () => window.removeEventListener("storage", reload);
   }, [tree]);
