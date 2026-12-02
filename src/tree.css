@@ -271,8 +271,9 @@
   font-size: var(--fs-15);
   font-weight: 600;
   color: var(--text-2);
+  background: transparent;
 }
-.view-toggle button[aria-pressed="true"] { background: var(--btn-primary-bg); color: var(--btn-primary-fg); }
+.view-toggle button[aria-pressed="true"] { background: var(--selected-bg); color: var(--selected-fg); }
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .zoom-wrap { flex: none; height: clamp(26rem, 68dvh, 60rem); min-height: 0; }
 }

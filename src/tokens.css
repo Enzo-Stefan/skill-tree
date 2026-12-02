@@ -33,6 +33,10 @@
   --accent-wash: color-mix(in srgb, var(--accent) 14%, transparent);
   --focus-ring: var(--accent-ink);
 
+  /* Selected tabs and toggles: neutral, the inverse of the text colour. */
+  --selected-bg: var(--fg);
+  --selected-fg: var(--bg);
+
   /* Buttons */
   --btn-primary-bg: var(--accent);
   --btn-primary-fg: var(--on-accent);
