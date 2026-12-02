@@ -79,7 +79,7 @@ function TodayView({ day, skills, levelId, state, finished, onFinish }: { day: P
             <h2 id={`session-${item.skillId}`} className="session-title">
               {t.training.sessionOf(skill.name, item.minutes)}
             </h2>
-            <p className="routine-est">{t.training.sessionEstimate(estimate.minutes, t.training.difficulty[estimate.difficulty])}</p>
+            <p className="routine-est">{t.training.sessionLevel(t.training.difficulty[estimate.difficulty])}</p>
             <p>
               <strong>{t.training.warmUp}.</strong> {routine.warmUp}
             </p>

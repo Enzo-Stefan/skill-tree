@@ -56,7 +56,7 @@ export const es: Strings = {
     noPlan: "Aún no hay habilidades para entrenar. Pasa una para desbloquear las siguientes, o añade una a tu plan desde su hoja.",
     sessionOf: (skill: string, minutes: number) => `${skill} · ${minutes} min`,
     estimate: (minutes: number, level: string) => `Unos ${minutes} min · ${level}`,
-    sessionEstimate: (minutes: number, level: string) => `Unos ${minutes} min de ejercicios · ${level}`,
+    sessionLevel: (level: string) => `Dificultad: ${level}`,
     difficulty: { easy: "Fácil", medium: "Media", hard: "Difícil" },
     warmUp: "Calentamiento",
     coolDown: "Vuelta a la calma",

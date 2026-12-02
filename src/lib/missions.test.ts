@@ -57,6 +57,7 @@ describe("difficulty labels", () => {
 
   it("labels a mission by its time, and a heavy session is at least medium", () => {
     expect([missionDifficulty(15, false), missionDifficulty(20, false), missionDifficulty(30, false), missionDifficulty(50, false)]).toEqual(["easy", "easy", "medium", "hard"]);
+    expect([missionDifficulty(21, false), missionDifficulty(35, false), missionDifficulty(36, false)]).toEqual(["medium", "medium", "hard"]);
     expect(missionDifficulty(15, true)).toBe("medium");
     expect(missionDifficulty(50, true)).toBe("hard");
   });

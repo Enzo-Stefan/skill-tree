@@ -56,7 +56,7 @@ export const en = {
     noPlan: "No skills to train yet. Pass a skill to unlock the next ones, or add one to your plan from its sheet.",
     sessionOf: (skill: string, minutes: number) => `${skill} · ${minutes} min`,
     estimate: (minutes: number, level: string) => `About ${minutes} min · ${level}`,
-    sessionEstimate: (minutes: number, level: string) => `About ${minutes} min of exercises · ${level}`,
+    sessionLevel: (level: string) => `Difficulty: ${level}`,
     difficulty: { easy: "Easy", medium: "Medium", hard: "Hard" },
     warmUp: "Warm-up",
     coolDown: "Cool-down",

@@ -20,7 +20,7 @@ describe("estimated time and difficulty on the Training screen (#126 item 2)", (
     return day;
   }
 
-  it("shows one estimate for each session and one for each exercise, worked out from the routine", () => {
+  it("shows a difficulty for each session and an estimate for each exercise, worked out from the routine", () => {
     const day = setup();
     const estimates = document.querySelectorAll(".routine-est");
     const exerciseCount = day.items.reduce((n, it) => n + football.skills.find((s) => s.id === it.skillId)!.routine!.exercises.length, 0);
@@ -28,17 +28,23 @@ describe("estimated time and difficulty on the Training screen (#126 item 2)", (
     const item = day.items[0]!;
     const routine = football.skills.find((s) => s.id === item.skillId)!.routine!;
     const est = sessionEstimate(routine, "beginner", item.heavy);
-    expect(screen.getAllByText(t.training.sessionEstimate(est.minutes, t.training.difficulty[est.difficulty])).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(t.training.sessionLevel(t.training.difficulty[est.difficulty])).length).toBeGreaterThan(0);
     const ex = routine.exercises[0]!;
     const minutes = exerciseMinutes(ex, "beginner");
     expect(screen.getAllByText(t.training.estimate(minutes, t.training.difficulty[exerciseDifficulty(minutes)])).length).toBeGreaterThan(0);
   });
 
-  it("only uses the three difficulty words", () => {
-    setup();
-    const words = new Set(Object.values(t.training.difficulty));
-    for (const el of document.querySelectorAll(".routine-est")) {
-      expect([...words].some((w) => el.textContent!.endsWith(w))).toBe(true);
-    }
+  it("labels every session and exercise with exactly its own estimate, in order", () => {
+    const day = setup();
+    const expected = day.items.flatMap((item) => {
+      const routine = football.skills.find((s) => s.id === item.skillId)!.routine!;
+      const session = t.training.sessionLevel(t.training.difficulty[sessionEstimate(routine, "beginner", item.heavy).difficulty]);
+      const exercises = routine.exercises.map((ex) => {
+        const minutes = exerciseMinutes(ex, "beginner");
+        return t.training.estimate(minutes, t.training.difficulty[exerciseDifficulty(minutes)]);
+      });
+      return [session, ...exercises];
+    });
+    expect([...document.querySelectorAll(".routine-est")].map((el) => el.textContent)).toEqual(expected);
   });
 });
