@@ -1,6 +1,11 @@
-/* A branch's colour from the tree data (--c), muted toward grey. Used for dots, rails, bars and tab marks, never text. */
+/* A branch's colour from the tree data (--c), at the token lightness and chroma. Used for dots, rails, bars and tab marks, never text. */
 .skill, .skill-li, .branch-tab, .chip, .branch-col, .next-up, .branch-bar, .edge {
   --c-ink: color-mix(in oklab, var(--c) var(--branch-mix), var(--branch-grey));
+}
+@supports (color: oklch(from red l c h)) {
+  .skill, .skill-li, .branch-tab, .chip, .branch-col, .next-up, .branch-bar, .edge {
+    --c-ink: oklch(from var(--c) var(--branch-l) var(--branch-c) h);
+  }
 }
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; }
@@ -18,7 +23,7 @@ body {
 }
 .app { height: 100%; display: flex; flex-direction: column; }
 button { font: inherit; color: inherit; cursor: pointer; }
-:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 h1, h2 { letter-spacing: var(--tracking-tight); }
 
 /* Frosted glass panels. Kept off anything that holds the phone sheet or toast, since a blur makes an
@@ -95,7 +100,7 @@ h1, h2 { letter-spacing: var(--tracking-tight); }
 .level { font-family: var(--font-display); font-size: var(--fs-18); font-weight: 700; letter-spacing: var(--tracking-tight); color: var(--fg); }
 .count { color: var(--text-2); font-size: var(--fs-14); }
 .bar { height: 8px; border-radius: var(--radius-pill); background: var(--glass-border); overflow: hidden; }
-.bar span { display: block; height: 100%; width: 0; background: var(--fg); border-radius: var(--radius-pill); transition: width 0.4s var(--ease); }
+.bar span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: var(--radius-pill); transition: width 0.4s var(--ease); }
 .next-level { font-size: var(--fs-13); color: var(--text-2); }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; }
 /* Secondary: glass with a light border. Primary: solid, the opposite of the background. */

@@ -5,11 +5,16 @@ import { t } from "../i18n";
 export const SHARE_WIDTH = 1080;
 export const SHARE_HEIGHT = 1350;
 
-export const BG = "#0a0a0a";
-export const FG = "#f5f5f5";
-export const FG_2 = "#a3a3a3";
-export const FG_FAINT = "rgba(255, 255, 255, 0.16)";
-export const GLOW = "rgba(255, 255, 255, 0.075)";
+function tokenColor(name: string, fallback: string): string {
+  if (typeof document === "undefined") return fallback;
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+}
+export const BG = tokenColor("--share-bg", "#0b0d12");
+export const FG = tokenColor("--share-fg", "#e7ebf3");
+export const FG_2 = tokenColor("--share-fg-2", "#9ba4b5");
+export const FG_FAINT = tokenColor("--share-faint", "rgba(200, 215, 240, 0.16)");
+export const GLOW = tokenColor("--share-glow", "rgba(150, 175, 230, 0.08)");
+export const INK = tokenColor("--share-ink", "#ffffff");
 /** Same recipe as --branch-mix and --branch-grey in index.css: a branch colour is this much itself, the rest grey. */
 const BRANCH_MIX = 0.55;
 const BRANCH_GREY = [0x8c, 0x8c, 0x8c];
@@ -104,7 +109,7 @@ function drawMiniTree(ctx: CanvasRenderingContext2D, stats: ShareStats, top: num
     ctx.beginPath();
     ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
     if (n.done) {
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = INK;
       ctx.fill();
     } else {
       ctx.fillStyle = BG;
@@ -122,7 +127,7 @@ export function drawShareImage(ctx: CanvasRenderingContext2D, stats: ShareStats)
   ctx.fillRect(0, 0, SHARE_WIDTH, SHARE_HEIGHT);
   const glow = ctx.createRadialGradient(SHARE_WIDTH / 2, 0, 0, SHARE_WIDTH / 2, 0, SHARE_HEIGHT * 0.8);
   glow.addColorStop(0, GLOW);
-  glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+  glow.addColorStop(1, "transparent");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, SHARE_WIDTH, SHARE_HEIGHT);
   ctx.textBaseline = "alphabetic";
@@ -132,7 +137,7 @@ export function drawShareImage(ctx: CanvasRenderingContext2D, stats: ShareStats)
   ctx.font = `600 34px ${BODY}`;
   ctx.fillText(stats.title, 90, 120);
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = INK;
   ctx.font = `700 112px ${BODY}`;
   ctx.fillText(stats.rank.toUpperCase(), 86, 240);
 

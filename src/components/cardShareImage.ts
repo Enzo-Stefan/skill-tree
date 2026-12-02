@@ -1,7 +1,7 @@
 import type { Tree } from "../types";
 import { MAX_RATING, type Ratings } from "../lib/ratings";
 import type { PlayerCard } from "../lib/ratingHistory";
-import { BG, BODY, FG, FG_2, FG_FAINT, GLOW, SHARE_HEIGHT, SHARE_WIDTH, mutedBranchColor } from "./shareImage";
+import { BG, BODY, FG, FG_2, FG_FAINT, GLOW, INK, SHARE_HEIGHT, SHARE_WIDTH, mutedBranchColor } from "./shareImage";
 import { t } from "../i18n";
 
 /** The player card share image (#123): same size and look as the progress image, with ratings instead of the tree. */
@@ -52,7 +52,7 @@ export function drawCardImage(ctx: CanvasRenderingContext2D, stats: CardShareSta
   ctx.fillRect(0, 0, SHARE_WIDTH, SHARE_HEIGHT);
   const glow = ctx.createRadialGradient(SHARE_WIDTH / 2, 0, 0, SHARE_WIDTH / 2, 0, SHARE_HEIGHT * 0.8);
   glow.addColorStop(0, GLOW);
-  glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+  glow.addColorStop(1, "transparent");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, SHARE_WIDTH, SHARE_HEIGHT);
   ctx.textBaseline = "alphabetic";
@@ -63,7 +63,7 @@ export function drawCardImage(ctx: CanvasRenderingContext2D, stats: CardShareSta
   const header = fitText(ctx, `${stats.title} · ${t.playerCard.title}`.toUpperCase(), contentWidth, 600, 34);
   ctx.fillText(header, MARGIN, 120);
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = INK;
   ctx.font = `700 300px ${BODY}`;
   ctx.fillText(String(stats.overall), 80, 420);
   ctx.fillStyle = FG_2;

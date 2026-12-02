@@ -88,7 +88,7 @@
 /* Mastery on a passed skill: a medal on the circle's corner, one, two or three pips for bronze, silver, gold. */
 .skill-node { position: relative; }
 .mastery {
-  --m: #b4783c;
+  --m: var(--medal-bronze);
   position: absolute;
   right: -6px;
   bottom: -6px;
@@ -103,9 +103,9 @@
   border: 2px solid var(--bg);
   background: var(--m);
 }
-.mastery i { width: 4px; height: 4px; border-radius: 50%; background: #1a1206; }
-.mastery.silver { --m: #c3cad2; }
-.mastery.gold { --m: #f0bf3a; }
+.mastery i { width: 4px; height: 4px; border-radius: 50%; background: var(--medal-pip); }
+.mastery.silver { --m: var(--medal-silver); }
+.mastery.gold { --m: var(--medal-gold); }
 /* Open: brighter glass and a crisp border. Passed: solid with a soft glow. Locked: dim. */
 .skill.available .skill-node { border: 2px solid var(--fg); border-radius: 32%; background: var(--glass-strong); box-shadow: 0 0 0 4px var(--node-ring); }
 .skill.done .skill-node { border-color: var(--btn-primary-bg); background: var(--btn-primary-bg); color: var(--btn-primary-fg); box-shadow: var(--node-done-glow); }
@@ -248,7 +248,7 @@
   border: 1px solid var(--glass-border-strong);
   background: var(--bg, var(--glass-strong));
   color: var(--fg);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-soft);
 }
 .zoom-btn svg { width: 1.25rem; height: 1.25rem; }
 .zoom-btn:hover { border-color: var(--btn-border-hover); }
