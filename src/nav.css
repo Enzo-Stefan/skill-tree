@@ -173,7 +173,6 @@
 .settings-check { width: 20px; height: 20px; flex-shrink: 0; color: var(--fg); }
 .settings-note { margin: -8px 16px 0; font-size: 0.8125rem; color: var(--text-2); }
 
-
 /* Keep in sync with the phone media query in App.tsx. */
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .app { flex-direction: column; position: relative; }
@@ -223,6 +222,8 @@
   /* Room under the last item for the floating bar, so nothing is stuck behind it. */
   .screen { padding: calc(20px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
   .train { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  /* Two classes, so this wins over .skill-page in tree.css, which loads later. */
+  .screen.skill-page { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .screen-title { font-size: 2.125rem; }
 }
 
