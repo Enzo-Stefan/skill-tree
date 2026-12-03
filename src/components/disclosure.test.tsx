@@ -6,12 +6,34 @@ import { weights } from "../data/weights";
 import type { XpState } from "../lib/useXp";
 import { t } from "../i18n";
 import { Dashboard } from "./Dashboard";
+import { Disclosure } from "./Disclosure";
 import { ProgressScreen } from "./ProgressScreen";
 
 const xp = { total: 10, level: { level: 1, into: 0, span: 100, progress: 0 }, earned: [], events: [] } as unknown as XpState;
 const noop = () => {};
 
 afterEach(cleanup);
+
+describe("Disclosure", () => {
+  it("points each summary at its own body, and leaves the expanded state to details", () => {
+    const { container } = render(
+      <>
+        <Disclosure title="One">first</Disclosure>
+        <Disclosure title="Two">second</Disclosure>
+      </>,
+    );
+    const ids = [...container.querySelectorAll("details")].map((d) => {
+      const summary = d.querySelector("summary")!;
+      const body = d.querySelector(".more-body")!;
+      expect(summary.getAttribute("aria-controls")).toBe(body.id);
+      expect(summary.hasAttribute("aria-expanded")).toBe(false);
+      fireEvent.click(summary);
+      expect(d.open).toBe(true);
+      return body.id;
+    });
+    expect(new Set(ids).size).toBe(2);
+  });
+});
 
 /** The titles of the collapsed sections, in order, after checking each starts closed. */
 function sections(container: HTMLElement): string[] {
@@ -30,11 +52,11 @@ describe("Train dashboard", () => {
         tree={football}
         xp={xp}
         done={new Set()}
-        plan={{ days: [], unplaced: [] } as never}
+        plan={{ days: [], unplaced: [] }}
         ticks={new Set()}
         sessions={[]}
         today="2026-12-02"
-        challengeContext={{ practiceDays: [], sessions: [], passDays: [] } as never}
+        challengeContext={{ practiceDays: [], sessions: [], passDays: [] }}
         rank="Rookie"
         suggested={football.skills[0]!}
         onOpenSkill={noop}
@@ -61,11 +83,11 @@ describe("Train dashboard", () => {
         tree={football}
         xp={xp}
         done={new Set()}
-        plan={{ days: [{ date: "2026-12-02", rest: false, items: [{ skillId: skill.id }] }], unplaced: [] } as never}
+        plan={{ days: [{ date: "2026-12-02", rest: false, items: [{ skillId: skill.id, minutes: 15, heavy: false }], minutes: 15 }], unplaced: [] }}
         ticks={new Set()}
         sessions={[]}
         today="2026-12-02"
-        challengeContext={{ practiceDays: [], sessions: [], passDays: [] } as never}
+        challengeContext={{ practiceDays: [], sessions: [], passDays: [] }}
         rank="Rookie"
         suggested={football.skills[0]!}
         onOpenSkill={noop}

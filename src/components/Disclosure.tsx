@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 interface Props {
   title: string;
@@ -11,13 +11,14 @@ interface Props {
 
 /** Secondary detail behind a tap. Native details/summary, so keyboard and expanded state come with it. Starts closed. */
 export function Disclosure({ title, figure, group, children }: Props) {
+  const bodyId = useId();
   return (
     <details className={group ? "more" : "more solo"}>
-      <summary className="card more-summary">
+      <summary className="card more-summary" aria-controls={bodyId}>
         <span className="more-title">{title}</span>
         {figure && <span className="card-aside">{figure}</span>}
       </summary>
-      <div className="more-body">{children}</div>
+      <div className="more-body" id={bodyId}>{children}</div>
     </details>
   );
 }
