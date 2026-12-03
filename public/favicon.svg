@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#0e2c20"/>
-  <rect x="0" y="0" width="128" height="512" fill="#113425"/>
-  <rect x="256" y="0" width="128" height="512" fill="#113425"/>
-  <path d="M256 168 C256 230 166 230 166 292" fill="none" stroke="#7cc6fe" stroke-width="14" stroke-linecap="round"/>
-  <path d="M256 168 C256 230 346 230 346 292" fill="none" stroke="rgba(238,243,234,0.55)" stroke-width="10" stroke-dasharray="20 18" stroke-linecap="round"/>
-  <rect x="200" y="112" width="112" height="112" rx="26" fill="#f2c14e"/>
-  <path d="M226 170 l20 20 l42 -44" fill="none" stroke="#0b1c14" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="117" y="292" width="98" height="98" rx="23" fill="#7cc6fe"/>
-  <path d="M140 342 l17 17 l36 -38" fill="none" stroke="#0b1c14" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="301" y="296" width="90" height="90" rx="21" fill="none" stroke="#5fd39a" stroke-width="8"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="b" cx="34%" cy="26%" r="90%"><stop offset="0" stop-color="#8b90a0"/><stop offset=".5" stop-color="#3a3d47"/><stop offset="1" stop-color="#121317"/></radialGradient><radialGradient id="t" cx="50%" cy="50%" r="72%"><stop offset=".45" stop-color="#000"/><stop offset="1" stop-color="#3a3c44"/></radialGradient><clipPath id="c"><circle cx="32" cy="32" r="22"/></clipPath></defs><rect width="64" height="64" rx="14" fill="url(#t)"/><circle cx="32" cy="32" r="22" fill="url(#b)"/><g clip-path="url(#c)" fill="none" stroke-linecap="round" stroke-width="3.2"><path d="M14 20C28 24 34 40 50 46" stroke="#f2c14e"/><path d="M20 14C34 18 40 34 56 40" stroke="#d5dbea"/></g></svg>
