@@ -211,6 +211,6 @@ describe("PlayerCard share button", () => {
     const button = screen.getByRole("button", { name: "Share my card" });
     expect(button.classList.contains("player-share")).toBe(true);
     const css = readFileSync("src/index.css", "utf8");
-    expect(css).toMatch(/\.player-share[^{]*\{\s*min-height:\s*44px/);
+    expect(css).toMatch(/\.player-share[^{]*\{\s*min-height:\s*(?:44px|var\(--tap\))/);
   });
 });

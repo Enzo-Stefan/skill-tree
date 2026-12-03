@@ -1,36 +1,36 @@
 /* The skill tree (Train tab). It grows upward: the first skill at the bottom, the final skill on top.
    Wide screens: every skill on its own spot (tier and slot from the tree data) with lines drawn between
    them, one band per branch. Phones: one column, and the whole Train tab scrolls as one page. */
-.tree-wrap { flex: 1; min-width: 0; overflow: auto; padding: 20px 24px 32px; }
+.tree-wrap { flex: 1; min-width: 0; overflow: auto; padding: var(--space-24) var(--space-24) var(--space-32); }
 .tree { position: relative; max-width: 1100px; margin: 0 auto; }
 .tree-end { display: flex; justify-content: center; position: relative; z-index: 1; }
 
 /* Wide: a grid with half a slot per column. The branch bands and their lists are subgrids, so a skill
    placed inside a band lines up with the skills in the other bands, row by row. */
-.tree.wide { display: grid; row-gap: 2.75rem; container-type: inline-size; }
+.tree.wide { display: grid; row-gap: calc(var(--space-32) + var(--space-12)); container-type: inline-size; }
 .tree.wide .branch-col {
   display: grid;
   grid-template-columns: subgrid;
   grid-template-rows: subgrid;
-  margin: 0 3px;
-  padding: 12px 0 8px;
+  margin: 0 var(--space-4);
+  padding: var(--space-12) 0 var(--space-8);
 }
 .branch-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 12px 6px 8px;
+  padding: var(--space-12) var(--space-8) var(--space-8);
   border-radius: var(--radius-card);
   background: var(--glass-faint);
   border: 1px solid var(--glass-border);
 }
 /* The branch picked in the switcher. */
 .branch-col.focused { border-color: var(--c-ink); background: color-mix(in srgb, var(--c-ink) 12%, transparent); }
-.branch-head { grid-column: 1 / -1; grid-row: 1; padding: 0 4px; text-align: center; }
-.branch-head h3 { margin: 0; font-size: var(--fs-15); font-weight: 700; }
+.branch-head { grid-column: 1 / -1; grid-row: 1; padding: 0 var(--space-4); text-align: center; }
+.branch-head h3 { margin: 0; font-size: var(--fs-14); font-weight: var(--fw-strong); }
 .branch-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--c-ink); }
-.branch-head h3 .branch-dot { margin-right: 6px; vertical-align: 0.1em; }
-.branch-count { margin: 0 0 8px; font-size: var(--fs-13); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.branch-head h3 .branch-dot { margin-right: var(--space-8); vertical-align: 0.1em; }
+.branch-count { margin: 0 0 var(--space-8); font-size: var(--fs-12); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .tree.wide .branch-grid {
   grid-column: 1 / -1;
   grid-row: 2 / -1;
@@ -77,8 +77,8 @@
   border: 1.5px solid var(--glass-border-strong);
   background: var(--glass);
   font-family: var(--font-display);
-  font-size: var(--fs-13);
-  font-weight: 700;
+  font-size: var(--fs-12);
+  font-weight: var(--fw-strong);
   transition: box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
 .skill-node svg { width: 1.5rem; height: 1.5rem; }
@@ -94,11 +94,11 @@
   bottom: -6px;
   min-width: 1.125rem;
   height: 1.125rem;
-  padding: 0 3px;
+  padding: 0 var(--space-4);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: var(--space-4);
   border-radius: var(--radius-pill);
   border: 2px solid var(--bg);
   background: var(--m);
@@ -112,42 +112,40 @@
 .skill.locked .skill-node { border: 1.5px dashed var(--fg-3); border-radius: 12%; background: var(--glass-faint); color: var(--fg-2); }
 .skill.locked .skill-name { color: var(--text-2); }
 .skill.big .skill-node { width: 4.5rem; height: 4.5rem; font-size: var(--fs-20); }
-.skill-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.skill-name { font-size: var(--fs-14); font-weight: 600; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
+.skill-text { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.skill-name { font-size: var(--fs-14); font-weight: var(--fw-strong); line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
 .skill-sub { font-size: var(--fs-14); color: var(--text-2); }
 .skill-badge {
-  padding: 2px 8px;
+  padding: var(--space-4) var(--space-8);
   border-radius: var(--radius-pill);
   background: var(--btn-primary-bg);
   color: var(--btn-primary-fg);
   font-size: var(--fs-12);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: var(--fw-label);
   white-space: nowrap;
 }
 
 /* On the wide tree: circle above the name. The names are small so the longest words fit one slot. */
-.skill.card { width: 100%; min-height: 2.75rem; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: 8px 0; text-align: center; }
+.skill.card { width: 100%; min-height: var(--tap); display: flex; flex-direction: column; align-items: center; gap: var(--space-8); padding: var(--space-8) 0; text-align: center; }
 .skill.card .skill-name {
   /* Scales with the tree's width (a container query unit), so the longest words fit one slot: about 10px
      when the tree is as narrow as it gets, 13px when there is plenty of room. */
-  font-size: clamp(0.6rem, 1.1cqw, 0.8125rem);
+  font-size: clamp(var(--fs-12), 1.1cqw, var(--fs-14));
   hyphens: auto;
   /* Lines run behind the names: a soft halo in the page colour keeps the words readable where they cross. */
   text-shadow: 0 0 3px var(--grass), 0 0 3px var(--grass), 0 0 6px var(--grass);
 }
-.tree-end .skill.card { width: auto; min-width: 10rem; padding: 8px 16px; }
+.tree-end .skill.card { width: auto; min-width: 10rem; padding: var(--space-8) var(--space-16); }
 /* Out of the flow, so the suggested skill's badge never moves the skills around it (and their lines). */
-.skill.card .skill-badge { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 1px 7px; font-size: var(--fs-11); }
+.skill.card .skill-badge { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 0 var(--space-8); font-size: var(--fs-12); }
 
 /* The phone's single column: circle, then name and status. */
-.tree.stacked { display: flex; flex-direction: column; gap: 14px; max-width: 36rem; padding: 12px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left)); }
+.tree.stacked { display: flex; flex-direction: column; gap: var(--space-16); max-width: 36rem; padding: var(--space-12) max(var(--space-16), env(safe-area-inset-right)) var(--space-24) max(var(--space-16), env(safe-area-inset-left)); }
 .tree.stacked .tree-end { display: block; }
-.tree.stacked .branch-col { padding: 12px 6px 8px; }
-.tree.stacked .branch-head { padding: 0 8px; text-align: left; }
+.tree.stacked .branch-col { padding: var(--space-12) var(--space-8) var(--space-8); }
+.tree.stacked .branch-head { padding: 0 var(--space-8); text-align: left; }
 .tree.stacked .skill-list { width: 100%; padding: 0; }
-.skill-list .skill-li + .skill-li { margin-top: 14px; }
+.skill-list .skill-li + .skill-li { margin-top: var(--space-16); }
 /* The line down to the skill below, lit once that one is passed. It grows upward when the skill opens. */
 .skill-li.has-rail::after {
   content: "";
@@ -160,25 +158,25 @@
 }
 /* The first skill of a branch: a short line down to the edge of the branch, towards the start. */
 .skill-li.rail-stub::after { bottom: -10px; height: 18px; }
-.skill-li.rail-lit::after { background: var(--c-ink); width: 3px; margin-left: -0.5px; }
+.skill-li.rail-lit::after { background: var(--c-ink); width: 3px; margin-left: 0; }
 .skill-li.rail-grow::after { transform-origin: bottom; animation: rail-grow 0.6s ease-out 0.35s backwards; }
 @keyframes rail-grow { from { transform: scaleY(0); } }
 @media (prefers-reduced-motion: reduce) {
   .skill-li.rail-grow::after { animation: none; }
 }
-.skill.row { width: 100%; display: flex; align-items: center; gap: 14px; min-height: 4.5rem; padding: var(--space-2); text-align: left; }
+.skill.row { width: 100%; display: flex; align-items: center; gap: var(--space-16); min-height: 4.5rem; padding: var(--space-8); text-align: left; }
 .skill.row .skill-node { width: 3.25rem; height: 3.25rem; }
 .skill.row.big .skill-node { width: 4rem; height: 4rem; }
 .skill.row .skill-text { flex: 1; }
-.skill.row .skill-name { font-size: var(--fs-17); }
+.skill.row .skill-name { font-size: var(--fs-16); }
 
 /* The suggested skill, above the tree. */
 .next-up {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin: 14px max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
-  padding: 14px 16px;
+  gap: var(--space-16);
+  margin: var(--space-16) max(var(--space-24), env(safe-area-inset-right)) 0 max(var(--space-24), env(safe-area-inset-left));
+  padding: var(--space-16) var(--space-16);
   border: 1px solid transparent;
   border-radius: var(--radius-card);
   color: var(--fg);
@@ -188,9 +186,9 @@
 .next-up:hover { border-color: var(--btn-border-hover); }
 .next-up:active { transform: scale(0.99); }
 .next-up .branch-dot { width: 12px; height: 12px; }
-.next-up-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.next-up-label { font-size: var(--fs-13); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-2); }
-.next-up-name { font-size: var(--fs-18); font-weight: 600; }
+.next-up-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+.next-up-label { font-size: var(--fs-12); font-weight: var(--fw-label); color: var(--text-2); }
+.next-up-name { font-size: var(--fs-16); font-weight: var(--fw-strong); }
 .next-up-reason { font-size: var(--fs-14); color: var(--text-2); }
 
 /* Keep in sync with the phone media query in App.tsx. */
@@ -201,7 +199,7 @@
   .train .tree-wrap { overflow: visible; padding: 0; }
   /* Both rows of pills stay at the top while the tree scrolls under them. */
   .train .switcher { position: sticky; top: 0; z-index: 2; }
-  .next-up { margin: 12px max(16px, env(safe-area-inset-right)) 4px max(16px, env(safe-area-inset-left)); }
+  .next-up { margin: var(--space-12) max(var(--space-16), env(safe-area-inset-right)) var(--space-4) max(var(--space-16), env(safe-area-inset-left)); }
 }
 
 /* The zoomable map: wide screens always, phones through the List / Map toggle. The map has its own fixed
@@ -214,7 +212,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .zoom-map.smooth { transition: transform 0.3s var(--ease); }
 }
-.tree.wide.map { max-width: none; margin: 0; padding: var(--space-6); box-sizing: border-box; }
+.tree.wide.map { max-width: none; margin: 0; padding: var(--space-24); box-sizing: border-box; }
 .tree.map .skill.card .skill-name { font-size: var(--fs-14); }
 .zoom-hint {
   position: absolute;
@@ -222,11 +220,11 @@
   right: 72px;
   bottom: 12px;
   margin: 0;
-  padding: 8px 12px;
+  padding: var(--space-8) var(--space-12);
   border-radius: var(--radius-md);
   background: var(--glass-solid);
   border: 1px solid var(--glass-border-strong);
-  font-size: var(--fs-13);
+  font-size: var(--fs-12);
   color: var(--text-2);
   pointer-events: none;
   z-index: 3;
@@ -237,12 +235,12 @@
   bottom: 12px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-8);
   z-index: 3;
 }
 .zoom-btn {
-  width: 2.75rem;
-  height: 2.75rem;
+  width: var(--tap);
+  height: var(--tap);
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -258,19 +256,19 @@
 .view-toggle {
   display: flex;
   width: max-content;
-  margin: 12px auto 0;
-  padding: 3px;
+  margin: var(--space-12) auto 0;
+  padding: var(--space-4);
   border-radius: var(--radius-pill);
   border: 1px solid var(--glass-border-strong);
   background: var(--glass-faint);
 }
 .view-toggle button {
   min-width: 5rem;
-  min-height: 2.75rem;
-  padding: 0 16px;
+  min-height: var(--tap);
+  padding: 0 var(--space-16);
   border-radius: var(--radius-pill);
-  font-size: var(--fs-15);
-  font-weight: 600;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-strong);
   color: var(--text-2);
   background: transparent;
 }
@@ -280,33 +278,33 @@
 }
 
 /* A skill's own page. The panel under the blocks drops its side-panel layout. */
-.skill-page { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
-.skill-back { align-self: flex-start; min-height: 2.75rem; }
-.skill-page-head { display: flex; flex-direction: column; gap: var(--space-2); }
+.skill-page { padding-bottom: calc(var(--space-32) + env(safe-area-inset-bottom)); }
+.skill-back { align-self: flex-start; min-height: var(--tap); }
+.skill-page-head { display: flex; flex-direction: column; gap: var(--space-8); }
 .skill-page-head h1:focus { outline: none; }
 .skill-block h2 { margin: 0; font-size: var(--fs-16); }
-.skill-block h3 { margin: 8px 0 0; font-size: var(--fs-14); color: var(--text-2); }
-.skill-links, .history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.history-list li { font-size: var(--fs-15); }
-.reward-xp { margin: 0; font-size: var(--fs-18); font-weight: 700; }
+.skill-block h3 { margin: var(--space-8) 0 0; font-size: var(--fs-14); color: var(--text-2); }
+.skill-links, .history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-8); }
+.history-list li { font-size: var(--fs-14); }
+.reward-xp { font-variant-numeric: tabular-nums; margin: 0; font-size: var(--fs-16); font-weight: var(--fw-strong); }
 .skill-link {
   width: 100%;
-  min-height: 2.75rem;
+  min-height: var(--tap);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding: 8px 14px;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-16);
   border-radius: var(--radius-md);
   border: 1px solid var(--glass-border-strong);
   background: var(--glass-faint);
   color: var(--fg);
-  font-size: var(--fs-15);
-  font-weight: 600;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-strong);
   text-align: left;
 }
 .skill-link:hover { background: var(--hover); }
 .skill-link.locked { border-style: dashed; color: var(--fg-2); }
-.skill-link-state { font-size: var(--fs-13); font-weight: 600; color: var(--text-2); white-space: nowrap; }
+.skill-link-state { font-size: var(--fs-12); font-weight: var(--fw-strong); color: var(--text-2); white-space: nowrap; }
 .skill-page .panel { width: 100%; max-height: none; padding: 0; border-width: 0; overflow: visible; background: transparent; }
-.panel .btn, .skill-page .btn { min-height: 2.75rem; }
+.panel .btn, .skill-page .btn { min-height: var(--tap); }

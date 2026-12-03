@@ -60,7 +60,7 @@ describe("PlayerTrophies", () => {
 
   it("makes the summary a 44px target in the stylesheet", () => {
     const css = readFileSync("src/index.css", "utf8");
-    expect(css).toMatch(/\.player-trophies summary\s*\{[^}]*min-height:\s*44px/);
+    expect(css).toMatch(/\.player-trophies summary\s*\{[^}]*min-height:\s*(?:44px|var\(--tap\))/);
   });
 
   it("falls back to the data file's text for an achievement with no translation", () => {
