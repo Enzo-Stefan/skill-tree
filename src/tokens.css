@@ -73,6 +73,7 @@
   --grass-2: var(--glass-solid);
   --chalk: var(--fg);
   --chalk-dim: var(--fg-3);
+  --text: var(--fg);
   --text-2: var(--fg-2);
   --chalk-faint: var(--glass-border);
   --gold: var(--fg);
