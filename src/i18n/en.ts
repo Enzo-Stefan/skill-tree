@@ -617,6 +617,11 @@ export const en = {
   },
   /** Trophy names and hints, read from the achievement data so English is not kept in two places. Spanish is in es.ts. */
   trophyText: Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, { title: a.title, text: a.text }])) as Record<string, { title: string; text: string }>,
+  celebration: {
+    branch: "Branch complete",
+    rank: "New rank",
+    branchComplete: (branch: string) => `Branch complete: ${branch}.`,
+  },
 };
 
 /** The shape every language file must have. */

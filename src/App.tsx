@@ -16,6 +16,9 @@ import { useSheetHistory } from "./components/useSheetHistory";
 import { leaveScreen, useExitTransition } from "./lib/exitTransition";
 import { LevelPicker } from "./components/LevelPicker";
 import { LevelUpBanner } from "./components/LevelUpBanner";
+import { CelebrationBurst } from "./components/CelebrationBurst";
+import { useCelebration } from "./components/useCelebration";
+import { passCelebration } from "./lib/celebration";
 import { LevelTestDialog } from "./components/LevelTestDialog";
 import { PracticeBar } from "./components/PracticeBar";
 import { useToday } from "./components/useToday";
@@ -117,6 +120,7 @@ export default function App() {
   const [selectedId, setSelectedId] = useState(link?.skillId ?? tree.skills[0].id);
   // Not in the URL: Google sign-in comes back with its tokens in the address's # part.
   const [tab, setTab] = useState<Tab>("train");
+  const { celebration, celebrate, dismiss: dismissCelebration } = useCelebration(done);
   const [toast, setToast] = useState<Toast | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
   // Where Train was scrolled when you left it. Some browsers reset a scroll area that gets hidden.
@@ -439,6 +443,8 @@ export default function App() {
     const before = levelInfo(tree.levels, done.size).current.name;
     const after = levelInfo(tree.levels, next.size).current.name;
     setDone(next);
+    const party = passCelebration(tree, done, id);
+    celebrate(party);
     markTrainedToday();
     // The tree grows upward: follow the new growth up to the skill that just opened.
     const reveal = revealTarget(unlocked);
@@ -448,9 +454,12 @@ export default function App() {
     if (sheetOpen) closeSheet(id);
     // Undo right here, for a mis-tap: the sheet has closed, so its own Undo is out of reach.
     const undoPass = { label: t.app.undo, accessibleLabel: t.app.undoPass(skill.name), run: () => undoPassed(id) };
-    if (after !== before) showToast(t.app.newRank(after), undoPass);
-    else if (unlocked.length) showToast(t.app.skillCompleteUnlocked(skill.name, unlocked.map((s) => s.name)), undoPass);
-    else showToast(t.app.skillComplete(skill.name), undoPass);
+    const message =
+      after !== before ? t.app.newRank(after)
+      : unlocked.length ? t.app.skillCompleteUnlocked(skill.name, unlocked.map((s) => s.name))
+      : t.app.skillComplete(skill.name);
+    // The toast is the one thing read out, so a completed branch is said there too.
+    showToast(party?.branch ? `${message} ${t.celebration.branchComplete(party.branch)}` : message, undoPass);
   }
 
   /** Un-passes a skill, unless a skill that needs it has been passed since. Works from the latest progress, not a stale copy. */
@@ -460,6 +469,7 @@ export default function App() {
     if (blockers.length) {
       showToast(t.panel.undoFirst(blockers.map((s) => s.name)));
     } else {
+      dismissCelebration();
       setDone((current) => undoPass(tree, current, id).done);
       showToast(t.app.undone(skill.name));
     }
@@ -468,6 +478,7 @@ export default function App() {
   }
 
   function undo(id: string) {
+    dismissCelebration();
     setDone((current) => withoutSkill(current, id));
   }
 
@@ -482,6 +493,7 @@ export default function App() {
 
   /** Clears everything for this tree: finished skills, level and step, training days, streak, logged weights and saved times. */
   function reset() {
+    dismissCelebration();
     setDone(new Set());
     setPlayerLevelId(null);
     setPlayerStep(1);
@@ -538,6 +550,8 @@ export default function App() {
   function goTo(next: Tab) {
     if (next !== tab) leaveScreen(document.querySelector<HTMLElement>(".content"));
     if (tab === "train") trainScroll.current = trainScrollers().map((e) => e.scrollTop);
+    // Hidden animations start over when Train shows again, so leaving ends the celebration.
+    if (next !== tab) dismissCelebration();
     setTab(next);
     setBoardOpen(false);
     setSheetOpen(false);
@@ -646,6 +660,7 @@ export default function App() {
               branchId={branchId}
               phone={isPhone}
               scrollTo={scrollTo}
+              celebration={celebration}
             />
             {/* Not kept while Train is hidden, so a playing video stops. */}
             {tab === "train" && isPhone && sheetExit.mounted && !(pickerOpen || testOpen || placementId !== null) && (
@@ -848,6 +863,7 @@ export default function App() {
           }}
         />
       )}
+      {celebration && <CelebrationBurst key={celebration.n} celebration={celebration} />}
       {sharing && <ShareDialog stats={sharing} onClose={() => setSharing(null)} />}
       {sharingCard && (
         <ShareDialog stats={sharingCard.stats} custom={sharingCard.custom} onClose={() => setSharingCard(null)} />

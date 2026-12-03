@@ -3,6 +3,7 @@ import type { Skill, SkillState, Tree } from "../types";
 import { skillState } from "../lib/progress";
 import { TIER_PIPS } from "./mastery";
 import type { MasteryTier } from "../lib/xp";
+import type { Celebration } from "../lib/celebration";
 import { ZoomPane, type ZoomPaneHandle } from "./ZoomPane";
 import { connectorPath, TREE_PANEL_ID, treeEdges, treeGrid } from "./treeView";
 import { t } from "../i18n";
@@ -27,6 +28,8 @@ interface Props {
   scrollTo: ScrollRequest | null;
   /** Recorded mastery tiers by skill id. None are recorded yet, so by default no badge shows. */
   tiers?: Map<string, MasteryTier>;
+  /** A pass the player has just made. Only this animates the circles, never a load, sync or undo. */
+  celebration?: Celebration | null;
 }
 
 /**
@@ -41,8 +44,8 @@ interface Props {
  */
 const NO_TIERS = new Map<string, MasteryTier>();
 
-export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, nextId, scrollTo, tiers = NO_TIERS }: Props) {
-  const effects = useUnlockEffects(tree, done);
+export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, nextId, scrollTo, tiers = NO_TIERS, celebration = null }: Props) {
+  const effects = useMemo(() => celebrationEffects(celebration), [celebration]);
   const [treeEl, setTreeEl] = useState<HTMLDivElement | null>(null);
   const [wrapEl, setWrapEl] = useState<HTMLDivElement | null>(null);
   const start = tree.skills.filter((s) => s.branch === null && s.requires.length === 0);
@@ -430,29 +433,8 @@ function LockIcon() {
 
 type Effect = "done" | "unlock";
 
-/** Which skills just finished or just unlocked, so their circles can animate for a moment. */
-function useUnlockEffects(tree: Tree, done: Set<string>): Map<string, Effect> {
-  const previous = useRef<Map<string, SkillState> | null>(null);
-  const [effects, setEffects] = useState<Map<string, Effect>>(new Map());
-
-  useEffect(() => {
-    const current = new Map(tree.skills.map((s) => [s.id, skillState(s, done)]));
-    const before = previous.current;
-    previous.current = current;
-    if (!before) return;
-    const changed = new Map<string, Effect>();
-    for (const [id, state] of current) {
-      const was = before.get(id);
-      if (state === "done" && was !== "done") changed.set(id, "done");
-      else if (state === "available" && was === "locked") changed.set(id, "unlock");
-    }
-    // Always replace the effects, even with an empty map. A quick undo cancels the
-    // previous clear-timer, so returning early here would leave old fx classes stuck.
-    setEffects(changed);
-    if (changed.size === 0) return;
-    const timer = window.setTimeout(() => setEffects(new Map()), 2000);
-    return () => window.clearTimeout(timer);
-  }, [tree, done]);
-
-  return effects;
+/** Which circles animate for a new pass: the passed skill, and the ones it unlocked. */
+function celebrationEffects(celebration: Celebration | null): Map<string, Effect> {
+  if (!celebration) return new Map();
+  return new Map<string, Effect>([[celebration.skillId, "done"], ...celebration.unlocked.map((id): [string, Effect] => [id, "unlock"])]);
 }

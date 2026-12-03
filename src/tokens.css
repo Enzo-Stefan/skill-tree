@@ -58,6 +58,12 @@
   --radius-sheet: 22px;
   --radius-pill: 999px;
 
+  /* Celebrations (#186). CELEBRATION_MS in lib/celebration.ts covers these. */
+  --dur-celebrate-pop: 500ms;
+  --dur-celebrate-glow: 800ms;
+  --dur-celebrate-big: 2400ms;
+  --delay-celebrate-flow: 850ms;
+
   /* Motion */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-fast: 150ms;

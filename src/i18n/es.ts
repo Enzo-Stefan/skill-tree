@@ -620,4 +620,9 @@ export const es: Strings = {
     "five-results": { title: "Siguiendo tu progreso", text: "Guarda 5 resultados de prueba." },
     "twenty-results": { title: "Guiado por datos", text: "Guarda 20 resultados de prueba." },
   },
+  celebration: {
+    branch: "Rama completada",
+    rank: "Nuevo rango",
+    branchComplete: (branch: string) => `Rama completada: ${branch}.`,
+  },
 };
