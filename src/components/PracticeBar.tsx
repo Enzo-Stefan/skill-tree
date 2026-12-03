@@ -16,7 +16,7 @@ interface Props {
 
 export function PracticeBar({ daysThisWeek, days, today, nudge, streak, trainedToday, onToggle }: Props) {
   return (
-    <section className="practice" aria-label={t.practice.label}>
+    <section className="card practice" aria-label={t.practice.label}>
       <div className="practice-main">
         <p>
           {t.practice.thisWeek} <strong>{t.practice.days(daysThisWeek, PRACTICE_DAYS_PER_WEEK)}</strong> {t.practice.trainingDays}
@@ -26,7 +26,7 @@ export function PracticeBar({ daysThisWeek, days, today, nudge, streak, trainedT
         <WeekDots days={days} today={today} />
         {nudge !== null && <p className="practice-nudge">{t.practice.nudge(nudge)}</p>}
       </div>
-      <button className={`btn${trainedToday ? "" : " primary"}`} type="button" aria-pressed={trainedToday} onClick={onToggle}>
+      <button className="btn" type="button" aria-pressed={trainedToday} onClick={onToggle}>
         {trainedToday ? t.practice.trained : t.practice.train}
       </button>
     </section>

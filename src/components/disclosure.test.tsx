@@ -24,7 +24,7 @@ function sections(container: HTMLElement): string[] {
 const outside = (el: Element | null) => el !== null && el.closest("details") === null;
 
 describe("Train dashboard", () => {
-  it("leads with today and collapses the rest", () => {
+  it("leads with today and collapses the rest into one section", () => {
     const { container, getByText } = render(
       <Dashboard
         tree={football}
@@ -39,12 +39,39 @@ describe("Train dashboard", () => {
         suggested={football.skills[0]!}
         onOpenSkill={noop}
         onOpenToday={noop}
+        practice={<div id="practice" />}
+        nudge={2}
       />,
     );
     expect(outside(container.querySelector(".dash-continue"))).toBe(true);
     expect(outside(getByText(t.dashboard.missions))).toBe(true);
-    expect(sections(container)).toEqual([t.dashboard.progress, t.dashboard.challenges, t.dashboard.recent]);
-    expect(getByText(t.xp.form).closest("details")).not.toBeNull();
+    expect(outside(getByText(t.practice.nudge(2)))).toBe(true);
+    expect(container.querySelectorAll(".btn.primary")).toHaveLength(1);
+    expect(sections(container)).toEqual([t.dashboard.progress]);
+    for (const text of [t.xp.form, t.dashboard.football, t.dashboard.challenges, t.dashboard.recent]) expect(getByText(text).closest("details"), text).not.toBeNull();
+    for (const selector of ["#practice", ".dash-rank"]) expect(container.querySelector(selector)!.closest("details"), selector).not.toBeNull();
+  });
+
+  it("keeps Next up behind the tap on a day with a session, so Continue is the one action", () => {
+    const skill = football.skills.find((s) => s.routine)!;
+    const { container } = render(
+      <Dashboard
+        tree={football}
+        xp={xp}
+        done={new Set()}
+        plan={{ days: [{ date: "2026-12-02", rest: false, items: [{ skillId: skill.id }] }], unplaced: [] } as never}
+        ticks={new Set()}
+        sessions={[]}
+        today="2026-12-02"
+        challengeContext={{ practiceDays: [], sessions: [], passDays: [] } as never}
+        rank="Rookie"
+        suggested={football.skills[0]!}
+        onOpenSkill={noop}
+        onOpenToday={noop}
+      />,
+    );
+    expect(outside(container.querySelector(".dash-continue"))).toBe(true);
+    expect(container.querySelector(".next-up")!.closest("details")).not.toBeNull();
   });
 });
 

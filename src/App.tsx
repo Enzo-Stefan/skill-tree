@@ -606,17 +606,6 @@ export default function App() {
               <StrengthPanel trees={treeChoices} onSwitch={switchToTree} />
             </div>
           </div>
-          {hasLevels && playerLevelId && (
-            <PracticeBar
-              daysThisWeek={daysThisWeek(practiceDays, today)}
-              days={practiceDays}
-              today={today}
-              nudge={weekNudge(practiceDays, streakState.since, today)}
-              streak={streak}
-              trainedToday={trainedToday}
-              onToggle={toggleTrainedToday}
-            />
-          )}
           {nextUp && <LevelUpBanner onYes={() => setTestOpen(true)} onLater={askLater} />}
           <Dashboard
             tree={tree}
@@ -630,6 +619,21 @@ export default function App() {
             rank={levelInfo(tree.levels, done.size).current.name}
             suggested={suggested}
             onOpenToday={() => goTo("plan")}
+            nudge={hasLevels && playerLevelId ? weekNudge(practiceDays, streakState.since, today) : null}
+            practice={
+              hasLevels &&
+              playerLevelId && (
+                <PracticeBar
+                  daysThisWeek={daysThisWeek(practiceDays, today)}
+                  days={practiceDays}
+                  today={today}
+                  nudge={weekNudge(practiceDays, streakState.since, today)}
+                  streak={streak}
+                  trainedToday={trainedToday}
+                  onToggle={toggleTrainedToday}
+                />
+              )
+            }
             onOpenSkill={(s) => {
               if (s.branch) chooseBranch(s.branch);
               else setScrollTo({ id: s.id });

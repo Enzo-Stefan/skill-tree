@@ -409,3 +409,23 @@
 .challenge-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .challenge-kind { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); }
 .challenge-title { font-weight: 600; }
+
+/* Train answers "what do I do today?" (#190). The practice bar is a card among the secondary detail. */
+.dash .practice { padding: var(--space-4); border-radius: var(--radius-card); }
+.brand p.brand-rank { display: none; }
+.dash-rank { display: none; }
+/* Phones: one header line (title and rank, level button), and tight missions. Keep in sync with the phone query in App.tsx. */
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+  .train .header { flex-wrap: nowrap; justify-content: space-between; gap: var(--space-3); padding-block: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-2); }
+  .train .brand { flex: 1; width: auto; min-width: 0; }
+  .train .brand p { display: none; }
+  .train .brand p.brand-rank { display: block; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-13); }
+  .train .header > .progress { display: none; }
+  .train .header .actions { flex: none; width: auto; }
+  .train .header .btn { min-height: 44px; }
+  .area-pill, .strength-handle { min-height: 44px; }
+  .dash { margin-top: var(--space-3); }
+  .dash-rank { display: flex; flex-direction: column; gap: var(--space-2); }
+  .dash > .dash-card { padding: var(--space-3) var(--space-4); }
+  .dash > .dash-card .dash-list li { min-height: 32px; }
+}

@@ -1,14 +1,15 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Skill, Tree } from "../types";
 import type { XpState } from "../lib/useXp";
 import type { SessionEntry } from "../lib/sessions";
 import type { WeekPlan } from "../lib/plan";
-import { branchShares, challengeCards, continueTarget, daySessions, recentActivity, weekSessionCount } from "../lib/dashboard";
+import { branchShares, continueTarget, daySessions, recentActivity, weekSessionCount } from "../lib/dashboard";
 import { language, t } from "../i18n";
 import { DashboardChallenges } from "./DashboardChallenges";
 import type { ChallengeContext } from "../lib/challenges";
 import { NextUpCard } from "./NextUpCard";
 import { Disclosure } from "./Disclosure";
+import { RankProgress } from "./Header";
 
 interface Props {
   tree: Tree;
@@ -27,17 +28,20 @@ interface Props {
   onOpenSkill: (skill: Skill) => void;
   /** Opens today's session on the Training tab. */
   onOpenToday: () => void;
+  /** The week's training days (PracticeBar), shown with the secondary detail. */
+  practice?: ReactNode;
+  /** Days still needed this week (weekNudge), or null. Time-bound, so it stays in view with today's missions. */
+  nudge?: number | null;
 }
 
 const pct = (n: number, of: number) => (of > 0 ? (n / of) * 100 : 0);
 
-/** The top of the Train tab: level and XP, football progress, today's and the week's sessions, recent activity, and Continue training. */
-export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challengeContext, rank, suggested, onOpenSkill, onOpenToday }: Props) {
+/** The top of the Train tab, answering "what do I do today?": Continue training and today's missions. The rest is one tap away. */
+export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challengeContext, rank, suggested, onOpenSkill, onOpenToday, practice, nudge = null }: Props) {
   const names = new Map(tree.skills.map((s) => [s.id, s.name]));
   const target = continueTarget(tree, plan, ticks, done, today);
   const sessionsToday = daySessions(tree, plan, ticks, today);
   const week = weekSessionCount(tree, plan, ticks);
-  const challenges = challengeCards(today, challengeContext);
   const recent = recentActivity(tree, sessions, xp.events);
   const shortDate = new Intl.DateTimeFormat(language, { day: "numeric", month: "short" });
   const when = (key: string) => {
@@ -82,11 +86,18 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challe
             ))}
           </ul>
         )}
+        {nudge !== null && <p className="card-note">{t.practice.nudge(nudge)}</p>}
       </div>
 
+      <Disclosure title={t.dashboard.progress} group>
       {suggested && target?.kind === "session" && <NextUpCard tree={tree} skill={suggested} done={done} onOpen={onOpenSkill} />}
 
-      <Disclosure title={t.dashboard.progress} figure={t.dashboard.skillsDone(done.size, tree.skills.length)} group>
+      {practice}
+
+      <div className="card dash-card dash-rank">
+        <RankProgress tree={tree} doneCount={done.size} />
+      </div>
+
       <div className="card dash-card">
         <div className="card-row">
           <h2 className="card-label">{t.xp.form}</h2>
@@ -123,13 +134,8 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challe
         </ul>
       </div>
 
-      </Disclosure>
+      <DashboardChallenges today={today} ctx={challengeContext} />
 
-      <Disclosure title={t.dashboard.challenges} figure={t.dashboard.challengesDone(challenges.filter((c) => c.done).length, challenges.length)}>
-        <DashboardChallenges today={today} ctx={challengeContext} />
-      </Disclosure>
-
-      <Disclosure title={t.dashboard.recent}>
       <div className="card dash-card">
         <h2 className="card-label">{t.dashboard.recent}</h2>
         {recent.length === 0 ? (

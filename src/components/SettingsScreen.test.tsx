@@ -33,6 +33,13 @@ function renderSettings(leaderboard: LeaderboardProfileState) {
   );
 }
 
+describe("SettingsScreen privacy", () => {
+  it("links to the privacy policy", () => {
+    renderSettings({ profile: null, loading: false, error: false, retry: vi.fn(), save: vi.fn(), leave: vi.fn() });
+    expect(screen.getByRole("link", { name: new RegExp(t.settings.privacy) }).getAttribute("href")).toBe("/privacy.html");
+  });
+});
+
 describe("SettingsScreen leaderboard profile error", () => {
   const profile = { displayName: "Sam", countryCode: null, hemisphere: null, leaderboardOptIn: true };
 
