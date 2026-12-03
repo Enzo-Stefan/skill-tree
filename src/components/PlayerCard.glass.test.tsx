@@ -121,12 +121,29 @@ describe("card contrast", () => {
 });
 
 describe("card stylesheet", () => {
-  it("falls back to a solid surface and stops the sheen when asked", () => {
+  it("falls back to a solid surface without blur", () => {
     expect(css).toMatch(/@supports not \(\(backdrop-filter/);
     expect(css).toMatch(/prefers-reduced-transparency: reduce\)[^}]*background-color: var\(--glass-solid\)/);
-    expect(css).toMatch(/prefers-reduced-motion: reduce\)[^}]*animation: none/);
     expect(css).toMatch(/\.player-pick \.btn \{ min-width: 44px/);
     // The caption sits over the shape, where only --fg stays AA.
     expect(css).toMatch(/\.player-overall \.card-note \{ color: var\(--fg\);/);
+  });
+
+  it("only animates the sheen when reduced motion is not asked for", () => {
+    const style = document.head.appendChild(document.createElement("style"));
+    style.textContent = css;
+    const animated: CSSStyleRule[] = [];
+    const walk = (rules: CSSRuleList) => {
+      for (const rule of Array.from(rules)) {
+        if ("selectorText" in rule && (rule as CSSStyleRule).style.cssText.includes("pc-sheen")) animated.push(rule as CSSStyleRule);
+        else if ("media" in rule) walk((rule as CSSMediaRule).cssRules);
+      }
+    };
+    walk(style.sheet!.cssRules);
+    style.remove();
+    const selectors = animated.map((r) => r.selectorText).join();
+    expect(selectors).toContain('[data-finish="aurora"]');
+    expect(selectors).toContain('[data-finish="crystal"]');
+    for (const rule of animated) expect((rule.parentRule as CSSMediaRule | null)?.media.mediaText).toBe("(prefers-reduced-motion: no-preference)");
   });
 });
