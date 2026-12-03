@@ -1,10 +1,12 @@
 /* Touch targets: at least 44 x 44 px on phones and touch screens (issue #127 item 2).
    Sizes only, so the look stays the same. Laptop mouse layouts keep their compact buttons. */
 @media (max-width: 700px), (pointer: coarse) {
-  .btn, .sheet-grabber { min-height: 44px; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; }
+  :where(.btn, .sheet-grabber) { min-height: 44px; }
+  :where(.btn) { display: inline-flex; align-items: center; justify-content: center; }
   /* Text links get a tall tap area; the underline stays on the text. */
-  .link-btn, .yt { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+  .yt { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+  .link-btn { position: relative; }
+  .link-btn::before { content: ""; position: absolute; inset: -12px -6px; }
   .panel .yt { padding-block: 0; }
 }
 @media (max-width: 700px), (pointer: coarse) {
@@ -12,6 +14,7 @@
 }
 /* Training checklist: the label (the exercise text, linked to its checkbox) is the tap area, at least 44px tall. */
 @media (max-width: 700px), (pointer: coarse) {
-  .checklist li { align-items: center; min-height: 44px; }
-  .checklist label { min-height: 44px; justify-content: center; }
+  .checklist li { align-items: start; min-height: 44px; }
+  .checklist label { min-height: 44px; padding-block: 11px; box-sizing: border-box; }
+  .checklist input { margin-top: 11px; }
 }
