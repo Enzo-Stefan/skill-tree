@@ -16,7 +16,7 @@ describe("estimated time and difficulty on the Training screen (#126 item 2)", (
     const { result } = renderHook(() => usePlan(football, new Set(["root"]), "beginner", today));
     const day = result.current.plan.days.find((d) => d.date === today)!;
     expect(day.items.length).toBeGreaterThan(0);
-    render(<TrainingScreen tree={football} state={result.current} levelId="beginner" today={today} practiceDays={[]} onFinish={() => {}} />);
+    render(<TrainingScreen tree={football} state={result.current} levelId="beginner" today={today} practiceDays={[]} onFinish={() => {}} onPickSkill={() => {}} allDone={false} onOpenProgress={() => {}} />);
     return day;
   }
 
