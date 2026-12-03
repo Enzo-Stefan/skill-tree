@@ -301,7 +301,7 @@
 .checklist input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--gold); }
 .checklist label { display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
 .checklist input:checked + label .routine-name { text-decoration: line-through; color: var(--text-2); }
-.rest-btn { grid-column: 2; justify-self: start; min-height: 40px; font-size: 0.875rem; }
+.rest-btn { grid-column: 2; justify-self: start; min-height: 44px; font-size: 0.875rem; }
 .routine-name { font-weight: 600; }
 .routine-amount, .routine-how, .routine-facts, .routine-est { color: var(--text-2); font-size: 0.875rem; }
 .routine-est { display: block; margin: 0; }
@@ -328,8 +328,8 @@
 .stepper .btn { min-width: 44px; min-height: 44px; }
 @media (max-width: 700px) { .week-plan li { grid-template-columns: 84px minmax(0, 1fr) 22px; } }
 @media (prefers-reduced-motion: reduce) { .seg-btn, .rest-btn { transition: none; } }
-.rest-days { display: inline-flex; gap: 4px; }
-.rest-day { min-width: 40px; min-height: 40px; padding: 0; border: 1.5px solid var(--chalk-faint); }
+.rest-days { display: inline-flex; gap: 2px; }
+.rest-day { min-width: 44px; min-height: 44px; padding: 0; border: 1.5px solid var(--chalk-faint); }
 .rest-day[aria-pressed="true"] { border-color: var(--gold-text); color: var(--gold-text); }
 
 /* Laptops (701-1499px): the sidebar shrinks to icons and the skill panel narrows, so the tree keeps its grid down to about 1100px. */

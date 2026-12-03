@@ -45,6 +45,7 @@ export const streakKey = (weeks: number, run: string | null) => `streak:${weeks}
  * these, not from the time the app first noticed a pass, so old passes never count toward today's goals.
  */
 export const passDayKey = (skillId: string, day: string) => `passday:${skillId}:${day}`;
+export const resetKey = (day: string) => `reset:${day}`;
 export const achievementKey = (id: string) => `achievement:${id}`;
 
 const KEY = /^[a-z]+:[A-Za-z0-9_.:-]{1,90}$/;
@@ -84,6 +85,8 @@ export function amountFor(key: string, weekly = false): number | null {
     }
     case "passday":
       return key.split(":").length === 3 && /^\d{4}-\d{2}-\d{2}$/.test(b ?? "") ? 0 : null;
+    case "reset":
+      return key.split(":").length === 2 && /^\d{4}-\d{2}-\d{2}$/.test(a ?? "") ? 0 : null;
     case "achievement":
       return XP_AMOUNTS.achievement;
     case "stepat":
@@ -115,6 +118,29 @@ export function revoke(events: XpEvent[], key: string, now: string): XpEvent[] {
   const existing = events.find((e) => e.key === key);
   if (!existing || !existing.active) return events;
   return events.map((e) => (e.key === key ? { ...e, active: false, at: changedAt(existing.at, now) } : e));
+}
+
+export function lastResetDay(events: XpEvent[]): string | null {
+  let last: string | null = null;
+  for (const e of events) {
+    const day = e.active ? /^reset:(\d{4}-\d{2}-\d{2})$/.exec(e.key)?.[1] : undefined;
+    if (day && (last === null || day > last)) last = day;
+  }
+  return last;
+}
+
+export function resetLedger(events: XpEvent[], day: string, now: string): XpEvent[] {
+  const cleared = events.reduce((next, e) => (e.active ? revoke(next, e.key, now) : next), events);
+  return award(cleared, resetKey(day), 0, now);
+}
+
+export function recordPassDayEvents(events: XpEvent[], skillId: string, day: string, now: string): XpEvent[] {
+  const pass = events.find((e) => e.key === skillPassKey(skillId));
+  if (pass?.active) return events;
+  const reset = lastResetDay(events);
+  if (pass && reset === null) return events;
+  if (reset !== null && events.some((e) => e.key.startsWith(`passday:${skillId}:`) && (/\d{4}-\d{2}-\d{2}$/.exec(e.key)?.[0] ?? "") > reset)) return events;
+  return award(events, passDayKey(skillId, day), 0, now);
 }
 
 /**
