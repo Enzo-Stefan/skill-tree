@@ -4,11 +4,12 @@ import { RankProgress } from "./Header";
 import type { XpState } from "../lib/useXp";
 import { ACHIEVEMENTS } from "../data/achievements";
 import { PRACTICE_DAYS_PER_WEEK, STREAK_WEEKS, type DayKey } from "../lib/streak";
-import { STEPS_PER_LEVEL } from "../lib/progress";
+import { STEPS_PER_LEVEL, levelInfo } from "../lib/progress";
 import { t } from "../i18n";
 import type { LiftEntry } from "../lib/lifts";
 import { PersonalBests } from "./PersonalBests";
 import { WeekDots } from "./WeekDots";
+import { Disclosure } from "./Disclosure";
 import { PlayerCard } from "./PlayerCard";
 import type { Ratings } from "../lib/ratings";
 import type { PlayerCard as Card, RatingSnapshot } from "../lib/ratingHistory";
@@ -79,13 +80,6 @@ export function ProgressScreen(props: Props) {
         </button>
       </div>
 
-      <section className="card" aria-labelledby="progress-rank">
-        <h2 className="card-label" id="progress-rank">
-          {t.progressScreen.rankLabel}
-        </h2>
-        <RankProgress tree={tree} doneCount={done.size} />
-      </section>
-
       {xp && (
         <section className="card" aria-labelledby="progress-form">
           <div className="card-row">
@@ -101,20 +95,6 @@ export function ProgressScreen(props: Props) {
           <p className="card-note">{t.xp.toNext(xp.level.span - xp.level.into)}</p>
           {/* Without ratings the player card (and its trophy summary) is not shown, so this line is the only count. */}
           {!ratings && <p className="card-note">{t.xp.trophies(xp.earned.filter((id) => ACHIEVEMENTS.some((a) => a.id === id)).length, ACHIEVEMENTS.length)}</p>}
-        </section>
-      )}
-
-      {ratings && <PlayerCard tree={tree} ratings={ratings} history={ratingHistory ?? []} hasProgress={hasProgress} card={card} onCardChange={onCardChange} onShareCard={onShareCard} earned={xp?.earned} />}
-
-      {onOpenLeaderboard && (
-        <section className="card" aria-labelledby="progress-board">
-          <h2 className="card-label" id="progress-board">
-            {t.leaderboard.title}
-          </h2>
-          <p className="card-note">{t.leaderboard.cardNote}</p>
-          <button className="btn" type="button" onClick={onOpenLeaderboard}>
-            {t.leaderboard.open}
-          </button>
         </section>
       )}
 
@@ -175,6 +155,36 @@ export function ProgressScreen(props: Props) {
           )}
         </section>
 
+      <Disclosure title={t.progressScreen.rankLabel} figure={levelInfo(tree.levels, done.size).current.name}>
+      <section className="card" aria-labelledby="progress-rank">
+        <h2 className="card-label" id="progress-rank">
+          {t.progressScreen.rankLabel}
+        </h2>
+        <RankProgress tree={tree} doneCount={done.size} />
+      </section>
+      </Disclosure>
+
+      {ratings && (
+        <Disclosure title={t.playerCard.title} figure={hasProgress ? `${t.playerCard.overall} ${ratings.overall}` : undefined}>
+          <PlayerCard tree={tree} ratings={ratings} history={ratingHistory ?? []} hasProgress={hasProgress} card={card} onCardChange={onCardChange} onShareCard={onShareCard} earned={xp?.earned} />
+        </Disclosure>
+      )}
+
+      {onOpenLeaderboard && (
+        <Disclosure title={t.leaderboard.title}>
+        <section className="card" aria-labelledby="progress-board">
+          <h2 className="card-label" id="progress-board">
+            {t.leaderboard.title}
+          </h2>
+          <p className="card-note">{t.leaderboard.cardNote}</p>
+          <button className="btn" type="button" onClick={onOpenLeaderboard}>
+            {t.leaderboard.open}
+          </button>
+        </section>
+        </Disclosure>
+      )}
+
+      <Disclosure title={t.progressScreen.branches} figure={t.dashboard.skillsDone(done.size, tree.skills.length)}>
       <section className="card" aria-labelledby="progress-branches">
         <h2 className="card-label" id="progress-branches">
           {t.progressScreen.branches}
@@ -196,7 +206,13 @@ export function ProgressScreen(props: Props) {
         </ul>
       </section>
 
-      <PersonalBests tree={tree} log={liftLog} />
+      </Disclosure>
+
+      {tree.skills.some((skill) => skill.logWeight) && (
+        <Disclosure title={t.lifts.bestsTitle}>
+          <PersonalBests tree={tree} log={liftLog} />
+        </Disclosure>
+      )}
     </div>
   );
 }

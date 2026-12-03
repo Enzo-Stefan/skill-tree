@@ -3,11 +3,12 @@ import type { Skill, Tree } from "../types";
 import type { XpState } from "../lib/useXp";
 import type { SessionEntry } from "../lib/sessions";
 import type { WeekPlan } from "../lib/plan";
-import { branchShares, continueTarget, daySessions, recentActivity, weekSessionCount } from "../lib/dashboard";
+import { branchShares, challengeCards, continueTarget, daySessions, recentActivity, weekSessionCount } from "../lib/dashboard";
 import { language, t } from "../i18n";
 import { DashboardChallenges } from "./DashboardChallenges";
 import type { ChallengeContext } from "../lib/challenges";
 import { NextUpCard } from "./NextUpCard";
+import { Disclosure } from "./Disclosure";
 
 interface Props {
   tree: Tree;
@@ -36,6 +37,7 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challe
   const target = continueTarget(tree, plan, ticks, done, today);
   const sessionsToday = daySessions(tree, plan, ticks, today);
   const week = weekSessionCount(tree, plan, ticks);
+  const challenges = challengeCards(today, challengeContext);
   const recent = recentActivity(tree, sessions, xp.events);
   const shortDate = new Intl.DateTimeFormat(language, { day: "numeric", month: "short" });
   const when = (key: string) => {
@@ -57,6 +59,34 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challe
         </button>
       )}
 
+      <div className="card dash-card">
+        <div className="card-row">
+          <h2 className="card-label">{t.dashboard.missions}</h2>
+          {week.total > 0 && <span className="card-aside strong">{t.dashboard.weekSessions(week.done, week.total)}</span>}
+        </div>
+        {week.total > 0 && (
+          <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={week.total} aria-valuenow={week.done} aria-label={t.dashboard.weekSessions(week.done, week.total)}>
+            <span style={{ width: `${pct(week.done, week.total)}%` }} />
+          </div>
+        )}
+        {sessionsToday.length === 0 ? (
+          <p className="card-note">{week.total > 0 ? t.dashboard.restToday : t.dashboard.noMissions}</p>
+        ) : (
+          <ul className="dash-list">
+            {sessionsToday.map((s) => (
+              <li key={s.skillId} className={s.done ? "done" : undefined}>
+                <span className="dash-check" aria-hidden="true">{s.done ? "✓" : ""}</span>
+                <span>{names.get(s.skillId)}</span>
+                <span className="sr-only">{s.done ? t.dashboard.missionDone : t.dashboard.missionOpen}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {suggested && target?.kind === "session" && <NextUpCard tree={tree} skill={suggested} done={done} onOpen={onOpenSkill} />}
+
+      <Disclosure title={t.dashboard.progress} figure={t.dashboard.skillsDone(done.size, tree.skills.length)} group>
       <div className="card dash-card">
         <div className="card-row">
           <h2 className="card-label">{t.xp.form}</h2>
@@ -93,33 +123,13 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challe
         </ul>
       </div>
 
-      <div className="card dash-card">
-        <div className="card-row">
-          <h2 className="card-label">{t.dashboard.missions}</h2>
-          {week.total > 0 && <span className="card-aside strong">{t.dashboard.weekSessions(week.done, week.total)}</span>}
-        </div>
-        {week.total > 0 && (
-          <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={week.total} aria-valuenow={week.done} aria-label={t.dashboard.weekSessions(week.done, week.total)}>
-            <span style={{ width: `${pct(week.done, week.total)}%` }} />
-          </div>
-        )}
-        {sessionsToday.length === 0 ? (
-          <p className="card-note">{week.total > 0 ? t.dashboard.restToday : t.dashboard.noMissions}</p>
-        ) : (
-          <ul className="dash-list">
-            {sessionsToday.map((s) => (
-              <li key={s.skillId} className={s.done ? "done" : undefined}>
-                <span className="dash-check" aria-hidden="true">{s.done ? "✓" : ""}</span>
-                <span>{names.get(s.skillId)}</span>
-                <span className="sr-only">{s.done ? t.dashboard.missionDone : t.dashboard.missionOpen}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      </Disclosure>
 
-      <DashboardChallenges today={today} ctx={challengeContext} />
+      <Disclosure title={t.dashboard.challenges} figure={t.dashboard.challengesDone(challenges.filter((c) => c.done).length, challenges.length)}>
+        <DashboardChallenges today={today} ctx={challengeContext} />
+      </Disclosure>
 
+      <Disclosure title={t.dashboard.recent}>
       <div className="card dash-card">
         <h2 className="card-label">{t.dashboard.recent}</h2>
         {recent.length === 0 ? (
@@ -135,8 +145,7 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challe
           </ul>
         )}
       </div>
-
-      {suggested && target?.kind === "session" && <NextUpCard tree={tree} skill={suggested} done={done} onOpen={onOpenSkill} />}
+      </Disclosure>
     </section>
   );
 }
