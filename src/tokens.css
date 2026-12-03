@@ -64,6 +64,16 @@
   --dur-celebrate-big: 2400ms;
   --delay-celebrate-flow: 850ms;
 
+  /* Toast (#191): frosted, with a solid stand-in where there is no blur. */
+  --toast-bg: var(--glass-raised);
+  --toast-bg-solid: var(--glass-solid-raised);
+  --toast-fg: var(--fg);
+  --toast-timer: var(--fg-2);
+  --dur-toast-enter: 320ms;
+  --dur-toast-exit: 200ms;
+  /* Room at the top that the celebration card stays out of. */
+  --toast-clearance: 128px;
+
   /* Motion */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-fast: 150ms;

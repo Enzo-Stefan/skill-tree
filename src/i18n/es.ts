@@ -34,6 +34,7 @@ export const es: Strings = {
     resetDone: "Se ha borrado todo el progreso de este árbol.",
     accountDeleted: "Tu cuenta y su progreso guardado se han borrado.",
     undo: "Deshacer",
+    dismissToast: "Descartar mensaje",
     undoPass: (skill: string) => `Deshacer el aprobado de ${skill}`,
     undone: (skill: string) => `${skill} vuelve a estar lista para entrenar.`,
     cancel: "Cancelar",

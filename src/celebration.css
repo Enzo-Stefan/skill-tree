@@ -12,7 +12,7 @@
   pointer-events: none;
 }
 
-/* Below the toast (z-index 9), so its Undo is never covered. */
+/* Below the toast (z-index 9), so its Undo is never covered. toast.css also keeps the card clear of it. */
 .celebration {
   position: fixed;
   inset: 0;
@@ -22,6 +22,8 @@
   padding: var(--space-6);
   pointer-events: none;
 }
+/* The card centres in the space under the toast (#191). */
+.celebration { padding-top: calc(var(--toast-clearance) + env(safe-area-inset-top)); }
 .celebration-card {
   position: relative;
   display: flex;

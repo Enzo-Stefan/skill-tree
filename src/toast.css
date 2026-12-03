@@ -1,0 +1,79 @@
+/* The toast (#191). Only transform and opacity move; colours and timing come from tokens.css.
+   It sits at the top on every screen, clear of the tab bar, the skill panel and the sheet's buttons. */
+.toast {
+  position: fixed;
+  top: calc(16px + env(safe-area-inset-top));
+  /* Beside the sidebar on wider screens (nav.css makes it 200px). */
+  left: 200px;
+  right: 0;
+  width: fit-content;
+  max-width: min(560px, calc(100% - 232px));
+  margin-inline: auto;
+  /* The phone sheet's backdrop has the same z-index and comes earlier in the page, so the toast's
+     buttons stay above the dim and take taps; the sheet (z-index 10) still covers it. */
+  z-index: 9;
+  pointer-events: none;
+}
+/* Keep in sync with the phone media query in App.tsx: no sidebar there. */
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+  .toast { left: 0; max-width: min(560px, calc(100% - 32px)); }
+}
+.toast-idle .toast-message { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.toast-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-3) var(--space-4);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-card);
+  background: var(--toast-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge), var(--shadow-raised);
+  color: var(--toast-fg);
+  pointer-events: auto;
+}
+.toast-card.leaving { opacity: 0; pointer-events: none; }
+.toast-message { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; text-wrap: pretty; }
+.toast-action,
+.toast-close { flex-shrink: 0; min-width: 44px; min-height: 44px; border-radius: var(--radius-pill); }
+.toast-action { padding: 0 var(--space-4); border: 0; background: var(--btn-primary-bg); color: var(--btn-primary-fg); font-weight: 700; }
+.toast-close { display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: inherit; }
+.toast-close:hover { background: var(--hover); }
+.toast-close svg { width: 18px; height: 18px; }
+/* How much time is left. */
+.toast-timer {
+  position: absolute;
+  left: var(--radius-card);
+  right: var(--radius-card);
+  bottom: 4px;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--toast-timer);
+  opacity: 0.7;
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast-card { animation: toast-in var(--dur-toast-enter) var(--ease); }
+  .toast-card.leaving { animation: toast-out var(--dur-toast-exit) var(--ease) forwards; }
+  .toast-timer { animation: toast-time linear forwards; }
+  .toast-card.paused .toast-timer { animation-play-state: paused; }
+}
+/* Reduced motion: the time left drops in a few still steps instead of sliding. */
+@media (prefers-reduced-motion: reduce) {
+  .toast-timer { animation: toast-time steps(6, end) forwards; }
+  .toast-card.paused .toast-timer { animation-play-state: paused; }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .toast-card { background: var(--toast-bg-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .toast-card { background: var(--toast-bg-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+@keyframes toast-in { from { opacity: 0; transform: translateY(-16px) scale(0.96); } }
+@keyframes toast-out { from { opacity: 1; } to { opacity: 0; transform: translateY(-12px) scale(0.98); } }
+@keyframes toast-time { to { transform: scaleX(0); } }

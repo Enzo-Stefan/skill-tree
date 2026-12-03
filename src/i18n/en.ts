@@ -35,6 +35,7 @@ export const en = {
     resetDone: "All progress for this tree is reset.",
     accountDeleted: "Your account and its saved progress are deleted.",
     undo: "Undo",
+    dismissToast: "Dismiss message",
     undoPass: (skill: string) => `Undo passing ${skill}`,
     undone: (skill: string) => `${skill} is back to ready to train.`,
     cancel: "Cancel",
