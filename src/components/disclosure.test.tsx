@@ -40,12 +40,14 @@ describe("Train dashboard", () => {
         onOpenSkill={noop}
         onOpenToday={noop}
         practice={<div id="practice" />}
+        trainButton={<button id="trained" type="button" />}
         nudge={2}
       />,
     );
     expect(outside(container.querySelector(".dash-continue"))).toBe(true);
     expect(outside(getByText(t.dashboard.missions))).toBe(true);
     expect(outside(getByText(t.practice.nudge(2)))).toBe(true);
+    expect(outside(container.querySelector("#trained")!)).toBe(true);
     expect(container.querySelectorAll(".btn.primary")).toHaveLength(1);
     expect(sections(container)).toEqual([t.dashboard.progress]);
     for (const text of [t.xp.form, t.dashboard.football, t.dashboard.challenges, t.dashboard.recent]) expect(getByText(text).closest("details"), text).not.toBeNull();

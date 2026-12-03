@@ -17,7 +17,7 @@ import { leaveScreen, useExitTransition } from "./lib/exitTransition";
 import { LevelPicker } from "./components/LevelPicker";
 import { LevelUpBanner } from "./components/LevelUpBanner";
 import { LevelTestDialog } from "./components/LevelTestDialog";
-import { PracticeBar } from "./components/PracticeBar";
+import { PracticeBar, TrainedButton } from "./components/PracticeBar";
 import { useToday } from "./components/useToday";
 import { ShareDialog, type ShareCustom } from "./components/ShareDialog";
 import { shareStats, type ShareStats } from "./components/shareImage";
@@ -629,11 +629,10 @@ export default function App() {
                   today={today}
                   nudge={null}
                   streak={streak}
-                  trainedToday={trainedToday}
-                  onToggle={toggleTrainedToday}
                 />
               )
             }
+            trainButton={hasLevels && playerLevelId && <TrainedButton trainedToday={trainedToday} onToggle={toggleTrainedToday} />}
             onOpenSkill={(s) => {
               if (s.branch) chooseBranch(s.branch);
               else setScrollTo({ id: s.id });

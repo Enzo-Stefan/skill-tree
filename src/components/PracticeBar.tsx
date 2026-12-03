@@ -10,11 +10,9 @@ interface Props {
   /** Days still needed this week, when the Friday or Saturday line applies (weekNudge), or null. */
   nudge: number | null;
   streak: number;
-  trainedToday: boolean;
-  onToggle: () => void;
 }
 
-export function PracticeBar({ daysThisWeek, days, today, nudge, streak, trainedToday, onToggle }: Props) {
+export function PracticeBar({ daysThisWeek, days, today, nudge, streak }: Props) {
   return (
     <section className="card practice" aria-label={t.practice.label}>
       <div className="practice-main">
@@ -26,9 +24,15 @@ export function PracticeBar({ daysThisWeek, days, today, nudge, streak, trainedT
         <WeekDots days={days} today={today} />
         {nudge !== null && <p className="practice-nudge">{t.practice.nudge(nudge)}</p>}
       </div>
-      <button className="btn" type="button" aria-pressed={trainedToday} onClick={onToggle}>
-        {trainedToday ? t.practice.trained : t.practice.train}
-      </button>
     </section>
+  );
+}
+
+/** Marks today as trained. It feeds the streak and level-up, so it stays on the first screen. */
+export function TrainedButton({ trainedToday, onToggle }: { trainedToday: boolean; onToggle: () => void }) {
+  return (
+    <button className="btn dash-trained" type="button" aria-pressed={trainedToday} onClick={onToggle}>
+      {trainedToday ? t.practice.trained : t.practice.train}
+    </button>
   );
 }

@@ -30,6 +30,8 @@ interface Props {
   onOpenToday: () => void;
   /** The week's training days (PracticeBar), shown with the secondary detail. */
   practice?: ReactNode;
+  /** The "I trained today" button (TrainedButton), in view below today's missions. */
+  trainButton?: ReactNode;
   /** Days still needed this week (weekNudge), or null. Time-bound, so it stays in view with today's missions. */
   nudge?: number | null;
 }
@@ -37,7 +39,7 @@ interface Props {
 const pct = (n: number, of: number) => (of > 0 ? (n / of) * 100 : 0);
 
 /** The top of the Train tab, answering "what do I do today?": Continue training and today's missions. The rest is one tap away. */
-export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challengeContext, rank, suggested, onOpenSkill, onOpenToday, practice, nudge = null }: Props) {
+export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challengeContext, rank, suggested, onOpenSkill, onOpenToday, practice, trainButton, nudge = null }: Props) {
   const names = new Map(tree.skills.map((s) => [s.id, s.name]));
   const target = continueTarget(tree, plan, ticks, done, today);
   const sessionsToday = daySessions(tree, plan, ticks, today);
@@ -88,6 +90,8 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challe
         )}
         {nudge !== null && <p className="card-note">{t.practice.nudge(nudge)}</p>}
       </div>
+
+      {trainButton}
 
       <Disclosure title={t.dashboard.progress} group>
       {suggested && target?.kind === "session" && <NextUpCard tree={tree} skill={suggested} done={done} onOpen={onOpenSkill} />}
