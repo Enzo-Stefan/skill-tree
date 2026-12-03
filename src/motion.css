@@ -34,15 +34,6 @@
 .content { position: relative; }
 .screen-leaving { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
 
-/* Phones: a live blur on every card makes screen changes and scrolling stutter (iOS Safari most of all),
-   and over the flat page background it hardly shows. The tab bar, header and sheet keep theirs. */
-@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
-  .content .card:not(.skill), .content .settings-list, .content .next-up, .content .session {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
 /* Phones: the new screen comes in from the side of the tab you tapped, in step with the highlight.
    Train only fades: a transform there would trap the fixed skill sheet. */
 @keyframes tab-next { from { opacity: 0.3; transform: translate3d(28px, 0, 0); } }
