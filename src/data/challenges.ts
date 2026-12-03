@@ -1,6 +1,3 @@
-// The pool of daily and weekly challenges (#126). Everyone gets the same challenge on the same day: the
-// rotation in src/lib/challenges.ts picks from these by date. Adding a challenge is a change to this file only.
-//
 // What a challenge asks for must be something the app already knows about the player:
 //   trainDay          train on the day (a training day is recorded)
 //   passSkills        pass this many skills in the period (a skill pass is recorded with its time)

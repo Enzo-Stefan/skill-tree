@@ -23,16 +23,7 @@ export interface ShareEnv {
 }
 
 /**
- * Shares the challenge: the share sheet where there is one, else the clipboard, else a prompt to copy by hand.
- * Cancelling the share sheet does nothing; any other share failure falls back to the clipboard.
  * The prompt can be suppressed in some PWA or embedded contexts, like the copy-link one.
- *
- * Args:
- *   title: The share sheet title.
- *   text: The message to share.
- *   promptTitle: The wording above the text in the prompt fallback.
- *   onCopied: Called after the text reached the clipboard.
- *   env: The browser functions to use.
  */
 export async function shareChallenge(
   title: string,

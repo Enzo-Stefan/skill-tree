@@ -4,10 +4,6 @@ import type { Continent, Hemisphere } from "../types";
 // The leaderboard's rules (#96), written once in TypeScript. The database does the real ranking and
 // enforces the same rules in migration 005 (supabase/migrations/005_leaderboard.sql); these functions
 // are the reference the tests hold both to, and what the app uses to check input before sending it.
-//
-// Players are ranked by a tuple, not a weighted sum: skills finished first, then level step, then the
-// best 30 m sprint (lower is better, no time ranks last). Skills come first because players pick their
-// own level, so level alone would let anyone claim the top by choosing Expert.
 
 export const LEADERBOARD_LIMIT = 50;
 
