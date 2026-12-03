@@ -16,7 +16,7 @@ export function CelebrationBurst({ celebration }: { celebration: Celebration }) 
       <div className="celebration-card">
         <div className="celebration-rays">
           {Array.from({ length: RAYS }, (_, i) => (
-            <span key={i} style={{ rotate: `${(360 / RAYS) * i}deg` }}>
+            <span key={i} style={{ transform: `rotate(${(360 / RAYS) * i}deg)` }}>
               <i />
             </span>
           ))}
