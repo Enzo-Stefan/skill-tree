@@ -412,6 +412,7 @@
 
 /* Train answers "what do I do today?" (#190). The practice bar is a card among the secondary detail. */
 .dash .practice { padding: var(--space-4); border-radius: var(--radius-card); }
+.dash .practice-main { flex: 0 0 auto; width: 100%; } /* the bar's 260px basis would become height in a column card */
 .brand p.brand-rank { display: none; }
 .dash-rank { display: none; }
 /* Phones: one header line (title and rank, level button), and tight missions. Keep in sync with the phone query in App.tsx. */
