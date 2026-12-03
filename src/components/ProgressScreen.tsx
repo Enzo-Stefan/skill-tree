@@ -13,6 +13,7 @@ import { CareerView } from "./CareerView";
 import type { SessionEntry } from "../lib/sessions";
 import type { TestResult } from "../lib/results";
 import { PlayerCard } from "./PlayerCard";
+import { levelInfo } from "../lib/progress";
 import type { Ratings } from "../lib/ratings";
 import type { PlayerCard as Card, RatingSnapshot } from "../lib/ratingHistory";
 
@@ -125,7 +126,7 @@ export function ProgressScreen(props: Props) {
         </section>
       )}
 
-      {ratings && <PlayerCard tree={tree} ratings={ratings} history={ratingHistory ?? []} hasProgress={hasProgress} card={card} onCardChange={onCardChange} onShareCard={onShareCard} earned={xp?.earned} />}
+      {ratings && <PlayerCard tree={tree} ratings={ratings} history={ratingHistory ?? []} hasProgress={hasProgress} rank={levelInfo(tree.levels, done.size).current.name} card={card} onCardChange={onCardChange} onShareCard={onShareCard} earned={xp?.earned} />}
 
       {onOpenLeaderboard && (
         <section className="card" aria-labelledby="progress-board">

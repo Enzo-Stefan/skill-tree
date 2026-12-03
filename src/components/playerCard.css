@@ -1,0 +1,90 @@
+/* The frosted glass player card (#187) and its finishes (#189). Colours come from the theme tokens; a finish only
+   adds its hue as a faint tint, an edge and a sheen. Text stays --fg or --fg-2. */
+.card.player-card {
+  --pc-hue: #8c8c8c;
+  --pc-hue-2: var(--pc-hue);
+  --pc-tint: 6%;
+  --pc-edge: 30%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--pc-hue) var(--pc-edge), var(--glass-border-strong));
+  border-radius: 24px;
+  background-color: color-mix(in srgb, var(--glass-solid) 78%, transparent);
+  background-image: linear-gradient(155deg, color-mix(in srgb, var(--pc-hue) var(--pc-tint), transparent), transparent 48%, color-mix(in srgb, var(--pc-hue-2) var(--pc-tint), transparent));
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge), var(--shadow-raised);
+}
+.card.player-card[data-finish="frost"] { --pc-hue: #5aa9e6; --pc-tint: 10%; --pc-edge: 55%; }
+.card.player-card[data-finish="aurora"] { --pc-hue: #2fbf91; --pc-hue-2: #5a8fe6; --pc-tint: 11%; --pc-edge: 70%; }
+.card.player-card[data-finish="prism"] { --pc-hue: #a77bf3; --pc-hue-2: #e6a23c; --pc-tint: 12%; --pc-edge: 85%; }
+
+/* The edge that catches the light. */
+.card.player-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--pc-hue) 30%, var(--fg) 50%, var(--pc-hue-2) 70%, transparent);
+  opacity: 0.7;
+  pointer-events: none;
+}
+.card.player-card[data-finish="prism"]::before { height: 3px; opacity: 1; }
+
+/* One slow pass of light, behind the text. */
+.card.player-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(115deg, transparent 38%, color-mix(in srgb, var(--pc-hue) var(--pc-tint), transparent) 50%, transparent 62%);
+  transform: translateX(35%);
+  pointer-events: none;
+}
+.card.player-card[data-finish="glass"]::after { display: none; }
+.card.player-card[data-finish="aurora"]::after,
+.card.player-card[data-finish="prism"]::after { animation: pc-sheen 1.4s var(--ease) both; }
+@keyframes pc-sheen { from { transform: translateX(-100%); } to { transform: translateX(35%); } }
+
+.pc-finish { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin: 0; font-size: var(--fs-12); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg); }
+.pc-pips { display: inline-flex; gap: 5px; }
+.pc-pips > span { width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid var(--fg-2); }
+.pc-pips > span.on { background: var(--pc-hue); border-color: var(--fg); }
+
+.pc-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-4); }
+.pc-score { position: relative; display: grid; place-items: center; min-width: 124px; min-height: 124px; }
+/* The player's own shape: one corner per branch, further out the higher the rating. Decoration only. */
+.pc-shape { position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--pc-hue) 16%, transparent); }
+.player-card .player-overall { flex-direction: column; align-items: center; gap: 0; }
+.player-card .player-overall .card-big, .pc-blank { font-size: var(--fs-80); font-weight: 200; line-height: 0.95; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.pc-blank { color: var(--fg-2); }
+.player-card .player-overall .card-note { font-size: var(--fs-11); letter-spacing: 0.14em; text-transform: uppercase; }
+.pc-facts { display: grid; gap: var(--space-2); margin: 0; min-width: 0; }
+.pc-facts > div { min-width: 0; padding-bottom: var(--space-2); border-bottom: 1px solid var(--glass-border); }
+.pc-facts > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.pc-facts dt { font-size: var(--fs-11); letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-2); }
+.pc-facts dd { margin: 0; font-size: var(--fs-16); font-weight: 600; overflow-wrap: anywhere; }
+.pc-facts dd.unset { font-weight: 400; color: var(--fg-2); }
+
+.player-card .player-ratings { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); margin: 0; }
+.player-card .player-ratings li { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name value" "bar bar"; align-items: end; gap: 6px var(--space-2); }
+.player-card .player-ratings-name { grid-area: name; font-size: var(--fs-13); color: var(--fg-2); overflow-wrap: anywhere; }
+.player-card .player-ratings strong { grid-area: value; font-size: var(--fs-18); font-weight: 600; line-height: 1.1; }
+.player-card .player-ratings-bar { grid-area: bar; height: 3px; }
+
+.player-card .player-pick .btn { min-width: 44px; }
+.player-card .player-pick-label { color: var(--fg-2); opacity: 1; }
+.player-card .player-picks, .player-card .player-trophies { margin-top: 0; padding-top: var(--space-3); border-top: 1px solid var(--glass-border); }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card.player-card { background-color: var(--glass-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .card.player-card { background-color: var(--glass-solid); background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .card.player-card::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card.player-card::after { animation: none; }
+}

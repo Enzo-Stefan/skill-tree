@@ -159,6 +159,11 @@ export const en = {
     challengeOpen: "Not done yet",
   },
   playerCard: {
+    rank: "Rank",
+    unset: "Not set",
+    /** The card's finish, earned by the overall rating (#189). */
+    finish: (name: string) => `${name} finish`,
+    finishes: { glass: "Glass", frost: "Frost", aurora: "Aurora", prism: "Prism" },
     title: "Player card",
     overall: "Overall",
     /** Visually hidden after each rating: "out of 99". */

@@ -155,6 +155,11 @@ export const es: Strings = {
     challengeOpen: "Aún no hecho",
   },
   playerCard: {
+    rank: "Rango",
+    unset: "Sin elegir",
+    /** The card's finish, earned by the overall rating (#189). */
+    finish: (name: string) => `Acabado ${name}`,
+    finishes: { glass: "Cristal", frost: "Escarcha", aurora: "Boreal", prism: "Prisma" },
     title: "Tarjeta de jugador",
     overall: "General",
     /** Visually hidden after each rating: "de 99". */
