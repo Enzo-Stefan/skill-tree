@@ -4,7 +4,7 @@ import type { SessionEntry } from "./sessions";
 import type { TestResult } from "./results";
 import { forLevel } from "./progress";
 import { dayKey, PRACTICE_DAYS_PER_WEEK, weekOf, type DayKey, type WeekKey } from "./streak";
-import type { XpEvent } from "./xp";
+import { lastResetDay, type XpEvent } from "./xp";
 
 // The career page (#124): lifetime numbers worked out from what the app already saves: the training days,
 // the saved sessions and results, the XP ledger and the weekly rating snapshots. Nothing is stored here.
@@ -81,9 +81,11 @@ export interface WeekXp {
 /** The first-pass day of each skill, from its passday marker. Undoing a pass switches the marker off but never removes it. */
 function firstPassDays(events: XpEvent[]): Map<string, DayKey> {
   const out = new Map<string, DayKey>();
+  const reset = lastResetDay(events);
   for (const e of events) {
     const m = /^passday:(.+):(\d{4}-\d{2}-\d{2})$/.exec(e.key);
     if (!m) continue;
+    if (!e.active && reset !== null && m[2]! <= reset) continue;
     const day = m[2] as DayKey;
     const known = out.get(m[1]!);
     if (!known || day < known) out.set(m[1]!, day);

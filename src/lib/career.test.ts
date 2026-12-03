@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { football } from "../data/football";
 import type { RatingSnapshot } from "./ratingHistory";
 import { branchLines, careerTotals, longestStreak, missionsCompleted, ranksReached, splitMinutes, xpPerWeek } from "./career";
-import type { XpEvent } from "./xp";
+import { award, recordPassDayEvents, resetLedger, revoke, skillPassKey, type XpEvent } from "./xp";
 
 const ev = (key: string, at: string, xp = 10, active = true): XpEvent => ({ key, xp, active, at });
 // Local-time noon, so the local day is the same in every time zone.
@@ -129,6 +129,25 @@ describe("ranksReached", () => {
   });
   it("has no date when the ledger holds no markers", () => {
     expect(ranksReached(football, new Set(skillIds(football.levels[1].at)), [])[1].day).toBeNull();
+  });
+  describe("after Reset everything", () => {
+    const second = football.levels[1];
+    const ids = skillIds(second.at);
+    const passAll = (events: XpEvent[], day: string) =>
+      ids.reduce((acc, id) => award(recordPassDayEvents(acc, id, day, noon(day)), skillPassKey(id), 10, noon(day)), events);
+    it("dates the rank by the re-pass after the reset: passed 1 Nov, reset 2 Nov, passed again 2 Dec", () => {
+      let events = passAll([], "2026-11-01");
+      expect(ranksReached(football, new Set(ids), events)[1].day).toBe("2026-11-01");
+      events = resetLedger(events, "2026-11-02", noon("2026-11-02"));
+      events = passAll(events, "2026-12-02");
+      expect(ranksReached(football, new Set(ids), events)[1].day).toBe("2026-12-02");
+    });
+    it("an undo and re-pass after the reset keeps the day of the pass after the reset", () => {
+      let events = resetLedger(passAll([], "2026-11-01"), "2026-11-02", noon("2026-11-02"));
+      events = passAll(events, "2026-12-02");
+      events = revoke(revoke(events, skillPassKey(ids[0]), noon("2026-12-03")), `passday:${ids[0]}:2026-12-02`, noon("2026-12-03"));
+      expect(recordPassDayEvents(events, ids[0], "2026-12-03", noon("2026-12-03"))).toBe(events);
+    });
   });
 });
 
