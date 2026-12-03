@@ -627,7 +627,7 @@ export default function App() {
                   daysThisWeek={daysThisWeek(practiceDays, today)}
                   days={practiceDays}
                   today={today}
-                  nudge={weekNudge(practiceDays, streakState.since, today)}
+                  nudge={null}
                   streak={streak}
                   trainedToday={trainedToday}
                   onToggle={toggleTrainedToday}
