@@ -383,7 +383,7 @@
 .dash-continue-title { font-size: 1.25rem; font-weight: 700; }
 .dash-continue-sub { font-size: 0.9375rem; opacity: 0.85; }
 /* Collapsed secondary sections on Progress and the Train dashboard. */
-.card.more-summary { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: 44px; padding: var(--space-3) 16px; cursor: pointer; list-style: none; }
+.card.more-summary { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: 44px; padding: var(--space-3) var(--space-4); cursor: pointer; list-style: none; }
 .more-summary::-webkit-details-marker { display: none; }
 .more-title { flex: 1; font-size: var(--fs-16); font-weight: 600; }
 .more-summary::after { content: ""; flex: none; width: 8px; height: 8px; border: solid var(--text-2); border-width: 0 2px 2px 0; transform: rotate(45deg); }
