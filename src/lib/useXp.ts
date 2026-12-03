@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Tree } from "../types";
 import { loadSupabase } from "../auth/client";
 import type { SyncStatus } from "./useCloudSync";
-import { award, mergeEvents, passDayKey, revoke, skillPassKey, totalXp, xpLevel, type XpEvent, type XpLevel } from "./xp";
+import { mergeEvents, recordPassDayEvents, resetLedger, totalXp, xpLevel, type XpEvent, type XpLevel } from "./xp";
+import { dayKey } from "./streak";
 import { belongsToAnother, setOwner } from "./localOwner";
 import { applyStreakRewards } from "./streakRewards";
 import { recordPass, recordRetest, tiersOf, type RetestResult } from "./mastery";
@@ -121,17 +122,15 @@ export function useXp(tree: Tree, userId: string | null, status: SyncStatus, don
   // Reset everything: every active award is switched off (not deleted), so the account's copy follows, and a new
   // streak after the reset can earn its bonuses again.
   const reset = useCallback(() => {
-    const now = new Date().toISOString();
-    setEvents((current) => current.reduce((next, e) => (e.active ? revoke(next, e.key, now) : next), current));
+    const now = new Date();
+    setEvents((current) => resetLedger(current, dayKey(now), now.toISOString()));
   }, []);
 
   // Only a skill's first-ever pass gets a day. A skill-pass event is switched off by an undo, never deleted, so its
   // existence says the skill was passed before: an undo and re-pass (of a new or an old skill) must not move the pass
   // to today, or a pass goal could be met every day by undoing and passing again.
   const recordPassDay = useCallback((skillId: string, day: string) => {
-    setEvents((current) =>
-      current.some((e) => e.key === skillPassKey(skillId)) ? current : award(current, passDayKey(skillId, day), 0, new Date().toISOString()),
-    );
+    setEvents((current) => recordPassDayEvents(current, skillId, day, new Date().toISOString()));
   }, []);
 
   const recordPassNow = useCallback((skillId: string, step: number) => {

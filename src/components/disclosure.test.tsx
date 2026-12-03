@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { football } from "../data/football";
 import { weights } from "../data/weights";
@@ -78,5 +78,19 @@ describe("Progress screen", () => {
   it("adds personal bests only for a tree with lifts", () => {
     const { container } = render(<ProgressScreen {...props} tree={weights} />);
     expect(sections(container)).toEqual([...common, t.lifts.bestsTitle]);
+  });
+
+  it("keeps the collapsed sections inside the Overview view", () => {
+    const { container, getByRole } = render(<ProgressScreen {...props} tree={football} />);
+    expect(outside(getByRole("button", { name: t.career.career }))).toBe(true);
+    expect(container.querySelectorAll("#progress-rank")).toHaveLength(1);
+
+    fireEvent.click(getByRole("button", { name: t.career.career }));
+    expect(container.querySelectorAll("details.more")).toHaveLength(0);
+    expect(container.querySelector("#career-totals")).not.toBeNull();
+
+    fireEvent.click(getByRole("button", { name: t.career.overview }));
+    expect(container.querySelector("#career-totals")).toBeNull();
+    expect(sections(container)).toEqual(common);
   });
 });
