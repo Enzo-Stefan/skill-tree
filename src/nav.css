@@ -175,15 +175,25 @@
 
 /* Keep in sync with the phone media query in App.tsx. */
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
-  .app { flex-direction: column; }
+  .app { flex-direction: column; position: relative; }
+  /* The bar floats over the content (no footer strip), so the screen shows through the glass.
+     Its z-index stays under the toast and sheet backdrop (9) and the skill sheet (10). */
   .tabbar {
-    order: 1;
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 8;
     width: auto;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0;
-    padding: 6px max(16px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-    border-width: 1px 0 0;
+    /* iOS-style floating glass pill: inset from the edges and clear of the home indicator. */
+    margin: 0 max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    padding: 5px;
+    border: 1px solid var(--glass-border);
+    border-top-color: var(--glass-border-strong);
+    border-radius: 30px;
+    background: linear-gradient(180deg, var(--glass), transparent 55%), color-mix(in srgb, var(--glass-raised) 65%, transparent);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-edge), var(--shadow-raised);
   }
   .tabbar-brand, .tabbar-summary { display: none; }
   .tabbar-item {
@@ -192,15 +202,28 @@
     gap: 2px;
     min-height: 48px;
     padding: 0;
+    border-radius: 25px;
     font-size: 0.75rem;
     font-weight: 600;
-    color: var(--text-2);
+    color: var(--fg);
     text-align: center;
+    transition: background-color var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
   }
-  .tabbar-item svg { width: 24px; height: 24px; color: inherit; }
+  .tabbar-item:active { transform: scale(0.94); }
+  .tabbar-item svg { width: 24px; height: 24px; color: inherit; stroke-width: 1.6; }
+  .tabbar-item:not([aria-current]) svg { color: var(--text-2); }
   .tabbar-item:hover:not([aria-current]) { background: transparent; }
-  .tabbar-item[aria-current="page"] { background: transparent; box-shadow: none; color: var(--fg); }
-  .screen { padding: calc(20px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left)); }
+  /* Tinted with the text colour, so the highlight shows in both light and dark. */
+  .tabbar-item[aria-current="page"] { background: color-mix(in srgb, var(--fg) 12%, transparent); box-shadow: inset 0 0 0 1px var(--glass-border-strong); color: var(--fg); }
+  @media (prefers-reduced-motion: reduce) { .tabbar-item, .tabbar-item:active { transition: none; transform: none; } }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .tabbar { background: var(--glass-solid); }
+  }
+  /* Room under the last item for the floating bar, so nothing is stuck behind it. */
+  .screen { padding: calc(20px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .train { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  /* Two classes, so this wins over .skill-page in tree.css, which loads later. */
+  .screen.skill-page { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .screen-title { font-size: 2.125rem; }
 }
 
