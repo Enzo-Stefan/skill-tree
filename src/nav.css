@@ -390,7 +390,7 @@
 .more[open] > .more-summary::after { transform: rotate(225deg); }
 .more-body { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-2); }
 /* The summary already names a lone card; its heading stays for screen readers. */
-.more.solo > .more-body > .card > .card-label:first-child, .more.solo > .more-body > .card > .card-title:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.more.solo > .more-body > .card > .card-label:first-child, .more.solo > .more-body > .card > .card-title:first-child, .more.solo > .more-body > .card > .card-row:first-child > .card-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dash-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .dash-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .dash-list li.done { color: var(--text-2); }

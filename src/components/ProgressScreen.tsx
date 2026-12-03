@@ -205,7 +205,6 @@ export function ProgressScreen(props: Props) {
           })}
         </ul>
       </section>
-
       </Disclosure>
 
       {tree.skills.some((skill) => skill.logWeight) && (
