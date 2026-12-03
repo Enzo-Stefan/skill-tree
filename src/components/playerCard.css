@@ -60,7 +60,7 @@
 .player-card .player-overall { flex-direction: column; align-items: center; gap: 0; }
 .player-card .player-overall .card-big, .pc-blank { font-size: var(--fs-80); font-weight: 200; line-height: 0.95; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
 .pc-blank { color: var(--fg-2); }
-.player-card .player-overall .card-note { font-size: var(--fs-11); letter-spacing: 0.14em; text-transform: uppercase; }
+.player-card .player-overall .card-note { color: var(--fg); font-size: var(--fs-11); letter-spacing: 0.14em; text-transform: uppercase; }
 .pc-facts { display: grid; gap: var(--space-2); margin: 0; min-width: 0; }
 .pc-facts > div { min-width: 0; padding-bottom: var(--space-2); border-bottom: 1px solid var(--glass-border); }
 .pc-facts > div:last-child { border-bottom: 0; padding-bottom: 0; }

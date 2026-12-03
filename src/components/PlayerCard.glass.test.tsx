@@ -62,14 +62,14 @@ describe("card identity", () => {
 describe("browser seeds for each finish", () => {
   // The same data as the localStorage recipes in the pull request.
   it.each([
-    [6, null, 1, "glass"],
-    [16, null, 1, "frost"],
-    [32, null, 1, "aurora"],
-    [32, "expert", 4, "prism"],
-  ])("the first %i skills at level %s %i give %s", (count, level, step, id) => {
+    [6, null, 1, 10, "glass"],
+    [16, null, 1, 30, "frost"],
+    [32, null, 1, 60, "aurora"],
+    [32, "expert", 4, 85, "prism"],
+  ])("the first %i skills at level %s %i give %s", (count, level, step, rating, id) => {
     const done = new Set(tree.skills.slice(0, count).map((s) => s.id));
     const { overall } = computeRatings({ tree, done, levelStep: levelStepOf(tree, level, step) });
-    expect([overall, cardTier(overall)]).toEqual([overall, id]);
+    expect([overall, cardTier(overall)]).toEqual([rating, id]);
   });
 });
 
