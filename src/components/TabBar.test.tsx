@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
-import { TabBar, type Tab } from "./TabBar";
+import { TabBar } from "./TabBar";
+import { TABS, type Tab } from "./tabs";
 
 afterEach(cleanup);
 
@@ -28,6 +29,10 @@ describe("phone tab bar highlight", () => {
     const current = container.querySelectorAll('[aria-current="page"]');
     expect(current).toHaveLength(1);
     expect(current[0].className).toBe("tabbar-item");
+  });
+
+  it("has one grid column per tab, so a column-wide step lands on the next tab", () => {
+    expect(css).toContain(`grid-template-columns: repeat(${TABS.length}, minmax(0, 1fr));`);
   });
 
   it("slides with transform only, stays off the sidebar and respects reduced motion", () => {

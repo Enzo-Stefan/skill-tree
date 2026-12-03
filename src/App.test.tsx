@@ -23,3 +23,14 @@ describe("App Strength handle", () => {
     expect(screen.getByRole("dialog", { name: t.strengthPanel.title })).not.toBeNull();
   });
 });
+
+describe("App tab direction", () => {
+  it("marks which way the new screen travels, so it follows the tab bar highlight", () => {
+    render(<App />);
+    const content = () => document.querySelector(".content")!;
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.settings }));
+    expect(content().getAttribute("data-dir")).toBe("next");
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.areas }));
+    expect(content().getAttribute("data-dir")).toBe("back");
+  });
+});

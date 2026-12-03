@@ -9,8 +9,8 @@
 @keyframes dialog-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* A tab slides in from the right while it fades in. Train stays mounted (hidden), so it
-     replays each time it is shown again. It only fades: a transform here would trap the fixed sheet. */
+  /* A tab slides in from the right while it fades in (phones: see the end of this file). Train stays mounted
+     (hidden), so it replays each time it is shown again. It only fades: a transform here would trap the fixed sheet. */
   .content > .screen { animation: screen-in var(--dur) var(--ease); }
   .content > .train:not([hidden]) { animation: fade-in var(--dur-fast) var(--ease); }
   /* The skill sheet rises from the bottom edge; its half/full height change stays under 250ms. */

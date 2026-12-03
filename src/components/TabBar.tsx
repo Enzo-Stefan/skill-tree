@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import { t } from "../i18n";
+import { TABS, type Tab } from "./tabs";
 
-export type Tab = "train" | "areas" | "plan" | "progress" | "settings";
+export type { Tab };
 
 interface Props {
   active: Tab;
@@ -10,8 +11,6 @@ interface Props {
   rank: string;
   summary: string[];
 }
-
-export const TABS: Tab[] = ["train", "areas", "plan", "progress", "settings"];
 
 /** The app's main navigation: a bar at the bottom on phones, a sidebar on wider screens. */
 export function TabBar({ active, onChange, rank, summary }: Props) {

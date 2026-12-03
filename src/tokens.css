@@ -57,6 +57,8 @@
   --radius-sm: 8px;
   --radius-sheet: 22px;
   --radius-pill: 999px;
+  /* Phone tab bar items and the highlight that slides under them. */
+  --radius-tab: 25px;
 
   /* Motion */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
