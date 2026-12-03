@@ -1,6 +1,7 @@
 import type { Tree } from "../types";
 import { levelInfo } from "../lib/progress";
 import { t } from "../i18n";
+import { branchInk } from "../lib/branchInk";
 
 export const SHARE_WIDTH = 1080;
 export const SHARE_HEIGHT = 1350;
@@ -15,19 +16,7 @@ export const FG_2 = tokenColor("--share-fg-2", "#9ba4b5");
 export const FG_FAINT = tokenColor("--share-faint", "rgba(200, 215, 240, 0.16)");
 export const GLOW = tokenColor("--share-glow", "rgba(150, 175, 230, 0.08)");
 export const INK = tokenColor("--share-ink", "#ffffff");
-/** Same recipe as --branch-mix and --branch-grey in index.css: a branch colour is this much itself, the rest grey. */
-const BRANCH_MIX = 0.55;
-const BRANCH_GREY = [0x8c, 0x8c, 0x8c];
 export const BODY = '-apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-
-/** Mixes a "#rrggbb" branch colour toward grey, as the app does, so the image stays near-monochrome. */
-export function mutedBranchColor(hex: string): string {
-  const m = /^#([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return `rgb(${BRANCH_GREY.join(", ")})`;
-  const n = parseInt(m[1], 16);
-  const channels = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  return `rgb(${channels.map((c, i) => Math.round(c * BRANCH_MIX + BRANCH_GREY[i] * (1 - BRANCH_MIX))).join(", ")})`;
-}
 
 export interface ShareStats {
   title: string;
@@ -36,8 +25,8 @@ export interface ShareStats {
   streak: number | null;
   done: number;
   total: number;
-  branches: { name: string; color: string; done: number; total: number }[];
-  nodes: { id: string; x: number; row: number; big: boolean; color: string; done: boolean; requires: string[] }[];
+  branches: { name: string; color: string; lightness?: number; done: number; total: number }[];
+  nodes: { id: string; x: number; row: number; big: boolean; color: string; lightness?: number; done: boolean; requires: string[] }[];
   site: string;
 }
 
@@ -49,7 +38,7 @@ export function shareStats(
   streak: number | null,
   site: string,
 ): ShareStats {
-  const colorOf = (branch: string | null) => tree.branches.find((b) => b.id === branch)?.color ?? "#8c8c8c";
+  const branchOf = (id: string | null) => tree.branches.find((b) => b.id === id);
   return {
     title: tree.title,
     rank: levelInfo(tree.levels, done.size).current.name,
@@ -59,14 +48,15 @@ export function shareStats(
     total: tree.skills.length,
     branches: tree.branches.map((b) => {
       const skills = tree.skills.filter((s) => s.branch === b.id);
-      return { name: b.name, color: b.color, done: skills.filter((s) => done.has(s.id)).length, total: skills.length };
+      return { name: b.name, color: b.color, lightness: b.lightness ?? 0, done: skills.filter((s) => done.has(s.id)).length, total: skills.length };
     }),
     nodes: tree.skills.map((s) => ({
       id: s.id,
       x: s.x,
       row: s.row,
       big: Boolean(s.big),
-      color: colorOf(s.branch),
+      color: branchOf(s.branch)?.color ?? "#8c8c8c",
+      lightness: branchOf(s.branch)?.lightness ?? 0,
       done: done.has(s.id),
       requires: s.requires,
     })),
@@ -93,7 +83,7 @@ function drawMiniTree(ctx: CanvasRenderingContext2D, stats: ShareStats, top: num
       const a = pos(parent);
       const b = pos(child);
       const lit = parent.done && child.done;
-      ctx.strokeStyle = lit ? mutedBranchColor(child.color) : FG_FAINT;
+      ctx.strokeStyle = lit ? branchInk(child.color, child.lightness) : FG_FAINT;
       ctx.lineWidth = lit ? 4 : 2;
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
@@ -168,7 +158,7 @@ export function drawShareImage(ctx: CanvasRenderingContext2D, stats: ShareStats)
     const barW = SHARE_WIDTH - 180;
     ctx.fillStyle = FG_FAINT;
     ctx.fillRect(90, barY, barW, 12);
-    ctx.fillStyle = mutedBranchColor(b.color);
+    ctx.fillStyle = branchInk(b.color, b.lightness);
     ctx.fillRect(90, barY, b.total ? (barW * b.done) / b.total : 0, 12);
     y += 66;
   }

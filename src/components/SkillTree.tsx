@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
-import type { Skill, SkillState, Tree } from "../types";
+import type { Branch, Skill, SkillState, Tree } from "../types";
 import { skillState } from "../lib/progress";
+import { branchStyle } from "../lib/branchStyle";
 import { TIER_PIPS } from "./mastery";
 import type { MasteryTier } from "../lib/xp";
 import { ZoomPane, type ZoomPaneHandle } from "./ZoomPane";
@@ -47,7 +48,7 @@ export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, n
   const [wrapEl, setWrapEl] = useState<HTMLDivElement | null>(null);
   const start = tree.skills.filter((s) => s.branch === null && s.requires.length === 0);
   const finish = tree.skills.filter((s) => s.branch === null && s.requires.length > 0);
-  const colorOf = (s: Skill) => tree.branches.find((b) => b.id === s.branch)?.color ?? "var(--fg-2)";
+  const branchOf = (s: Skill) => tree.branches.find((b) => b.id === s.branch);
   const nameOf = (id: string) => tree.skills.find((s) => s.id === id)?.name ?? id;
   const grid = useMemo(() => treeGrid(tree), [tree]);
   const room = useWidth(wrapEl);
@@ -72,7 +73,7 @@ export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, n
         skill={s}
         state={state}
         layout={layout}
-        color={colorOf(s)}
+        branch={branchOf(s)}
         // In the phone list the open skill shows in the sheet instead.
         selected={layout === "card" && s.id === selectedId}
         next={s.id === nextId}
@@ -114,7 +115,7 @@ export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, n
                 key={branch.id}
                 className={`branch-col${branch.id === branchId ? " focused" : ""}`}
                 aria-label={branch.name}
-                style={{ "--c": branch.color } as CSSProperties}
+                style={branchStyle(branch)}
               >
                 <div className="branch-head">
                   <h3>
@@ -138,7 +139,7 @@ export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, n
                       effects.get(s.id) === "unlock" && "rail-grow",
                     ];
                     return (
-                      <li key={s.id} className={classes.filter(Boolean).join(" ")} style={{ "--c": colorOf(s) } as CSSProperties}>
+                      <li key={s.id} className={classes.filter(Boolean).join(" ")} style={branchStyle(branchOf(s))}>
                         {item(s)}
                       </li>
                     );
@@ -167,7 +168,7 @@ export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, n
         ref={setTreeEl}
         style={{ width: (grid.columns / 2) * MAP_SLOT_PX + 2 * MAP_PADDING_PX, gridTemplateColumns: `repeat(${grid.columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${grid.rows}, auto)` }}
       >
-        <Connectors tree={tree} done={done} effects={effects} colorOf={colorOf} container={treeEl} />
+        <Connectors tree={tree} done={done} effects={effects} branchOf={branchOf} container={treeEl} />
         {finish.map((s) => (
           <div key={s.id} className="tree-end" style={place(s)}>
             {item(s)}
@@ -182,7 +183,7 @@ export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, n
               key={branch.id}
               className={`branch-col${branch.id === branchId ? " focused" : ""}`}
               aria-label={branch.name}
-              style={{ "--c": branch.color, gridColumn: `${band.column} / span ${band.span}`, gridRow: `2 / ${grid.rows}` } as CSSProperties}
+              style={{ ...branchStyle(branch), gridColumn: `${band.column} / span ${band.span}`, gridRow: `2 / ${grid.rows}` } as CSSProperties}
             >
               <div className="branch-head">
                 <h3>
@@ -198,7 +199,7 @@ export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, n
                     <li
                       key={s.id}
                       className={`skill-li ${skillState(s, done)}`}
-                      style={{ "--c": colorOf(s), gridColumn: `${spot.column - band.column + 1} / span ${spot.span}`, gridRow: spot.row - 2 } as CSSProperties}
+                      style={{ ...branchStyle(branchOf(s)), gridColumn: `${spot.column - band.column + 1} / span ${spot.span}`, gridRow: spot.row - 2 } as CSSProperties}
                     >
                       {item(s)}
                     </li>
@@ -223,7 +224,7 @@ interface ConnectorsProps {
   tree: Tree;
   done: Set<string>;
   effects: Map<string, Effect>;
-  colorOf: (s: Skill) => string;
+  branchOf: (s: Skill) => Branch | undefined;
   /** The tree the lines are drawn in. Null until it is on the page. */
   container: HTMLDivElement | null;
 }
@@ -233,7 +234,7 @@ interface ConnectorsProps {
  * so when a skill opens its line grows upward, like growth moving up a branch. The skills' places come from
  * the page, so the lines are measured again when the tree changes size.
  */
-function Connectors({ tree, done, effects, colorOf, container }: ConnectorsProps) {
+function Connectors({ tree, done, effects, branchOf, container }: ConnectorsProps) {
   const [drawn, setDrawn] = useState<{ width: number; height: number; paths: Map<string, string> }>({ width: 0, height: 0, paths: new Map() });
 
   useLayoutEffect(() => {
@@ -284,7 +285,7 @@ function Connectors({ tree, done, effects, colorOf, container }: ConnectorsProps
         // The line that opened this skill: its lower skill was just passed and the upper one just opened.
         const grow = effects.get(e.from) === "done" && effects.get(e.to) === "unlock";
         return (
-          <g key={`${e.from}>${e.to}`} style={{ "--c": colorOf(target) } as CSSProperties}>
+          <g key={`${e.from}>${e.to}`} style={branchStyle(branchOf(target))}>
             <path d={d} className="edge base" />
             {done.has(e.from) && <path d={d} pathLength={1} className={`edge lit${grow ? " grow" : ""}`} />}
           </g>
@@ -355,7 +356,7 @@ interface ItemProps {
   skill: Skill;
   state: SkillState;
   layout: "card" | "row";
-  color: string;
+  branch: Branch | undefined;
   selected: boolean;
   next: boolean;
   effect?: Effect;
@@ -365,13 +366,13 @@ interface ItemProps {
   onSelect: (id: string) => void;
 }
 
-function SkillItem({ skill, state, layout, color, selected, next, effect, tier, sub, onSelect }: ItemProps) {
+function SkillItem({ skill, state, layout, branch, selected, next, effect, tier, sub, onSelect }: ItemProps) {
   const classes = ["skill", layout, state, selected && "selected", next && "next", skill.big && "big", effect && `fx-${effect}`];
   return (
     <button
       type="button"
       className={classes.filter(Boolean).join(" ")}
-      style={{ "--c": color } as CSSProperties}
+      style={branchStyle(branch)}
       onClick={() => onSelect(skill.id)}
       data-skill-id={skill.id}
       aria-label={t.tree.nodeLabel(skill.name, sub, next)}

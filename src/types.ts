@@ -5,6 +5,8 @@ export interface Branch {
   id: string;
   name: string;
   color: string;
+  /** Added to the shared branch lightness (--branch-l) for this branch's ink. Defaults to 0. */
+  lightness?: number;
 }
 
 export interface Skill {

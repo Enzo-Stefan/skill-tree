@@ -1,7 +1,8 @@
 import type { Tree } from "../types";
 import { MAX_RATING, type Ratings } from "../lib/ratings";
 import type { PlayerCard } from "../lib/ratingHistory";
-import { BG, BODY, FG, FG_2, FG_FAINT, GLOW, INK, SHARE_HEIGHT, SHARE_WIDTH, mutedBranchColor } from "./shareImage";
+import { BG, BODY, FG, FG_2, FG_FAINT, GLOW, INK, SHARE_HEIGHT, SHARE_WIDTH } from "./shareImage";
+import { branchInk } from "../lib/branchInk";
 import { t } from "../i18n";
 
 /** The player card share image (#123): same size and look as the progress image, with ratings instead of the tree. */
@@ -11,7 +12,7 @@ export interface CardShareStats {
   /** "MID · Left foot", or an empty string when neither is chosen. */
   details: string;
   overall: number;
-  branches: { name: string; color: string; value: number }[];
+  branches: { name: string; color: string; lightness?: number; value: number }[];
   site: string;
 }
 
@@ -22,7 +23,7 @@ export function cardShareStats(tree: Tree, ratings: Ratings, card: PlayerCard, l
     levelName,
     details: parts.join(" · "),
     overall: ratings.overall,
-    branches: tree.branches.map((b) => ({ name: b.name, color: b.color, value: ratings.branches[b.id] ?? 0 })),
+    branches: tree.branches.map((b) => ({ name: b.name, color: b.color, lightness: b.lightness ?? 0, value: ratings.branches[b.id] ?? 0 })),
     site,
   };
 }
@@ -89,7 +90,7 @@ export function drawCardImage(ctx: CanvasRenderingContext2D, stats: CardShareSta
     const barY = y + 16;
     ctx.fillStyle = FG_FAINT;
     ctx.fillRect(MARGIN, barY, contentWidth, 14);
-    ctx.fillStyle = mutedBranchColor(b.color);
+    ctx.fillStyle = branchInk(b.color, b.lightness);
     ctx.fillRect(MARGIN, barY, (contentWidth * Math.min(MAX_RATING, Math.max(0, b.value))) / MAX_RATING, 14);
     y += 100;
   }

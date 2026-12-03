@@ -1,6 +1,6 @@
-import type { CSSProperties } from "react";
 import type { Skill, Tree } from "../types";
 import { t } from "../i18n";
+import { branchStyle } from "../lib/branchStyle";
 import { nextUpReason } from "./nextUp";
 
 interface Props {
@@ -26,7 +26,7 @@ export function NextUpCard({ tree, skill, done, onOpen }: Props) {
     <button
       type="button"
       className="next-up"
-      style={{ "--c": branch?.color ?? "var(--fg-2)" } as CSSProperties}
+      style={branchStyle(branch)}
       onClick={() => onOpen(skill)}
     >
       <span className="branch-dot" aria-hidden="true" />

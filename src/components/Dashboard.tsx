@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import type { Skill, Tree } from "../types";
 import type { XpState } from "../lib/useXp";
 import type { SessionEntry } from "../lib/sessions";
@@ -8,6 +7,7 @@ import { language, t } from "../i18n";
 import { DashboardChallenges } from "./DashboardChallenges";
 import type { ChallengeContext } from "../lib/challenges";
 import { NextUpCard } from "./NextUpCard";
+import { branchStyle } from "../lib/branchStyle";
 
 interface Props {
   tree: Tree;
@@ -82,7 +82,7 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challe
         </div>
         <ul className="branch-bars">
           {branchShares(tree, done).map((b) => (
-            <li key={b.id} className="branch-bar" style={{ "--c": b.color } as CSSProperties}>
+            <li key={b.id} className="branch-bar" style={branchStyle(tree.branches.find((x) => x.id === b.id))}>
               <span className="branch-bar-name">{b.name}</span>
               <span className="branch-bar-track" aria-hidden="true">
                 <span style={{ width: `${pct(b.done, b.total)}%` }} />

@@ -1,10 +1,10 @@
-/* A branch's colour from the tree data (--c), at the token lightness and chroma. Used for dots, rails, bars and tab marks, never text. */
+/* A branch's colour from the tree data (--c), at the token lightness (plus the branch's --c-dl) and chroma. Used for dots, rails, bars and tab marks, never text. */
 .skill, .skill-li, .branch-tab, .chip, .branch-col, .next-up, .branch-bar, .edge {
   --c-ink: color-mix(in oklab, var(--c) var(--branch-mix), var(--branch-grey));
 }
 @supports (color: oklch(from red l c h)) {
   .skill, .skill-li, .branch-tab, .chip, .branch-col, .next-up, .branch-bar, .edge {
-    --c-ink: oklch(from var(--c) var(--branch-l) min(var(--branch-c), calc(max(0, c - 0.03) * 4)) h);
+    --c-ink: oklch(from var(--c) calc(var(--branch-l) + var(--c-dl, 0)) min(var(--branch-c), calc(max(0, c - 0.03) * 4)) h);
   }
 }
 * { box-sizing: border-box; }

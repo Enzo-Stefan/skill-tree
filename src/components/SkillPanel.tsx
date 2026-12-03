@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Tree } from "../types";
 import { completedDependents, skillState } from "../lib/progress";
 import { SkillVideo } from "./SkillVideo";
@@ -12,6 +12,7 @@ import type { Results } from "./useResults";
 import { bestResult, resultDirection } from "../lib/results";
 import { t } from "../i18n";
 import { useSheet } from "./useSheet";
+import { branchStyle } from "../lib/branchStyle";
 
 interface Props {
   tree: Tree;
@@ -103,7 +104,6 @@ export function SkillPanel({
 
   const state = skillState(skill, done);
   const branch = tree.branches.find((b) => b.id === skill.branch);
-  const color = branch?.color ?? "var(--fg-2)";
   const label = branch?.name ?? (skill.requires.length === 0 ? t.panel.startHere : t.panel.finalSkill);
   const missing = skill.requires
     .filter((r) => !done.has(r))
@@ -250,7 +250,7 @@ export function SkillPanel({
                 onClick={() => sheet.setExpanded(!sheet.expanded)}
               />
               <div className="panel-top">
-                <span className="chip" style={{ "--c": color } as CSSProperties}>
+                <span className="chip" style={branchStyle(branch)}>
                   {label}
                 </span>
                 <button className="close" type="button" onClick={onClose} aria-label={t.panel.closeLabel}>
@@ -281,7 +281,7 @@ export function SkillPanel({
       ) : (
         <div className="panel-main">
           <div className="panel-top">
-            <span className="chip" style={{ "--c": color } as CSSProperties}>
+            <span className="chip" style={branchStyle(branch)}>
               {label}
             </span>
           </div>

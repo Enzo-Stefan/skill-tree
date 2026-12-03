@@ -13,32 +13,38 @@ const footballContent: Tree = {
     {
       "id": "bc",
       "name": "Ball Control",
-      "color": "#7cc6fe"
+      "color": "#03b7da",
+      "lightness": 0.04
     },
     {
       "id": "ps",
       "name": "Passing",
-      "color": "#f2c14e"
+      "color": "#f2c14e",
+      "lightness": 0.04
     },
     {
       "id": "dr",
       "name": "Dribbling",
-      "color": "#ff9a62"
+      "color": "#ff9a62",
+      "lightness": -0.04
     },
     {
       "id": "sh",
       "name": "Shooting",
-      "color": "#ff6b81"
+      "color": "#ff5cc7",
+      "lightness": 0
     },
     {
       "id": "df",
       "name": "Defending",
-      "color": "#a99bff"
+      "color": "#a99bff",
+      "lightness": -0.04
     },
     {
       "id": "ft",
       "name": "Fitness",
-      "color": "#5fd39a"
+      "color": "#5fd39a",
+      "lightness": -0.04
     }
   ],
   "skills": [

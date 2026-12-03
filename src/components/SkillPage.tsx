@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Skill, Tree } from "../types";
 import { skillState } from "../lib/progress";
 import { bestResult, resultDirection, resultHistory, type TestResult } from "../lib/results";
@@ -6,6 +6,7 @@ import { skillHistory, type SessionEntry } from "../lib/sessions";
 import type { MasteryTier, XpEvent } from "../lib/xp";
 import { passedOn, prerequisites, skillRewards } from "./skillFacts";
 import { t } from "../i18n";
+import { branchStyle } from "../lib/branchStyle";
 
 interface Props {
   tree: Tree;
@@ -53,7 +54,7 @@ export function SkillPage({ tree, done, skill, results, sessions, xpEvents, tier
   );
 
   return (
-    <section className="screen skill-page" aria-labelledby="skill-page-title" style={{ "--c": branch?.color ?? "var(--fg-2)" } as CSSProperties}>
+    <section className="screen skill-page" aria-labelledby="skill-page-title" style={branchStyle(branch)}>
       <button type="button" className="btn skill-back" onClick={onBack}>
         {t.skillPage.back}
       </button>

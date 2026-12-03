@@ -1,9 +1,10 @@
-import { useState, type CSSProperties, type FocusEvent, type KeyboardEvent } from "react";
+import { useState, type FocusEvent, type KeyboardEvent } from "react";
 import type { Tree } from "../types";
 import { ringFraction } from "./progressRing";
 import { moveTabFocus } from "./tabKeys";
 import { TREE_PANEL_ID } from "./treeView";
 import { t } from "../i18n";
+import { branchStyle } from "../lib/branchStyle";
 
 interface Props {
   tree: Tree;
@@ -83,7 +84,7 @@ export function BranchTabs({ tree, done, activeId, onChange }: Props) {
             role="tab"
             id={branchTabId(b.id)}
             className={`branch-tab${active ? " active" : ""}`}
-            style={{ "--c": b.color } as CSSProperties}
+            style={branchStyle(b)}
             aria-selected={active}
             aria-controls={TREE_PANEL_ID}
             tabIndex={stopId === branchTabId(b.id) ? 0 : -1}

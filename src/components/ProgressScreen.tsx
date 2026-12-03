@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import type { Tree } from "../types";
 import { RankProgress } from "./Header";
 import type { XpState } from "../lib/useXp";
@@ -6,6 +6,7 @@ import { ACHIEVEMENTS } from "../data/achievements";
 import { PRACTICE_DAYS_PER_WEEK, STREAK_WEEKS, type DayKey } from "../lib/streak";
 import { STEPS_PER_LEVEL } from "../lib/progress";
 import { t } from "../i18n";
+import { branchStyle } from "../lib/branchStyle";
 import type { LiftEntry } from "../lib/lifts";
 import { PersonalBests } from "./PersonalBests";
 import { WeekDots } from "./WeekDots";
@@ -184,7 +185,7 @@ export function ProgressScreen(props: Props) {
             const skills = tree.skills.filter((s) => s.branch === b.id);
             const count = skills.filter((s) => done.has(s.id)).length;
             return (
-              <li key={b.id} className="branch-bar" style={{ "--c": b.color } as CSSProperties}>
+              <li key={b.id} className="branch-bar" style={branchStyle(b)}>
                 <span className="branch-bar-name">{b.name}</span>
                 <span className="branch-bar-track" aria-hidden="true">
                   <span style={{ width: `${skills.length ? (count / skills.length) * 100 : 0}%` }} />
