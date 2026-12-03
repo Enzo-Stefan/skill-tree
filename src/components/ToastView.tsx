@@ -129,12 +129,15 @@ export function ToastView({ toast, onGone }: { toast: Toast | null; onGone: () =
                 <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               </svg>
             </button>
-            <span
-              key={`${toast.id}-${left}`}
-              className="toast-timer"
-              aria-hidden="true"
-              style={{ animationDuration: `${duration}ms`, animationDelay: `${Math.min(left - duration, 0)}ms` }}
-            />
+            {/* Gone once leaving: it has run out, and redrawing it would make it jump during the exit. */}
+            {!leaving && (
+              <span
+                key={`${toast.id}-${left}`}
+                className="toast-timer"
+                aria-hidden="true"
+                style={{ animationDuration: `${duration}ms`, animationDelay: `${Math.min(left - duration, 0)}ms` }}
+              />
+            )}
           </>
         )}
       </div>

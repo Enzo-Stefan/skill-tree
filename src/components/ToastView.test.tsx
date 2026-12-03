@@ -47,6 +47,7 @@ describe("ToastView", () => {
     wait(1);
     expect(card().classList.contains("leaving")).toBe(true);
     expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+    expect(document.querySelector(".toast-timer")).toBeNull();
     wait(TOAST_EXIT_MS);
     expect(message()).toBe("");
   });
