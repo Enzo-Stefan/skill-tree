@@ -241,6 +241,12 @@ export const en = {
     progress: "Progress",
     reset: "Reset everything",
     resetSub: (tree: string) => `Clears all your ${tree} progress`,
+    appearance: "Appearance",
+    themeAuto: "Auto",
+    themeAutoSub: "Same as your phone",
+    themeLight: "Light",
+    themeDark: "Dark",
+    themeNotSaved: "This browser couldn't save your choice, so it lasts until you reload.",
     language: "Language",
     /** The choice that follows the phone or browser language. */
     phoneLanguage: "Same as your phone",
@@ -253,7 +259,6 @@ export const en = {
     videos: "Videos",
     videosSub: "From creators on YouTube. Each video belongs to its channel, which the player shows.",
     version: "Version",
-    followsPhone: "Light or dark follows your phone's setting.",
   },
   header: {
     skillsCount: (done: number, total: number) => `${done} of ${total} skills`,

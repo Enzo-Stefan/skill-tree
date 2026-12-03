@@ -9,13 +9,21 @@
     h1 { font-size: 1.6rem; } h2 { font-size: 1.15rem; margin-top: 2rem; }
     a { color: #7fd17f; }
     :root { color-scheme: dark; }
-    /* Light, like the app when the phone is in light mode. The link green is darker so it still reads on the light background. */
-    @media (prefers-color-scheme: light) {
-      :root { color-scheme: light; }
-      body { color: #10261c; background: #eef2ea; }
-      a { color: #1f7a4a; }
-    }
   </style>
+  <!-- Light, like the app. The media attribute follows the phone; the script below replaces it with the Settings choice. -->
+  <style id="light" media="(prefers-color-scheme: light)">
+    :root { color-scheme: light; }
+    body { color: #10261c; background: #eef2ea; }
+    /* The link green is darker so it still reads on the light background. */
+    a { color: #1f7a4a; }
+  </style>
+  <script>
+    (function () {
+      var choice = null;
+      try { choice = localStorage.getItem('skill-tree:theme'); } catch (e) {}
+      if (choice === 'light' || choice === 'dark') document.getElementById('light').media = choice === 'light' ? 'all' : 'not all';
+    })();
+  </script>
 </head>
 <body>
   <h1>hapi skill privacy policy</h1>

@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { SkeletonRows } from "./Skeleton";
 import type { Auth } from "../auth/useAuth";
 import { AccountDialog } from "./AccountDialog";
 import { SignInDialog } from "./SignInDialog";
 import type { LeaderboardProfileState } from "../lib/useLeaderboardProfile";
+import { chooseTheme, THEME_PREFERENCES, themePreference, type ThemePreference } from "../lib/theme";
 import { deviceLanguage, LANGUAGES, savedLanguage, t, type Language } from "../i18n";
 
 interface Props {
@@ -26,7 +27,7 @@ interface Props {
   onEditProfile?: () => void;
 }
 
-/** Level, account, copy and reset, language, and About: everything that isn't training. */
+/** Level, account, copy and reset, appearance, language, and About: everything that isn't training. */
 export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel, onCopy, onReset, onLanguage, onDeleted, leaderboard, onMessage, onEditProfile }: Props) {
   const [signInOpen, setSignInOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -96,6 +97,8 @@ export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel,
         <ResetRow treeName={treeName} onReset={onReset} />
       </Group>
 
+      <ThemeGroup onMessage={onMessage} />
+
       <LanguageGroup onLanguage={onLanguage} />
 
       <Group title={t.settings.about}>
@@ -126,8 +129,6 @@ export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel,
           <span className="settings-row-value">{__APP_VERSION__}</span>
         </div>
       </Group>
-
-      <p className="settings-note">{t.settings.followsPhone}</p>
 
       {signInOpen && <SignInDialog onGoogle={auth.signInWithGoogle} onClose={() => setSignInOpen(false)} />}
       {accountOpen && account && (
@@ -176,14 +177,19 @@ interface RowProps {
   /** The row's language, when it differs from the app's (language names). */
   lang?: string;
   onClick: () => void;
+  /** Set when the row is one option of a radio group. */
+  radio?: { tabIndex: number; ref: Ref<HTMLButtonElement>; onKeyDown: (e: KeyboardEvent) => void };
 }
 
-function Row({ label, sub, value, icon, chevron, danger, checked, lang, onClick }: RowProps) {
+function Row({ label, sub, value, icon, chevron, danger, checked, lang, onClick, radio }: RowProps) {
   return (
     <button
       className={`settings-row${danger ? " danger" : ""}`}
       type="button"
-      aria-current={checked ? "true" : undefined}
+      {...radio}
+      role={radio ? "radio" : undefined}
+      aria-checked={radio ? !!checked : undefined}
+      aria-current={!radio && checked ? "true" : undefined}
       lang={lang}
       onClick={onClick}
     >
@@ -223,6 +229,53 @@ function ResetRow({ treeName, onReset }: { treeName: string; onReset: () => void
       danger
       onClick={handle}
     />
+  );
+}
+
+/** Auto (follow the phone), Light or Dark, applied at once. Arrow keys move the choice, as in any radio group. */
+function ThemeGroup({ onMessage }: { onMessage?: (text: string) => void }) {
+  const [choice, setChoice] = useState(themePreference);
+  const rows = useRef<(HTMLButtonElement | null)[]>([]);
+  const titleId = useId();
+  const names: Record<ThemePreference, string> = { auto: t.settings.themeAuto, light: t.settings.themeLight, dark: t.settings.themeDark };
+
+  function pick(next: ThemePreference) {
+    if (next === choice) return;
+    setChoice(next);
+    if (!chooseTheme(next)) onMessage?.(t.settings.themeNotSaved);
+  }
+
+  function onKeyDown(e: KeyboardEvent, index: number) {
+    const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    if (step === 0) return;
+    e.preventDefault();
+    const to = (index + step + THEME_PREFERENCES.length) % THEME_PREFERENCES.length;
+    pick(THEME_PREFERENCES[to]);
+    rows.current[to]?.focus();
+  }
+
+  return (
+    <section className="settings-group" aria-labelledby={titleId}>
+      <h2 id={titleId}>{t.settings.appearance}</h2>
+      <div className="settings-list" role="radiogroup" aria-labelledby={titleId}>
+        {THEME_PREFERENCES.map((option, i) => (
+          <Row
+            key={option}
+            label={names[option]}
+            sub={option === "auto" ? t.settings.themeAutoSub : undefined}
+            checked={choice === option}
+            onClick={() => pick(option)}
+            radio={{
+              tabIndex: choice === option ? 0 : -1,
+              ref: (el) => {
+                rows.current[i] = el;
+              },
+              onKeyDown: (e) => onKeyDown(e, i),
+            }}
+          />
+        ))}
+      </div>
+    </section>
   );
 }
 
