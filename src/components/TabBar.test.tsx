@@ -1,0 +1,38 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, render } from "@testing-library/react";
+import { TabBar, type Tab } from "./TabBar";
+
+afterEach(cleanup);
+
+const bar = (active: Tab) => <TabBar active={active} onChange={() => {}} rank="" summary={[]} />;
+
+// jsdom applies no layout or media queries, so the style rules are checked in the source.
+const css = readFileSync(resolve(process.cwd(), "src/nav.css"), "utf8");
+
+describe("phone tab bar highlight", () => {
+  it("is a single hidden element that follows the current tab", () => {
+    const { container, rerender } = render(bar("train"));
+    const glass = () => container.querySelectorAll<HTMLElement>(".tabbar-glass");
+    const first = glass()[0];
+    expect(glass()).toHaveLength(1);
+    expect(first.getAttribute("aria-hidden")).toBe("true");
+    expect(first.style.getPropertyValue("--tab-index")).toBe("0");
+
+    rerender(bar("settings"));
+    // The same node moves, so the browser can animate it.
+    expect(glass()[0]).toBe(first);
+    expect(first.style.getPropertyValue("--tab-index")).toBe("4");
+    const current = container.querySelectorAll('[aria-current="page"]');
+    expect(current).toHaveLength(1);
+    expect(current[0].className).toBe("tabbar-item");
+  });
+
+  it("slides with transform only, stays off the sidebar and respects reduced motion", () => {
+    expect(css).toMatch(/^\.tabbar-glass \{ display: none; \}/m);
+    expect(css).toMatch(/transform: translateX\(calc\(var\(--tab-index\) \* 100%\)\);\s*transition: transform var\(--dur-slow\) var\(--ease\);/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{[^@]*?\.tabbar-glass \{ transition: none; \}/);
+  });
+});

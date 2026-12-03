@@ -40,6 +40,8 @@
 .tabbar-item:hover:not([aria-current]) { background: var(--hover); }
 .tabbar-item[aria-current="page"] { background: var(--glass-strong); box-shadow: inset 0 0 0 1px var(--glass-border); font-weight: 600; }
 .tabbar-item[aria-current="page"] svg { color: var(--fg); }
+/* The sliding highlight belongs to the phone bar; the sidebar marks the current item itself. */
+.tabbar-glass { display: none; }
 .tabbar-summary {
   margin-top: auto;
   padding: 16px 12px 0;
@@ -207,15 +209,33 @@
     font-weight: 600;
     color: var(--fg);
     text-align: center;
-    transition: background-color var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
+    /* Positioned, so the icon and label paint above the sliding highlight. */
+    position: relative;
+    transition: transform var(--dur-fast) var(--ease);
   }
   .tabbar-item:active { transform: scale(0.94); }
   .tabbar-item svg { width: 24px; height: 24px; color: inherit; stroke-width: 1.6; }
   .tabbar-item:not([aria-current]) svg { color: var(--text-2); }
   .tabbar-item:hover:not([aria-current]) { background: transparent; }
-  /* Tinted with the text colour, so the highlight shows in both light and dark. */
-  .tabbar-item[aria-current="page"] { background: color-mix(in srgb, var(--fg) 12%, transparent); box-shadow: inset 0 0 0 1px var(--glass-border-strong); color: var(--fg); }
-  @media (prefers-reduced-motion: reduce) { .tabbar-item, .tabbar-item:active { transition: none; transform: none; } }
+  .tabbar-item[aria-current="page"] { background: transparent; box-shadow: none; color: var(--fg); }
+  /* One highlight, sized to the first column and moved by whole columns.
+     Tinted with the text colour, so it shows in both light and dark. */
+  .tabbar-glass {
+    display: block;
+    position: absolute;
+    grid-area: 1 / 1;
+    inset: 0;
+    border-radius: 25px;
+    background: color-mix(in srgb, var(--fg) 12%, transparent);
+    box-shadow: inset 0 0 0 1px var(--glass-border-strong), var(--glass-edge);
+    pointer-events: none;
+    transform: translateX(calc(var(--tab-index) * 100%));
+    transition: transform var(--dur-slow) var(--ease);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tabbar-item, .tabbar-item:active { transition: none; transform: none; }
+    .tabbar-glass { transition: none; }
+  }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .tabbar { background: var(--glass-solid); }
   }

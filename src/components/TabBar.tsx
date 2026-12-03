@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { t } from "../i18n";
 
 export type Tab = "train" | "areas" | "plan" | "progress" | "settings";
@@ -17,6 +18,8 @@ export function TabBar({ active, onChange, rank, summary }: Props) {
   return (
     <nav className="tabbar" aria-label={t.tabs.label}>
       <span className="tabbar-brand">{t.tabs.brand}</span>
+      {/* Phones only: one highlight that slides under the current tab. */}
+      <span className="tabbar-glass" aria-hidden="true" style={{ "--tab-index": TABS.indexOf(active) } as CSSProperties} />
       {TABS.map((tab) => (
         <button
           key={tab}
