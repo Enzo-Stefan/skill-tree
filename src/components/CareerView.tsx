@@ -103,7 +103,7 @@ export function CareerView({ tree, done, practiceDays, today, sessions, results,
                     <span className="career-line-values">{t.career.lineValues(l.first, l.last)}</span>
                   </div>
                   <svg viewBox={`0 0 ${LINE_W} ${LINE_H}`} role="img" aria-label={t.career.lineLabel(branch.name, l.first, l.last)} preserveAspectRatio="none">
-                    {l.points ? <polyline points={l.points} fill="none" stroke="var(--c)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" /> : <circle cx={LINE_W / 2} cy={LINE_H / 2} r="4" fill="var(--c)" />}
+                    {l.points ? <polyline points={l.points} fill="none" stroke="var(--c)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" /> : <line x1={LINE_W / 2} y1={LINE_H / 2} x2={LINE_W / 2} y2={LINE_H / 2} stroke="var(--c)" strokeWidth="8" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
                   </svg>
                 </li>
               );
