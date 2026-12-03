@@ -23,7 +23,8 @@ export const en = {
     showingTargets: (rung: string) => `Showing ${rung} targets.`,
     linkCopied: "Link copied.",
     newRank: (rank: string) => `New rank: ${rank}.`,
-    skillCompleteUnlocked: (skill: string, unlocked: string[]) => `${skill} complete. Unlocked: ${unlocked.join(", ")}.`,
+    skillCompleteUnlocked: (skill: string, unlocked: string[]) =>
+      `${skill} complete. ${unlocked.length > 2 ? `Unlocked ${unlocked.length} skills` : `Unlocked: ${unlocked.join(", ")}`}.`,
     skillComplete: (skill: string) => `${skill} complete.`,
     masterySilver: (skill: string) => `${skill}: silver mastery!`,
     masteryGold: (skill: string) => `${skill}: gold mastery!`,

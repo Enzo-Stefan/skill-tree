@@ -22,7 +22,7 @@ export const es: Strings = {
     linkCopied: "Enlace copiado.",
     newRank: (rank: string) => `Nuevo rango: ${rank}.`,
     skillCompleteUnlocked: (skill: string, unlocked: string[]) =>
-      `${skill} completada. Desbloqueadas: ${unlocked.join(", ")}.`,
+      `${skill} completada. ${unlocked.length > 2 ? `${unlocked.length} habilidades desbloqueadas` : `Desbloqueadas: ${unlocked.join(", ")}`}.`,
     skillComplete: (skill: string) => `${skill} completada.`,
     masterySilver: (skill: string) => `${skill}: ¡maestría de plata!`,
     masteryGold: (skill: string) => `${skill}: ¡maestría de oro!`,
