@@ -49,7 +49,7 @@ h1, h2 { letter-spacing: var(--tracking-tight); }
   border-color: transparent;
   box-shadow: inset var(--hero-rail) 0 0 var(--accent), var(--shadow-lift);
 }
-.btn.dash-continue { background-image: var(--accent-sheen); box-shadow: var(--shadow-lift); }
+.btn.dash-continue { box-shadow: var(--shadow-lift); }
 
 .header {
   display: flex;
