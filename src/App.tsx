@@ -25,7 +25,7 @@ import { slideDirection, slideIn } from "./lib/areaSlide";
 import { TREE_PANEL_ID } from "./components/treeView";
 import { AreasScreen } from "./components/AreasScreen";
 import { StrengthPanel } from "./components/StrengthPanel";
-import { TabBar, type Tab } from "./components/TabBar";
+import { TabBar, TABS, type Tab } from "./components/TabBar";
 import { TrainingScreen } from "./components/TrainingScreen";
 import { usePlan } from "./components/usePlan";
 import { ProgressScreen } from "./components/ProgressScreen";
@@ -536,7 +536,13 @@ export default function App() {
   const treeName = tree.shortName ?? tree.title;
 
   function goTo(next: Tab) {
-    if (next !== tab) leaveScreen(document.querySelector<HTMLElement>(".content"));
+    if (next !== tab) {
+      const content = document.querySelector<HTMLElement>(".content");
+      // On phones the new screen travels the same way as the tab bar's highlight (motion.css). No fading copy
+      // of the old screen there: cloning a whole screen stalls the frame the highlight starts on.
+      content?.setAttribute("data-dir", TABS.indexOf(next) > TABS.indexOf(tab) ? "next" : "back");
+      if (!isPhone) leaveScreen(content);
+    }
     if (tab === "train") trainScroll.current = trainScrollers().map((e) => e.scrollTop);
     setTab(next);
     setBoardOpen(false);

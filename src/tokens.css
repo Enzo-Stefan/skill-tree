@@ -63,9 +63,10 @@
   --dur-fast: 150ms;
   --dur: 200ms;
   --dur-slow: 250ms;
-  /* The tab bar's glass highlight: a soft spring that overshoots a little and settles. */
-  --ease-spring: cubic-bezier(0.34, 1.28, 0.5, 1);
-  --dur-glide: 380ms;
+  /* Phone tab switches: the glass highlight and the new screen share this curve and time, so they move as one.
+     It starts quickly and eases a long way into place, without overshooting. */
+  --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-glide: 420ms;
 
   --font-body: -apple-system, BlinkMacSystemFont, "Inter", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-display: var(--font-body);

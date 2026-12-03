@@ -11,7 +11,7 @@ interface Props {
   summary: string[];
 }
 
-const TABS: Tab[] = ["train", "areas", "plan", "progress", "settings"];
+export const TABS: Tab[] = ["train", "areas", "plan", "progress", "settings"];
 
 /** The app's main navigation: a bar at the bottom on phones, a sidebar on wider screens. */
 export function TabBar({ active, onChange, rank, summary }: Props) {
