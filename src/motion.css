@@ -33,3 +33,12 @@
 
 .content { position: relative; }
 .screen-leaving { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+
+/* Phones: a live blur on every card makes screen changes and scrolling stutter (iOS Safari most of all),
+   and over the flat page background it hardly shows. The tab bar, header and sheet keep theirs. */
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+  .content .card:not(.skill), .content .settings-list, .content .next-up, .content .session {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

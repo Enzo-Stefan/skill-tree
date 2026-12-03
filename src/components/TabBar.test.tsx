@@ -34,7 +34,7 @@ describe("phone tab bar highlight", () => {
     expect(css).toMatch(/^\.tabbar-glass \{ display: none; \}/m);
     // One cell: with end lines left out, the highlight would stretch to the bar's edge.
     expect(css).toMatch(/grid-area: 1 \/ 1 \/ 2 \/ 2;/);
-    expect(css).toMatch(/transform: translateX\(calc\(var\(--tab-index\) \* 100%\)\);\s*transition: transform var\(--dur-slow\) var\(--ease\);/);
+    expect(css).toMatch(/transform: translateX\(calc\(var\(--tab-index\) \* 100%\)\);\s*transition: transform var\(--dur-glide\) var\(--ease-spring\);/);
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{[^@]*?\.tabbar-glass \{ transition: none; \}/);
   });
 });

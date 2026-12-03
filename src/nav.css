@@ -231,7 +231,8 @@
     box-shadow: inset 0 0 0 1px var(--glass-border-strong), var(--glass-edge);
     pointer-events: none;
     transform: translateX(calc(var(--tab-index) * 100%));
-    transition: transform var(--dur-slow) var(--ease);
+    transition: transform var(--dur-glide) var(--ease-spring);
+    will-change: transform;
   }
   @media (prefers-reduced-motion: reduce) {
     .tabbar-item, .tabbar-item:active { transition: none; transform: none; }
