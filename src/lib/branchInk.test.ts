@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
+import { football } from "../data/football";
 import { branchInk } from "./branchInk";
 
 describe("branchInk", () => {
-  it("renders the football branch inks at the dark lightness plus each branch's offset", () => {
-    expect(branchInk("#03b7da", 0.04)).toBe("rgb(95, 221, 255)");
-    expect(branchInk("#f2c14e", 0.04)).toBe("rgb(238, 197, 105)");
-    expect(branchInk("#ff9a62", -0.04)).toBe("rgb(239, 153, 107)");
-    expect(branchInk("#ff5cc7", 0)).toBe("rgb(244, 158, 209)");
-    expect(branchInk("#a99bff", -0.04)).toBe("rgb(174, 164, 249)");
-    expect(branchInk("#5fd39a", -0.04)).toBe("rgb(101, 200, 150)");
+  it("renders the shipped football branches at the dark lightness plus each branch's offset", () => {
+    const inks = football.branches.map((br) => [br.name, br.color, br.lightness, branchInk(br.color, br.lightness)]);
+    expect(inks).toEqual([
+      ["Ball Control", "#03b7da", 0.02, "rgb(87, 215, 248)"],
+      ["Passing", "#f2c14e", 0.03, "rgb(235, 193, 102)"],
+      ["Dribbling", "#ff9a62", -0.04, "rgb(239, 153, 107)"],
+      ["Shooting", "#ff5cc7", 0, "rgb(244, 158, 209)"],
+      ["Defending", "#a99bff", -0.04, "rgb(174, 164, 249)"],
+      ["Fitness", "#5fd39a", -0.04, "rgb(101, 200, 150)"],
+    ]);
   });
 
   it("keeps neutral input neutral and falls back to grey for non-hex input", () => {
