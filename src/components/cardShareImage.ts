@@ -3,6 +3,7 @@ import { MAX_RATING, type Ratings } from "../lib/ratings";
 import type { PlayerCard } from "../lib/ratingHistory";
 import { BG, BODY, FG, FG_2, FG_FAINT, GLOW, SHARE_HEIGHT, SHARE_WIDTH, mutedBranchColor } from "./shareImage";
 import { t } from "../i18n";
+import { FINISH_SHARE_HUES, cardTier, type CardTierId } from "../data/cardTiers";
 
 /** The player card share image (#123): same size and look as the progress image, with ratings instead of the tree. */
 export interface CardShareStats {
@@ -11,6 +12,8 @@ export interface CardShareStats {
   /** "MID · Left foot", or an empty string when neither is chosen. */
   details: string;
   overall: number;
+  /** The finish the overall earns (#189), the same as on the card on screen. */
+  finish: CardTierId;
   branches: { name: string; color: string; value: number }[];
   site: string;
 }
@@ -22,6 +25,7 @@ export function cardShareStats(tree: Tree, ratings: Ratings, card: PlayerCard, l
     levelName,
     details: parts.join(" · "),
     overall: ratings.overall,
+    finish: cardTier(ratings.overall),
     branches: tree.branches.map((b) => ({ name: b.name, color: b.color, value: ratings.branches[b.id] ?? 0 })),
     site,
   };
@@ -62,6 +66,17 @@ export function drawCardImage(ctx: CanvasRenderingContext2D, stats: CardShareSta
   const contentWidth = SHARE_WIDTH - 2 * MARGIN;
   const header = fitText(ctx, `${stats.title} · ${t.playerCard.title}`.toUpperCase(), contentWidth, 600, 34);
   ctx.fillText(header, MARGIN, 120);
+
+  // The finish: its two hues as an edge along the top and a mark beside its name. The name stays in a text colour.
+  const [hue, hue2] = FINISH_SHARE_HUES[stats.finish];
+  ctx.fillStyle = hue;
+  ctx.fillRect(0, 0, SHARE_WIDTH / 2, 12);
+  ctx.fillRect(MARGIN, 152, 24, 24);
+  ctx.fillStyle = hue2;
+  ctx.fillRect(SHARE_WIDTH / 2, 0, SHARE_WIDTH / 2, 12);
+  ctx.fillStyle = FG;
+  const finish = fitText(ctx, t.playerCard.finish(t.playerCard.finishes[stats.finish]).toUpperCase(), contentWidth - 44, 600, 30);
+  ctx.fillText(finish, MARGIN + 44, 175);
 
   ctx.fillStyle = "#ffffff";
   ctx.font = `700 300px ${BODY}`;

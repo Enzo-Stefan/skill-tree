@@ -159,7 +159,7 @@ export const es: Strings = {
     unset: "Sin elegir",
     /** The card's finish, earned by the overall rating (#189). */
     finish: (name: string) => `Acabado ${name}`,
-    finishes: { glass: "Cristal", frost: "Escarcha", aurora: "Boreal", prism: "Prisma" },
+    finishes: { glass: "Cristal", frost: "Escarcha", aurora: "Boreal", crystal: "Diamante" },
     title: "Tarjeta de jugador",
     overall: "General",
     /** Visually hidden after each rating: "de 99". */

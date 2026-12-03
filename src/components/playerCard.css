@@ -1,7 +1,7 @@
 /* The frosted glass player card (#187) and its finishes (#189). Colours come from the theme tokens; a finish only
    adds its hue as a faint tint, an edge and a sheen. Text stays --fg or --fg-2. */
 .card.player-card {
-  --pc-hue: #8c8c8c;
+  --pc-hue: var(--finish-glass);
   --pc-hue-2: var(--pc-hue);
   --pc-tint: 6%;
   --pc-edge: 30%;
@@ -18,9 +18,9 @@
   backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-edge), var(--shadow-raised);
 }
-.card.player-card[data-finish="frost"] { --pc-hue: #5aa9e6; --pc-tint: 10%; --pc-edge: 55%; }
-.card.player-card[data-finish="aurora"] { --pc-hue: #2fbf91; --pc-hue-2: #5a8fe6; --pc-tint: 11%; --pc-edge: 70%; }
-.card.player-card[data-finish="prism"] { --pc-hue: #a77bf3; --pc-hue-2: #e6a23c; --pc-tint: 12%; --pc-edge: 85%; }
+.card.player-card[data-finish="frost"] { --pc-hue: var(--finish-frost); --pc-tint: 10%; --pc-edge: 55%; }
+.card.player-card[data-finish="aurora"] { --pc-hue: var(--finish-aurora); --pc-hue-2: var(--finish-aurora-2); --pc-tint: 11%; --pc-edge: 70%; }
+.card.player-card[data-finish="crystal"] { --pc-hue: var(--finish-crystal); --pc-hue-2: var(--finish-crystal-2); --pc-tint: 12%; --pc-edge: 85%; }
 
 /* The edge that catches the light. */
 .card.player-card::before {
@@ -32,7 +32,7 @@
   opacity: 0.7;
   pointer-events: none;
 }
-.card.player-card[data-finish="prism"]::before { height: 3px; opacity: 1; }
+.card.player-card[data-finish="crystal"]::before { height: 3px; opacity: 1; }
 
 /* One slow pass of light, behind the text. */
 .card.player-card::after {
@@ -46,7 +46,7 @@
 }
 .card.player-card[data-finish="glass"]::after { display: none; }
 .card.player-card[data-finish="aurora"]::after,
-.card.player-card[data-finish="prism"]::after { animation: pc-sheen 1.4s var(--ease) both; }
+.card.player-card[data-finish="crystal"]::after { animation: pc-sheen 1.4s var(--ease) both; }
 @keyframes pc-sheen { from { transform: translateX(-100%); } to { transform: translateX(35%); } }
 
 .pc-finish { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin: 0; font-size: var(--fs-12); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg); }

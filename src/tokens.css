@@ -51,6 +51,14 @@
   --shadow-raised: 0 24px 48px rgba(0, 0, 0, 0.5);
   --video-bg: #000000;
 
+  /* Player card finishes (#189): faint tint, edge, sheen and marks only, never text. */
+  --finish-glass: #8c8c8c;
+  --finish-frost: #5aa9e6;
+  --finish-aurora: #2fbf91;
+  --finish-aurora-2: #5a8fe6;
+  --finish-crystal: #a77bf3;
+  --finish-crystal-2: #e6a23c;
+
   /* Shape. Spacing sticks to multiples of 4px. */
   --radius-card: 18px;
   --radius-md: 12px;
@@ -150,6 +158,12 @@
     --overlay: rgba(0, 0, 0, 0.28);
     --shadow-raised: 0 24px 48px rgba(0, 0, 0, 0.12);
     --sheet-shadow: rgba(0, 0, 0, 0.14);
+    --finish-glass: #7d7d7d;
+    --finish-frost: #3f93d6;
+    --finish-aurora: #1fa67c;
+    --finish-aurora-2: #4a7fdc;
+    --finish-crystal: #9265e8;
+    --finish-crystal-2: #d18d22;
     color-scheme: light;
   }
 }

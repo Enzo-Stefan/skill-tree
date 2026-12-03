@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { CARD_TIERS, cardTier } from "../data/cardTiers";
 import { football } from "../data/football";
 import { es } from "../i18n/es";
+import { tiersOf } from "../lib/mastery";
 import { computeRatings, levelStepOf, MAX_RATING } from "../lib/ratings";
+import { reconcile } from "../lib/xpSync";
 import { PlayerCard } from "./PlayerCard";
 
 const css = readFileSync("src/components/playerCard.css", "utf8");
@@ -22,8 +24,8 @@ describe("card finishes", () => {
     [49, "frost"],
     [50, "aurora"],
     [74, "aurora"],
-    [75, "prism"],
-    [MAX_RATING, "prism"],
+    [75, "crystal"],
+    [MAX_RATING, "crystal"],
   ])("overall %i is %s", (overall, id) => {
     expect(cardTier(overall)).toBe(id);
   });
@@ -32,7 +34,7 @@ describe("card finishes", () => {
     [10, "Glass finish", 1],
     [25, "Frost finish", 2],
     [50, "Aurora finish", 3],
-    [75, "Prism finish", 4],
+    [75, "Crystal finish", 4],
   ])("names the finish of overall %i in text and counts it in marks", (overall, label, marks) => {
     const { container } = render(<PlayerCard tree={tree} ratings={ratingsOf(overall)} history={[]} hasProgress />);
     expect(screen.getByText(label)).toBeTruthy();
@@ -40,7 +42,7 @@ describe("card finishes", () => {
   });
 
   it("has Spanish names", () => {
-    expect(CARD_TIERS.map((c) => es.playerCard.finish(es.playerCard.finishes[c.id]))).toEqual(["Acabado Cristal", "Acabado Escarcha", "Acabado Boreal", "Acabado Prisma"]);
+    expect(CARD_TIERS.map((c) => es.playerCard.finish(es.playerCard.finishes[c.id]))).toEqual(["Acabado Cristal", "Acabado Escarcha", "Acabado Boreal", "Acabado Diamante"]);
   });
 });
 
@@ -60,16 +62,21 @@ describe("card identity", () => {
 });
 
 describe("browser seeds for each finish", () => {
-  // The same data as the localStorage recipes in the pull request.
+  // The same data as the localStorage recipes in the pull request. The app writes the seeded passes into the XP ledger,
+  // where each counts as a bronze mastery, so the ratings here go through the same steps.
+  const ids = "root bc1 bc2 bc3 bc4 bc5 ps1 ps2 ps3 ps4 ps5 dr1 dr2 dr3 dr4 dr5 sh1 sh2 sh3 sh4 sh5 df1 df2 df4 df3 df5 ft1 ft2 ft3 ft4 ft5 final".split(" ");
+
   it.each([
-    [6, null, 1, 10, "glass"],
-    [16, null, 1, 30, "frost"],
-    [32, null, 1, 60, "aurora"],
-    [32, "expert", 4, 85, "prism"],
+    [6, null, 1, 11, "glass"],
+    [16, null, 1, 33, "frost"],
+    [32, null, 1, 65, "aurora"],
+    [32, "expert", 4, 90, "crystal"],
   ])("the first %i skills at level %s %i give %s", (count, level, step, rating, id) => {
-    const done = new Set(tree.skills.slice(0, count).map((s) => s.id));
-    const { overall } = computeRatings({ tree, done, levelStep: levelStepOf(tree, level, step) });
-    expect([overall, cardTier(overall)]).toEqual([rating, id]);
+    const done = new Set(ids.slice(0, count));
+    const mastery = tiersOf(reconcile(tree, [], done, [], "2026-01-01T00:00:00.000Z"));
+    const { overall } = computeRatings({ tree, done, levelStep: levelStepOf(tree, level, step), mastery });
+    expect(overall).toBe(rating);
+    expect(cardTier(overall)).toBe(id);
   });
 });
 
@@ -88,15 +95,21 @@ describe("card contrast", () => {
   const token = (name: string, theme: number) => rgb([...tokens.matchAll(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, "gi"))][theme][1]);
   const finishes = CARD_TIERS.map((c) => {
     const rule = c.id === "glass" ? css.match(/\.card\.player-card \{[^}]*\}/)![0] : css.match(new RegExp(`\\[data-finish="${c.id}"\\] \\{[^}]*\\}`))![0];
-    const hues = [...rule.matchAll(/--pc-hue(?:-2)?: (#[0-9a-f]{6})/g)].map((m) => rgb(m[1]));
-    return { id: c.id, hues, tint: Number(rule.match(/--pc-tint: (\d+)%/)![1]) / 100 };
+    const names = [...rule.matchAll(/--pc-hue(?:-2)?: var\(--(finish-[a-z0-9-]+)\)/g)].map((m) => m[1]);
+    return { id: c.id, names, tint: Number(rule.match(/--pc-tint: (\d+)%/)![1]) / 100 };
   });
 
-  it.each(finishes)("keeps text AA on the $id finish in dark and light", ({ hues, tint }) => {
+  it("keeps hex colours out of the card stylesheet", () => {
+    // Issue numbers in comments look like hex colours, so only the rules are checked.
+    expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+  });
+
+  it.each(finishes)("keeps text AA on the $id finish in dark and light", ({ names, tint }) => {
+    expect(names.length).toBeGreaterThan(0);
     for (const theme of [0, 1]) {
       for (const under of [token("bg", theme), token("glass-solid", theme)]) {
         const glass = mix(token("glass-solid", theme), under, 0.78);
-        for (const hue of hues) {
+        for (const hue of names.map((n) => token(n, theme))) {
           // Worst case: the surface tint and the sheen on top of each other, and the shape behind the overall.
           const surface = mix(hue, mix(hue, glass, tint), tint);
           expect(contrast(token("fg-2", theme), surface)).toBeGreaterThanOrEqual(4.5);

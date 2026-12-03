@@ -4,7 +4,9 @@ import { computeRatings } from "../lib/ratings";
 import { es } from "../i18n/es";
 import { en } from "../i18n/en";
 import { MIN_FONT_PX, cardShareStats, drawCardImage, fitText, type CardShareStats } from "./cardShareImage";
-import { SHARE_WIDTH } from "./shareImage";
+import { BG, FG, SHARE_WIDTH } from "./shareImage";
+import { readFileSync } from "node:fs";
+import { CARD_TIERS, FINISH_SHARE_HUES, cardTier } from "../data/cardTiers";
 
 const ratings = computeRatings({ tree: football, done: new Set(football.skills.filter((s) => s.branch === "bc").map((s) => s.id)), levelStep: 3 });
 
@@ -40,12 +42,14 @@ interface Rect {
   x: number;
   y: number;
   w: number;
+  fill: string;
 }
 
 interface Drawn {
   text: string;
   x: number;
   font: string;
+  fill: string;
 }
 
 /** A 2D context whose text width is 0.6 em per character at the font size currently set, so shrinking is visible. */
@@ -58,7 +62,7 @@ function mockContext() {
     textAlign: "start",
     textBaseline: "alphabetic",
     fillRect(x: number, y: number, w: number) {
-      rects.push({ x, y, w });
+      rects.push({ x, y, w, fill: ctx.fillStyle });
     },
     createRadialGradient() {
       return { addColorStop() {} };
@@ -68,7 +72,7 @@ function mockContext() {
       return { width: Array.from(text).length * px * 0.6 };
     },
     fillText(text: string, x: number) {
-      drawn.push({ text, x, font: ctx.font });
+      drawn.push({ text, x, font: ctx.font, fill: ctx.fillStyle });
     },
   };
   return { ctx: ctx as unknown as CanvasRenderingContext2D, drawn, rects, raw: ctx };
@@ -85,6 +89,7 @@ function sampleStats(overrides: Partial<CardShareStats> = {}): CardShareStats {
     levelName: "Beginner 3",
     details: "MID · Left foot",
     overall: 72,
+    finish: "aurora",
     branches: [
       { name: "Passing", color: "#3b82f6", value: 80 },
       { name: "Shooting", color: "#ef4444", value: 45 },
@@ -163,6 +168,31 @@ describe("drawCardImage values", () => {
     const b = mockContext();
     drawCardImage(b.ctx, sampleStats({ levelName: null, details: "" }));
     expect(b.drawn.some((d) => d.text.includes("Beginner"))).toBe(false);
+  });
+});
+
+describe("share image finish", () => {
+  it.each(CARD_TIERS)("carries the $id finish from the overall, with its name and hues on a dark image", ({ id, min }) => {
+    const stats = cardShareStats(football, { overall: min, branches: {} }, { position: null, foot: null }, null, "x");
+    expect(stats.finish).toBe(cardTier(min));
+    expect(stats.finish).toBe(id);
+    const { ctx, drawn, rects } = mockContext();
+    drawCardImage(ctx, stats);
+    expect(drawn.map((d) => d.text)).toContain(`${en.playerCard.finishes[id]} finish`.toUpperCase());
+    const [hue, hue2] = FINISH_SHARE_HUES[id];
+    expect(rects[0]).toMatchObject({ x: 0, y: 0, w: SHARE_WIDTH, fill: BG });
+    expect(rects.filter((r) => r.y === 0 && r.w === SHARE_WIDTH / 2).map((r) => r.fill)).toEqual([hue, hue2]);
+    // The name is written in the light text colour on the dark background.
+    expect(drawn.find((d) => d.text.endsWith(" FINISH"))!.fill).toBe(FG);
+  });
+
+  it("uses the same hues as the dark finish tokens of the card on screen", () => {
+    const tokens = readFileSync("src/tokens.css", "utf8");
+    const dark = (name: string) => tokens.match(new RegExp(`--finish-${name}: (#[0-9a-f]{6})`))![1];
+    for (const { id } of CARD_TIERS) {
+      const second = id === "aurora" || id === "crystal" ? `${id}-2` : id;
+      expect(FINISH_SHARE_HUES[id]).toEqual([dark(id), dark(second)]);
+    }
   });
 });
 

@@ -43,6 +43,7 @@ describe("player card image in Spanish", () => {
     mod.drawCardImage(ctx, stats);
     const texts = drawn.map((d) => d.text);
     expect(texts).toContain(es.playerCard.overall.toUpperCase());
+    expect(texts).toContain("ACABADO DIAMANTE");
     expect(texts.some((x) => x.includes(es.playerCard.title.toUpperCase()))).toBe(true);
     for (const d of drawn.filter((d) => d.text.includes("Pie izquierdo"))) {
       raw.font = d.font;
