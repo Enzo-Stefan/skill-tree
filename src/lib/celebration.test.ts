@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { football } from "../data/football";
-import { passCelebration } from "./celebration";
+import { heldKeys, passCelebration } from "./celebration";
 import { newlyUnlocked } from "./progress";
 
 const start = football.skills.find((s) => s.requires.length === 0)!;
@@ -19,6 +19,7 @@ describe("passCelebration", () => {
       unlocked: newlyUnlocked(tree, new Set(), start.id).map((s) => s.id),
       branch: null,
       rank: null,
+      keys: [],
     });
   });
 
@@ -36,6 +37,13 @@ describe("passCelebration", () => {
   it("marks the rank only on the pass that reaches it", () => {
     expect(passCelebration(ranked(1), new Set(), start.id)?.rank).toBe("High");
     expect(passCelebration(ranked(1), new Set([start.id]), inBranch[0].id)?.rank).toBeNull();
+  });
+
+  it("leaves out a branch or rank already celebrated", () => {
+    const tree = ranked(allBut.size + 1);
+    const first = passCelebration(tree, allBut, last.id)!;
+    expect(passCelebration(tree, allBut, last.id, new Set(first.keys))).toMatchObject({ branch: null, rank: null, keys: [] });
+    expect(heldKeys(tree, new Set(allBut).add(last.id))).toEqual(first.keys);
   });
 
   it("reports a branch and a rank reached by the same pass", () => {

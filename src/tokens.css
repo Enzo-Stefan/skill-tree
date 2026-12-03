@@ -63,6 +63,11 @@
   --dur-celebrate-glow: 800ms;
   --dur-celebrate-big: 2400ms;
   --delay-celebrate-flow: 850ms;
+  --size-celebrate-glow: 14px;
+  --size-celebrate-ray-w: 4px;
+  --size-celebrate-ray-h: 16px;
+  --size-celebrate-ray-from: 60px;
+  --size-celebrate-ray-to: 190px;
 
   /* Motion */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -73,6 +78,8 @@
   --font-body: -apple-system, BlinkMacSystemFont, "Inter", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-display: var(--font-body);
   --tracking-tight: -0.02em;
+  --tracking-caps: 0.04em;
+  --fw-semibold: 600;
 
   /* Older names, still used across the app (and by #83), mapped onto the tokens above. */
   --grass: var(--bg);

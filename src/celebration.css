@@ -1,13 +1,14 @@
 /* Celebrations for a new pass (#186). Only transform and opacity move, colours and timing come from tokens.css,
-   and nothing here takes a tap. With reduced motion everything holds still until it is dismissed. */
+   and nothing here takes a tap. With reduced motion the circles and card hold still until the celebration ends
+   (the growing line keeps its colour flash from tree.css). */
 .skill.fx-done .skill-node::after,
 .skill.fx-unlock .skill-node::after {
   content: "";
   position: absolute;
-  inset: -4px;
+  inset: calc(-1 * var(--space-1));
   border-radius: inherit;
   border: 2px solid var(--unlock-glow);
-  box-shadow: 0 0 14px var(--unlock-glow);
+  box-shadow: 0 0 var(--size-celebrate-glow) var(--unlock-glow);
   opacity: 0;
   pointer-events: none;
 }
@@ -39,10 +40,10 @@
 }
 .celebration-card p { display: flex; flex-direction: column; margin: 0; overflow-wrap: anywhere; }
 .celebration-card strong { font-size: var(--fs-24); letter-spacing: var(--tracking-tight); }
-.celebration-label { font-size: var(--fs-13); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-2); }
+.celebration-label { font-size: var(--fs-13); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--fg-2); }
 .celebration-rays { position: absolute; left: 50%; top: 50%; }
 .celebration-rays span { position: absolute; }
-.celebration-rays i { position: absolute; left: -2px; top: -8px; width: 4px; height: 16px; border-radius: var(--radius-pill); background: var(--fg); opacity: 0; }
+.celebration-rays i { position: absolute; left: calc(var(--size-celebrate-ray-w) / -2); top: calc(var(--size-celebrate-ray-h) / -2); width: var(--size-celebrate-ray-w); height: var(--size-celebrate-ray-h); border-radius: var(--radius-pill); background: var(--fg); opacity: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   .skill.fx-done .skill-node { animation: celebrate-pop var(--dur-celebrate-pop) var(--ease); }
@@ -57,7 +58,6 @@
 @media (prefers-reduced-motion: reduce) {
   .skill.fx-done .skill-node::after,
   .skill.fx-unlock .skill-node::after { opacity: 1; }
-  .edge.grow { stroke-dasharray: none; animation: none; }
   .celebration-rays { display: none; }
 }
 
@@ -70,9 +70,9 @@
   0% { opacity: 0; transform: scale(0.85); }
   12% { opacity: 1; transform: scale(1.04); }
   18%, 85% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: translateY(-8px); }
+  100% { opacity: 0; transform: translateY(calc(-1 * var(--space-2))); }
 }
 @keyframes celebrate-ray {
-  from { opacity: 1; transform: translateY(-60px) scaleY(0.4); }
-  to { opacity: 0; transform: translateY(-190px) scaleY(1); }
+  from { opacity: 1; transform: translateY(calc(-1 * var(--size-celebrate-ray-from))) scaleY(0.4); }
+  to { opacity: 0; transform: translateY(calc(-1 * var(--size-celebrate-ray-to))) scaleY(1); }
 }

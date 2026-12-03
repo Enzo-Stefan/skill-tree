@@ -59,12 +59,11 @@ describe("useCelebration", () => {
     expect(hook.result.current.celebration).toBeNull();
   });
 
-  it("goes when the skill stops being passed, and stays gone after dismiss", () => {
+  it("goes when the skill stops being passed, and does not come back with it", () => {
     const hook = renderHook((done: Set<string>) => useCelebration(done), { initialProps: passed });
     act(() => hook.result.current.celebrate(pass));
     hook.rerender(new Set());
     expect(hook.result.current.celebration).toBeNull();
-    act(() => hook.result.current.dismiss());
     hook.rerender(passed);
     expect(hook.result.current.celebration).toBeNull();
   });

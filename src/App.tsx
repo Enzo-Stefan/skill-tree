@@ -18,7 +18,7 @@ import { LevelPicker } from "./components/LevelPicker";
 import { LevelUpBanner } from "./components/LevelUpBanner";
 import { CelebrationBurst } from "./components/CelebrationBurst";
 import { useCelebration } from "./components/useCelebration";
-import { passCelebration } from "./lib/celebration";
+import { clearCelebrated, heldKeys, loadCelebrated, markCelebrated, passCelebration } from "./lib/celebration";
 import { LevelTestDialog } from "./components/LevelTestDialog";
 import { PracticeBar } from "./components/PracticeBar";
 import { useToday } from "./components/useToday";
@@ -443,8 +443,9 @@ export default function App() {
     const before = levelInfo(tree.levels, done.size).current.name;
     const after = levelInfo(tree.levels, next.size).current.name;
     setDone(next);
-    const party = passCelebration(tree, done, id);
+    const party = passCelebration(tree, done, id, loadCelebrated(tree.id));
     celebrate(party);
+    markCelebrated(tree.id, party?.keys ?? []);
     markTrainedToday();
     // The tree grows upward: follow the new growth up to the skill that just opened.
     const reveal = revealTarget(unlocked);
@@ -470,6 +471,7 @@ export default function App() {
       showToast(t.panel.undoFirst(blockers.map((s) => s.name)));
     } else {
       dismissCelebration();
+      markCelebrated(tree.id, heldKeys(tree, doneRef.current));
       setDone((current) => undoPass(tree, current, id).done);
       showToast(t.app.undone(skill.name));
     }
@@ -479,6 +481,7 @@ export default function App() {
 
   function undo(id: string) {
     dismissCelebration();
+    markCelebrated(tree.id, heldKeys(tree, done));
     setDone((current) => withoutSkill(current, id));
   }
 
@@ -494,6 +497,7 @@ export default function App() {
   /** Clears everything for this tree: finished skills, level and step, training days, streak, logged weights and saved times. */
   function reset() {
     dismissCelebration();
+    clearCelebrated(tree.id);
     setDone(new Set());
     setPlayerLevelId(null);
     setPlayerStep(1);
