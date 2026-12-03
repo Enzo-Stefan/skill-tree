@@ -22,8 +22,10 @@
   --on-brand: #0b0c0e;
   --gradient-gold: linear-gradient(135deg, #fbe39a 0%, #f2c14e 38%, #b98a22 72%, #f2c14e 100%);
   --gradient-silver: linear-gradient(135deg, #f4f7fd 0%, #c9d1e3 38%, #8d97ad 72%, #c9d1e3 100%);
-  /* The interactive accent (buttons, focus, selected tab). Not decided yet: nothing reads it until it is. */
+  /* The interactive accent (buttons, focus, selected tab) is silver. Gold stays for the logo and foil. */
   --accent: var(--brand-silver);
+  /* Outline for gold or silver fills: none on dark, dark on light where the fills are only 1.5:1 against the background. */
+  --brand-edge: transparent;
   --accent-ink: var(--brand-silver-ink);
 
   /* Glass: translucent white over the dark, blurred. */
@@ -61,9 +63,9 @@
   --danger: #c96a6a;
   --danger-text: #f0a8a8;
 
-  --overlay: rgba(0, 0, 0, 0.6);
-  --shadow-raised: 0 24px 48px rgba(0, 0, 0, 0.5);
-  --video-bg: #000000;
+  --overlay: rgba(11, 12, 14, 0.6);
+  --shadow-raised: 0 24px 48px rgba(11, 12, 14, 0.5);
+  --video-bg: #0b0c0e;
 
   /* Shape. Spacing sticks to multiples of 4px. */
   --radius-card: 18px;
@@ -101,7 +103,7 @@
   --on-branch: var(--bg);
   --line-faint: var(--glass-border);
   --success: var(--fg);
-  --sheet-shadow: rgba(0, 0, 0, 0.5);
+  --sheet-shadow: rgba(11, 12, 14, 0.5);
 
   /* Type scale, in px at the default 16px root. */
   --fs-11: 0.6875rem;
@@ -143,6 +145,7 @@
        gold-ink 5.7:1 and silver-ink 6.2:1 on the background. The fills stay the same. */
     --brand-gold-ink: #7a5a08;
     --brand-silver-ink: #4f5a73;
+    --brand-edge: rgba(11, 12, 14, 0.6);
     --glass-faint: rgba(255, 255, 255, 0.35);
     --glass: rgba(255, 255, 255, 0.55);
     --glass-strong: rgba(255, 255, 255, 0.8);
@@ -165,9 +168,9 @@
     --branch-grey: #6b6b6b;
     --danger: #b04545;
     --danger-text: #9e2f2f;
-    --overlay: rgba(0, 0, 0, 0.28);
-    --shadow-raised: 0 24px 48px rgba(0, 0, 0, 0.12);
-    --sheet-shadow: rgba(0, 0, 0, 0.14);
+    --overlay: rgba(11, 12, 14, 0.28);
+    --shadow-raised: 0 24px 48px rgba(11, 12, 14, 0.12);
+    --sheet-shadow: rgba(11, 12, 14, 0.14);
     color-scheme: light;
   }
 }
