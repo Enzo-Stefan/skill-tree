@@ -88,7 +88,7 @@ export function ProgressScreen(props: Props) {
       </section>
 
       {xp && (
-        <section className="card" aria-labelledby="progress-form">
+        <section className="card hero" aria-labelledby="progress-form">
           <div className="card-row">
             <h2 className="card-label" id="progress-form">
               {t.xp.form}

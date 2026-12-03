@@ -107,12 +107,12 @@ function TodayView({ day, skills, levelId, state, finished, onFinish }: { day: P
       <p className="hint" aria-live="polite">
         {t.training.progress(doneCount, keys.length)}
       </p>
-      {day.items.map((item) => {
+      {day.items.map((item, index) => {
         const skill = skills.get(item.skillId)!;
         const routine = skill.routine!;
         const estimate = sessionEstimate(routine, levelId, item.heavy);
         return (
-          <section key={item.skillId} className="session" aria-labelledby={`session-${item.skillId}`}>
+          <section key={item.skillId} className={index === 0 ? "session hero" : "session"} aria-labelledby={`session-${item.skillId}`}>
             <h2 id={`session-${item.skillId}`} className="session-title">
               {t.training.sessionOf(skill.name, item.minutes)}
             </h2>

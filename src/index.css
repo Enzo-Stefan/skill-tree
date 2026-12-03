@@ -26,18 +26,30 @@ button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 h1, h2 { letter-spacing: var(--tracking-tight); }
 
-/* Frosted glass panels. Kept off anything that holds the phone sheet or toast, since a blur makes an
-   element the box that position: fixed children are placed in. Skill tiles stay unblurred so long lists scroll smoothly. */
-.header, .branch-tabs, .tabbar, .panel, .card:not(.skill), .settings-list, .next-up, .level-picker, .dialog {
-  background: var(--glass);
+/* Three depth tiers. Bars and sheets are frosted glass with a hairline edge. Cards are tonal steps with no blur, so long lists
+   scroll cheaply. A screen's hero is raised: opaque, with a top light, a faint lift and an accent rail. Blur stays off anything
+   that holds the phone sheet or toast, since a blur makes an element the box that position: fixed children are placed in. */
+.header, .branch-tabs, .tabbar, .panel, .level-picker, .dialog {
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-edge);
 }
 .header, .branch-tabs, .tabbar { background: var(--glass-bar); }
-.panel, .level-picker, .dialog { background: var(--glass-raised); }
+.panel, .level-picker, .dialog { background-color: var(--glass-raised); background-image: var(--surface-sheen); }
 .level-picker, .dialog { box-shadow: var(--glass-edge), var(--shadow-raised); }
+.card:not(.skill), .settings-list, .next-up {
+  background: var(--surface-card);
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+.card.hero, .session.hero {
+  background-color: var(--surface-hero);
+  background-image: var(--surface-sheen);
+  border-color: transparent;
+  box-shadow: inset var(--hero-rail) 0 0 var(--accent), var(--shadow-lift);
+}
+.btn.dash-continue { background-image: var(--accent-sheen); box-shadow: var(--shadow-lift); }
 
 .header {
   display: flex;
@@ -413,7 +425,7 @@ main { flex: 1; display: flex; min-height: 0; }
 .practice-main { flex: 1 1 260px; max-width: 420px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .practice-nudge { font-size: var(--fs-13); }
 .test-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.test-list li { display: flex; justify-content: space-between; gap: var(--space-3); padding: 10px 12px; border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: var(--glass); }
+.test-list li { display: flex; justify-content: space-between; gap: var(--space-3); padding: 10px 12px; border: 1px solid transparent; border-radius: var(--radius-md); background: var(--surface-card); }
 .test-list strong { text-align: right; }
 @media (max-width: 700px) {
   .practice { padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); }
@@ -638,7 +650,7 @@ a.btn { color: inherit; text-decoration: none; display: inline-flex; align-items
 
 /* Without backdrop-filter, glass would be see-through without the blur, so panels go solid. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .header, .branch-tabs, .tabbar, .card:not(.skill), .settings-list, .next-up { background: var(--glass-solid); }
+  .header, .branch-tabs, .tabbar { background: var(--glass-solid); }
   .panel, .level-picker, .dialog, .video-poster .play { background: var(--glass-solid-raised); }
 }
 
@@ -698,7 +710,7 @@ a.btn { color: inherit; text-decoration: none; display: inline-flex; align-items
 .lb-filter { display: flex; align-items: center; gap: 10px; color: var(--text-2); }
 .lb-filter select { width: auto; flex: 1; max-width: 18rem; }
 .lb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.lb-row { display: grid; grid-template-columns: 2.5rem 1fr auto; align-items: center; gap: 4px 10px; padding: 10px 14px; border-radius: var(--radius-md); background: var(--glass); border: 1px solid var(--btn-border); }
+.lb-row { display: grid; grid-template-columns: 2.5rem 1fr auto; align-items: center; gap: 4px 10px; padding: 10px 14px; border-radius: var(--radius-md); background: var(--surface-card); border: 1px solid transparent; }
 .lb-row.me { border-color: var(--text); }
 .lb-rank { font-weight: 700; font-variant-numeric: tabular-nums; }
 .lb-name { font-weight: 600; overflow-wrap: anywhere; }

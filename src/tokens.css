@@ -27,6 +27,15 @@
   --glass-solid-raised: #1c212b;
   --hover: rgba(200, 215, 240, 0.07);
 
+  /* Depth: the page is the base, a card is a tonal step above it with no outline, and a raised surface
+     (sheet, dialog, the hero of a screen) adds a top light and a faint lift. The hero is opaque, so it needs no blur. */
+  --surface-card: rgba(200, 215, 240, 0.05);
+  --surface-hero: var(--glass-solid-raised);
+  --surface-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 50%);
+  --accent-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 50%);
+  --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 20px rgba(0, 0, 0, 0.25);
+  --hero-rail: 3px;
+
   --accent: oklch(0.82 0.11 200);
   --accent-ink: oklch(0.82 0.11 200);
   --on-accent: #0b0d12;
@@ -162,6 +171,9 @@
     --glass-solid: #fffdf9;
     --glass-solid-raised: #ffffff;
     --hover: rgba(60, 50, 40, 0.05);
+    --surface-card: rgba(60, 50, 40, 0.05);
+    --surface-sheen: linear-gradient(180deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 50%);
+    --shadow-lift: 0 1px 2px rgba(60, 50, 40, 0.08), 0 8px 20px rgba(60, 50, 40, 0.1);
     --accent: oklch(0.54 0.095 200);
     --accent-ink: oklch(0.44 0.08 200);
     --on-accent: #ffffff;
@@ -186,5 +198,14 @@
     --shadow-raised: 0 24px 48px rgba(0, 0, 0, 0.12);
     --sheet-shadow: rgba(0, 0, 0, 0.14);
     color-scheme: light;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-blur: none;
+    --glass: var(--glass-solid);
+    --glass-bar: var(--glass-solid);
+    --glass-raised: var(--glass-solid-raised);
+    --surface-sheen: none;
   }
 }
