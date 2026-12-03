@@ -113,5 +113,7 @@ describe("card stylesheet", () => {
     expect(css).toMatch(/prefers-reduced-transparency: reduce\)[^}]*background-color: var\(--glass-solid\)/);
     expect(css).toMatch(/prefers-reduced-motion: reduce\)[^}]*animation: none/);
     expect(css).toMatch(/\.player-pick \.btn \{ min-width: 44px/);
+    // The caption sits over the shape, where only --fg stays AA.
+    expect(css).toMatch(/\.player-overall \.card-note \{ color: var\(--fg\);/);
   });
 });
