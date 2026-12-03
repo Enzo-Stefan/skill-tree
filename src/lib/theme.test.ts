@@ -18,12 +18,18 @@ function changeSystem(light: boolean) {
 
 const theme = () => document.documentElement.dataset.theme;
 const barColors = () => [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => m.getAttribute("content"));
+/** Makes reading window.localStorage throw. Spying on Storage.prototype misses the storage vitest.setup.ts installs on newer Node. */
+let unblockStorage: (() => void) | undefined;
 const blockStorage = () => {
-  for (const method of ["getItem", "setItem", "removeItem"] as const) {
-    vi.spyOn(Storage.prototype, method).mockImplementation(() => {
+  const original = Object.getOwnPropertyDescriptor(window, "localStorage")!;
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    get() {
       throw new Error("blocked");
-    });
-  }
+    },
+  });
+  unblockStorage = () => Object.defineProperty(window, "localStorage", original);
+  expect(() => localStorage).toThrow("blocked");
 };
 
 beforeEach(() => {
@@ -40,6 +46,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  unblockStorage?.();
+  unblockStorage = undefined;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   localStorage.clear();
@@ -51,6 +59,8 @@ describe("theme preference", () => {
     expect(savedTheme()).toBe("auto");
     localStorage.setItem(THEME_KEY, "purple");
     expect(savedTheme()).toBe("auto");
+    localStorage.setItem(THEME_KEY, "light");
+    expect(savedTheme()).toBe("light");
     blockStorage();
     expect(savedTheme()).toBe("auto");
   });
@@ -99,6 +109,7 @@ describe("before first paint", () => {
   });
 
   it("falls back to Auto when storage throws", () => {
+    localStorage.setItem(THEME_KEY, "dark");
     blockStorage();
     systemLight = true;
     run();
