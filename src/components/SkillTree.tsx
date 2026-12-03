@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { Skill, SkillState, Tree } from "../types";
 import { skillState } from "../lib/progress";
-import { TIER_PIPS } from "./mastery";
+import { StickerFace } from "./StickerFace";
 import type { MasteryTier } from "../lib/xp";
 import type { Celebration } from "../lib/celebration";
 import { ZoomPane, type ZoomPaneHandle } from "./ZoomPane";
@@ -61,6 +61,7 @@ export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, n
         next={s.id === nextId}
         effect={effects.get(s.id)}
         tier={tier}
+        number={tree.skills.indexOf(s) + 1}
         sub={state === "done" ? (tier ? t.tree.passedWith(t.tree.mastery[tier]) : t.tree.passed) : state === "locked" ? t.tree.after(waitingFor) : t.panel.status.available}
         onSelect={onSelect}
       />
@@ -325,11 +326,12 @@ interface ItemProps {
   next: boolean;
   effect?: Effect;
   tier?: MasteryTier;
+  number: number;
   sub: string;
   onSelect: (id: string) => void;
 }
 
-function SkillItem({ skill, state, layout, color, selected, next, effect, tier, sub, onSelect }: ItemProps) {
+function SkillItem({ skill, state, layout, color, selected, next, effect, tier, number, sub, onSelect }: ItemProps) {
   const classes = ["skill", layout, state, selected && "selected", next && "next", skill.big && "big", effect && `fx-${effect}`];
   return (
     <button
@@ -341,16 +343,7 @@ function SkillItem({ skill, state, layout, color, selected, next, effect, tier, 
       aria-label={t.tree.nodeLabel(skill.name, sub, next)}
       aria-current={selected ? "true" : undefined}
     >
-      <span className="skill-node" aria-hidden="true">
-        {state === "done" ? <CheckIcon /> : state === "locked" ? <LockIcon /> : tileLabel(skill)}
-        {tier && (
-          <span className={`mastery ${tier}`}>
-            {Array.from({ length: TIER_PIPS[tier] }, (_, i) => (
-              <i key={i} />
-            ))}
-          </span>
-        )}
-      </span>
+      <StickerFace state={state} number={number} tier={tier} open={tileLabel(skill)} />
       <span className="skill-text">
         <span className="skill-name">{skill.name}</span>
         {layout === "row" && <span className="skill-sub">{sub}</span>}
@@ -370,23 +363,6 @@ function PlayIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M8.5 5.5v13l10-6.5z" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  );
-}
-
-function LockIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <rect x="5" y="11" width="14" height="9" rx="2" />
-      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
     </svg>
   );
 }

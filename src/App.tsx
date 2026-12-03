@@ -633,6 +633,10 @@ export default function App() {
             trees={treeChoices}
             branchId={branchId}
             onSwitchTree={switchToTree}
+            onOpenSkill={(id) => {
+              goTo("train");
+              openPage(id);
+            }}
             onPickBranch={(id) => {
               // Forget Train's saved scroll: restoring it runs after SkillTree's scroll to the branch and would undo it.
               trainScroll.current = [];
