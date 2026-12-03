@@ -1,0 +1,50 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, render, renderHook, screen } from "@testing-library/react";
+import { football } from "../data/football";
+import { exerciseDifficulty, exerciseMinutes, sessionEstimate } from "../lib/missions";
+import { t } from "../i18n";
+import { TrainingScreen } from "./TrainingScreen";
+import { usePlan } from "./usePlan";
+
+afterEach(cleanup);
+
+describe("estimated time and difficulty on the Training screen (#126 item 2)", () => {
+  const today = "2026-11-26";
+
+  function setup() {
+    const { result } = renderHook(() => usePlan(football, new Set(["root"]), "beginner", today));
+    const day = result.current.plan.days.find((d) => d.date === today)!;
+    expect(day.items.length).toBeGreaterThan(0);
+    render(<TrainingScreen tree={football} state={result.current} levelId="beginner" today={today} practiceDays={[]} onFinish={() => {}} />);
+    return day;
+  }
+
+  it("shows a difficulty for each session and an estimate for each exercise, worked out from the routine", () => {
+    const day = setup();
+    const estimates = document.querySelectorAll(".routine-est");
+    const exerciseCount = day.items.reduce((n, it) => n + football.skills.find((s) => s.id === it.skillId)!.routine!.exercises.length, 0);
+    expect(estimates.length).toBe(day.items.length + exerciseCount);
+    const item = day.items[0]!;
+    const routine = football.skills.find((s) => s.id === item.skillId)!.routine!;
+    const est = sessionEstimate(routine, "beginner", item.heavy);
+    expect(screen.getAllByText(t.training.sessionLevel(t.training.difficulty[est.difficulty])).length).toBeGreaterThan(0);
+    const ex = routine.exercises[0]!;
+    const minutes = exerciseMinutes(ex, "beginner");
+    expect(screen.getAllByText(t.training.estimate(minutes, t.training.difficulty[exerciseDifficulty(minutes)])).length).toBeGreaterThan(0);
+  });
+
+  it("labels every session and exercise with exactly its own estimate, in order", () => {
+    const day = setup();
+    const expected = day.items.flatMap((item) => {
+      const routine = football.skills.find((s) => s.id === item.skillId)!.routine!;
+      const session = t.training.sessionLevel(t.training.difficulty[sessionEstimate(routine, "beginner", item.heavy).difficulty]);
+      const exercises = routine.exercises.map((ex) => {
+        const minutes = exerciseMinutes(ex, "beginner");
+        return t.training.estimate(minutes, t.training.difficulty[exerciseDifficulty(minutes)]);
+      });
+      return [session, ...exercises];
+    });
+    expect([...document.querySelectorAll(".routine-est")].map((el) => el.textContent)).toEqual(expected);
+  });
+});
