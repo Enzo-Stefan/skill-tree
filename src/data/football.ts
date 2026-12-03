@@ -14,13 +14,13 @@ const footballContent: Tree = {
       "id": "bc",
       "name": "Ball Control",
       "color": "#03b7da",
-      "lightness": 0.04
+      "lightness": 0.02
     },
     {
       "id": "ps",
       "name": "Passing",
       "color": "#f2c14e",
-      "lightness": 0.04
+      "lightness": 0.03
     },
     {
       "id": "dr",
