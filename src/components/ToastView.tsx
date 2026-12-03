@@ -3,21 +3,14 @@ import { TOAST_ACTION_MS, TOAST_EXIT_MS, TOAST_MS, TOAST_RESUME_MS, type Toast }
 import { t } from "../i18n";
 import "../toast.css";
 
-/**
- * The message at the top of the screen. It leaves by itself; the countdown stops while it is hovered,
- * focused or touched. Only the message text is in the live region, so each message is read out once
- * and the buttons are not read with it.
- */
 export function ToastView({ toast, onGone }: { toast: Toast | null; onGone: () => void }) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [touched, setTouched] = useState(false);
   const [leftId, setLeftId] = useState<number | null>(null);
   const card = useRef<HTMLDivElement>(null);
-  // Where focus was before it came into the toast, to hand it back on close.
   const cameFrom = useRef<HTMLElement | null>(null);
   const remaining = useRef(0);
-  // The time left as of the last pause, so the time indicator can be redrawn from there.
   const [left, setLeft] = useState(0);
   const onGoneRef = useRef(onGone);
   useEffect(() => {
@@ -29,8 +22,6 @@ export function ToastView({ toast, onGone }: { toast: Toast | null; onGone: () =
   const leaving = id !== null && leftId === id;
   const paused = hovered || focused || touched;
 
-  // A new message starts a new countdown. A focused or hovered button may have just been removed
-  // without any event saying so, so look again; a mouse still over the card says so when it moves.
   useEffect(() => {
     remaining.current = duration;
     setLeft(duration);
@@ -56,7 +47,6 @@ export function ToastView({ toast, onGone }: { toast: Toast | null; onGone: () =
     return () => window.clearTimeout(timer);
   }, [leaving]);
 
-  // A finger can lift anywhere, including after the toast under it has changed.
   useEffect(() => {
     if (!touched) return;
     const release = () => setTouched(false);
@@ -103,7 +93,6 @@ export function ToastView({ toast, onGone }: { toast: Toast | null; onGone: () =
           if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
         }}
       >
-        {/* Always on the page: a live region added together with its text is often not read. */}
         <div className="toast-message" role="status">
           {toast && <span key={toast.id}>{toast.text}</span>}
         </div>
@@ -129,7 +118,6 @@ export function ToastView({ toast, onGone }: { toast: Toast | null; onGone: () =
                 <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               </svg>
             </button>
-            {/* Gone once leaving: it has run out, and redrawing it would make it jump during the exit. */}
             {!leaving && (
               <span
                 key={`${toast.id}-${left}`}

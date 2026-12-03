@@ -1,20 +1,15 @@
-/* The toast (#191). Only transform and opacity move; colours and timing come from tokens.css.
-   It sits at the top on every screen, clear of the tab bar, the skill panel and the sheet's buttons. */
 .toast {
   position: fixed;
   top: calc(16px + env(safe-area-inset-top));
-  /* Beside the sidebar on wider screens (nav.css makes it 200px). */
   left: 200px;
   right: 0;
   width: fit-content;
   max-width: min(560px, calc(100% - 232px));
   margin-inline: auto;
-  /* The phone sheet's backdrop has the same z-index and comes earlier in the page, so the toast's
-     buttons stay above the dim and take taps; the sheet (z-index 10) still covers it. */
   z-index: 9;
   pointer-events: none;
 }
-/* Keep in sync with the phone media query in App.tsx: no sidebar there. */
+/* Keep in sync with the phone media query in App.tsx. */
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .toast { left: 0; max-width: min(560px, calc(100% - 32px)); }
 }
@@ -42,7 +37,6 @@
 .toast-close { display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: inherit; }
 .toast-close:hover { background: var(--hover); }
 .toast-close svg { width: 18px; height: 18px; }
-/* How much time is left. */
 .toast-timer {
   position: absolute;
   left: var(--radius-card);
@@ -61,7 +55,6 @@
   .toast-timer { animation: toast-time linear forwards; }
   .toast-card.paused .toast-timer { animation-play-state: paused; }
 }
-/* Reduced motion: the time left drops in a few still steps instead of sliding. */
 @media (prefers-reduced-motion: reduce) {
   .toast-timer { animation: toast-time steps(6, end) forwards; }
   .toast-card.paused .toast-timer { animation-play-state: paused; }

@@ -32,7 +32,6 @@ const message = () => screen.getByRole("status").textContent;
 const card = () => document.querySelector(".toast-card")!;
 const undo = () => screen.getByRole("button", { name: "Undo" });
 const close = () => screen.getByRole("button", { name: t.app.dismissToast });
-// jsdom has no PointerEvent, so pointerType has to be put on the event by hand.
 function pointer(type: "pointerover" | "pointerout" | "pointerdown" | "pointerup", pointerType: string, target: Element) {
   const event = new MouseEvent(type, { bubbles: true });
   Object.defineProperty(event, "pointerType", { value: pointerType });

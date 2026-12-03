@@ -85,14 +85,12 @@
   --size-celebrate-ray-from: 60px;
   --size-celebrate-ray-to: 190px;
 
-  /* Toast (#191): frosted, with a solid stand-in where there is no blur. */
   --toast-bg: var(--glass-raised);
   --toast-bg-solid: var(--glass-solid-raised);
   --toast-fg: var(--fg);
   --toast-timer: var(--fg-2);
   --dur-toast-enter: 320ms;
   --dur-toast-exit: 200ms;
-  /* Room at the top that the celebration card stays out of. */
   --toast-clearance: 128px;
 
   /* Motion */
