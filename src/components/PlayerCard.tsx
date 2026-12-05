@@ -6,12 +6,15 @@ import { FEET, POSITIONS, type PlayerCard as Card } from "../lib/ratingHistory";
 import { t } from "../i18n";
 import { CHART_H, CHART_W, historyPoints } from "./playerCardChart";
 import { PlayerTrophies } from "./PlayerTrophies";
+import { CARD_TIERS, cardTier } from "../data/cardTiers";
+import "./playerCard.css";
 
 interface Props {
   tree: Tree;
   ratings: Ratings;
   history: RatingSnapshot[];
   hasProgress: boolean;
+  rank?: string;
   card?: Card;
   onCardChange?: (next: Card) => void;
   /** Opens the share picture of the card. Left out, there is no button. */
@@ -66,28 +69,79 @@ function Pick<T extends string>({ label, options, names, value, onPick }: { labe
   );
 }
 
-export function PlayerCard({ tree, ratings, history, hasProgress, card, onCardChange, onShareCard, earned }: Props) {
+function shapeOf(values: number[]): string {
+  const corners = values.map((v, i) => {
+    const angle = (2 * Math.PI * i) / values.length - Math.PI / 2;
+    const reach = 18 + (32 * v) / MAX_RATING;
+    return `${(50 + reach * Math.cos(angle)).toFixed(1)}% ${(50 + reach * Math.sin(angle)).toFixed(1)}%`;
+  });
+  return `polygon(${corners.join(", ")})`;
+}
+
+export function PlayerCard({ tree, ratings, history, hasProgress, rank, card, onCardChange, onShareCard, earned }: Props) {
   const points = historyPoints(history);
   const first = history[0]?.overall;
   const last = history[history.length - 1]?.overall;
   const outOf = ` ${t.playerCard.outOf(MAX_RATING)}`;
+  const finish = cardTier(hasProgress ? ratings.overall : 0);
+  const level = CARD_TIERS.findIndex((tier) => tier.id === finish);
+  const facts: { label: string; value: string | null }[] = [
+    ...(rank ? [{ label: t.playerCard.rank, value: rank }] : []),
+    ...(card
+      ? [
+          { label: t.playerCard.position, value: card.position && t.playerCard.positions[card.position] },
+          { label: t.playerCard.foot, value: card.foot && t.playerCard.feet[card.foot] },
+        ]
+      : []),
+  ];
   return (
-    <section className="card player-card" aria-labelledby="player-card-title">
+    <section className="card player-card" data-finish={finish} aria-labelledby="player-card-title">
       <div className="card-row">
         <h2 className="card-label" id="player-card-title">
           {t.playerCard.title}
         </h2>
         {hasProgress && <span className="card-aside">{t.playerCard.weeks(history.length)}</span>}
       </div>
+      <p className="pc-finish">
+        <span className="pc-pips" aria-hidden="true">
+          {CARD_TIERS.map((tier, i) => (
+            <span key={tier.id} className={i <= level ? "on" : undefined} />
+          ))}
+        </span>
+        {t.playerCard.finish(t.playerCard.finishes[finish])}
+      </p>
+      <div className="pc-hero">
+        <div className="pc-score">
+          {hasProgress ? (
+            <>
+              <span className="pc-shape" aria-hidden="true" style={{ clipPath: shapeOf(tree.branches.map((b) => ratings.branches[b.id] ?? 0)) }} />
+              <div className="player-overall">
+                <span className="card-big">{ratings.overall}</span>
+                <span className="sr-only">{outOf}</span>
+                <span className="card-note">{t.playerCard.overall}</span>
+              </div>
+            </>
+          ) : (
+            <span className="pc-blank" aria-hidden="true">
+              –
+            </span>
+          )}
+        </div>
+        {facts.length > 0 && (
+          <dl className="pc-facts">
+            {facts.map((f) => (
+              <div key={f.label}>
+                <dt>{f.label}</dt>
+                <dd className={f.value ? undefined : "unset"}>{f.value ?? t.playerCard.unset}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
       {!hasProgress ? (
         <p className="card-note">{t.playerCard.empty}</p>
       ) : (
         <>
-          <div className="player-overall">
-            <span className="card-big">{ratings.overall}</span>
-            <span className="sr-only">{outOf}</span>
-            <span className="card-note">{t.playerCard.overall}</span>
-          </div>
           <ul className="player-ratings">
             {tree.branches.map((b) => {
               const value = ratings.branches[b.id] ?? 0;

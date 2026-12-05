@@ -49,6 +49,13 @@
   --shadow-raised: 0 24px 48px rgba(11, 12, 14, 0.5);
   --video-bg: #0b0c0e;
 
+  --finish-glass: #8c8c8c;
+  --finish-frost: #5aa9e6;
+  --finish-aurora: #2fbf91;
+  --finish-aurora-2: #5a8fe6;
+  --finish-crystal: #a77bf3;
+  --finish-crystal-2: #e6a23c;
+
   --radius-card: 18px;
   --radius-md: 12px;
   --radius-sm: 8px;
@@ -170,5 +177,11 @@
   --overlay: rgba(11, 12, 14, 0.28);
   --shadow-raised: 0 24px 48px rgba(11, 12, 14, 0.12);
   --sheet-shadow: rgba(11, 12, 14, 0.14);
+  --finish-glass: #7d7d7d;
+  --finish-frost: #3f93d6;
+  --finish-aurora: #1fa67c;
+  --finish-aurora-2: #4a7fdc;
+  --finish-crystal: #9265e8;
+  --finish-crystal-2: #d18d22;
   color-scheme: light;
 }

@@ -153,6 +153,10 @@ export const en = {
     challengeOpen: "Not done yet",
   },
   playerCard: {
+    rank: "Rank",
+    unset: "Not set",
+    finish: (name: string) => `${name} finish`,
+    finishes: { glass: "Glass", frost: "Frost", aurora: "Aurora", crystal: "Crystal" },
     title: "Player card",
     overall: "Overall",
     outOf: (max: number) => `out of ${max}`,

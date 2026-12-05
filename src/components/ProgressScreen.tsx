@@ -172,7 +172,7 @@ export function ProgressScreen(props: Props) {
 
           {ratings && (
             <Disclosure title={t.playerCard.title} figure={hasProgress ? `${t.playerCard.overall} ${ratings.overall}` : undefined}>
-              <PlayerCard tree={tree} ratings={ratings} history={ratingHistory ?? []} hasProgress={hasProgress} card={card} onCardChange={onCardChange} onShareCard={onShareCard} earned={xp?.earned} />
+              <PlayerCard tree={tree} ratings={ratings} history={ratingHistory ?? []} hasProgress={hasProgress} rank={levelInfo(tree.levels, done.size).current.name} card={card} onCardChange={onCardChange} onShareCard={onShareCard} earned={xp?.earned} />
             </Disclosure>
           )}
 
