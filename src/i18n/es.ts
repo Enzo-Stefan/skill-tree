@@ -140,6 +140,8 @@ export const es: Strings = {
     trained: "Entrenada",
     todayWord: "Hoy",
     challenges: "Retos",
+    progress: "Tu progreso",
+    challengesDone: (done: number, total: number) => `${done} de ${total} completados`,
     challengeDaily: "Hoy",
     challengeWeekly: "Esta semana",
     challengeSeason: (title: string) => `Temporada: ${title}`,

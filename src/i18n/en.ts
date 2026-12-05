@@ -139,6 +139,8 @@ export const en = {
     trained: "Trained",
     todayWord: "Today",
     challenges: "Challenges",
+    progress: "Your progress",
+    challengesDone: (done: number, total: number) => `${done} of ${total} done`,
     challengeDaily: "Today",
     challengeWeekly: "This week",
     challengeSeason: (title: string) => `Season: ${title}`,

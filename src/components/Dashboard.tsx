@@ -3,11 +3,12 @@ import type { Skill, Tree } from "../types";
 import type { XpState } from "../lib/useXp";
 import type { SessionEntry } from "../lib/sessions";
 import type { WeekPlan } from "../lib/plan";
-import { branchShares, continueTarget, daySessions, recentActivity, weekSessionCount } from "../lib/dashboard";
+import { branchShares, challengeCards, continueTarget, daySessions, recentActivity, weekSessionCount } from "../lib/dashboard";
 import { language, t } from "../i18n";
 import { DashboardChallenges } from "./DashboardChallenges";
 import type { ChallengeContext } from "../lib/challenges";
 import { NextUpCard } from "./NextUpCard";
+import { Disclosure } from "./Disclosure";
 
 interface Props {
   tree: Tree;
@@ -31,6 +32,7 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challe
   const target = continueTarget(tree, plan, ticks, done, today);
   const sessionsToday = daySessions(tree, plan, ticks, today);
   const week = weekSessionCount(tree, plan, ticks);
+  const challenges = challengeCards(today, challengeContext);
   const recent = recentActivity(tree, sessions, xp.events);
   const shortDate = new Intl.DateTimeFormat(language, { day: "numeric", month: "short" });
   const when = (key: string) => {
@@ -51,42 +53,6 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challe
           <span className="dash-continue-sub">{names.get(target.kind === "session" ? target.skillId : target.skill.id)}</span>
         </button>
       )}
-
-      <div className="card dash-card">
-        <div className="card-row">
-          <h2 className="card-label">{t.xp.form}</h2>
-          <span className="card-aside strong">{t.xp.total(xp.total)}</span>
-        </div>
-        <div className="card-row">
-          <span className="card-big">{t.xp.level(xp.level.level)}</span>
-          <span className="card-aside">{t.dashboard.rank(rank)}</span>
-        </div>
-        <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={xp.level.span} aria-valuenow={xp.level.into} aria-label={t.xp.level(xp.level.level)}>
-          <span style={{ width: `${xp.level.progress * 100}%` }} />
-        </div>
-        <p className="card-note">{t.xp.toNext(xp.level.span - xp.level.into)}</p>
-      </div>
-
-      <div className="card dash-card">
-        <div className="card-row">
-          <h2 className="card-label">{t.dashboard.football}</h2>
-          <span className="card-aside strong">{t.dashboard.skillsDone(done.size, tree.skills.length)}</span>
-        </div>
-        <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={tree.skills.length} aria-valuenow={done.size} aria-label={t.dashboard.football}>
-          <span style={{ width: `${pct(done.size, tree.skills.length)}%` }} />
-        </div>
-        <ul className="branch-bars">
-          {branchShares(tree, done).map((b) => (
-            <li key={b.id} className="branch-bar" style={{ "--c": b.color } as CSSProperties}>
-              <span className="branch-bar-name">{b.name}</span>
-              <span className="branch-bar-track" aria-hidden="true">
-                <span style={{ width: `${pct(b.done, b.total)}%` }} />
-              </span>
-              <span className="branch-bar-count">{t.progressScreen.branchCount(b.done, b.total)}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
 
       <div className="card dash-card">
         <div className="card-row">
@@ -113,25 +79,67 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challe
         )}
       </div>
 
-      <DashboardChallenges today={today} ctx={challengeContext} />
+      {suggested && target?.kind === "session" && <NextUpCard tree={tree} skill={suggested} done={done} onOpen={onOpenSkill} />}
 
-      <div className="card dash-card">
-        <h2 className="card-label">{t.dashboard.recent}</h2>
-        {recent.length === 0 ? (
-          <p className="card-note">{t.dashboard.recentEmpty}</p>
-        ) : (
-          <ul className="dash-list">
-            {recent.map((r) => (
-              <li key={`${r.kind}|${r.date}|${r.skillId}`}>
-                <span>{names.get(r.skillId)}</span>
-                <span className="card-aside">{r.kind === "pass" ? t.dashboard.passed : t.dashboard.trained} · {when(r.date)}</span>
+      <Disclosure title={t.dashboard.progress} figure={t.dashboard.skillsDone(done.size, tree.skills.length)} group>
+        <div className="card dash-card">
+          <div className="card-row">
+            <h2 className="card-label">{t.xp.form}</h2>
+            <span className="card-aside strong">{t.xp.total(xp.total)}</span>
+          </div>
+          <div className="card-row">
+            <span className="card-big">{t.xp.level(xp.level.level)}</span>
+            <span className="card-aside">{t.dashboard.rank(rank)}</span>
+          </div>
+          <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={xp.level.span} aria-valuenow={xp.level.into} aria-label={t.xp.level(xp.level.level)}>
+            <span style={{ width: `${xp.level.progress * 100}%` }} />
+          </div>
+          <p className="card-note">{t.xp.toNext(xp.level.span - xp.level.into)}</p>
+        </div>
+
+        <div className="card dash-card">
+          <div className="card-row">
+            <h2 className="card-label">{t.dashboard.football}</h2>
+            <span className="card-aside strong">{t.dashboard.skillsDone(done.size, tree.skills.length)}</span>
+          </div>
+          <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={tree.skills.length} aria-valuenow={done.size} aria-label={t.dashboard.football}>
+            <span style={{ width: `${pct(done.size, tree.skills.length)}%` }} />
+          </div>
+          <ul className="branch-bars">
+            {branchShares(tree, done).map((b) => (
+              <li key={b.id} className="branch-bar" style={{ "--c": b.color } as CSSProperties}>
+                <span className="branch-bar-name">{b.name}</span>
+                <span className="branch-bar-track" aria-hidden="true">
+                  <span style={{ width: `${pct(b.done, b.total)}%` }} />
+                </span>
+                <span className="branch-bar-count">{t.progressScreen.branchCount(b.done, b.total)}</span>
               </li>
             ))}
           </ul>
-        )}
-      </div>
+        </div>
+      </Disclosure>
 
-      {suggested && target?.kind === "session" && <NextUpCard tree={tree} skill={suggested} done={done} onOpen={onOpenSkill} />}
+      <Disclosure title={t.dashboard.challenges} figure={t.dashboard.challengesDone(challenges.filter((c) => c.done).length, challenges.length)}>
+        <DashboardChallenges cards={challenges} />
+      </Disclosure>
+
+      <Disclosure title={t.dashboard.recent}>
+        <div className="card dash-card">
+          <h2 className="card-label">{t.dashboard.recent}</h2>
+          {recent.length === 0 ? (
+            <p className="card-note">{t.dashboard.recentEmpty}</p>
+          ) : (
+            <ul className="dash-list">
+              {recent.map((r) => (
+                <li key={`${r.kind}|${r.date}|${r.skillId}`}>
+                  <span>{names.get(r.skillId)}</span>
+                  <span className="card-aside">{r.kind === "pass" ? t.dashboard.passed : t.dashboard.trained} · {when(r.date)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Disclosure>
     </section>
   );
 }
