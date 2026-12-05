@@ -6,15 +6,12 @@ interface Props {
   daysThisWeek: number;
   days: DayKey[];
   today: DayKey;
-  nudge: number | null;
   streak: number;
-  trainedToday: boolean;
-  onToggle: () => void;
 }
 
-export function PracticeBar({ daysThisWeek, days, today, nudge, streak, trainedToday, onToggle }: Props) {
+export function PracticeBar({ daysThisWeek, days, today, streak }: Props) {
   return (
-    <section className="practice" aria-label={t.practice.label}>
+    <section className="card practice" aria-label={t.practice.label}>
       <div className="practice-main">
         <p>
           {t.practice.thisWeek} <strong>{t.practice.days(daysThisWeek, PRACTICE_DAYS_PER_WEEK)}</strong> {t.practice.trainingDays}
@@ -22,11 +19,15 @@ export function PracticeBar({ daysThisWeek, days, today, nudge, streak, trainedT
           {t.practice.streak} <strong>{t.practice.weeks(streak)}</strong>
         </p>
         <WeekDots days={days} today={today} />
-        {nudge !== null && <p className="practice-nudge">{t.practice.nudge(nudge)}</p>}
       </div>
-      <button className={`btn${trainedToday ? "" : " primary"}`} type="button" aria-pressed={trainedToday} onClick={onToggle}>
-        {trainedToday ? t.practice.trained : t.practice.train}
-      </button>
     </section>
+  );
+}
+
+export function TrainedButton({ trainedToday, onToggle }: { trainedToday: boolean; onToggle: () => void }) {
+  return (
+    <button className="btn" type="button" aria-pressed={trainedToday} onClick={onToggle}>
+      {trainedToday ? t.practice.trained : t.practice.train}
+    </button>
   );
 }

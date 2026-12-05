@@ -15,9 +15,12 @@ export function Header({ tree, doneCount, playerLevelName, onChangeLevel }: Prop
     <header className="header">
       <div className="brand">
         <h1>{t.app.train}</h1>
+        <p className="brand-rank">
+          {levelInfo(tree.levels, doneCount).current.name} · {t.header.skillsCount(doneCount, tree.skills.length)}
+        </p>
         {/* Google checks that the home screen links to the privacy policy before it approves sign-in. */}
         <p>
-          {tree.tagline} <a className="privacy-link" href="/privacy.html">{t.header.privacy}</a>
+          <span className="brand-tagline">{tree.tagline}</span> <a className="privacy-link" href="/privacy.html">{t.header.privacy}</a>
         </p>
       </div>
       <div className="progress">
