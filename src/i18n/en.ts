@@ -265,6 +265,8 @@ export const en = {
     title: "Areas",
     hint: "Pick what to train. Choosing one opens its skills.",
     branches: (name: string) => `${name} branches`,
+    album: "Album",
+    albumEnds: "Start and final",
     change: (name: string) => `${name}. Change area`,
   },
   treeSwitch: {

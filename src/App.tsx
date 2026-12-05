@@ -474,6 +474,7 @@ export default function App() {
     results: results.results.length,
   });
   const { ratings, history: ratingHistory } = useRatings(tree, auth.account?.id ?? null, cloud.status, done, playerLevelId, playerStep, today, xp.mastery);
+  const tiers = useMemo(() => new Map(Object.entries(xp.mastery)), [xp.mastery]);
   const suggested = nextSkill(tree, done);
   const passDays = useMemo(() => passDaysFromLedger(xp.events), [xp.events]);
 
@@ -601,6 +602,7 @@ export default function App() {
               selectedId={selectedId}
               onSelect={select}
               branchId={branchId}
+              tiers={tiers}
               phone={isPhone}
               scrollTo={scrollTo}
               celebration={celebration}
@@ -630,9 +632,14 @@ export default function App() {
           <AreasScreen
             tree={tree}
             done={done}
+            tiers={tiers}
             trees={treeChoices}
             branchId={branchId}
             onSwitchTree={switchToTree}
+            onOpenSkill={(id) => {
+              goTo("train");
+              openPage(id);
+            }}
             onPickBranch={(id) => {
               // Forget Train's saved scroll: restoring it runs after SkillTree's scroll to the branch and would undo it.
               trainScroll.current = [];
