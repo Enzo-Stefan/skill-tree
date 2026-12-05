@@ -382,14 +382,12 @@
 .dash-continue { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 10px 16px; border-radius: var(--radius-card); }
 .dash-continue-title { font-size: 1.25rem; font-weight: 700; }
 .dash-continue-sub { font-size: 0.9375rem; opacity: 0.85; }
-/* Collapsed secondary sections on Progress and the Train dashboard. */
 .card.more-summary { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: 44px; padding: var(--space-3) var(--space-4); cursor: pointer; list-style: none; }
 .more-summary::-webkit-details-marker { display: none; }
 .more-title { flex: 1; font-size: var(--fs-16); font-weight: 600; }
 .more-summary::after { content: ""; flex: none; width: var(--space-2); height: var(--space-2); border: solid var(--text-2); border-width: 0 calc(var(--space-1) / 2) calc(var(--space-1) / 2) 0; transform: rotate(45deg); }
 .more[open] > .more-summary::after { transform: rotate(225deg); }
 .more-body { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-2); }
-/* The summary already names a lone card; its heading stays for screen readers. */
 .more.solo > .more-body > .card > .card-label:first-child, .more.solo > .more-body > .card > .card-title:first-child, .more.solo > .more-body > .card > .card-row:first-child > .card-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dash-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .dash-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }

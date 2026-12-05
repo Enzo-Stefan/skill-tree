@@ -35,7 +35,6 @@ describe("Disclosure", () => {
   });
 });
 
-/** The titles of the collapsed sections, in order, after checking each starts closed. */
 function sections(container: HTMLElement): string[] {
   return [...container.querySelectorAll("details.more")].map((d) => {
     expect(d.hasAttribute("open")).toBe(false);
