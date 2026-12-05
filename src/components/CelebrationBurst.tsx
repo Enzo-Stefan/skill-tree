@@ -4,10 +4,6 @@ import "../celebration.css";
 
 const RAYS = 10;
 
-/**
- * The larger moment for a completed branch or a new rank. Only to be seen: it takes no taps or focus,
- * and is hidden from screen readers because the toast already says the same.
- */
 export function CelebrationBurst({ celebration }: { celebration: Celebration }) {
   const { branch, rank } = celebration;
   if (!branch && !rank) return null;

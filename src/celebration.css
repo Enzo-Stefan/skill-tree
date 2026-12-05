@@ -1,6 +1,3 @@
-/* Celebrations for a new pass (#186). Only transform and opacity move, colours and timing come from tokens.css,
-   and nothing here takes a tap. With reduced motion the circles and card hold still until the celebration ends
-   (the growing line keeps its colour flash from tree.css). */
 .skill.fx-done .skill-node::after,
 .skill.fx-unlock .skill-node::after {
   content: "";
@@ -47,7 +44,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .skill.fx-done .skill-node { animation: celebrate-pop var(--dur-celebrate-pop) var(--ease); }
   .skill.fx-done .skill-node::after { animation: celebrate-glow var(--dur-celebrate-glow) var(--ease); }
-  /* After the scroll and the line have arrived (see edge-grow in tree.css). */
   .skill.fx-unlock .skill-node { animation: celebrate-pop var(--dur-celebrate-pop) var(--ease) var(--delay-celebrate-flow); }
   .skill.fx-unlock .skill-node::after { animation: celebrate-glow var(--dur-celebrate-glow) var(--ease) var(--delay-celebrate-flow); }
   .celebration-card { animation: celebrate-card var(--dur-celebrate-big) var(--ease) forwards; }

@@ -28,7 +28,6 @@ interface Props {
   scrollTo: ScrollRequest | null;
   /** Recorded mastery tiers by skill id. None are recorded yet, so by default no badge shows. */
   tiers?: Map<string, MasteryTier>;
-  /** A pass the player has just made. Only this animates the circles, never a load, sync or undo. */
   celebration?: Celebration | null;
 }
 
@@ -433,7 +432,6 @@ function LockIcon() {
 
 type Effect = "done" | "unlock";
 
-/** Which circles animate for a new pass: the passed skill, and the ones it unlocked. */
 function celebrationEffects(celebration: Celebration | null): Map<string, Effect> {
   if (!celebration) return new Map();
   return new Map<string, Effect>([[celebration.skillId, "done"], ...celebration.unlocked.map((id): [string, Effect] => [id, "unlock"])]);
