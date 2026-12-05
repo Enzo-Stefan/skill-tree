@@ -28,17 +28,13 @@ interface Props {
   onOpenSkill: (skill: Skill) => void;
   /** Opens today's session on the Training tab. */
   onOpenToday: () => void;
-  /** The week's training days (PracticeBar), shown with the secondary detail. */
   practice?: ReactNode;
-  /** The "I trained today" button (TrainedButton), in view below today's missions. */
   trainButton?: ReactNode;
-  /** Days still needed this week (weekNudge), or null. Time-bound, so it stays in view with today's missions. */
   nudge?: number | null;
 }
 
 const pct = (n: number, of: number) => (of > 0 ? (n / of) * 100 : 0);
 
-/** The top of the Train tab, answering "what do I do today?": Continue training and today's missions. The rest is one tap away. */
 export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challengeContext, rank, suggested, onOpenSkill, onOpenToday, practice, trainButton, nudge = null }: Props) {
   const names = new Map(tree.skills.map((s) => [s.id, s.name]));
   const target = continueTarget(tree, plan, ticks, done, today);

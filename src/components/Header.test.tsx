@@ -12,6 +12,8 @@ describe("Train header", () => {
     const onChangeLevel = vi.fn();
     const { container, getByRole } = render(<Header tree={football} doneCount={0} playerLevelName={null} onChangeLevel={onChangeLevel} />);
     expect(getByRole("link", { name: t.header.privacy }).getAttribute("href")).toBe("/privacy.html");
+    expect(getByRole("link", { name: t.header.privacy }).closest(".brand-tagline")).toBeNull();
+    expect(container.querySelector(".brand-tagline")!.textContent).toBe(football.tagline);
     expect(container.querySelector(".brand-rank")!.textContent).toContain(t.header.skillsCount(0, football.skills.length));
     fireEvent.click(getByRole("button", { name: t.header.level(null) }));
     expect(onChangeLevel).toHaveBeenCalledTimes(1);

@@ -627,7 +627,6 @@ export default function App() {
                   daysThisWeek={daysThisWeek(practiceDays, today)}
                   days={practiceDays}
                   today={today}
-                  nudge={null}
                   streak={streak}
                 />
               )

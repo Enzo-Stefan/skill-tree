@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { football } from "../data/football";
 import { weights } from "../data/weights";
 import type { XpState } from "../lib/useXp";
 import { t } from "../i18n";
 import { Dashboard } from "./Dashboard";
 import { Disclosure } from "./Disclosure";
+import { LevelUpBanner } from "./LevelUpBanner";
+import { TrainedButton } from "./PracticeBar";
 import { ProgressScreen } from "./ProgressScreen";
 
 const xp = { total: 10, level: { level: 1, into: 0, span: 100, progress: 0 }, earned: [], events: [] } as unknown as XpState;
@@ -32,6 +34,25 @@ describe("Disclosure", () => {
       return body.id;
     });
     expect(new Set(ids).size).toBe(2);
+  });
+});
+
+describe("Train actions", () => {
+  it("reports the trained state as pressed and toggles on click", () => {
+    const onToggle = vi.fn();
+    const { getByRole, rerender } = render(<TrainedButton trainedToday={false} onToggle={onToggle} />);
+    const button = getByRole("button", { name: t.practice.train });
+    expect(button.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(button);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    rerender(<TrainedButton trainedToday onToggle={onToggle} />);
+    expect(getByRole("button", { name: t.practice.trained }).getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("leaves the primary style to Continue training when a level-up is due", () => {
+    const { container } = render(<LevelUpBanner onYes={noop} onLater={noop} />);
+    expect(container.querySelectorAll(".btn")).toHaveLength(2);
+    expect(container.querySelector(".btn.primary")).toBeNull();
   });
 });
 
@@ -74,6 +95,28 @@ describe("Train dashboard", () => {
     expect(sections(container)).toEqual([t.dashboard.progress]);
     for (const text of [t.xp.form, t.dashboard.football, t.dashboard.challenges, t.dashboard.recent]) expect(getByText(text).closest("details"), text).not.toBeNull();
     for (const selector of ["#practice", ".dash-rank"]) expect(container.querySelector(selector)!.closest("details"), selector).not.toBeNull();
+  });
+
+  it("renders without the practice bar and trained button", () => {
+    const { container, queryByRole } = render(
+      <Dashboard
+        tree={football}
+        xp={xp}
+        done={new Set()}
+        plan={{ days: [], unplaced: [] }}
+        ticks={new Set()}
+        sessions={[]}
+        today="2026-12-02"
+        challengeContext={{ practiceDays: [], sessions: [], passDays: [] }}
+        rank="Rookie"
+        suggested={null}
+        onOpenSkill={noop}
+        onOpenToday={noop}
+      />,
+    );
+    expect(sections(container)).toEqual([t.dashboard.progress]);
+    expect(queryByRole("region", { name: t.practice.label })).toBeNull();
+    expect(queryByRole("button", { name: t.practice.train })).toBeNull();
   });
 
   it("keeps Next up behind the tap on a day with a session, so Continue is the one action", () => {

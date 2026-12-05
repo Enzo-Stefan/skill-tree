@@ -13,7 +13,7 @@ export function LevelUpBanner({ onYes, onLater }: Props) {
         {t.levelUp.trainedFor(PRACTICE_DAYS_PER_WEEK, STREAK_WEEKS)} <strong>{t.levelUp.improved}</strong>
       </p>
       <div className="levelup-actions">
-        <button className="btn primary" type="button" onClick={onYes}>
+        <button className="btn" type="button" onClick={onYes}>
           {t.levelUp.yes}
         </button>
         <button className="btn" type="button" onClick={onLater}>

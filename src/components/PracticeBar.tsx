@@ -7,12 +7,10 @@ interface Props {
   /** Every day the player trained, for the week's dots. */
   days: DayKey[];
   today: DayKey;
-  /** Days still needed this week, when the Friday or Saturday line applies (weekNudge), or null. */
-  nudge: number | null;
   streak: number;
 }
 
-export function PracticeBar({ daysThisWeek, days, today, nudge, streak }: Props) {
+export function PracticeBar({ daysThisWeek, days, today, streak }: Props) {
   return (
     <section className="card practice" aria-label={t.practice.label}>
       <div className="practice-main">
@@ -22,16 +20,14 @@ export function PracticeBar({ daysThisWeek, days, today, nudge, streak }: Props)
           {t.practice.streak} <strong>{t.practice.weeks(streak)}</strong>
         </p>
         <WeekDots days={days} today={today} />
-        {nudge !== null && <p className="practice-nudge">{t.practice.nudge(nudge)}</p>}
       </div>
     </section>
   );
 }
 
-/** Marks today as trained. It feeds the streak and level-up, so it stays on the first screen. */
 export function TrainedButton({ trainedToday, onToggle }: { trainedToday: boolean; onToggle: () => void }) {
   return (
-    <button className="btn dash-trained" type="button" aria-pressed={trainedToday} onClick={onToggle}>
+    <button className="btn" type="button" aria-pressed={trainedToday} onClick={onToggle}>
       {trainedToday ? t.practice.trained : t.practice.train}
     </button>
   );
