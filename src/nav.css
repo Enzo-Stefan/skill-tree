@@ -13,6 +13,9 @@
   border-width: 0 1px 0 0;
 }
 .tabbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 0 12px 18px;
   font-family: var(--font-display);
   font-weight: 700;
@@ -35,9 +38,10 @@
 }
 .tabbar-item svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--text-2); }
 .tabbar-item:hover:not([aria-current]) { background: var(--hover); }
-.tabbar-item[aria-current="page"] { background: var(--glass-strong); box-shadow: inset 0 0 0 1px var(--glass-border); font-weight: 600; }
-.tabbar-item[aria-current="page"] svg { color: var(--fg); }
+.tabbar-item[aria-current="page"] { background: color-mix(in srgb, var(--accent-ink) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-ink) 40%, transparent); color: var(--accent-ink); font-weight: 600; }
+.tabbar-item[aria-current="page"] svg { color: var(--accent-ink); }
 .tabbar-glass { display: none; }
+.tabbar-mark { width: 32px; height: 32px; flex-shrink: 0; }
 .tabbar-summary {
   margin-top: auto;
   padding: 16px 12px 0;
@@ -210,15 +214,15 @@
   .tabbar-item svg { width: 24px; height: 24px; color: inherit; stroke-width: 1.6; }
   .tabbar-item:not([aria-current]) svg { color: var(--text-2); }
   .tabbar-item:hover:not([aria-current]) { background: transparent; }
-  .tabbar-item[aria-current="page"] { background: transparent; box-shadow: none; color: var(--fg); }
+  .tabbar-item[aria-current="page"] { background: transparent; box-shadow: none; color: var(--accent-ink); }
   .tabbar-glass {
     display: block;
     position: absolute;
     grid-area: 1 / 1 / 2 / 2;
     inset: 0;
     border-radius: var(--radius-tab);
-    background: color-mix(in srgb, var(--fg) 12%, transparent);
-    box-shadow: inset 0 0 0 1px var(--glass-border-strong), var(--glass-edge);
+    background: color-mix(in srgb, var(--accent-ink) 14%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-ink) 40%, transparent);
     pointer-events: none;
     transform: translateX(calc(var(--tab-index) * 100%));
     transition: transform var(--dur-glide) var(--ease-glide);
@@ -323,7 +327,8 @@
 @media (min-width: 701px) and (max-width: 1499px) {
   :root { --rail-w: 72px; }
   .tabbar { width: var(--rail-w); padding-inline: 10px; align-items: stretch; }
-  .tabbar-brand, .tabbar-summary { display: none; }
+  .tabbar-summary { display: none; }
+  .tabbar-brand { justify-content: center; padding: 0 0 12px; font-size: 0; gap: 0; }
   .tabbar-item { justify-content: center; padding: 0; }
   .tabbar-item span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }

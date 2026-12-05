@@ -41,12 +41,14 @@
       .splash-retry { font-family: inherit; padding: 0.5rem 1rem; border: 1px solid currentColor; border-radius: 999px; background: none; color: inherit; cursor: pointer; }
       :root[data-theme="light"] .splash { background: #f1f2f5; color: #0b0c0e; }
       @media (prefers-color-scheme: light) { :root:not([data-theme]) .splash { background: #f1f2f5; color: #0b0c0e; } }
-      @media (prefers-reduced-motion: no-preference) { .splash-brand { animation: splash-pulse 1.2s ease-in-out infinite; } }
+      .splash-mark { width: 96px; height: 96px; }
+      @media (prefers-reduced-motion: no-preference) { .splash-mark, .splash-brand { animation: splash-pulse 1.2s ease-in-out infinite; } }
       @keyframes splash-pulse { 50% { opacity: 0.45; } }
     </style>
   </head>
   <body>
     <div id="root"><div class="splash" role="status" aria-label="hapi skill">
+      <img class="splash-mark" src="/logo-mark.svg" alt="" width="96" height="96" />
       <span class="splash-brand" aria-hidden="true">hapi skill</span>
       <noscript><p class="splash-note">hapi skill needs JavaScript. Turn it on and reload the page.</p></noscript>
       <button type="button" id="splash-retry" class="splash-retry" hidden>Couldn't load. Tap to retry.</button>

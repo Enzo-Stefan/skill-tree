@@ -14,7 +14,7 @@ interface Props {
 export function TabBar({ active, onChange, rank, summary }: Props) {
   return (
     <nav className="tabbar" aria-label={t.tabs.label}>
-      <span className="tabbar-brand">{t.tabs.brand}</span>
+      <span className="tabbar-brand"><img className="tabbar-mark" src="/logo-mark.svg" alt="" width="32" height="32" />{t.tabs.brand}</span>
       <span className="tabbar-glass" aria-hidden="true" style={{ "--tab-index": TABS.indexOf(active) } as CSSProperties} />
       {TABS.map((tab) => (
         <button
