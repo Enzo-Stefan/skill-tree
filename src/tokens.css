@@ -82,7 +82,8 @@
   --dur: 200ms;
   --dur-slow: 250ms;
   /* Phone tab switches: the glass highlight and the new screen share this curve and time, so they move as one.
-     It starts quickly and eases a long way into place, without overshooting. */
+     It starts quickly and eases a long way into place, without overshooting.
+     The one exception to the under-250ms rule in motion.css. */
   --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-glide: 420ms;
 

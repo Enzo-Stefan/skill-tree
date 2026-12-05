@@ -1,6 +1,7 @@
 /* Screen transitions (issue #127 item 3). Timing and curves only; colours and layout are untouched.
-   Every duration is under 250ms (--dur-fast 150ms, --dur 200ms) and all motion is off for
-   prefers-reduced-motion: reduce. */
+   Every duration is under 250ms (--dur-fast 150ms, --dur 200ms), with one exception: phone tab switches (the
+   incoming screen and the tab bar highlight) glide over --dur-glide (420ms) for a smoother slide. All motion is off
+   for prefers-reduced-motion: reduce. */
 @keyframes screen-in { from { opacity: 0; transform: translateX(20px); } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes sheet-in { from { transform: translateY(100%); } }
