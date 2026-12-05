@@ -1,17 +1,12 @@
 import type { PerLevel, Routine } from "../types";
 
-// Training routines for the football tree (#80), one per skill, keyed by skill id. football.ts
-// attaches them to its skills. Everything is doable alone with a ball, a wall and a few cones.
-// Numbers grow with the player's level: Beginner, Intermediate, Advanced, Expert.
 
-/** Beginner, Intermediate, Advanced, Expert. */
 const lv = (beginner: number, intermediate: number, advanced: number, expert: number): PerLevel => ({
   beginner,
   intermediate,
   advanced,
   expert,
 });
-/** The same number at every level. */
 const all = (n: number): PerLevel => lv(n, n, n, n);
 
 const WARM_BALL = "5 minutes: easy jog, leg swings and hip circles, then 20 light touches on the ball with both feet.";

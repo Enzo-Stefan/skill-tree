@@ -5,14 +5,12 @@ import { chooseLanguage, phoneLanguage } from "./index";
 
 const BOTH = ["en", "es"] as const;
 
-/** Every leaf of a language file, as [path, value] pairs. */
 function leaves(node: object, path = ""): [string, unknown][] {
   return Object.entries(node).flatMap(([key, value]) =>
     value !== null && typeof value === "object" ? leaves(value, `${path}${key}.`) : [[`${path}${key}`, value]],
   );
 }
 
-/** Text that is the same word in both languages, so it isn't a missed translation. */
 const SAME_IN_BOTH = new Set(["tabs.brand", "tree.finalTile", "testMode.add"]);
 
 describe("Spanish language file", () => {

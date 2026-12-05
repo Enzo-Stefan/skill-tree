@@ -10,7 +10,6 @@ interface Props {
   onOpen: (skill: Skill) => void;
 }
 
-/** The suggested next skill, with why it was picked. Tapping it opens the skill. */
 export function NextUpCard({ tree, skill, done, onOpen }: Props) {
   const branch = tree.branches.find((b) => b.id === skill.branch);
   const why = nextUpReason(tree, skill, done);

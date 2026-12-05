@@ -40,7 +40,6 @@ describe("zoomAt", () => {
     const at = { x: 200, y: 300 };
     const next = zoomAt(view, at, 2, 0.2);
     expect(at.x - (at.x - view.x) * 2).toBeCloseTo(next.x);
-    // map point under `at` before and after
     expect((at.x - view.x) / view.scale).toBeCloseTo((at.x - next.x) / next.scale);
     expect((at.y - view.y) / view.scale).toBeCloseTo((at.y - next.y) / next.scale);
   });
@@ -55,7 +54,6 @@ describe("pinchView", () => {
   it("doubles the scale when the fingers spread twice as far", () => {
     const v = pinchView(start, [{ x: 100, y: 100 }, { x: 200, y: 100 }], [{ x: 50, y: 100 }, { x: 250, y: 100 }], 0.2);
     expect(v.scale).toBeCloseTo(2);
-    // the midpoint (150,100) did not move, so it stays fixed
     expect(v.x).toBeCloseTo(150 - 150 * 2);
   });
   it("drags the map along when both fingers move together", () => {

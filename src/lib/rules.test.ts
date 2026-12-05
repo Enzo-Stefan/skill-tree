@@ -5,9 +5,6 @@ import { isRealDay } from "./cloud";
 import { completedDependents, forLevel, levelInfo, levelKeys, loadProgress, newlyUnlocked, saveProgress, skillState } from "./progress";
 import { dayKey, loadPracticeDays, loadStreakState, oldestCountingWeek, savePracticeDays, saveStreakState, streakWeeks } from "./streak";
 
-// Rules in src/lib that had no direct test: unlocking, undo order, rank thresholds, per-level values,
-// real-date checks, and what is kept in this browser.
-
 beforeEach(() => localStorage.clear());
 const skillOf = (id: string) => football.skills.find((s) => s.id === id)!;
 
@@ -76,7 +73,7 @@ describe("dates", () => {
     expect(dayKey(new Date(2026, 0, 5))).toBe("2026-01-05");
   });
   it("a week 7 Mondays back still counts toward the streak, one more back doesn't", () => {
-    const today = "2026-11-26"; // in the week of Monday 2026-11-23
+    const today = "2026-11-26";
     expect(oldestCountingWeek(today)).toBe("2026-10-05");
     expect(streakWeeks(["2026-10-05", "2026-10-06", "2026-10-07"], null, today)).toBe(1);
     expect(streakWeeks(["2026-09-28", "2026-09-29", "2026-09-30"], null, today)).toBe(0);

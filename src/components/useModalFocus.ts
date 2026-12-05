@@ -4,11 +4,6 @@ import { useEffect, useRef, type RefObject } from "react";
 // them does nothing and would stop the loop at that point.
 const FOCUSABLE = "button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])";
 
-/**
- * For dialogs: focuses the first button on open, keeps Tab inside (links and fields included), closes on Escape,
- * and gives focus back to whatever opened the dialog, unless `restore` is set to false before it closes
- * (when closing moves focus somewhere else on purpose).
- */
 export function useModalFocus(
   dialog: RefObject<HTMLElement | null>,
   onClose: () => void,
@@ -24,7 +19,6 @@ export function useModalFocus(
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialog.current?.querySelector<HTMLElement>("button")?.focus();
     return () => {
-      // The value at close time is the one that counts, so it's read here on purpose.
       // eslint-disable-next-line react-hooks/exhaustive-deps
       if (restore?.current !== false) opener?.focus();
     };

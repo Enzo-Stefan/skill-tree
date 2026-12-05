@@ -9,24 +9,18 @@ import { cleanSessions, mergeSessions, type SessionEntry } from "./sessions";
 // supabase/migrations/001_progress.sql. The Supabase client itself comes from
 // src/auth/ (Enzo's side), so there is only ever one client.
 
-/** Everything we keep per player per tree. Mirrors one row of the progress table. */
 export interface SavedProgress {
   done: string[];
   playerLevel: string | null;
-  /** Step within the level, 1 to 4 (Beginner 1 ... Expert 4). */
   playerStep: number;
-  /** Days the player checked in "I trained today", as YYYY-MM-DD. */
   practiceDays: string[];
-  /** Streak bookkeeping from src/lib/streak.ts. Both are week-start dates (Mondays) or null. */
   streak: { since: string | null; askedWeek: string | null };
   /**
    * Weights logged for lifts (src/lib/lifts.ts). Missing means none: copies saved before the
    * account kept lifts don't have it.
    */
   liftLog?: LiftEntry[];
-  /** Numbers saved from test mode (src/lib/results.ts). Missing means none, like liftLog. */
   results?: TestResult[];
-  /** Which skills were trained on which day (src/lib/sessions.ts). Missing means none, like liftLog. */
   sessions?: SessionEntry[];
 }
 
@@ -44,7 +38,6 @@ interface Row {
   sessions: unknown;
 }
 
-/** Nothing done, no level, no training: what a browser holds for someone who has not started. */
 export function emptyProgress(): SavedProgress {
   return { done: [], playerLevel: null, playerStep: 1, practiceDays: [], streak: { since: null, askedWeek: null }, liftLog: [], results: [], sessions: [] };
 }
@@ -59,7 +52,6 @@ export function isRealDay(d: string): boolean {
 }
 const dayOrNull = (d: string | null) => (d !== null && isRealDay(d) ? d : null);
 
-/** Drop anything the tree no longer has (a renamed skill, a removed level), so old saves can't break the app. */
 export function cleanProgress(tree: Tree, p: SavedProgress): SavedProgress {
   const ids = new Set(tree.skills.map((s) => s.id));
   const done = [...new Set(p.done)].filter((id) => ids.has(id));
@@ -70,7 +62,6 @@ export function cleanProgress(tree: Tree, p: SavedProgress): SavedProgress {
     playerLevel: levelOk ? p.playerLevel : null,
     playerStep: levelOk ? cleanStep(p.playerStep) : 1,
     practiceDays,
-    // A streak only means something next to a level, so it goes when the level does.
     streak: levelOk
       ? { since: dayOrNull(p.streak.since), askedWeek: dayOrNull(p.streak.askedWeek) }
       : { since: null, askedWeek: null },
@@ -80,11 +71,6 @@ export function cleanProgress(tree: Tree, p: SavedProgress): SavedProgress {
   };
 }
 
-/**
- * Combine this browser's progress with the account's the first time a player signs in here.
- * Finished skills and training days from both are kept, so nothing is lost. If the account
- * already has a level, it wins over the browser's (with its streak), because it was chosen first.
- */
 export function mergeProgress(tree: Tree, local: SavedProgress, cloud: SavedProgress | null): SavedProgress {
   const l = cleanProgress(tree, local);
   if (!cloud) return l;
@@ -104,7 +90,6 @@ export function mergeProgress(tree: Tree, local: SavedProgress, cloud: SavedProg
   };
 }
 
-/** The account's saved progress for a tree, or null if they have never saved it. */
 export async function fetchCloudProgress(
   client: SupabaseClient,
   userId: string,
@@ -124,7 +109,6 @@ export async function fetchCloudProgress(
     playerStep: data.player_step ?? 1,
     practiceDays: data.practice_days ?? [],
     streak: { since: data.streak_since, askedWeek: data.streak_asked_week },
-    // Cleaned against the tree later (cleanProgress), like the rest.
     liftLog: Array.isArray(data.lift_log) ? (data.lift_log as LiftEntry[]) : [],
     results: Array.isArray(data.results) ? (data.results as TestResult[]) : [],
     sessions: Array.isArray(data.sessions) ? (data.sessions as SessionEntry[]) : [],
@@ -156,10 +140,6 @@ export async function saveCloudProgress(
   if (error) throw new Error(`Couldn't save your progress: ${error.message}`);
 }
 
-/**
- * Run once right after a player signs in. Loads the account's progress, merges in this
- * browser's, saves the result back and returns it for the app to show.
- */
 export async function syncOnSignIn(
   client: SupabaseClient,
   userId: string,
@@ -172,18 +152,6 @@ export async function syncOnSignIn(
   return merged;
 }
 
-/**
- * Saves progress a moment after the last change, so ticking off three skills
- * quickly sends one request instead of three. Call flush() before signing out.
- *
- * A failed save stays queued (unless something newer replaced it) and is sent again on the
- * next flush(), so a dropped connection never loses the latest progress.
- *
- * Args:
- *   onError: Called with the technical reason when a save fails.
- *   onSaved: Called after each save that succeeded, with what was saved and whether nothing
- *     newer is waiting (then the account has the latest progress).
- */
 export function createCloudSaver(
   client: SupabaseClient,
   userId: string,
@@ -201,7 +169,6 @@ export function createCloudSaver(
   function flush(): Promise<void> {
     clearTimeout(timer);
     inFlight = inFlight.then(async () => {
-      // Read pending only when it's this save's turn, so it always sends the latest progress.
       if (!pending) return;
       const p = pending;
       pending = null;
@@ -209,7 +176,6 @@ export function createCloudSaver(
         await saveCloudProgress(client, userId, treeId, p);
         onSaved(p, pending === null);
       } catch (e) {
-        // Keep it for the next try, unless a newer change already replaced it.
         pending ??= p;
         onError(e instanceof Error ? e.message : "Couldn't save your progress.");
       }
@@ -223,7 +189,6 @@ export function createCloudSaver(
     timer = setTimeout(() => void flush(), delayMs);
   }
 
-  /** Drop anything waiting, without saving it. For when the account is about to be deleted. */
   function discard(): void {
     clearTimeout(timer);
     pending = null;

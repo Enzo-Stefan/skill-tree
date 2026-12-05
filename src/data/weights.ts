@@ -1,12 +1,6 @@
 import type { Tree } from "../types";
 import { weightsRoutines } from "./routines-weights";
 
-// Weight training for football (#18). A FIRST DRAFT: lifts and reps are open for discussion.
-//
-// How a lift is passed: do the reps in the test with the heaviest weight you can manage
-// with good form. There is no set weight. Lifts with `logWeight` ask for the weight you used,
-// so the app can show your personal best going up (src/lib/lifts.ts).
-//
 // Layout: 4 branches, two columns each (x 0 to 7). Start at x 3.5 on row 0, final at row 5.
 
 const weightsContent: Tree = {
@@ -36,7 +30,6 @@ const weightsContent: Tree = {
       tip: "Good form now is what lets you add weight safely later. Never trade form for weight.",
     },
 
-    // Legs: strength for sprinting, shooting and winning duels.
     {
       id: "lg1",
       branch: "lg",
@@ -108,7 +101,6 @@ const weightsContent: Tree = {
       tip: "Think of it as a jump you don't leave the ground on. Push hard through your feet.",
     },
 
-    // Power: fast force for acceleration, jumping and striking the ball.
     {
       id: "pw1",
       branch: "pw",
@@ -178,7 +170,6 @@ const weightsContent: Tree = {
       tip: "Speed matters more than weight here. If you slow down, go lighter.",
     },
 
-    // Core: staying strong in duels and keeping balance while turning.
     {
       id: "cr1",
       branch: "cr",
@@ -246,7 +237,6 @@ const weightsContent: Tree = {
       tip: "Curl your hips up at the top. Lifting only your legs works your hip flexors, not your core.",
     },
 
-    // Injury-Proof: the muscles behind the most common football injuries (from FIFA's 11+ warm-up).
     {
       id: "ip1",
       branch: "ip",
@@ -338,7 +328,6 @@ const weightsContent: Tree = {
   ],
 };
 
-/** The strength tree, with each skill's training routine (#80) from routines-weights.ts. */
 export const weights: Tree = {
   ...weightsContent,
   skills: weightsContent.skills.map((s) => ({ ...s, routine: weightsRoutines[s.id] })),

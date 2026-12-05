@@ -1,51 +1,30 @@
 import type { Routine, Tree } from "../types";
 
-// Skill content in other languages (step 7 of #19).
-//
-// A tree's structure (ids, unlock order, positions, targets, videos) lives once, in English, in
-// src/data/<tree>.ts. Each other language adds one translation file per tree with only the words,
-// keyed by id. Anything a translation leaves out shows in English, so a half-done language still
-// works. translationErrors() is run by the tests, so a typo'd id or a missing piece fails the build.
-
-/**
- * The words of a skill's training routine (#80). Only text: every number (sets, reps, seconds, rest,
- * sessions, minutes) stays in the English tree's routine, so a translation can't change the training.
- */
 export interface RoutineText {
   warmUp: string;
   coolDown: string;
-  /** In the same order as the English routine's exercises. */
   exercises: { name: string; howTo: string }[];
 }
 
-/** The words of one skill. */
 export interface SkillText {
   name: string;
   drill: string;
   test: string;
   tip: string;
-  /** The level target sentence, with `{n}` where the number goes. Only for skills with targets. */
   targetText?: string;
-  /** The routine's words. Needed for every skill that has a routine. */
   routine?: RoutineText;
 }
 
-/** The words of one tree in one language. */
 export interface TreeTranslation {
   title: string;
   shortName?: string;
   tagline: string;
-  /** Branch names by branch id. */
   branches: Record<string, string>;
-  /** Rank names, in the same order as the tree's levels. */
   levels: string[];
-  /** Player level names and hints by player level id. */
   playerLevels?: Record<string, { name: string; hint: string }>;
-  /** Skill words by skill id. */
   skills: Record<string, SkillText>;
 }
 
-/** The tree with the translation's words, falling back to English for anything it leaves out. */
 export function translateTree(tree: Tree, tr: TreeTranslation | undefined): Tree {
   if (!tr) return tree;
   return {
@@ -72,7 +51,6 @@ export function translateTree(tree: Tree, tr: TreeTranslation | undefined): Tree
   };
 }
 
-/** The routine with the translation's words, and every number from the English one. Missing exercise text stays English. */
 function translateRoutine(routine: Routine, text: RoutineText): Routine {
   return {
     ...routine,
@@ -86,10 +64,6 @@ function translateRoutine(routine: Routine, text: RoutineText): Routine {
   };
 }
 
-/**
- * Mistakes in a translation: ids the tree doesn't have, anything the tree has that the
- * translation is missing, empty text, and target sentences without their `{n}`.
- */
 export function translationErrors(tree: Tree, tr: TreeTranslation): string[] {
   const errors: string[] = [];
   const unknown = (kind: string, ids: string[], known: string[]) => {
@@ -148,7 +122,6 @@ export function translationErrors(tree: Tree, tr: TreeTranslation): string[] {
   return errors;
 }
 
-/** Mistakes in a skill's routine text: empty text, or a different number of exercises than the English routine. */
 function routineTextErrors(treeId: string, skillId: string, routine: Routine, text: RoutineText): string[] {
   const errors: string[] = [];
   const where = `${treeId}: ${skillId} routine`;

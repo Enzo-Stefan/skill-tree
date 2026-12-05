@@ -8,9 +8,6 @@ import { belongsToAnother, getOwner, setOwner } from "./localOwner";
 import { belongsToOtherAccount, forgetOtherAccount, markSyncedHere, setUnsavedChanges, syncedAccount } from "./sync";
 import { useCloudSync } from "./useCloudSync";
 
-// Two accounts on one browser (#139): the second account must start from its own data, never from what the first
-// left behind. Supabase is faked with one saved row per account; browser storage is the one jsdom localStorage.
-
 const rows = new Map<string, Record<string, unknown>>();
 const failing = { current: false };
 const fakeClient = {
@@ -53,7 +50,6 @@ const toRow = (userId: string, p: Partial<SavedProgress>) => {
 const savedDone = (userId: string) => [...((rows.get(userId)?.done as string[]) ?? [])].sort();
 const flush = () => act(async () => void (await vi.advanceTimersByTimeAsync(900)));
 
-/** The app on this browser: signed in as `userId` (or not), holding `progress`; loaded progress replaces it, like the app does. */
 function openApp(userId: string | null, progress: SavedProgress) {
   let current = { userId, progress };
   const apply = vi.fn((p: SavedProgress) => {
@@ -83,14 +79,12 @@ describe("a different account signs in on the same browser", () => {
   it("shows only the new account's own progress and saves nothing of the first account's into it", async () => {
     rows.set("A", toRow("A", A_PROGRESS));
     rows.set("B", toRow("B", { done: ["root"], playerLevel: "beginner", playerStep: 1 }));
-    // A used this browser and signed out.
     const a = openApp("A", emptyProgress());
     await flush();
     expect([...a.shown().done].sort()).toEqual(["bc1", "bc2", "root"]);
     a.unmount();
     expect(syncedAccount(T)).toBe("A");
 
-    // B signs in on the same browser, which still holds A's progress.
     const b = openApp("B", A_PROGRESS);
     await flush();
     expect([...b.shown().done]).toEqual(["root"]);
@@ -132,17 +126,14 @@ describe("a different account signs in on the same browser", () => {
     a.unmount();
     expect(syncedAccount(T)).toBe("A");
 
-    // B signs in on the same browser while it is offline: the load fails.
     failing.current = true;
     const b = openApp("B", A_PROGRESS);
     await flush();
     expect(b.result.current.status).toBe("error");
     expect(b.apply).not.toHaveBeenCalled();
-    // The marker still names A, so the retry is still treated as foreign.
     expect(syncedAccount(T)).toBe("A");
     expect(savedDone("B")).toEqual(["root"]);
 
-    // The connection comes back and the load is retried.
     failing.current = false;
     act(() => void window.dispatchEvent(new Event("online")));
     await flush();

@@ -8,7 +8,6 @@ interface Props {
   log: LiftEntry[];
 }
 
-/** The Progress tab's personal bests: each lift's heaviest weight and how far it has gone up. Nothing for trees without lifts. */
 export function PersonalBests({ tree, log }: Props) {
   const titleId = useId();
   const lifts = tree.skills.filter((s) => s.logWeight);

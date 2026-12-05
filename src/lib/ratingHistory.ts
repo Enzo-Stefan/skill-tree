@@ -2,19 +2,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { weekOf, type WeekKey } from "./streak";
 import type { Ratings } from "./ratings";
 
-// The weekly rating snapshots (#123 item 5): one per week (the week's Monday) with the six branch ratings and the
-// overall, so the career page (#124) can draw how a player developed. The newest copy of a week wins. Kept in this
-// browser and, when signed in, in the account (supabase/migrations/008_ratings.sql).
-
 export interface RatingSnapshot {
   week: WeekKey;
   ratings: Record<string, number>;
   overall: number;
-  /** ISO time of the last change. */
   at: string;
 }
 
-/** Most weeks kept, about ten years. */
 export const MAX_SNAPSHOTS = 520;
 
 const isIso = (s: unknown): s is string => typeof s === "string" && s.length <= 40 && !Number.isNaN(Date.parse(s));
@@ -33,10 +27,6 @@ const sameRatings = (a: Record<string, number>, b: Record<string, number>) => {
   return ka.length === Object.keys(b).length && ka.every((k) => a[k] === b[k]);
 };
 
-/**
- * The history with this week's snapshot set to `ratings`. Returns the same list when this week already holds
- * the same numbers, so nothing is saved for no change. Only the current week is ever written by the app.
- */
 export function recordWeek(history: RatingSnapshot[], today: string, ratings: Ratings, now: string): RatingSnapshot[] {
   const week = weekOf(today);
   const existing = history.find((s) => s.week === week);
@@ -45,7 +35,6 @@ export function recordWeek(history: RatingSnapshot[], today: string, ratings: Ra
   return cleanSnapshots([...history.filter((s) => s.week !== week), next]);
 }
 
-/** Drops anything broken (not a Monday, a rating outside 0 to 99, a bad time) and duplicate weeks (the later change stays). */
 export function cleanSnapshots(raw: unknown): RatingSnapshot[] {
   if (!Array.isArray(raw)) return [];
   const byWeek = new Map<string, RatingSnapshot>();
@@ -63,7 +52,6 @@ export function cleanSnapshots(raw: unknown): RatingSnapshot[] {
   return [...byWeek.values()].sort((a, b) => a.week.localeCompare(b.week)).slice(-MAX_SNAPSHOTS);
 }
 
-/** Two histories as one: per week the later change wins, so the order of the merge does not matter. */
 export function mergeSnapshots(a: unknown, b: unknown): RatingSnapshot[] {
   return cleanSnapshots([...cleanSnapshots(a), ...cleanSnapshots(b)]);
 }
@@ -77,8 +65,6 @@ export function sameSnapshots(a: RatingSnapshot[], b: RatingSnapshot[]): boolean
     return o !== undefined && o.at === s.at && o.overall === s.overall && sameRatings(o.ratings, s.ratings);
   });
 }
-
-// ---- This browser ----
 
 const storageKey = (treeId: string) => `skill-tree:${treeId}:ratings`;
 
@@ -99,8 +85,6 @@ export function saveSnapshots(treeId: string, history: RatingSnapshot[]): void {
   }
 }
 
-// ---- The account ----
-
 interface Row {
   week: string;
   ratings: unknown;
@@ -108,7 +92,6 @@ interface Row {
   at: string;
 }
 
-/** The account's history for a tree. Throws when the call fails, so the caller keeps its own copy. */
 export async function fetchSnapshots(client: SupabaseClient, treeId: string): Promise<RatingSnapshot[]> {
   const { data, error } = await client.from("rating_snapshots").select("week, ratings, overall, at").eq("tree_id", treeId).limit(MAX_SNAPSHOTS);
   if (error) throw new Error(error.message);
@@ -123,8 +106,6 @@ export async function pushSnapshots(client: SupabaseClient, treeId: string, hist
   }
 }
 
-// ---- Position and preferred foot (private) ----
-
 export type PlayerPosition = "GK" | "DEF" | "MID" | "FWD";
 export type PreferredFoot = "left" | "right" | "both";
 export const POSITIONS: PlayerPosition[] = ["GK", "DEF", "MID", "FWD"];
@@ -135,7 +116,6 @@ export interface PlayerCard {
   foot: PreferredFoot | null;
 }
 
-/** When each field was last changed, in epoch milliseconds; null when it never was. */
 export interface CardStamps {
   position: number | null;
   foot: number | null;
@@ -143,7 +123,6 @@ export interface CardStamps {
 
 export const NO_STAMPS: CardStamps = { position: null, foot: null };
 
-/** The account's card with the time each field last changed. */
 export type StampedCard = PlayerCard & { at: CardStamps };
 
 const toMs = (v: unknown): number | null => {
