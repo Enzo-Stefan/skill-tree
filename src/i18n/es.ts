@@ -1,16 +1,10 @@
 import { formatNumber } from "../lib/progress";
 import { MAX_NAMED_UNLOCKS, type Strings } from "./en";
 
-/**
- * Every piece of app text in Spanish: neutral Spanish with "tú", like the skill content in src/data/es/.
- */
-
-/** A number written the Spanish way: "5,8". */
 function num(n: number): string {
   return formatNumber(n, "es");
 }
 
-/** "A" or "A y B". */
 function listAnd(items: string[]): string {
   return items.join(" y ");
 }
@@ -105,7 +99,6 @@ export const es: Strings = {
   lifts: {
     title: "Tus pesos",
     best: "Récord personal",
-    /** A logged day, e.g. "3 nov", with the year only when it isn't this year. */
     on: (date: string) => {
       const d = new Date(`${date}T12:00:00`);
       const thisYear = d.getFullYear() === new Date().getFullYear();
@@ -159,10 +152,8 @@ export const es: Strings = {
   playerCard: {
     title: "Tarjeta de jugador",
     overall: "General",
-    /** Visually hidden after each rating: "de 99". */
     outOf: (max: number) => `de ${max}`,
     weeks: (n: number) => `${n} ${n === 1 ? "semana" : "semanas"} registradas`,
-    /** The chart's text alternative: "La valoración general pasó de 2 a 5, 5 semanas registradas". */
     historyLabel: (first: number, last: number, tracked: string) => `La valoración general pasó de ${first} a ${last}, ${tracked}`,
     weekRow: (week: string, overall: number) => `Semana del ${week}: general ${overall}`,
     empty: "Pasa tu primera habilidad para ver tu tarjeta.",
@@ -172,9 +163,7 @@ export const es: Strings = {
     positions: { GK: "POR", DEF: "DFC", MID: "MED", FWD: "DEL" },
     feet: { left: "Izquierdo", right: "Derecho", both: "Ambos" },
     private: "Solo tú puedes verlo. Se guarda en tu cuenta cuando has iniciado sesión.",
-    /** Shown once when saving the position or foot to the account fails. */
     notSaved: "No se pudieron guardar tu posición y tu pie en tu cuenta. Siguen guardados en este dispositivo.",
-    /** Button that empties one picker. */
     clear: "Quitar",
     share: "Compartir mi tarjeta",
     footLabel: { left: "Pie izquierdo", right: "Pie derecho", both: "Ambos pies" },
@@ -269,12 +258,10 @@ export const es: Strings = {
   },
   treeSwitch: {
     label: "Árbol de habilidades",
-    /** On the pill of a tree that isn't built yet. */
     soon: "Próximamente",
     soonLabel: (name: string) => `${name}, próximamente`,
   },
   strengthPanel: {
-    /** The button in the Train header that opens the panel. */
     handle: "Fuerza",
     handleLabel: "Abrir el panel del árbol de Fuerza",
     title: "Fuerza",
@@ -285,7 +272,6 @@ export const es: Strings = {
   },
   branchTabs: {
     label: "Ramas",
-    /** The pill that shows the whole tree. */
     all: "Todas",
   },
   tree: {
@@ -374,7 +360,6 @@ export const es: Strings = {
     goalTime: (time: string) => `En menos de ${time}.`,
     goalTimeNoLimit: "Elige tu nivel para tener un tiempo objetivo.",
     goalHold: (time: string) => `Aguanta ${time}.`,
-    /** A length of time in words, for the goal line: "60 segundos", "25 minutos", "1 min 30 s". */
     duration: (s: number) =>
       s < 60 ? `${num(s)} segundos` : s % 60 === 0 ? `${s / 60} minutos` : `${Math.floor(s / 60)} min ${num(s % 60)} s`,
     bestOf: (n: number) => `El mejor de ${n} intentos.`,

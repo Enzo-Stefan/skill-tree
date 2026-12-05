@@ -12,12 +12,9 @@ interface Drag {
 }
 
 interface Sheet {
-  /** True at full height, false at half height. */
   expanded: boolean;
   setExpanded: (expanded: boolean) => void;
-  /** On the sheet itself: its half height, measured. */
   style: CSSProperties | undefined;
-  /** On the grabber strip: drag up for full height, down for half or to close. */
   handleProps: {
     onPointerDown: (e: PointerEvent<HTMLElement>) => void;
     onPointerMove: (e: PointerEvent<HTMLElement>) => void;
@@ -25,15 +22,9 @@ interface Sheet {
     onPointerCancel: (e: PointerEvent<HTMLElement>) => void;
     onClickCapture: (e: SyntheticEvent) => void;
   };
-  /** On the sheet: scrolling the half-height sheet opens it to full height. */
   onScroll: () => void;
 }
 
-/**
- * The phone skill sheet's two heights. Half height ends right below `main` (the name, the test and its
- * buttons), so it fits the text whatever the language or text size. `key` is the open skill: a new
- * skill starts at half height.
- */
 export function useSheet(
   enabled: boolean,
   key: string,
@@ -45,7 +36,6 @@ export function useSheet(
   const expanded = enabled && expandedFor === key;
   const [half, setHalf] = useState<number | null>(null);
   const drag = useRef<Drag | null>(null);
-  // A drag that started on Close must not also click it.
   const dragged = useRef(false);
 
   useLayoutEffect(() => {
@@ -63,12 +53,10 @@ export function useSheet(
     return () => observer.disconnect();
   }, [enabled, key, sheet, main]);
 
-  // A skill that comes back later starts at half height again, not at the height it was left at.
   useEffect(() => {
     setExpandedFor(null);
   }, [key]);
 
-  // Back at half height, the top of the sheet is what fits, so scroll back to it.
   useEffect(() => {
     if (!expanded && sheet.current) sheet.current.scrollTop = 0;
   }, [expanded, sheet]);
@@ -102,7 +90,6 @@ export function useSheet(
         dragged.current = false;
         if (!enabled || !sheet.current || (e.pointerType === "mouse" && e.button !== 0)) return;
         const now = e.timeStamp;
-        // A second finger replaces the drag. Undo what the first one did to the sheet, or it stays mid-drag.
         if (drag.current?.moving) {
           sheet.current.style.height = "";
           sheet.current.classList.remove("dragging");

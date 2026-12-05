@@ -11,11 +11,9 @@ export const REASON_MAX = 300;
 interface Props {
   row: LeaderboardRow;
   onClose: () => void;
-  /** Called after the report is saved. The parent closes the dialog and shows the thanks toast. */
   onSent: () => void;
 }
 
-/** Asks for a free-text reason and sends it with the row key. Escape and Cancel close it, except while sending. */
 export function ReportDialog({ row, onClose, onSent }: Props) {
   const dialog = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);

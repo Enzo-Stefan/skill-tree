@@ -1,19 +1,14 @@
 import type { Tree } from "../types";
 import { levelInfo, newlyUnlocked } from "./progress";
 
-/** What a new pass is worth celebrating. */
 export interface Celebration {
   skillId: string;
-  /** Skills this pass opened. */
   unlocked: string[];
-  /** The branch this pass completed, or null. */
   branch: string | null;
-  /** The name of the rank this pass reached, or null if the rank did not go up. */
   rank: string | null;
   keys: string[];
 }
 
-/** How long a celebration stays up. Covers every --dur-celebrate-* and --delay-celebrate-* token. */
 export const CELEBRATION_MS = 2400;
 
 const branchKey = (branchId: string) => `branch:${branchId}`;
@@ -47,7 +42,6 @@ export function markCelebrated(treeId: string, keys: string[]): void {
   }
 }
 
-/** Used by Reset: everything can be celebrated again. */
 export function clearCelebrated(treeId: string): void {
   try {
     localStorage.removeItem(storageKey(treeId));

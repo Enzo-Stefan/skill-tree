@@ -1,7 +1,6 @@
 import type { Tree } from "../types";
 import { footballRoutines } from "./routines-football";
 
-// Football tree content. Edit drills, tests and tips here.
 // Run `npm run check-trees` after editing.
 
 const footballContent: Tree = {
@@ -574,7 +573,6 @@ const footballContent: Tree = {
   ]
 };
 
-/** The football tree, with each skill's training routine (#80) from routines-football.ts. */
 export const football: Tree = {
   ...footballContent,
   skills: footballContent.skills.map((s) => ({ ...s, routine: footballRoutines[s.id] })),

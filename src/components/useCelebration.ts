@@ -3,7 +3,6 @@ import { CELEBRATION_MS, type Celebration } from "../lib/celebration";
 
 export type ActiveCelebration = Celebration & { n: number };
 
-/** The celebration on screen, if any. It dismisses itself, and goes at once if its skill stops being passed. */
 export function useCelebration(done: Set<string>) {
   const [current, setCurrent] = useState<ActiveCelebration | null>(null);
   const count = useRef(0);

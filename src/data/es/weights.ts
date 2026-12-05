@@ -3,7 +3,6 @@ import { weightsRoutinesEs } from "./routines-weights";
 
 // Spanish for the strength tree. A FIRST DRAFT: someone fluent should check it before the app
 // shows it to players (#19). Gym names that Spanish speakers usually say in English (goblet,
-// kettlebell, dead bug, Pallof, Copenhague) stay close to the English. Numbers stay exactly as in English.
 
 const weightsContent: TreeTranslation = {
   title: "Fuerza para el fútbol",
@@ -152,7 +151,6 @@ const weightsContent: TreeTranslation = {
   },
 };
 
-/** The Spanish strength tree, with each skill's routine words (#80) from routines-weights.ts. */
 export const weightsEs: TreeTranslation = {
   ...weightsContent,
   skills: Object.fromEntries(

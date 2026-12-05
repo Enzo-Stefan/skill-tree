@@ -23,7 +23,6 @@ const auth: Auth = {
   signOut: async () => {},
   deleteAccount: async () => null,
 };
-// Not the leaderboard tree, so the screen never queries the API.
 const tree = { id: "other", title: "Other", tagline: "", branches: [], skills: [], levels: [] } as Tree;
 
 function renderScreen(onRetryProfile = vi.fn()) {

@@ -3,7 +3,6 @@ import type { RoutineText } from "../../lib/translate";
 // Spanish for the strength routines (#18, #80): only the words. Every number (sets, reps, seconds,
 // rest, sessions, minutes) stays in src/data/routines-weights.ts, and the tests check that the numbers
 // and units written in these sentences match the English ones. Exercises are in the same order as the English.
-//
 // A FIRST DRAFT, like the rest of the Spanish: someone fluent should check it, especially the gym terms
 // (goblet, kettlebell, dead bug, Pallof, Copenhague stay close to the English), before Spanish is picked up
 // from the phone's setting (#19).

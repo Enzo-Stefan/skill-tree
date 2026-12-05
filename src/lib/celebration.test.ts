@@ -8,7 +8,6 @@ const branch = football.branches[0];
 const inBranch = football.skills.filter((s) => s.branch === branch.id);
 const last = inBranch[inBranch.length - 1];
 const allBut = new Set([start.id, ...inBranch.filter((s) => s !== last).map((s) => s.id)]);
-/** The football tree with one rank threshold only where a test puts it. */
 const ranked = (at: number) => ({ ...football, levels: [{ at: 0, name: "Low" }, { at, name: "High" }] });
 
 describe("passCelebration", () => {

@@ -1,5 +1,3 @@
-// Whether the player has already been shown the sign-in screen that opens the app,
-// and chose to skip it. Remembered in this browser, so skipping is asked once, not on every visit.
 
 const SKIPPED_KEY = "skill-tree:welcome-skipped";
 

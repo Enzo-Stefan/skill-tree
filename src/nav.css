@@ -1,8 +1,5 @@
-/* Main navigation (Train / Progress / Settings) and the Progress and Settings screens.
-   Wider screens: a sidebar on the left. Phones: a bar along the bottom, like an iPhone tab bar. */
 .app { flex-direction: row; }
 .content { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-/* Train stays mounted while hidden, so the tree keeps its scroll position. */
 .train { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .train[hidden] { display: none; }
 
@@ -58,7 +55,6 @@
   color: var(--fg);
 }
 
-/* Progress and Settings */
 .screen {
   flex: 1;
   min-height: 0;
@@ -91,7 +87,6 @@
   border: 0;
 }
 
-/* Progress: title with Share beside it, then one card each for rank, level, this week and branches. */
 .screen-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .btn.pill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: var(--radius-pill); font-weight: 700; }
 .btn.pill svg { width: 18px; height: 18px; flex-shrink: 0; }
@@ -228,7 +223,6 @@
   .screen-title { font-size: 2.125rem; }
 }
 
-/* Lift log: "Your weights" in the skill sheet, and personal bests on Progress. */
 .lift-log { display: flex; flex-direction: column; gap: 8px; }
 .lift-best { margin: 0; }
 .lift-best strong { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
@@ -268,7 +262,6 @@
 .best-sub { font-size: 0.8125rem; color: var(--text-2); }
 .best-kg { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* Training tab (#80): today's checklist, the week's plan, and the routine block on a skill's sheet. */
 .seg { display: inline-flex; border: 1.5px solid var(--chalk-faint); border-radius: 999px; padding: 2px; }
 .seg-btn { border: 0; background: transparent; color: var(--text-2); font: inherit; font-weight: 600; min-height: 36px; padding: 0 16px; border-radius: 999px; cursor: pointer; }
 .seg-btn[aria-pressed="true"] { background: var(--chalk-faint); color: var(--chalk); }
@@ -311,7 +304,6 @@
 .rest-day { min-width: 44px; min-height: 44px; padding: 0; border: 1.5px solid var(--chalk-faint); }
 .rest-day[aria-pressed="true"] { border-color: var(--gold-text); color: var(--gold-text); }
 
-/* Laptops (701-1499px): the sidebar shrinks to icons and the skill panel narrows, so the tree keeps its grid down to about 1100px. */
 @media (min-width: 701px) and (max-width: 1499px) {
   :root { --rail-w: 72px; }
   .tabbar { width: var(--rail-w); padding-inline: 10px; align-items: stretch; }
@@ -321,7 +313,6 @@
 }
 @media (min-width: 861px) and (max-width: 1499px) { .panel { width: 280px; padding: 20px; } }
 
-/* Train's header pill: the area you are in (Football / Strength). Small and regular weight; tapping it opens Areas. */
 .area-pill {
   align-self: flex-start;
   display: inline-flex;
@@ -340,14 +331,12 @@
 .area-pill:hover { border-color: var(--btn-border-hover); }
 @media (pointer: coarse) { .area-pill { min-height: 44px; } }
 
-/* Areas tab: the area pills, then the branch pills, each on its own row. */
 .areas-screen { gap: 14px; }
 .areas-hint { margin: 0; color: var(--text-2); }
 .areas-sub { margin: 10px 0 0; font-size: 1rem; font-weight: 600; }
 .areas-screen .tree-switch { max-width: 100%; }
 .areas-screen .branch-tabs { flex-wrap: wrap; overflow: visible; border: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; margin: 0; }
 
-/* The area pill and the Strength handle share one row in the Train header. */
 .area-row { align-self: flex-start; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 
 .strength-handle {
@@ -373,11 +362,9 @@
   height: 100%;
   border-radius: var(--radius-card) 0 0 var(--radius-card);
   overflow-y: auto;
-  /* Flush with the screen edges, so the notch, home bar and landscape cutout are cleared inside the panel. */
   padding: calc(24px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) 24px;
 }
 
-/* Train tab dashboard (#122): the Continue button, then cards for level, progress, missions and recent activity. */
 .dash { display: flex; flex-direction: column; gap: 12px; margin: 14px max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left)); }
 .dash .next-up { margin: 0; }
 .dash-card { padding: 16px; }

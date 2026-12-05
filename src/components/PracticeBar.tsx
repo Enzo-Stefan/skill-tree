@@ -4,10 +4,8 @@ import { WeekDots } from "./WeekDots";
 
 interface Props {
   daysThisWeek: number;
-  /** Every day the player trained, for the week's dots. */
   days: DayKey[];
   today: DayKey;
-  /** Days still needed this week, when the Friday or Saturday line applies (weekNudge), or null. */
   nudge: number | null;
   streak: number;
   trainedToday: boolean;

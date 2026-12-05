@@ -6,15 +6,12 @@ import { exerciseLine } from "./exerciseAmount";
 interface Props {
   routine: Routine;
   levelId: string | null;
-  /** The skill is unlocked and not passed, so the plan already includes it. */
   inPlanAlready: boolean;
-  /** Passed skills can't be planned. */
   canPlan: boolean;
   added: boolean;
   onToggleAdd: () => void;
 }
 
-/** A skill's full training routine on its sheet, with "Add to my plan". */
 export function RoutineBlock({ routine, levelId, inPlanAlready, canPlan, added, onToggleAdd }: Props) {
   const minutes = forLevel(routine.minutes, levelId) ?? 0;
   return (

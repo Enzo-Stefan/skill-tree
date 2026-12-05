@@ -4,21 +4,14 @@ import { loadSupabase } from "../auth/client";
 import { fetchProfile, LeaderboardError, saveProfile } from "./leaderboardApi";
 
 export interface LeaderboardProfileState {
-  /** The player's own settings; null when signed out or they never made a profile. */
   profile: LeaderboardProfile | null;
-  /** True while the profile is being loaded after sign-in. */
   loading: boolean;
-  /** True when loading the profile failed; the player may well have one, so never offer Join or save. */
   error: boolean;
-  /** Tries loading the profile again. */
   retry: () => void;
-  /** Saves the profile. Resolves to the problem code, or null when it worked. */
   save: (next: LeaderboardProfile) => Promise<Extract<LeaderboardError["code"], "taken" | "blocked" | "failed"> | null>;
-  /** Takes the player off the leaderboard. Their other settings stay for next time. */
   leave: () => Promise<boolean>;
 }
 
-/** The signed-in player's leaderboard profile (#96), kept in step with what they save. */
 export function useLeaderboardProfile(userId: string | null): LeaderboardProfileState {
   const [profile, setProfile] = useState<LeaderboardProfile | null>(null);
   const [loading, setLoading] = useState(false);

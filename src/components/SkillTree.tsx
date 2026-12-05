@@ -8,7 +8,6 @@ import { ZoomPane, type ZoomPaneHandle } from "./ZoomPane";
 import { connectorPath, TREE_PANEL_ID, treeEdges, treeGrid } from "./treeView";
 import { t } from "../i18n";
 
-/** A request to scroll the tree to a skill. A new object each time, so asking for the same skill twice works. */
 export interface ScrollRequest {
   id: string;
 }
@@ -18,30 +17,14 @@ interface Props {
   done: Set<string>;
   selectedId: string;
   onSelect: (id: string) => void;
-  /** The branch picked in the switcher, highlighted in the tree. null is "All". */
   branchId: string | null;
-  /** Always one column, for phones. Otherwise one column only when the space is too narrow for the branches side by side. */
   phone: boolean;
-  /** The skill suggested next (nextSkill in lib/progress.ts), marked in the tree. */
   nextId: string | null;
-  /** Scrolls this skill to the middle of the screen, smoothly. */
   scrollTo: ScrollRequest | null;
-  /** Recorded mastery tiers by skill id. None are recorded yet, so by default no badge shows. */
   tiers?: Map<string, MasteryTier>;
-  /** A pass the player has just made. Only this animates the circles, never a load, sync or undo. */
   celebration?: Celebration | null;
 }
 
-/**
- * The skill tree. It grows upward like a real tree: the first skill sits at the bottom, the final
- * skill at the top, and lines grow from each skill up to the skills it unlocks.
- *
- * Wide screens: every skill on its own spot from the tree data (tier and slot), one band per branch,
- * with lines drawn between skills. Phones, and any space too narrow for that: one column. The final skill is on top, then each branch
- * (the first branch nearest the bottom), then the start skill. Inside a branch, skills are listed in
- * the order they unlock, last one on top. A branch isn't a straight line (two skills open after the
- * first, and the last needs two), so a locked skill says which skills it is waiting for.
- */
 const NO_TIERS = new Map<string, MasteryTier>();
 
 export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, nextId, scrollTo, tiers = NO_TIERS, celebration = null }: Props) {
@@ -54,9 +37,7 @@ export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, n
   const nameOf = (id: string) => tree.skills.find((s) => s.id === id)?.name ?? id;
   const grid = useMemo(() => treeGrid(tree), [tree]);
   const room = useWidth(wrapEl);
-  // Names need about 72px a slot (two columns) to fit on a line. Before the first measure, the page's width stands in.
   const stacked = phone || (room ?? window.innerWidth) < (grid.columns / 2) * SLOT_PX + WRAP_PADDING_PX;
-  // On phones the map is opt-in: the list stays the default, since its skills are always full size.
   const [mapOpen, setMapOpen] = useState(false);
   const zoomed = !stacked || mapOpen;
   const layout = zoomed ? "card" : "row";
@@ -76,7 +57,6 @@ export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, n
         state={state}
         layout={layout}
         color={colorOf(s)}
-        // In the phone list the open skill shows in the sheet instead.
         selected={layout === "card" && s.id === selectedId}
         next={s.id === nextId}
         effect={effects.get(s.id)}
@@ -87,7 +67,6 @@ export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, n
     );
   };
 
-  // Top of the screen first, so the reading and Tab order follow what is on screen.
   const topFirst = (skills: Skill[]) => [...skills].sort((a, b) => b.row - a.row || a.x - b.x);
   const branches = tree.branches.map((b) => ({ branch: b, skills: topFirst(tree.skills.filter((s) => s.branch === b.id)) }));
 
@@ -128,8 +107,6 @@ export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, n
                 </div>
                 <ol className="skill-list">
                   {skills.map((s, i) => {
-                    // The line down to the skill below it: lit once that one is passed, growing when this one opens.
-                    // The first skill in a branch has none below, so its line is a short stub down to the start.
                     const below = skills[i + 1];
                     const lit = below ? done.has(below.id) : s.requires.length > 0 && s.requires.every((r) => done.has(r));
                     const classes = [
@@ -227,15 +204,9 @@ interface ConnectorsProps {
   done: Set<string>;
   effects: Map<string, Effect>;
   colorOf: (s: Skill) => string;
-  /** The tree the lines are drawn in. Null until it is on the page. */
   container: HTMLDivElement | null;
 }
 
-/**
- * The lines between skills, drawn behind them. Each starts at the lower skill and ends at the upper one,
- * so when a skill opens its line grows upward, like growth moving up a branch. The skills' places come from
- * the page, so the lines are measured again when the tree changes size.
- */
 function Connectors({ tree, done, effects, colorOf, container }: ConnectorsProps) {
   const [drawn, setDrawn] = useState<{ width: number; height: number; paths: Map<string, string> }>({ width: 0, height: 0, paths: new Map() });
 
@@ -284,7 +255,6 @@ function Connectors({ tree, done, effects, colorOf, container }: ConnectorsProps
         const d = drawn.paths.get(`${e.from}>${e.to}`);
         if (!d) return null;
         const target = tree.skills.find((s) => s.id === e.to)!;
-        // The line that opened this skill: its lower skill was just passed and the upper one just opened.
         const grow = effects.get(e.from) === "done" && effects.get(e.to) === "unlock";
         return (
           <g key={`${e.from}>${e.to}`} style={{ "--c": colorOf(target) } as CSSProperties}>
@@ -297,7 +267,6 @@ function Connectors({ tree, done, effects, colorOf, container }: ConnectorsProps
   );
 }
 
-/** Scrolls the tree to a skill when asked. Smooth, unless the player asked for less motion. */
 function useScrollTo(tree: HTMLElement | null, request: ScrollRequest | null, zoom: RefObject<ZoomPaneHandle | null> | null) {
   useEffect(() => {
     if (!request) return;
@@ -316,11 +285,6 @@ function useScrollTo(tree: HTMLElement | null, request: ScrollRequest | null, zo
   }, [request, tree, zoom]);
 }
 
-/**
- * The tree grows upward, so the player starts at its base: the first skill, at the bottom. Scrolls
- * the tree's own scroll area (wide screens) and the Train page it sits in (phones) all the way down, and
- * does it again when the layout changes between one column and side by side, since that's a different height.
- */
 function useStartAtBase(wrap: HTMLElement | null, stacked: boolean) {
   useLayoutEffect(() => {
     if (!wrap) return;
@@ -330,7 +294,6 @@ function useStartAtBase(wrap: HTMLElement | null, stacked: boolean) {
   }, [wrap, stacked]);
 }
 
-/** The width of an element, kept up to date. Null until it has been measured. */
 function useWidth(el: HTMLElement | null): number | null {
   const [width, setWidth] = useState<number | null>(null);
   useLayoutEffect(() => {
@@ -350,7 +313,6 @@ function useWidth(el: HTMLElement | null): number | null {
 /** Room one slot (two grid columns) of the wide tree needs, and the tree area's side padding. Keep in sync with tree.css. */
 const SLOT_PX = 72;
 const WRAP_PADDING_PX = 48;
-/** The map's own size: a slot this wide, and padding all round. Names fit at this size, and the pane scales it. */
 const MAP_SLOT_PX = 96;
 const MAP_PADDING_PX = 24;
 
@@ -363,7 +325,6 @@ interface ItemProps {
   next: boolean;
   effect?: Effect;
   tier?: MasteryTier;
-  /** Passed, Ready to train, or what it's waiting for. Shown in the phone list, and read out everywhere. */
   sub: string;
   onSelect: (id: string) => void;
 }
@@ -399,7 +360,6 @@ function SkillItem({ skill, state, layout, color, selected, next, effect, tier, 
   );
 }
 
-/** Text inside an open skill's circle: GO for the start, 90' for the final, else a dot. */
 function tileLabel(s: Skill) {
   if (s.big) return t.tree.finalTile;
   if (s.requires.length === 0) return t.tree.startTile;
@@ -433,7 +393,6 @@ function LockIcon() {
 
 type Effect = "done" | "unlock";
 
-/** Which circles animate for a new pass: the passed skill, and the ones it unlocked. */
 function celebrationEffects(celebration: Celebration | null): Map<string, Effect> {
   if (!celebration) return new Map();
   return new Map<string, Effect>([[celebration.skillId, "done"], ...celebration.unlocked.map((id): [string, Effect] => [id, "unlock"])]);

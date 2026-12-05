@@ -3,7 +3,6 @@ import { es } from "./es";
 
 export type Language = "en" | "es";
 
-/** Each language in its own words, so a player can find theirs whatever the app is showing. */
 export const LANGUAGES: { code: Language; name: string }[] = [
   { code: "en", name: "English" },
   { code: "es", name: "Español" },
@@ -23,7 +22,6 @@ function isLanguage(code: string): code is Language {
  */
 export const PHONE_LANGUAGES: readonly Language[] = ["en"];
 
-/** The first of the phone's languages the app picks on its own, e.g. "es-MX" gives "es" once Spanish is allowed. English if none. */
 export function phoneLanguage(preferred: readonly string[], allowed: readonly Language[] = PHONE_LANGUAGES): Language {
   for (const tag of preferred) {
     const code = tag.toLowerCase().split("-")[0];
@@ -32,7 +30,6 @@ export function phoneLanguage(preferred: readonly string[], allowed: readonly La
   return "en";
 }
 
-/** The language the player chose in Settings, or null to follow the phone. */
 export function savedLanguage(): Language | null {
   try {
     const code = localStorage.getItem(LANGUAGE_KEY);
@@ -47,13 +44,10 @@ function browserLanguages(): readonly string[] {
   return navigator.languages?.length ? navigator.languages : [navigator.language ?? ""];
 }
 
-/** The language the app shows: the player's choice, else the phone's. Fixed until the page reloads. */
 export const language: Language = savedLanguage() ?? phoneLanguage(browserLanguages());
 
-/** The language the phone asks for, shown next to "Same as your phone". */
 export const deviceLanguage: Language = phoneLanguage(browserLanguages());
 
-/** The app's text in the current language. */
 export const t: Strings = STRINGS[language];
 
 if (typeof document !== "undefined") document.documentElement.lang = language;

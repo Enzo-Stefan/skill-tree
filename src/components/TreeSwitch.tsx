@@ -6,20 +6,11 @@ import { t } from "../i18n";
 
 interface Props {
   trees: TreeSummary[];
-  /** Switch to this tree. Resolves only if the switch failed; on success the page reloads. */
   onSwitch: (treeId: string) => Promise<void>;
 }
 
-/**
- * Level 1 of the switcher: Football / Strength, one pill per tree, as tabs. Picks which skill tree the
- * app shows. A tree that isn't built yet is a locked "Coming soon" pill. Hidden when there's only one pill.
- *
- * Keyboard: Left, Right, Home and End move between pills (the locked one too, so a screen reader finds it),
- * Enter or Space picks. Picking reloads the app, so moving focus doesn't pick by itself.
- */
 export function TreeSwitch({ trees, onSwitch }: Props) {
   const [switching, setSwitching] = useState<string | null>(null);
-  // The pill a Tab key press lands on. It follows the focus, and starts on the open tree.
   const [stop, setStop] = useState<string | null>(null);
   if (trees.length < 2) return null;
   const stopId = trees.some((tr) => tr.id === stop) ? stop : (trees.find((tr) => tr.active) ?? trees[0]).id;
@@ -31,7 +22,6 @@ export function TreeSwitch({ trees, onSwitch }: Props) {
     setSwitching(null);
   }
 
-  // Once focus leaves the row, the open tree is the Tab stop again.
   const onBlur = (event: FocusEvent<HTMLElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) setStop(null);
   };

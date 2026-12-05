@@ -7,7 +7,6 @@ import { loadProgress, saveProgress } from "./lib/progress";
 import { t } from "./i18n";
 import App from "./App";
 
-// The last skill of a branch is passed by its test: stand in for test mode with one button.
 vi.mock("./components/TestMode", () => ({
   TestMode: ({ onPassed }: { onPassed: () => void }) => (
     <button type="button" onClick={onPassed}>

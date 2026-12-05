@@ -6,11 +6,6 @@ import type { SavedProgress } from "./cloud";
 import { hasUnsavedChanges } from "./sync";
 import { useCloudSync } from "./useCloudSync";
 
-// Real flows through the real hook (useCloudSync + sync.ts + cloud.ts), with only Supabase faked:
-// one shared "account row" that every simulated device reads and writes, and a switch for the
-// connection. Each device keeps its own browser storage (switchToDevice/leaveDevice). Timers are fake,
-// so a save's 800 ms wait costs nothing.
-
 const row: { current: Record<string, unknown> | null } = { current: null };
 const online = { current: true };
 const upserts: Record<string, unknown>[] = [];
@@ -55,7 +50,6 @@ function toRow(p: SavedProgress) {
 const accountDone = () => [...((row.current?.done as string[]) ?? [])].sort();
 const accountDays = () => (row.current?.practice_days as string[]) ?? [];
 
-/** Browser storage of each simulated device, swapped in and out of jsdom's one localStorage. */
 const devices = new Map<string, Record<string, string>>();
 function switchToDevice(name: string) {
   localStorage.clear();
@@ -69,11 +63,9 @@ function leaveDevice(name: string) {
 
 const flushTimers = (ms = 900) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
 
-/** Opens the app on a device: signed in (or not) with the progress it holds. */
 function openApp(userId: string | null, progress: SavedProgress) {
   const onMessage = vi.fn();
   let current = { userId, progress };
-  // Like the app: progress loaded from the account becomes the progress the hook sees.
   const apply = vi.fn((p: SavedProgress) => {
     current = { ...current, progress: p };
     act(() => hook.rerender(current));
@@ -144,7 +136,6 @@ describe("sign-in on a new device", () => {
 });
 
 describe("two devices editing offline, then syncing", () => {
-  /** Devices A and B both signed in and in sync on {root, ps1}. */
   async function bothSynced() {
     const base = { ...empty, done: ["root", "ps1"], playerLevel: "beginner" };
     row.current = toRow(base);
@@ -158,7 +149,6 @@ describe("two devices editing offline, then syncing", () => {
     return base;
   }
 
-  /** The device is offline: opens the app, makes `edit`, and closes the app. */
   async function editOffline(device: string, base: SavedProgress, edit: SavedProgress) {
     switchToDevice(device);
     const app = openApp("u1", base);
@@ -241,7 +231,7 @@ describe("signing out while a save is pending", () => {
     const app = openApp("u1", start);
     await flushTimers();
     app.rerender({ userId: "u1", progress: edited });
-    await flushTimers(10); // under the 800 ms wait: still pending
+    await flushTimers(10);
     expect(accountDone()).toEqual(["root"]);
     await act(async () => void (await app.result.current.flush()));
     expect(accountDone()).toEqual(["ps1", "root"]);
@@ -312,7 +302,7 @@ describe("guest progress on the first sign-in", () => {
     expect(accountDone()).toEqual(["bc1", "root"]);
     expect(row.current).toMatchObject({ player_level: "beginner", player_step: 2, practice_days: ["2026-11-18"] });
     expect(hasUnsavedChanges(T)).toBe(false);
-    expect(app.onMessage).toHaveBeenCalled(); // the "signed in" message
+    expect(app.onMessage).toHaveBeenCalled();
   });
 
   it("with an account that has progress, finished skills and days from both are kept", async () => {
@@ -323,7 +313,6 @@ describe("guest progress on the first sign-in", () => {
     expect(accountDays()).toEqual(["2026-11-16", "2026-11-18"]);
     const shown = app.apply.mock.calls.at(-1)![0] as SavedProgress;
     expect([...shown.done].sort()).toEqual(["bc1", "ps1", "root"]);
-    // The account had no level, so the guest's level and step carry over.
     expect(shown.playerLevel).toBe("beginner");
     expect(shown.playerStep).toBe(2);
   });
@@ -341,7 +330,6 @@ describe("guest progress on the first sign-in", () => {
     const first = openApp("u1", guest);
     await flushTimers();
     first.unmount();
-    // Another device removes bc1 from the account.
     row.current = toRow({ ...empty, done: ["root", "ps1"], playerLevel: "beginner", playerStep: 2, practiceDays: ["2026-11-18"] });
     openApp("u1", { ...guest, done: ["root", "bc1", "ps1"] });
     await flushTimers();

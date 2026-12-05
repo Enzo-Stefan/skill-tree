@@ -7,15 +7,6 @@ import { loadStored, reconcileCard, sameCard, sameStamped, storeCard, type Touch
 
 const UNTOUCHED: Touched = { position: false, foot: false };
 
-/**
- * The player's position and preferred foot (#123). Kept in this browser together with the id of the account it
- * belongs to (null when made signed out). Once the account's progress has loaded, the account's card is fetched; this
- * browser's card only fills the account's empty fields when it is a signed-out card or the same user's. Another
- * user's card is replaced by the account's. Each field carries the time it was last changed, so the newer change wins
- * on every device and a field cleared on one device is not refilled from another. Later changes are saved to the account one after another.
- * If the calls fail the choice stays in this browser, and the next change tries the account again. The first failure
- * of a run is reported once through `onMessage`; further failures stay quiet until a call has worked again.
- */
 export function useCard(userId: string | null, status: SyncStatus, onMessage?: (message: string) => void): { card: PlayerCard; setCard: (next: PlayerCard) => void } {
   const [initial] = useState(loadStored);
   const [card, setCardState] = useState<PlayerCard>(initial.card);
@@ -31,7 +22,6 @@ export function useCard(userId: string | null, status: SyncStatus, onMessage?: (
   const message = useRef(onMessage);
   message.current = onMessage;
 
-  /** Tell the player once that the account was not updated; `failureShown` is cleared by the next call that works. */
   const reportFailure = useCallback((what: string, e: unknown) => {
     console.warn(what, e);
     if (failureShown.current) return;
@@ -48,7 +38,6 @@ export function useCard(userId: string | null, status: SyncStatus, onMessage?: (
     storeCard(card, owner.current, stamps.current);
   }, [card]);
 
-  /** Queue a save behind the ones already running, so an older value can never land after a newer one. */
   const enqueueSave = useCallback((id: string, value: PlayerCard, at: CardStamps) => {
     saves.current = saves.current
       .then(async () => {
@@ -110,7 +99,6 @@ export function useCard(userId: string | null, status: SyncStatus, onMessage?: (
       latest.current = next;
       setCardState(next);
       if (userId && status === "ready") {
-        // After a failed first fetch the account is not reconciled yet: sync again so this change is not lost.
         if (accountReady.current === userId) void enqueueSave(userId, next, stamps.current);
         else retrySync.current?.();
       }

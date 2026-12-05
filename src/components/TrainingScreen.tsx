@@ -16,7 +16,6 @@ interface Props {
   levelId: string | null;
   today: DayKey;
   practiceDays: DayKey[];
-  /** "Finish session": counts today as a training day. */
   onFinish: () => void;
   /** Empty state action: opens the suggested skill on Train, or just the tree when nothing is suggested. */
   onPickSkill: () => void;
@@ -34,7 +33,6 @@ function parse(key: DayKey): Date {
   return new Date(y, m - 1, d);
 }
 
-/** The Training tab: today's session as a checklist, and the week's plan. */
 export function TrainingScreen({ tree, state, levelId, today, practiceDays, onFinish, onPickSkill, suggestedName, allDone, onOpenProgress }: Props) {
   const [view, setView] = useState<"today" | "week">("today");
   const { plan } = state;
@@ -180,7 +178,6 @@ function WeekView({ days, skills, today, trained, state, unplaced }: { days: Pla
   const [calendarStatus, setCalendarStatus] = useState("");
   const statusTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(statusTimer.current), []);
-  // Plan indexes (0 Monday to 6 Sunday) of the days with sessions scheduled.
   const training = days.flatMap((d, i) => (!d.rest && d.items.length > 0 ? [i] : []));
   const exportCalendar = () => {
     saveTextFile(

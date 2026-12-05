@@ -19,33 +19,20 @@ interface Props {
   skillId: string;
   onComplete: (id: string) => void;
   onUndo: (id: string) => void;
-  /** A test passed again on a skill already passed: the app decides whether it earns a mastery tier (#121 item 5). */
   onRetest?: (id: string) => void;
-  /** The player's level and step, e.g. "Beginner 2", or null if not picked yet. */
   playerLevelName: string | null;
-  /** The chosen level's target for this skill, or null. */
   target: string | null;
   onChangeLevel: () => void;
-  /** When set, the panel shows as a bottom sheet with a grabber, two heights and a Close button (phones). */
   onClose?: () => void;
-  /** The tree's lift log, for skills with logWeight. */
   lifts?: LiftLog;
-  /** The stopwatch limit in seconds for this skill's test at the player's level, or null. */
   timeLimit?: number | null;
-  /** The tree's saved test results, for "Your best time" and saving a time in test mode. */
   results?: Results;
-  /** The player's level id, for the routine's sets, reps and minutes. */
   levelId?: string | null;
-  /** The skill was added to the weekly plan by hand ("Add to my plan"). */
   planAdded?: boolean;
   onTogglePlan?: () => void;
-  /** Copies a link that opens this skill. When missing, the button is not shown. */
   onCopyLink?: (id: string) => void;
-  /** Opens this skill's own page. When missing (on that page already), the button is not shown. */
   onOpenPage?: (id: string) => void;
-  /** Shares "beat my result" for a saved result, from test mode. */
   onChallenge?: (skillId: string) => void;
-  /** Hides the sheet while a dialog is open over it, so only one shows at a time (phones). */
   hidden?: boolean;
 }
 
@@ -77,7 +64,6 @@ export function SkillPanel({
   const mainRef = useRef<HTMLDivElement>(null);
   const headingId = `skill-${skill.id}-title`;
   const isSheet = Boolean(onClose);
-  // Which skill's test is open, so switching skills closes it.
   const [testFor, setTestFor] = useState<string | null>(null);
   const onCloseRef = useRef(onClose);
   useEffect(() => {
@@ -85,13 +71,10 @@ export function SkillPanel({
   });
   const sheet = useSheet(isSheet, skill.id, sheetRef, mainRef, () => onCloseRef.current?.());
 
-  // As a sheet (phones), move focus to the skill's name so a screen reader reads it, instead of the
-  // whole sheet. App gives focus back to the skill in the tree when the sheet closes.
   useEffect(() => {
     if (isSheet) heading.current?.focus({ preventScroll: true });
   }, [isSheet, skillId]);
 
-  // Escape closes the sheet, unless a dialog is open over it: that dialog handles its own Escape.
   useEffect(() => {
     if (!isSheet || hidden) return;
     const onKey = (e: KeyboardEvent) => {
@@ -109,14 +92,11 @@ export function SkillPanel({
     .filter((r) => !done.has(r))
     .map((r) => tree.skills.find((s) => s.id === r)?.name);
   const dependents = completedDependents(tree, done, skill.id);
-  // Only stopwatch tests save a time from test mode for now; their targets say whether lower is better.
   const keepsTimes = results && skill.check?.kind === "time" && resultDirection(tree, skill) !== null ? results : undefined;
   const best = keepsTimes ? bestResult(tree, keepsTimes.results, skill.id) : null;
   const query = encodeURIComponent(t.panel.youtubeSearch(tree.id, skill.name));
   const runnable = isRunnable(skill.check) && state !== "locked";
-  // From the fourth tier on, a skill is passed by taking its test, so there is no "I passed" button (#126).
   const testOnly = needsTest(skill) && isRunnable(skill.check);
-  // Phones say "Swipe up…"; a narrow window with a mouse says "Show…". The button works by tap or click either way.
   const touch = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
 
   const headline = (
@@ -301,7 +281,6 @@ export function SkillPanel({
           limit={timeLimit}
           canPass={state === "available" || (state === "done" && Boolean(onRetest))}
           onPassed={() => {
-            // Close first: passing closes the sheet on phones and moves focus to the skill in the tree.
             setTestFor(null);
             if (state === "done") onRetest?.(skill.id);
             else onComplete(skill.id);
