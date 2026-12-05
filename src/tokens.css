@@ -55,6 +55,17 @@
   --radius-sheet: 22px;
   --radius-pill: 999px;
 
+  --dur-celebrate-pop: 500ms;
+  --dur-celebrate-glow: 800ms;
+  --dur-celebrate-big: 2400ms;
+  --delay-celebrate-flow: 850ms;
+  --size-celebrate-glow: 14px;
+  --size-celebrate-ring: 2px;
+  --size-celebrate-ray-w: 4px;
+  --size-celebrate-ray-h: 16px;
+  --size-celebrate-ray-from: 60px;
+  --size-celebrate-ray-to: 190px;
+
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-fast: 150ms;
   --dur: 200ms;
@@ -63,6 +74,8 @@
   --font-body: -apple-system, BlinkMacSystemFont, "Inter", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-display: var(--font-body);
   --tracking-tight: -0.02em;
+  --tracking-caps: 0.04em;
+  --fw-semibold: 600;
 
   --grass: var(--bg);
   --grass-2: var(--glass-solid);
