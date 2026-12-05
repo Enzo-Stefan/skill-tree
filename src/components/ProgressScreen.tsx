@@ -101,7 +101,6 @@ export function ProgressScreen(props: Props) {
       )}
       {view === "overview" && (
         <>
-          {/* Empty state: Rank, Leaderboard and Branches always have content, and the player card shows one line until the first pass. Personal bests is left out on trees without lifts. */}
           {xp && (
             <section className="card" aria-labelledby="progress-form">
               <div className="card-row">
