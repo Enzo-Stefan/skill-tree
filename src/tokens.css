@@ -54,6 +54,7 @@
   --radius-sm: 8px;
   --radius-sheet: 22px;
   --radius-pill: 999px;
+  --radius-tab: 25px;
 
   --dur-celebrate-pop: 500ms;
   --dur-celebrate-glow: 800ms;
@@ -81,6 +82,8 @@
   --dur-fast: 150ms;
   --dur: 200ms;
   --dur-slow: 250ms;
+  --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-glide: 420ms;
 
   --font-body: -apple-system, BlinkMacSystemFont, "Inter", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-display: var(--font-body);

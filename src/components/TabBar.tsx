@@ -1,6 +1,8 @@
+import type { CSSProperties } from "react";
 import { t } from "../i18n";
+import { TABS, type Tab } from "./tabs";
 
-export type Tab = "train" | "areas" | "plan" | "progress" | "settings";
+export type { Tab };
 
 interface Props {
   active: Tab;
@@ -9,12 +11,11 @@ interface Props {
   summary: string[];
 }
 
-const TABS: Tab[] = ["train", "areas", "plan", "progress", "settings"];
-
 export function TabBar({ active, onChange, rank, summary }: Props) {
   return (
     <nav className="tabbar" aria-label={t.tabs.label}>
       <span className="tabbar-brand">{t.tabs.brand}</span>
+      <span className="tabbar-glass" aria-hidden="true" style={{ "--tab-index": TABS.indexOf(active) } as CSSProperties} />
       {TABS.map((tab) => (
         <button
           key={tab}

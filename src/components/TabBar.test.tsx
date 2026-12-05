@@ -1,0 +1,42 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, render } from "@testing-library/react";
+import { TabBar } from "./TabBar";
+import { TABS, type Tab } from "./tabs";
+
+afterEach(cleanup);
+
+const bar = (active: Tab) => <TabBar active={active} onChange={() => {}} rank="" summary={[]} />;
+
+const css = readFileSync(resolve(process.cwd(), "src/nav.css"), "utf8");
+
+describe("phone tab bar highlight", () => {
+  it("is a single hidden element that follows the current tab", () => {
+    const { container, rerender } = render(bar("train"));
+    const glass = () => container.querySelectorAll<HTMLElement>(".tabbar-glass");
+    const first = glass()[0];
+    expect(glass()).toHaveLength(1);
+    expect(first.getAttribute("aria-hidden")).toBe("true");
+    expect(first.style.getPropertyValue("--tab-index")).toBe("0");
+
+    rerender(bar("settings"));
+    expect(glass()[0]).toBe(first);
+    expect(first.style.getPropertyValue("--tab-index")).toBe("4");
+    const current = container.querySelectorAll('[aria-current="page"]');
+    expect(current).toHaveLength(1);
+    expect(current[0].className).toBe("tabbar-item");
+  });
+
+  it("has one grid column per tab, so a column-wide step lands on the next tab", () => {
+    expect(css).toContain(`grid-template-columns: repeat(${TABS.length}, minmax(0, 1fr));`);
+  });
+
+  it("slides with transform only, stays off the sidebar and respects reduced motion", () => {
+    expect(css).toMatch(/^\.tabbar-glass \{ display: none; \}/m);
+    expect(css).toMatch(/grid-area: 1 \/ 1 \/ 2 \/ 2;/);
+    expect(css).toMatch(/transform: translateX\(calc\(var\(--tab-index\) \* 100%\)\);\s*transition: transform var\(--dur-glide\) var\(--ease-glide\);/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{[^@]*?\.tabbar-glass \{ transition: none; \}/);
+  });
+});

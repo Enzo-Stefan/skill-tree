@@ -26,3 +26,12 @@
 
 .content { position: relative; }
 .screen-leaving { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+
+@keyframes tab-next { from { opacity: 0.3; transform: translate3d(28px, 0, 0); } }
+@keyframes tab-back { from { opacity: 0.3; transform: translate3d(-28px, 0, 0); } }
+@keyframes tab-fade-in { from { opacity: 0.3; } }
+@media ((max-width: 700px) or ((max-height: 500px) and (pointer: coarse))) and (prefers-reduced-motion: no-preference) {
+  .content > .screen { animation: tab-next var(--dur-glide) var(--ease-glide); }
+  .content[data-dir="back"] > .screen:not(.screen-leaving) { animation-name: tab-back; }
+  .content > .train:not([hidden]) { animation: tab-fade-in var(--dur-glide) var(--ease-glide); }
+}
