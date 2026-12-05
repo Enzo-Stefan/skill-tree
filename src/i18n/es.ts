@@ -1,5 +1,5 @@
 import { formatNumber } from "../lib/progress";
-import type { Strings } from "./en";
+import { MAX_NAMED_UNLOCKS, type Strings } from "./en";
 
 function num(n: number): string {
   return formatNumber(n, "es");
@@ -16,7 +16,7 @@ export const es: Strings = {
     linkCopied: "Enlace copiado.",
     newRank: (rank: string) => `Nuevo rango: ${rank}.`,
     skillCompleteUnlocked: (skill: string, unlocked: string[]) =>
-      `${skill} completada. Desbloqueadas: ${unlocked.join(", ")}.`,
+      `${skill} completada. ${unlocked.length > MAX_NAMED_UNLOCKS ? `${unlocked.length} habilidades desbloqueadas` : `Desbloqueadas: ${unlocked.join(", ")}`}.`,
     skillComplete: (skill: string) => `${skill} completada.`,
     masterySilver: (skill: string) => `${skill}: ¡maestría de plata!`,
     masteryGold: (skill: string) => `${skill}: ¡maestría de oro!`,
@@ -28,6 +28,8 @@ export const es: Strings = {
     resetDone: "Se ha borrado todo el progreso de este árbol.",
     accountDeleted: "Tu cuenta y su progreso guardado se han borrado.",
     undo: "Deshacer",
+    dismissToast: "Descartar mensaje",
+    actionAvailable: (action: string) => `Opción disponible: ${action}`,
     undoPass: (skill: string) => `Deshacer el aprobado de ${skill}`,
     undone: (skill: string) => `${skill} vuelve a estar lista para entrenar.`,
     cancel: "Cancelar",

@@ -17,7 +17,6 @@
     main[data-sheet-closing] .sheet-backdrop { animation: fade-out var(--dur-fast) var(--ease) forwards; pointer-events: none; }
   }
   .overlay > * { animation: dialog-in var(--dur-fast) var(--ease); }
-  .toast { transition-duration: var(--dur-fast); }
 }
 
 @media (prefers-reduced-motion: reduce) {

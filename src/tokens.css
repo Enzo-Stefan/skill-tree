@@ -66,6 +66,17 @@
   --size-celebrate-ray-from: 60px;
   --size-celebrate-ray-to: 190px;
 
+  --toast-bg: var(--glass-raised);
+  --toast-bg-solid: var(--glass-solid-raised);
+  --toast-fg: var(--fg);
+  --toast-timer: var(--fg-2);
+  --dur-toast-enter: 320ms;
+  --dur-toast-exit: 200ms;
+  --toast-clearance: 128px;
+
+  --rail-w: 200px;
+  --content-left: var(--rail-w);
+
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-fast: 150ms;
   --dur: 200ms;
@@ -89,7 +100,6 @@
   --on-gold: var(--bg);
   --gold-wash: var(--glass-strong);
   --test-wash: var(--glass);
-  --toast-text: var(--bg);
   --panel: var(--glass-solid);
   --bar-bg: var(--glass-bar);
   --on-branch: var(--bg);

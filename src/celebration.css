@@ -19,6 +19,7 @@
   padding: var(--space-6);
   pointer-events: none;
 }
+.celebration { padding-top: calc(var(--toast-clearance) + env(safe-area-inset-top)); }
 .celebration-card {
   position: relative;
   display: flex;
@@ -40,6 +41,11 @@
 .celebration-rays { position: absolute; left: 50%; top: 50%; }
 .celebration-rays span { position: absolute; }
 .celebration-rays i { position: absolute; left: calc(var(--size-celebrate-ray-w) / -2); top: calc(var(--size-celebrate-ray-h) / -2); width: var(--size-celebrate-ray-w); height: var(--size-celebrate-ray-h); border-radius: var(--radius-pill); background: var(--fg); opacity: 0; }
+
+@media (max-height: 500px) {
+  .celebration { padding-bottom: var(--space-2); }
+  .celebration-card { gap: var(--space-2); padding-block: var(--space-3); }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .skill.fx-done .skill-node { animation: celebrate-pop var(--dur-celebrate-pop) var(--ease); }

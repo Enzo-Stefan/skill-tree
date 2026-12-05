@@ -9,13 +9,16 @@ function listAnd(items: string[]): string {
   return items.join(" and ");
 }
 
+export const MAX_NAMED_UNLOCKS = 2;
+
 export const en = {
   app: {
     train: "Train",
     showingTargets: (rung: string) => `Showing ${rung} targets.`,
     linkCopied: "Link copied.",
     newRank: (rank: string) => `New rank: ${rank}.`,
-    skillCompleteUnlocked: (skill: string, unlocked: string[]) => `${skill} complete. Unlocked: ${unlocked.join(", ")}.`,
+    skillCompleteUnlocked: (skill: string, unlocked: string[]) =>
+      `${skill} complete. ${unlocked.length > MAX_NAMED_UNLOCKS ? `Unlocked ${unlocked.length} skills` : `Unlocked: ${unlocked.join(", ")}`}.`,
     skillComplete: (skill: string) => `${skill} complete.`,
     masterySilver: (skill: string) => `${skill}: silver mastery!`,
     masteryGold: (skill: string) => `${skill}: gold mastery!`,
@@ -27,6 +30,8 @@ export const en = {
     resetDone: "All progress for this tree is reset.",
     accountDeleted: "Your account and its saved progress are deleted.",
     undo: "Undo",
+    dismissToast: "Dismiss message",
+    actionAvailable: (action: string) => `${action} available`,
     undoPass: (skill: string) => `Undo passing ${skill}`,
     undone: (skill: string) => `${skill} is back to ready to train.`,
     cancel: "Cancel",

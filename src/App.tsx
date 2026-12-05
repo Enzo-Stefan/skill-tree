@@ -12,6 +12,7 @@ import { usePageFocus } from "./lib/usePageFocus";
 import { useMediaQuery } from "./components/useMediaQuery";
 import { browserShare } from "./lib/browserShare";
 import type { Toast, ToastAction } from "./components/toast";
+import { ToastView } from "./components/ToastView";
 import { useSheetHistory } from "./components/useSheetHistory";
 import { leaveScreen, useExitTransition } from "./lib/exitTransition";
 import { LevelPicker } from "./components/LevelPicker";
@@ -114,7 +115,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>("train");
   const { celebration, celebrate, dismiss: dismissCelebration } = useCelebration(done);
   const [toast, setToast] = useState<Toast | null>(null);
-  const toastTimer = useRef<number | undefined>(undefined);
+  const toastCount = useRef(0);
   // Where Train was scrolled when you left it. Some browsers reset a scroll area that gets hidden.
   const trainRef = useRef<HTMLDivElement>(null);
   const trainScroll = useRef<number[]>([]);
@@ -372,13 +373,7 @@ export default function App() {
   }, [done]);
 
   function showToast(text: string, action?: ToastAction) {
-    setToast({ text, action });
-    hideToastIn(action ? 6000 : 2800);
-  }
-
-  function hideToastIn(ms: number) {
-    window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(null), ms);
+    setToast({ id: ++toastCount.current, text, action });
   }
 
   function retest(id: string) {
@@ -807,25 +802,7 @@ export default function App() {
       {sharingCard && (
         <ShareDialog stats={sharingCard.stats} custom={sharingCard.custom} onClose={() => setSharingCard(null)} />
       )}
-      <div className={`toast${toast ? " show" : ""}${toast?.action ? " has-action" : ""}`} role="status">
-        {toast?.text}
-        {toast?.action && (
-          <button
-            className="toast-action"
-            type="button"
-            aria-label={toast.action.accessibleLabel}
-            onFocus={() => window.clearTimeout(toastTimer.current)}
-            onBlur={() => hideToastIn(2800)}
-            onClick={() => {
-              const action = toast.action!;
-              setToast(null);
-              action.run();
-            }}
-          >
-            {toast.action.label}
-          </button>
-        )}
-      </div>
+      <ToastView toast={toast} onGone={() => setToast(null)} />
     </div>
   );
 }
