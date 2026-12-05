@@ -226,6 +226,12 @@ export const es: Strings = {
     progress: "Progreso",
     reset: "Borrar todo",
     resetSub: (tree: string) => `Borra todo tu progreso de ${tree}`,
+    appearance: "Apariencia",
+    themeAuto: "Automático",
+    themeAutoSub: "Igual que tu teléfono",
+    themeLight: "Claro",
+    themeDark: "Oscuro",
+    themeNotSaved: "Este navegador no pudo guardar tu elección, así que dura hasta que recargues.",
     language: "Idioma",
     phoneLanguage: "El de tu teléfono",
     about: "Información",
@@ -237,7 +243,6 @@ export const es: Strings = {
     videos: "Vídeos",
     videosSub: "De creadores en YouTube. Cada vídeo pertenece a su canal, que aparece en el reproductor.",
     version: "Versión",
-    followsPhone: "El modo claro u oscuro sigue el ajuste de tu teléfono.",
   },
   header: {
     skillsCount: (done: number, total: number) => `${done} de ${total} habilidades`,
@@ -605,5 +610,10 @@ export const es: Strings = {
     "first-result": { title: "Al cronómetro", text: "Guarda un resultado del modo prueba." },
     "five-results": { title: "Siguiendo tu progreso", text: "Guarda 5 resultados de prueba." },
     "twenty-results": { title: "Guiado por datos", text: "Guarda 20 resultados de prueba." },
+  },
+  celebration: {
+    branch: "Rama completada",
+    rank: "Nuevo rango",
+    branchComplete: (branch: string) => `Rama completada: ${branch}.`,
   },
 };
