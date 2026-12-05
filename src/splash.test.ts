@@ -10,7 +10,7 @@ const html = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
 function loadSplash() {
   const parsed = new DOMParser().parseFromString(html, "text/html");
   document.body.innerHTML = parsed.body.innerHTML;
-  const inlineScript = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  const inlineScript = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((s) => s.includes("splash-retry"));
   if (!inlineScript) throw new Error("inline splash script not found in index.html");
   new Function(inlineScript)();
   return parsed;
