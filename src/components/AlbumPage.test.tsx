@@ -32,4 +32,14 @@ describe("AlbumPage", () => {
     const node = container.querySelector<HTMLElement>('.skill-node[data-tier="silver"]');
     expect(Number(node?.style.getPropertyValue("--foil"))).toBeCloseTo(2 / 3);
   });
+
+  it("names each share button after its branch", () => {
+    const done = new Set(football.skills.filter((s) => s.branch).map((s) => s.id));
+    const onShare = vi.fn();
+    render(<AlbumPage tree={football} done={done} onOpenSkill={() => {}} onSharePage={onShare} />);
+    const branch = football.branches[0];
+    fireEvent.click(screen.getByRole("button", { name: `Share page: ${branch.name}` }));
+    expect(onShare).toHaveBeenCalledWith(branch.id);
+    expect(screen.getAllByRole("button", { name: /^Share page: / })).toHaveLength(football.branches.length);
+  });
 });
