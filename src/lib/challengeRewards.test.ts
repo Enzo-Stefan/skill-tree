@@ -14,7 +14,6 @@ const NOW = "2026-11-26T12:00:00.000Z";
 const input = (over: Partial<Parameters<typeof applyChallengeRewards>[1]> = {}) => ({ practiceDays: [], sessions: [], today: TODAY, ...over });
 
 const pad = (n: number) => String(n).padStart(2, "0");
-/** The marker written when a skill is passed on a day (what the app records at pass time). */
 const passedOn = (skillId: string, y: number, m: number, d: number): XpEvent => ({ key: passDayKey(skillId, `${y}-${pad(m)}-${pad(d)}`), xp: 0, active: true, at: NOW });
 
 describe("passDaysFromLedger", () => {
@@ -25,7 +24,6 @@ describe("passDaysFromLedger", () => {
   });
 
   it("never counts a pass that has no day marker: an old pass, or one the app only noticed later", () => {
-    // A skill-pass event stamped today because the app first saw the skill done today (every pre-existing player's case).
     const legacy = reconcile({ id: "football", skills: [{ id: "bc1" }] } as never, [], ["bc1"], [], NOW);
     expect(legacy.some((e) => e.key === skillPassKey("bc1"))).toBe(true);
     expect(passDaysFromLedger(legacy)).toEqual([]);
@@ -51,7 +49,6 @@ describe("daily and weekly challenges", () => {
   });
 
   it("pays today's daily challenge once it is done, and only once", () => {
-    // Whatever today's challenge asks, give the player enough of everything.
     const days = ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26"];
     const sessions = ["bc1", "bc2", "bc3", "bc4"].map((skillId) => ({ date: TODAY, skillId }));
     const passes = [passedOn("bc1", 2026, 11, 26), passedOn("bc2", 2026, 11, 26)];
@@ -94,7 +91,6 @@ describe("seasonal challenges", () => {
 
 describe("missions from the Training screen's ticks", () => {
   const done = new Set<string>(["root"]);
-  // Any day with a planned session works: take the first one in this week's plan.
   const plan = buildWeekPlan(skillsToPlan(football, done), "beginner", TODAY, 120, [6]);
   const day = plan.days.find((d) => d.items.length > 0)!;
   const item = day.items[0]!;

@@ -1,4 +1,3 @@
-/** The browser's share, clipboard and prompt, as shareChallenge takes them (each missing where the browser lacks it). */
 export function browserShare() {
   return {
     share: typeof navigator.share === "function" ? (d: ShareData) => navigator.share(d) : undefined,

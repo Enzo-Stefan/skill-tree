@@ -5,19 +5,14 @@ import { buildWeekPlan, cleanDayMinutes, cleanRestDays, loadDayMinutes, loadRest
 
 export interface PlanState {
   plan: WeekPlan;
-  /** Skills the player added with "Add to my plan". */
   added: string[];
   toggleAdded: (skillId: string) => void;
   dayMinutes: number;
   setDayMinutes: (minutes: number) => void;
-  /** Days kept free, as plan indexes (0 Monday to 6 Sunday). Never empty. */
   restDays: number[];
-  /** Turns a day into a rest day or a training day. The last rest day can't be turned off. */
   toggleRestDay: (index: number) => void;
-  /** Exercises ticked off today, as "<day>|<skill>|<exercise index>", so yesterday's ticks never show today. */
   ticks: Set<string>;
   toggleTick: (key: string) => void;
-  /** Un-ticks everything, for "Reset everything". */
   clearTicks: () => void;
 }
 
@@ -40,7 +35,6 @@ function saveAdded(treeId: string, ids: string[]): void {
   }
 }
 
-/** The week's plan for the player's skills, plus what they added to it, their daily limit and today's ticks. */
 export function usePlan(tree: Tree, done: Set<string>, levelId: string | null, today: DayKey): PlanState {
   const [added, setAdded] = useState(() => loadAdded(tree.id));
   const [dayMinutes, setMinutes] = useState(loadDayMinutes);

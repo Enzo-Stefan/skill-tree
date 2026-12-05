@@ -17,7 +17,6 @@ export function levelInfo(levels: Level[], count: number): { current: Level; nex
   return { current, next };
 }
 
-/** Skills that become available when `skillId` is completed. */
 export function newlyUnlocked(tree: Tree, done: Set<string>, skillId: string): Skill[] {
   const after = new Set(done).add(skillId);
   return tree.skills.filter(
@@ -25,20 +24,10 @@ export function newlyUnlocked(tree: Tree, done: Set<string>, skillId: string): S
   );
 }
 
-/** Completed skills that depend on `skillId`. These must be undone first. */
 export function completedDependents(tree: Tree, done: Set<string>, skillId: string): Skill[] {
   return tree.skills.filter((s) => s.requires.includes(skillId) && done.has(s.id));
 }
 
-/**
- * The skill to suggest training next (the "Next up" card), or null when everything is done.
- *
- * Picks from the skills that are unlocked but not finished. It prefers the branch where the
- * player has finished the smallest share of skills, so the tree grows evenly. Inside a branch it
- * takes the skill nearest the top. Ties go to the branch listed first in the tree. Skills outside
- * any branch (the start and the final skill) come first whenever they're unlocked, because they
- * are the only way forward at the start and the end.
- */
 export function nextSkill(tree: Tree, done: Set<string>): Skill | null {
   const open = tree.skills.filter((s) => skillState(s, done) === "available");
   if (open.length === 0) return null;
@@ -56,10 +45,6 @@ export function nextSkill(tree: Tree, done: Set<string>): Skill | null {
 
 const storageKey = (treeId: string) => `skill-tree:${treeId}`;
 
-/**
- * The finished skills saved in this browser for a tree. Ids the tree no longer has (a renamed or
- * removed skill) are dropped, so they can't count toward the total or the rank ("33 of 32").
- */
 export function loadProgress(tree: Tree): Set<string> {
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(storageKey(tree.id)) ?? "[]");
@@ -80,7 +65,6 @@ export function saveProgress(treeId: string, done: Set<string>): void {
 
 const playerLevelKey = (treeId: string) => `skill-tree:${treeId}:player-level`;
 
-/** The player's chosen ability level for a tree, or null if they haven't picked one. */
 export function loadPlayerLevel(tree: Tree): string | null {
   try {
     const id = localStorage.getItem(playerLevelKey(tree.id));
@@ -100,7 +84,6 @@ export function savePlayerLevel(treeId: string, levelId: string): void {
 
 const playerStepKey = (treeId: string) => `skill-tree:${treeId}:player-step`;
 
-/** The player's step inside their level, 1 if they have none saved yet. */
 export function loadPlayerStep(treeId: string): number {
   try {
     return cleanStep(Number(localStorage.getItem(playerStepKey(treeId))));
@@ -117,7 +100,6 @@ export function savePlayerStep(treeId: string, step: number): void {
   }
 }
 
-/** Forgets the player's level and step for a tree, so the level picker asks again (used by Reset). */
 export function clearPlayerLevel(treeId: string): void {
   try {
     localStorage.removeItem(playerLevelKey(treeId));
@@ -127,27 +109,22 @@ export function clearPlayerLevel(treeId: string): void {
   }
 }
 
-/** Steps inside each player level: Beginner 1 to 4, Intermediate 1 to 4 and so on. */
 export const STEPS_PER_LEVEL = 4;
 
-/** Where a player trains: a player level and a step inside it, 1 to STEPS_PER_LEVEL. */
 export interface Rung {
   levelId: string;
   step: number;
 }
 
-/** A whole step between 1 and STEPS_PER_LEVEL. Anything else becomes 1. */
 export function cleanStep(step: unknown): number {
   return Number.isInteger(step) && (step as number) >= 1 && (step as number) <= STEPS_PER_LEVEL ? (step as number) : 1;
 }
 
-/** "Beginner 2", or null if the level isn't in the tree. */
 export function rungName(tree: Tree, rung: Rung | null): string | null {
   const level = tree.playerLevels?.find((l) => l.id === rung?.levelId);
   return level && rung ? `${level.name} ${cleanStep(rung.step)}` : null;
 }
 
-/** The step after this one: the next step in the same level, or step 1 of the next level. Null at the very top. */
 export function nextRung(tree: Tree, rung: Rung | null): Rung | null {
   const levels = tree.playerLevels ?? [];
   const index = levels.findIndex((l) => l.id === rung?.levelId);
@@ -157,19 +134,11 @@ export function nextRung(tree: Tree, rung: Rung | null): Rung | null {
   return index + 1 < levels.length ? { levelId: levels[index + 1].id, step: 1 } : null;
 }
 
-/**
- * The target number for this skill at a level and step, or null if the skill has one test
- * for everyone. Step 1 is the level's own number, steps 2 to 4 sit evenly between it and the
- * next level's number. The top level keeps going at the same pace as the step below it.
- */
 export function targetValue(tree: Tree, skill: Skill, rung: Rung | null): number | null {
   const levels = tree.playerLevels ?? [];
   const index = levels.findIndex((l) => l.id === rung?.levelId);
   const values = skill.targets?.values;
   if (!values || !rung || index < 0) return null;
-  // Work in hundredths. An exact half rounds toward the harder target, so a step is never
-  // easier than the exact in-between number: falling times round down (5.675 becomes 5.67),
-  // rising targets like reps round up.
   const at = (i: number) => Math.round(values[levels[i].id] * 100);
   const from = at(index);
   const to = index + 1 < levels.length ? at(index + 1) : index > 0 ? from + (from - at(index - 1)) : from;
@@ -177,15 +146,10 @@ export function targetValue(tree: Tree, skill: Skill, rung: Rung | null): number
   return (to < from ? Math.ceil(exact - 0.5) : Math.round(exact)) / 100;
 }
 
-/**
- * A number the way the reader writes it: "5.8" in English, "5,8" in Spanish. Up to 2 decimals,
- * no thousands separator (targets and weights are small, and "1.500" would read as 1.5 in English).
- */
 export function formatNumber(n: number, locale = "en"): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 2, useGrouping: false }).format(n);
 }
 
-/** Every skill with its own target at this level and step: what a level test asks the player to do. */
 export function testTargets(tree: Tree, rung: Rung | null, locale = "en"): { skillName: string; target: string }[] {
   return tree.skills.flatMap((s) => {
     const target = targetFor(tree, s, rung, locale);
@@ -193,22 +157,16 @@ export function testTargets(tree: Tree, rung: Rung | null, locale = "en"): { ski
   });
 }
 
-/**
- * The stopwatch limit in seconds for a timed test: its own `under`, or the level target when the
- * limit depends on the player's level. Null if the test isn't timed or there's no level to go by.
- */
 export function timeLimit(tree: Tree, skill: Skill, rung: Rung | null): number | null {
   if (skill.check?.kind !== "time") return null;
   return skill.check.under ?? targetValue(tree, skill, rung);
 }
 
-/** The target sentence for this skill at a level and step, e.g. "Under 5.67 seconds.", or null. The number is written for `locale`. */
 export function targetFor(tree: Tree, skill: Skill, rung: Rung | null, locale = "en"): string | null {
   const value = targetValue(tree, skill, rung);
   return value === null || !skill.targets ? null : skill.targets.text.replace("{n}", formatNumber(value, locale));
 }
 
-/** The words of the "Copy my progress" text, so it can be in the app's language. */
 export interface SummaryWords {
   headline: (title: string, done: number, total: number, rank: string) => string;
   training: (rung: string) => string;
@@ -233,7 +191,6 @@ export function progressSummary(tree: Tree, done: Set<string>, rung: Rung | null
 
 const MAX_NAME_LENGTH = 24;
 
-/** Checks a tree for mistakes. Run it when you add or edit a tree. */
 export function validateTree(tree: Tree): string[] {
   const errors: string[] = [];
   const ids = new Set<string>();
@@ -263,7 +220,6 @@ export function validateTree(tree: Tree): string[] {
       if (missing.length) errors.push(`${s.id}: no target for level ${missing.join(", ")}`);
       if (extra.length) errors.push(`${s.id}: target for unknown level ${extra.join(", ")}`);
       if (bad.length) errors.push(`${s.id}: target for level ${bad.join(", ")} is not a positive number`);
-      // Each level must be harder than the one before, all in the same direction (faster times or more reps).
       const nums = levelIds.map((id) => values[id]).filter((v) => Number.isFinite(v));
       const ups = nums.slice(1).map((v, i) => Math.sign(v - nums[i]));
       if (nums.length === levelIds.length && ups.length > 0 && !(ups.every((d) => d > 0) || ups.every((d) => d < 0))) {
@@ -299,7 +255,6 @@ export function validateTree(tree: Tree): string[] {
   return errors;
 }
 
-/** Mistakes in a skill's `check`: missing, impossible numbers, or numbers that don't match the test sentence. */
 function checkErrors(s: Skill): string[] {
   const c: TestCheck | undefined = s.check;
   if (!c) return [`${s.id}: has no check, so test mode can't count or time it`];
@@ -307,12 +262,10 @@ function checkErrors(s: Skill): string[] {
   const positive = (name: string, v: number | undefined) => {
     if (v !== undefined && !(Number.isFinite(v) && v > 0)) errors.push(`${s.id}: check ${name} must be a positive number`);
   };
-  // "8 of 10" must say 8 and 10. Whole words only, so 10 doesn't match inside 100.
   const hasNumber = (v: number) => new RegExp(`(^|[^\\d.])${v}([^\\d.]|$)`).test(s.test);
   const inText = (name: string, v: number) => {
     if (!hasNumber(v)) errors.push(`${s.id}: check ${name} ${v} isn't in the test text`);
   };
-  // Seconds may be written as minutes in the sentence: 120 matches "2 minutes".
   const secondsInText = (name: string, v: number | undefined) => {
     if (v === undefined || hasNumber(v) || (v % 60 === 0 && hasNumber(v / 60))) return;
     errors.push(`${s.id}: check ${name} ${v} isn't in the test text`);
@@ -351,13 +304,11 @@ function checkErrors(s: Skill): string[] {
   return errors;
 }
 
-/** The keys a PerLevel needs in this tree: its player level ids, or "all" for trees without levels. */
 export function levelKeys(tree: Tree): string[] {
   const ids = (tree.playerLevels ?? []).map((l) => l.id);
   return ids.length ? ids : ["all"];
 }
 
-/** A PerLevel value for a level, falling back to "all" and then the first value. Null if there's none. */
 export function forLevel(values: PerLevel, levelId: string | null): number | null {
   if (levelId !== null && Number.isFinite(values[levelId])) return values[levelId];
   if (Number.isFinite(values.all)) return values.all;
@@ -365,7 +316,6 @@ export function forLevel(values: PerLevel, levelId: string | null): number | nul
   return first ?? null;
 }
 
-/** Mistakes in a routine: empty text, missing levels, numbers that make no sense. */
 function routineErrors(tree: Tree, id: string, r: Routine): string[] {
   const errors: string[] = [];
   const keys = levelKeys(tree);

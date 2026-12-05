@@ -222,7 +222,6 @@ const footballContent: TreeTranslation = {
   },
 };
 
-/** The Spanish football tree, with each skill's routine words (#80) from routines-football.ts. */
 export const footballEs: TreeTranslation = {
   ...footballContent,
   skills: Object.fromEntries(

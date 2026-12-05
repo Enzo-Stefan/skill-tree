@@ -7,10 +7,6 @@ export function prefersReducedMotion(): boolean {
   return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/**
- * Keeps something mounted for `ms` after `open` turns false, so a CSS exit animation can play.
- * With prefers-reduced-motion it unmounts at once. `closing` is true during the exit.
- */
 export function useExitTransition(open: boolean, ms = EXIT_MS): { mounted: boolean; closing: boolean } {
   const [mounted, setMounted] = useState(open);
   const timer = useRef<number | undefined>(undefined);

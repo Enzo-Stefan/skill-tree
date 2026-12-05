@@ -5,10 +5,8 @@ import { validateTree } from "./progress";
 import { buildWeekPlan, cleanDayMinutes, cleanRestDays, DEFAULT_DAY_MINUTES, loadRestDays, saveRestDays, skillsToPlan, trainedPlanDays } from "./plan";
 
 const skill = (id: string) => football.skills.find((s) => s.id === id)!;
-// 2026-11-25 is a Wednesday; its week runs Monday 2026-11-23 to Sunday 2026-11-29.
 const WEDNESDAY = "2026-11-25";
 
-/** A made-up skill with a routine, for testing the planner on its own. */
 const fake = (id: string, sessionsPerWeek: number, minutes: number, heavy = false): Skill => ({
   id,
   branch: null,
@@ -88,14 +86,12 @@ describe("the week plan", () => {
     const plan = buildWeekPlan([fake("a", 3, 20)], null, WEDNESDAY);
     const daysWithA = plan.days.flatMap((d, i) => (d.items.some((it) => it.skillId === "a") ? [i] : []));
     expect(daysWithA).toHaveLength(3);
-    // Three sessions in seven days: at least two days apart.
     for (let i = 1; i < daysWithA.length; i++) expect(daysWithA[i] - daysWithA[i - 1]).toBeGreaterThanOrEqual(2);
   });
 
   it("keeps every day under the limit, and lists what didn't fit", () => {
     const plan = buildWeekPlan([fake("a", 7, 40), fake("b", 7, 30)], null, WEDNESDAY, 60);
     for (const d of plan.days) expect(d.minutes).toBeLessThanOrEqual(60);
-    // Six training days (Sunday is rest): "a" fits on all six, "b" never fits next to it.
     expect(plan.unplaced.length).toBe(8);
     expect(plan.days.reduce((n, d) => n + d.items.length, 0) + plan.unplaced.length).toBe(14);
   });
@@ -104,7 +100,6 @@ describe("the week plan", () => {
     const plan = buildWeekPlan([fake("run", 3, 30, true), fake("sprint", 3, 20, true)], null, WEDNESDAY, 90);
     const heavyDays = plan.days.map((d) => d.items.some((it) => it.heavy));
     for (let i = 1; i < 7; i++) expect(heavyDays[i] && heavyDays[i - 1]).toBe(false);
-    // They share the heavy days instead of blocking each other, so all six sessions fit.
     expect(plan.unplaced).toEqual([]);
   });
 
@@ -122,7 +117,6 @@ describe("the week plan", () => {
     for (const d of plan.days) expect(d.minutes).toBeLessThanOrEqual(DEFAULT_DAY_MINUTES);
     const heavyDays = plan.days.map((d) => d.items.some((it) => it.heavy));
     for (let i = 1; i < 7; i++) expect(heavyDays[i] && heavyDays[i - 1]).toBe(false);
-    // The 3 km run (ft1) is the only heavy skill here and needs 3 sessions: all fit.
     expect(plan.days.filter((d) => d.items.some((it) => it.skillId === "ft1"))).toHaveLength(3);
   });
 
@@ -134,8 +128,6 @@ describe("the week plan", () => {
 
 describe("fairness and spreading", () => {
   it("gives every skill a session before any skill gets a second", () => {
-    // Six training days with room for one 50-minute session each. "many" wants all six, so if it
-    // went first "few" would get nothing; round by round, "few" gets its one session.
     const plan = buildWeekPlan([fake("many", 6, 50), fake("few", 1, 50)], null, WEDNESDAY, 60);
     const placed = plan.days.flatMap((d) => d.items.map((it) => it.skillId));
     expect(placed.filter((id) => id === "few")).toHaveLength(1);
@@ -144,7 +136,6 @@ describe("fairness and spreading", () => {
   });
 
   it("spreads a skill's sessions even when the daily limit is high", () => {
-    // A heavy day early in the week shouldn't pull a light skill's sessions next to each other.
     const plan = buildWeekPlan([fake("long", 1, 170), fake("a", 2, 10)], null, WEDNESDAY, 180);
     const daysWithA = plan.days.flatMap((d, i) => (d.items.some((it) => it.skillId === "a") ? [i] : []));
     expect(daysWithA[1] - daysWithA[0]).toBeGreaterThanOrEqual(3);
@@ -205,7 +196,6 @@ describe("rest days", () => {
 
 describe("the day limit and done days", () => {
   it("drops heavy sessions that can't avoid back-to-back days, rather than break the rule", () => {
-    // A heavy skill that asks for a session every day: heavy days can't touch, so some can't go in.
     const plan = buildWeekPlan([fake("a", 7, 10, true)], null, WEDNESDAY);
     const heavyDays = plan.days.map((d) => d.items.length > 0);
     for (let i = 1; i < 7; i++) expect(heavyDays[i] && heavyDays[i - 1]).toBe(false);

@@ -2,11 +2,9 @@ import { ACHIEVEMENTS } from "../data/achievements";
 import { t } from "../i18n";
 
 interface Props {
-  /** Ids of the achievements earned, from the XP ledger. */
   earned: string[];
 }
 
-/** Trophy text by achievement id. Partial, so a missing translation falls back to the data file's own text. */
 const names: Partial<Record<string, { title: string; text: string }>> = t.trophyText;
 
 /**

@@ -25,27 +25,16 @@ import { language, t } from "../i18n";
 interface Props {
   skill: Skill;
   check: RunnableCheck;
-  /** The stopwatch limit in seconds for timed tests, or null (no level picked, or not timed). */
   limit: number | null;
-  /** True when the skill is ready to pass, so a passed test can mark it. */
   canPass: boolean;
-  /** Marks the skill as passed. The dialog is already closing and won't put focus back. */
   onPassed: () => void;
   onClose: () => void;
-  /** Where a finished stopwatch test's time can be saved. Only for skills whose results the app can keep. */
   results?: Results;
-  /** Shares a challenge with the skill's best saved result ("beat my time"). Without it there is no challenge button. */
   onChallenge?: (skillId: string) => void;
 }
 
-/** How often the clock redraws while it runs. The time itself comes from timestamps, not from counting these. */
 const TICK_MS = 100;
 
-/**
- * Test mode: counts hits or reps, or times the test, so the player doesn't have to remember the
- * count and hold a timer at the same time. Opens over the skill sheet. A running test ignores taps
- * outside it and Escape, so a stray touch can't throw away a run.
- */
 export function TestMode({ skill, check, limit, canPass, onPassed, onClose, results, onChallenge }: Props) {
   const dialog = useRef<HTMLDivElement>(null);
   const restoreFocus = useRef(true);
@@ -54,14 +43,12 @@ export function TestMode({ skill, check, limit, canPass, onPassed, onClose, resu
   const running = state.phase === "running";
   const busy = running && state.startedAt !== null;
   const [saved, setSaved] = useState<SavedResult | null>(null);
-  // Escape and taps outside can't throw away anything counted or timed. The Close button still can, once the clock is stopped.
   const safeClose = () => {
     if (isUntouched(state)) onClose();
   };
   useModalFocus(dialog, safeClose, restoreFocus);
   useWakeLock();
 
-  // While the clock runs: redraw it, and let countdowns end on their own.
   useEffect(() => {
     if (state.startedAt === null) return;
     const id = window.setInterval(() => {
@@ -72,7 +59,6 @@ export function TestMode({ skill, check, limit, canPass, onPassed, onClose, resu
     return () => window.clearInterval(id);
   }, [state.startedAt]);
 
-  // A buzz when a side or the whole run ends, for a phone in a pocket or on the grass.
   const lastPhase = useRef<Phase>(state.phase);
   useEffect(() => {
     if (state.phase !== lastPhase.current && ["passed", "failed", "sideDone", "finished"].includes(state.phase)) {
@@ -81,7 +67,6 @@ export function TestMode({ skill, check, limit, canPass, onPassed, onClose, resu
     lastPhase.current = state.phase;
   }, [state.phase]);
 
-  // A short buzz when a timed try lasts the whole time, for a player shielding the ball who can't look.
   const lastHits = useRef(state.hits);
   useEffect(() => {
     if (state.hits > lastHits.current && state.phase === "ready") navigator.vibrate?.(80);
@@ -112,7 +97,6 @@ export function TestMode({ skill, check, limit, canPass, onPassed, onClose, resu
   const sides = sideCount(check);
   const titleId = `test-${skill.id}-title`;
 
-  // On the page itself, not inside the phone sheet, so it covers the tab bar too.
   return createPortal(
     <div className="overlay test-overlay" onClick={safeClose}>
       <div
@@ -295,7 +279,6 @@ function Display({ state, now }: { state: RunState; now: number }) {
   );
 }
 
-/** The big stopwatch number: the running clock, or the time just run once it stops. */
 function shownTime(state: RunState, now: number): number {
   if (state.phase === "running") return elapsed(state, now);
   if (state.phase === "ready") return 0;
@@ -338,7 +321,6 @@ function isUntouched(state: RunState): boolean {
   return state.past.length === 0 && state.side === 0 && state.tries === 0 && state.count === 0 && state.times.length === 0 && state.startedAt === null && (state.phase === "ready" || state.phase === "running");
 }
 
-/** Keeps the screen on while test mode is open, where the browser allows it. Asks again after the tab comes back. */
 function useWakeLock() {
   useEffect(() => {
     if (!("wakeLock" in navigator)) return;

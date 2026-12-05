@@ -7,7 +7,6 @@ import { SkillPage } from "./SkillPage";
 
 afterEach(cleanup);
 
-// bc4 has prerequisites in the football tree.
 const skill = football.skills.find((s) => s.id === "bc4")!;
 const prereqs = skill.requires.map((id) => football.skills.find((s) => s.id === id)!);
 

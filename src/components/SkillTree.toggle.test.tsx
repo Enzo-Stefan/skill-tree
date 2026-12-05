@@ -10,7 +10,6 @@ afterEach(cleanup);
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 vi.stubGlobal("matchMedia", () => ({ matches: true }));
 
-// The List/Map toggle only exists where the tree is stacked (phones, or a narrow window). Here, phone is on.
 function tree() {
   render(
     <SkillTree

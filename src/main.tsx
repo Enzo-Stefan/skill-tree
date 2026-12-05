@@ -12,8 +12,6 @@ import { startTheme } from './lib/theme.ts'
 
 startTheme()
 
-// /#admin loads the admin page as its own chunk, so players never download it. Anyone who is not an admin
-// gets the normal app.
 const AdminEntry = lazy(() => import('./admin/AdminEntry.tsx'))
 const wantsAdmin = window.location.hash === '#admin'
 // Same splash as index.html, so the screen does not go blank while the admin chunk loads.
