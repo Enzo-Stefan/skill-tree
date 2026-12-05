@@ -8,7 +8,6 @@ interface Props {
   client: SupabaseClient;
 }
 
-/** The admin page: reported players, newest first, with Hide, Dismiss and Unhide. English only. */
 export function AdminPage({ client }: Props) {
   const [which, setWhich] = useState<ReportList>("open");
   const [players, setPlayers] = useState<ReportedPlayer[] | null>(null);

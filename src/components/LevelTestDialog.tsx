@@ -11,13 +11,9 @@ interface Props {
   nextName: string;
   items: TestItem[];
   onPass: () => void;
-  /** The "Not yet" button: the player says they are not ready, so the question waits until next week. */
   onNotYet: () => void;
-  /** Text under the title. Defaults to the move-up text. */
   intro?: string;
-  /** Text on the "Not yet" button. */
   notYetLabel?: string;
-  /** Closing with Escape or a tap outside: just closes, the question can come back straight away. */
   onDismiss: () => void;
 }
 

@@ -3,9 +3,7 @@ import type { RatingSnapshot } from "../lib/ratingHistory";
 
 export const CHART_W = 280;
 export const CHART_H = 80;
-/** Room kept above and below the line so its stroke is not clipped. */
 const CHART_PAD_Y = 6;
-/** The narrowest y-range, so a flat history sits in the middle of the chart instead of on its edge. */
 const MIN_SPAN = 8;
 
 export interface ChartRange {
@@ -13,10 +11,6 @@ export interface ChartRange {
   high: number;
 }
 
-/**
- * The y-range for the overall-rating line: the lowest and highest overall, padded, never narrower than MIN_SPAN
- * and never outside 0..MAX_RATING. A 2 to 5 history gets a range of about 8 points, not 0 to 99.
- */
 export function chartRange(history: RatingSnapshot[]): ChartRange {
   const values = history.map((s) => s.overall);
   const min = Math.min(...values);
@@ -27,7 +21,6 @@ export function chartRange(history: RatingSnapshot[]): ChartRange {
   return { low, high: low + span };
 }
 
-/** Points for the overall-rating line, spread evenly over the snapshots and scaled to the chartRange. */
 export function historyPoints(history: RatingSnapshot[]): string {
   if (history.length < 2) return "";
   const { low, high } = chartRange(history);

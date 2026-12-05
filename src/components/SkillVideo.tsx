@@ -5,16 +5,12 @@ import { t } from "../i18n";
 
 interface Props {
   link: string;
-  /** Skill name, used for the player's accessible label. */
   title: string;
 }
 
 /**
- * Plays a skill's video in the panel.
- *
  * YouTube videos show a plain play box and contact YouTube only when tapped (no thumbnail,
  * no player, no cookies before that), so opening a skill never shares anything with YouTube.
- * Our own video files use the browser's built-in player.
  * Videos are never stored for offline use, so offline the box says so instead of showing a broken player.
  */
 export function SkillVideo({ link, title }: Props) {

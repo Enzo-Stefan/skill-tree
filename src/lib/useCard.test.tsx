@@ -174,7 +174,6 @@ describe("useCard", () => {
     expect(card).toEqual({ position: null, foot: "right" });
     expect(at?.position).toBeGreaterThan(0);
 
-    // Another device signs in holding the old choice with an older stamp; the account's newer "none" wins.
     localStorage.setItem("skill-tree:card", JSON.stringify({ position: "DEF", foot: "right", userId: "u1", at: { position: 1000, foot: 1000 } }));
     vi.mocked(fetchCard).mockResolvedValue(acct({ position: null, foot: "right" }, { position: 2000, foot: 1000 }));
     vi.mocked(saveCard).mockClear();

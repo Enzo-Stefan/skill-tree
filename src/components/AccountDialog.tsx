@@ -5,22 +5,18 @@ import { t } from "../i18n";
 
 interface Props {
   account: Account;
-  /** Resolves to an error message, or null once the account is gone. */
   onDelete: () => Promise<string | null>;
   onClose: () => void;
 }
 
-/** The signed-in account, with a two-step "Delete account". */
 export function AccountDialog({ account, onDelete, onClose }: Props) {
   const dialog = useRef<HTMLDivElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // While the delete is running, Escape and taps outside must not hide it.
   useModalFocus(dialog, busy ? () => {} : onClose);
 
-  // On the confirm step, start on Cancel so a stray Enter can't delete the account.
   useEffect(() => {
     if (confirming) cancel.current?.focus();
   }, [confirming]);
@@ -29,7 +25,6 @@ export function AccountDialog({ account, onDelete, onClose }: Props) {
     setBusy(true);
     setError(null);
     const message = await onDelete();
-    // On success the account is gone and this dialog unmounts, so only failures need handling.
     if (message) {
       setError(message);
       setBusy(false);

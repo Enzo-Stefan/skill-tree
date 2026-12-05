@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { football } from "../data/football";
 import { translateTree, translationErrors, type TreeTranslation } from "./translate";
 
-// The shipped translations are checked in src/data/translations.test.ts. These cover the rules themselves.
 const skill = football.skills[0];
 const tr: TreeTranslation = {
   title: "T",

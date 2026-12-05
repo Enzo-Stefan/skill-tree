@@ -3,12 +3,9 @@ import { useModalFocus } from "./useModalFocus";
 import { t } from "../i18n";
 
 interface Props {
-  /** Starts Google sign-in. Resolves to an error message, or null when the browser is being redirected. */
   onGoogle: () => Promise<string | null>;
   onClose: () => void;
-  /** The screen shown when the app opens: says what skipping costs, and the close button reads "Skip". */
   welcome?: boolean;
-  /** Welcome screen only: the Skip button. onClose (outside tap, Escape) then means "not now". */
   onSkip?: () => void;
 }
 

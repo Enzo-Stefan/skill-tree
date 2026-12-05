@@ -15,13 +15,10 @@ export interface XpEvent {
   key: string;
   xp: number;
   active: boolean;
-  /** ISO time of the last change. */
   at: string;
 }
 
-/** Most events kept per tree, as a backstop. A full football tree is far below this. */
 export const MAX_XP_EVENTS = 6000;
-/** Largest amount one event can be worth. */
 export const MAX_EVENT_XP = 10000;
 
 // ---- Event keys ----
@@ -30,8 +27,6 @@ export type MasteryTier = "bronze" | "silver" | "gold";
 
 export const skillPassKey = (skillId: string) => `skill:${skillId}:pass`;
 export const sessionKey = (day: string) => `session:${day}`;
-/** period is the day for a daily challenge and the week's Monday for a weekly one. */
-/** One award per day and skill for completing that day's mission. */
 export const missionKey = (day: string, skillId: string) => `mission:${day}:${skillId}`;
 export const challengeKey = (challengeId: string, period: string) => `challenge:${challengeId}:${period}`;
 export const masteryKey = (skillId: string, tier: MasteryTier) => `mastery:${skillId}:${tier}`;
@@ -50,18 +45,15 @@ export const achievementKey = (id: string) => `achievement:${id}`;
 
 const KEY = /^[a-z]+:[A-Za-z0-9_.:-]{1,90}$/;
 
-/** True for a key this app could have made. */
 export function isEventKey(key: unknown): key is string {
   return typeof key === "string" && key.length <= 100 && KEY.test(key);
 }
 
-/** The fourth part of a key like stepat:<skill>:<tier>:<step>, or an empty string. */
 function parts4(key: string): string {
   const parts = key.split(":");
   return parts.length === 4 && /^(bronze|silver|gold)$/.test(parts[2]!) ? parts[3]! : "";
 }
 
-/** What a new event with this key is worth today, or null when the key is not one we award for. */
 export function amountFor(key: string, weekly = false): number | null {
   if (!isEventKey(key)) return null;
   const [kind, a, b] = key.split(":");
@@ -78,7 +70,6 @@ export function amountFor(key: string, weekly = false): number | null {
     case "mastery":
       return b === "bronze" || b === "silver" || b === "gold" ? XP_AMOUNTS.mastery[b] : null;
     case "streak": {
-      // Only the shapes streakKey makes ("streak:4:start", "streak:4:2026-11-02"), not "streak:4", "streak:04" or "streak:4:x".
       const parts = key.split(":");
       if (parts.length !== 3 || String(Number(a)) !== a || !/^(start|\d{4}-\d{2}-\d{2})$/.test(parts[2]!)) return null;
       return XP_AMOUNTS.streak[Number(a)] ?? null;
@@ -90,7 +81,6 @@ export function amountFor(key: string, weekly = false): number | null {
     case "achievement":
       return XP_AMOUNTS.achievement;
     case "stepat":
-      // The step a mastery tier was earned at (src/lib/mastery.ts): a marker worth nothing.
       return /^\d{1,2}$/.test(parts4(key)) ? 0 : null;
     default:
       return null;
@@ -113,7 +103,6 @@ export function award(events: XpEvent[], key: string, xp: number | null, now: st
   return [...events, { key, xp, active: true, at: now }];
 }
 
-/** The ledger with `key` switched off. Does nothing when it was never awarded or is already off. */
 export function revoke(events: XpEvent[], key: string, now: string): XpEvent[] {
   const existing = events.find((e) => e.key === key);
   if (!existing || !existing.active) return events;
@@ -167,15 +156,12 @@ export function hasAward(events: XpEvent[], key: string): boolean {
 
 export interface XpLevel {
   level: number;
-  /** XP earned inside this level. */
   into: number;
-  /** XP this level is long. */
   span: number;
   /** 0 to 1. */
   progress: number;
 }
 
-/** The XP level for a total: level 1 from 0 XP, then XP_LEVEL_STEP * (n - 1)^2 to reach level n. */
 export function xpLevel(total: number): XpLevel {
   const xp = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
   const level = Math.floor(Math.sqrt(xp / XP_LEVEL_STEP)) + 1;
@@ -188,7 +174,6 @@ export function xpLevel(total: number): XpLevel {
 
 const isIso = (s: unknown): s is string => typeof s === "string" && s.length <= 40 && !Number.isNaN(Date.parse(s));
 
-/** Drops anything broken (unknown shape, bad key, bad amount, bad time) and duplicate keys (the later one stays). */
 export function cleanEvents(raw: unknown): XpEvent[] {
   if (!Array.isArray(raw)) return [];
   const byKey = new Map<string, XpEvent>();

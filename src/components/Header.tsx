@@ -6,12 +6,10 @@ import { t } from "../i18n";
 interface Props {
   tree: Tree;
   doneCount: number;
-  /** The player's level and step, e.g. "Beginner 2", or null. Leave undefined for trees without levels. */
   playerLevelName?: string | null;
   onChangeLevel?: () => void;
 }
 
-/** Top of the Train tab: which tree, your rank, and your level (the targets depend on it). */
 export function Header({ tree, doneCount, playerLevelName, onChangeLevel }: Props) {
   return (
     <header className="header">
@@ -36,7 +34,6 @@ export function Header({ tree, doneCount, playerLevelName, onChangeLevel }: Prop
   );
 }
 
-/** Rank, skill count, progress bar and how many skills to the next rank. Used on Train and Progress. */
 export function RankProgress({ tree, doneCount }: { tree: Tree; doneCount: number }) {
   const total = tree.skills.length;
   const { current, next } = levelInfo(tree.levels, doneCount);

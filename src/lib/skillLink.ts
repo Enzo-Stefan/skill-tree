@@ -6,11 +6,6 @@ import type { Tree } from "../types";
 const SKILL_PARAM = "skill";
 const TREE_PARAM = "tree";
 
-/**
- * The tree and skill a link points to, or null when there's no ?skill= or no tree has that skill.
- * A ?tree= that names a tree which has the skill wins, since skill ids such as "root" repeat across trees.
- * Otherwise the first tree that has the skill is used.
- */
 export function skillFromSearch(trees: Tree[], search: string): { tree: Tree; skillId: string } | null {
   const params = new URLSearchParams(search);
   const skillId = params.get(SKILL_PARAM);
@@ -24,10 +19,6 @@ export function skillFromSearch(trees: Tree[], search: string): { tree: Tree; sk
   return null;
 }
 
-/**
- * The link to a skill, on the given page address. Drops any other query and the # part.
- * With a treeId, the link names the tree too (?tree=...&skill=...), so shared ids resolve to the right tree.
- */
 export function skillUrl(pageHref: string, skillId: string, treeId?: string): string {
   const url = new URL(pageHref);
   url.search = "";
@@ -37,7 +28,6 @@ export function skillUrl(pageHref: string, skillId: string, treeId?: string): st
   return url.toString();
 }
 
-/** The address with ?tree= and ?skill= removed, so reloading or switching trees doesn't reopen the link. */
 export function withoutSkillParam(pageHref: string): string {
   const url = new URL(pageHref);
   url.searchParams.delete(TREE_PARAM);

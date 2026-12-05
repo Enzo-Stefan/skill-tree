@@ -6,7 +6,6 @@ function msUntilMidnight(): number {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime();
 }
 
-/** Today's date, kept fresh when the tab is left open overnight, brought back to, or focused again. */
 export function useToday(): DayKey {
   const [today, setToday] = useState(() => dayKey(new Date()));
 
