@@ -1,18 +1,10 @@
 import { formatNumber } from "../lib/progress";
 import { ACHIEVEMENTS } from "../data/achievements";
 
-/**
- * Every piece of app text in English, grouped by the screen it appears on.
- *
- * Skill content (drills, tests, tips, rank and level names) is not here: it lives in src/data/.
- * Text with numbers or names in it is a function, so each language can put them where its grammar needs.
- */
-/** A number written the English way: "5.8". */
 function num(n: number): string {
   return formatNumber(n, "en");
 }
 
-/** "A" or "A and B". */
 function listAnd(items: string[]): string {
   return items.join(" and ");
 }
@@ -69,11 +61,8 @@ export const en = {
     coolDown: "Cool-down",
     exercises: "Exercises",
     setsReps: (sets: number, reps: number) => `${sets} × ${reps} reps`,
-    /** "3 × 20 min": several sets of something. */
     setsOf: (sets: number, what: string) => `${sets} × ${what}`,
-    /** Sets of a single rep, e.g. rounds of a circuit: "2 sets". */
     setsOnly: (sets: number) => `${sets} sets`,
-    /** One set: "8 reps". */
     repsOnly: (reps: number) => `${reps} ${reps === 1 ? "rep" : "reps"}`,
     rest: (duration: string) => `Rest ${duration}`,
     startRest: (duration: string) => `Start ${duration} rest`,
@@ -107,7 +96,6 @@ export const en = {
   lifts: {
     title: "Your weights",
     best: "Personal best",
-    /** A logged day, e.g. "3 Nov", with the year only when it isn't this year. */
     on: (date: string) => {
       const d = new Date(`${date}T12:00:00`);
       const thisYear = d.getFullYear() === new Date().getFullYear();
@@ -162,10 +150,8 @@ export const en = {
   playerCard: {
     title: "Player card",
     overall: "Overall",
-    /** Visually hidden after each rating: "out of 99". */
     outOf: (max: number) => `out of ${max}`,
     weeks: (n: number) => `${n} ${n === 1 ? "week" : "weeks"} tracked`,
-    /** The chart's text alternative: "Overall rating went from 2 to 5, 5 weeks tracked". `tracked` is the same text as the card's label. */
     historyLabel: (first: number, last: number, tracked: string) => `Overall rating went from ${first} to ${last}, ${tracked}`,
     weekRow: (week: string, overall: number) => `Week of ${week}: overall ${overall}`,
     empty: "Pass your first skill to see your card.",
@@ -175,9 +161,7 @@ export const en = {
     positions: { GK: "GK", DEF: "DEF", MID: "MID", FWD: "FWD" },
     feet: { left: "Left", right: "Right", both: "Both" },
     private: "Only you can see this. It is saved to your account when you are signed in.",
-    /** Shown once when saving the position or foot to the account fails. */
     notSaved: "Couldn't save your position and foot to your account. They are still saved on this device.",
-    /** Button that empties one picker. */
     clear: "Clear",
     share: "Share my card",
     footLabel: { left: "Left foot", right: "Right foot", both: "Both feet" },
@@ -218,14 +202,12 @@ export const en = {
     noLevel: "Pick your level to see your targets and train toward the level test.",
     pickLevel: "Pick your level",
     step: (step: number, total: number) => `Step ${step} of ${total}`,
-    /** "Streak: <2 of 4 weeks> toward the level test" */
     weeksOf: (weeks: number, goal: number) => `${weeks} of ${goal} weeks`,
     towardTest: "toward the level test",
     daysOf: (done: number, goal: number) => `${done} of ${goal} days`,
     daysLeft: (n: number) => `${n} more ${n === 1 ? "day" : "days"} this week to count it toward your streak.`,
     weekCounts: "This week counts toward your streak.",
     weekAfterMove: "You changed level this week, so your streak starts again next week.",
-    /** For screen readers, one per day: "Monday: trained (today)". */
     dayLabel: (day: string, trained: boolean, today: boolean) =>
       `${day}: ${trained ? "trained" : "not trained"}${today ? " (today)" : ""}`,
     branches: "Branches",
@@ -243,7 +225,6 @@ export const en = {
     reset: "Reset everything",
     resetSub: (tree: string) => `Clears all your ${tree} progress`,
     language: "Language",
-    /** The choice that follows the phone or browser language. */
     phoneLanguage: "Same as your phone",
     about: "About",
     privacy: "Privacy policy",
@@ -270,17 +251,14 @@ export const en = {
     title: "Areas",
     hint: "Pick what to train. Choosing one opens its skills.",
     branches: (name: string) => `${name} branches`,
-    /** The small pill at the top of Train that opens this page. */
     change: (name: string) => `${name}. Change area`,
   },
   treeSwitch: {
     label: "Skill tree",
-    /** On the pill of a tree that isn't built yet. */
     soon: "Coming soon",
     soonLabel: (name: string) => `${name}, coming soon`,
   },
   strengthPanel: {
-    /** The button in the Train header that opens the panel. */
     handle: "Strength",
     handleLabel: "Open the Strength tree panel",
     title: "Strength",
@@ -291,18 +269,15 @@ export const en = {
   },
   branchTabs: {
     label: "Branches",
-    /** The pill that shows the whole tree. */
     all: "All",
   },
   tree: {
-    /** Text inside the first and the last tile. */
     startTile: "GO",
     finalTile: "90'",
     nodeLabel: (skill: string, status: string, next: boolean) => `${skill}, ${status}${next ? ", next up" : ""}`,
     passed: "Passed",
     passedWith: (tier: string) => `Passed, ${tier} mastery`,
     mastery: { bronze: "bronze", silver: "silver", gold: "gold" },
-    /** What a locked skill waits for. More than two (the final skill) becomes a count. */
     after: (skills: string[]) => (skills.length > 2 ? `After ${skills.length} more skills` : `After ${listAnd(skills)}`),
     branchCount: (done: number, total: number) => `${done} of ${total} done`,
     nextUp: "Next up",
@@ -335,7 +310,6 @@ export const en = {
   nextUp: {
     start: "Start here. Every branch opens after it.",
     leastDone: (branch: string) => `${branch}: the branch you've done least`,
-    /** When another branch has the same share done, so this one isn't "least". */
     goodNextStep: (branch: string) => `A good next step in ${branch}`,
     final: "The final skill",
   },
@@ -348,10 +322,8 @@ export const en = {
     finalSkill: "Final skill",
     close: "Close",
     closeLabel: "Close skill details",
-    /** The phone sheet's grabber, for screen readers: it switches between half and full height. */
     showAll: "Show the whole skill",
     showLess: "Show less",
-    /** Under the test's buttons in the half-height sheet: opens the rest. */
     showMore: (hasVideo: boolean, swipe: boolean): string =>
       `${swipe ? "Swipe up for" : "Show"} ${hasVideo ? "the drill, video and tip" : "the drill and tip"}`,
     finishFirst: (skills: string[]) => `Finish these first: ${skills.join(", ")}.`,
@@ -361,7 +333,6 @@ export const en = {
     changeLevel: "Change level",
     pickLevelForTarget: "Pick your level to see your target",
     tip: "Coach's tip",
-    /** What the YouTube link searches for. Each tree gets words that find the right kind of video. */
     youtubeSearch: (treeId: string, skill: string) =>
       treeId === "football"
         ? `football ${skill} drill tutorial`
@@ -385,16 +356,13 @@ export const en = {
     goalTime: (time: string) => `Under ${time}.`,
     goalTimeNoLimit: "Pick your level to get a target time.",
     goalHold: (time: string) => `Hold for ${time}.`,
-    /** A length of time in words, for the goal line: "60 seconds", "25 minutes", "1 min 30 s". */
     duration: (s: number) =>
       s < 60 ? `${num(s)} seconds` : s % 60 === 0 ? `${s / 60} minutes` : `${Math.floor(s / 60)} min ${num(s % 60)} s`,
     bestOf: (n: number) => `Best of ${n} runs.`,
     everyRun: (n: number) => `${n} runs, every one under the time.`,
     eachTry: (seconds: number) =>
       `Each try lasts ${num(seconds)} seconds. Tap Start for each try, and Miss if it goes wrong. Lasting the whole time counts as a hit.`,
-    /** Under the big hit count: "hits from 6 tries". */
     hitsFrom: (tries: number) => `hits from ${tries} ${tries === 1 ? "try" : "tries"}`,
-    /** Under the big count: "of 20". */
     countOf: (needed: number) => `of ${needed}`,
     hitsLeft: (left: number) => `${left} ${left === 1 ? "try" : "tries"} left`,
     hit: "Hit",
@@ -417,13 +385,11 @@ export const en = {
     finished: "Done. Pick your level to see if these times pass.",
     markPassed: "Mark the skill as passed",
     alreadyPassed: "You've already passed this skill.",
-    /** A saved time, e.g. "5.61 s". */
     seconds: (value: number) => `${num(value)} s`,
     saveTime: (time: string) => `Save my time: ${time}`,
     saved: (time: string) => `Saved ${time}.`,
     newBest: (time: string) => `New best time: ${time}!`,
     undoSave: "Undo",
-    /** In the skill sheet, above the saved best time. */
     bestTime: "Your best time",
     challenge: "Challenge a mate",
   },
@@ -450,7 +416,6 @@ export const en = {
     weeks: (n: number) => `${n} ${n === 1 ? "week" : "weeks"}`,
     trained: "Trained today ✓ (tap to undo)",
     train: "I trained today",
-    /** Friday and Saturday, while the week's goal is still within reach. */
     nudge: (n: number) =>
       n === 1 ? "1 more day this week keeps your streak growing." : `${n} more days this week keep your streak growing.`,
   },
@@ -487,7 +452,6 @@ export const en = {
     shareFailed: "Sharing didn't work here. Try Download instead.",
     imageFailed: "Couldn't make the image.",
     cantDraw: "This browser can't draw images.",
-    /** Text drawn into the share picture itself. */
     imageSkills: (done: number, total: number) => `${done} of ${total} skills`,
     imageStreak: (weeks: number) => ` · ${weeks}-week streak`,
     imageTraining: (rung: string, streak: string) => `Training at ${rung}${streak}`,
@@ -605,13 +569,11 @@ export const en = {
     deleteFailed: "Couldn't delete your account. Try again, or email us (see the privacy page).",
     unreachable: "Couldn't reach the server. Check your connection and try again.",
   },
-  /** Account sync messages (src/lib/useCloudSync.ts). */
   sync: {
     signedIn: "Signed in. Your progress is saved to your account.",
     saveFailed: "Couldn't save to your account. Your progress is still saved on this device.",
     loadFailed: "Couldn't reach your account. Your progress is still saved on this device.",
   },
-  /** The "Copy my progress" text (progressSummary in src/lib/progress.ts). */
   summary: {
     headline: (title: string, done: number, total: number, rank: string) => `My ${title}: ${done}/${total} skills, rank ${rank}.`,
     training: (rung: string) => ` Training at ${rung}.`,
@@ -620,5 +582,4 @@ export const en = {
   trophyText: Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, { title: a.title, text: a.text }])) as Record<string, { title: string; text: string }>,
 };
 
-/** The shape every language file must have. */
 export type Strings = typeof en;

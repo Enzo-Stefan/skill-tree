@@ -2,7 +2,6 @@ import { dayKey, weekOf, type DayKey } from "../lib/streak";
 import { language, t } from "../i18n";
 
 interface Props {
-  /** Every day the player trained, as day keys. */
   days: DayKey[];
   today: DayKey;
 }
@@ -12,7 +11,6 @@ function parse(key: DayKey): Date {
   return new Date(y, m - 1, d);
 }
 
-/** This week, Monday to Sunday, with a filled dot on each day the player trained. */
 export function WeekDots({ days, today }: Props) {
   const monday = parse(weekOf(today));
   const trained = new Set(days);

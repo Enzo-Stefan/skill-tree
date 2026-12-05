@@ -1,4 +1,3 @@
-/* A branch's colour from the tree data (--c), muted toward grey. Used for dots, rails, bars and tab marks, never text. */
 .skill, .skill-li, .branch-tab, .chip, .branch-col, .next-up, .branch-bar, .edge {
   --c-ink: color-mix(in oklab, var(--c) var(--branch-mix), var(--branch-grey));
 }
@@ -6,7 +5,6 @@
 html, body, #root { margin: 0; height: 100%; }
 body {
   background-color: var(--bg);
-  /* Two soft glows behind the tree, so the glass has something to blur. */
   background-image:
     radial-gradient(ellipse 55% 45% at 72% 18%, var(--glow-1), transparent 70%),
     radial-gradient(ellipse 50% 45% at 18% 88%, var(--glow-2), transparent 70%);
@@ -53,7 +51,6 @@ h1, h2 { letter-spacing: var(--tracking-tight); }
 }
 .brand p { margin: 2px 0 0; color: var(--text-2); font-size: var(--fs-14); }
 
-/* Football / Strength switch, above the title. */
 .tree-switch {
   display: flex;
   align-self: flex-start;
@@ -82,11 +79,9 @@ h1, h2 { letter-spacing: var(--tracking-tight); }
 .tree-switch-option[aria-selected="true"] { background: var(--btn-primary-bg); color: var(--btn-primary-fg); cursor: default; }
 .tree-switch-option[aria-busy="true"] { opacity: 0.7; cursor: progress; }
 .tree-switch-option[aria-disabled="true"]:not(.soon) { opacity: 0.5; cursor: default; }
-/* A tree that isn't built yet: dashed, with a "Coming soon" label. It can be focused, but not picked. */
 .tree-switch-option.soon { border: 1px dashed var(--glass-border); cursor: default; }
 .tree-switch-soon { font-size: var(--fs-12); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-2); }
 .tree-switch-option:focus-visible, .branch-tab:focus-visible { outline-offset: 1px; }
-/* Pills never wrap. With many trees the row scrolls sideways instead. */
 .tree-switch { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
 .tree-switch-option { flex: 0 0 auto; white-space: nowrap; }
 .tree-switch-count { font-size: var(--fs-12); font-weight: 400; font-variant-numeric: tabular-nums; opacity: 0.8; }
@@ -98,7 +93,6 @@ h1, h2 { letter-spacing: var(--tracking-tight); }
 .bar span { display: block; height: 100%; width: 0; background: var(--fg); border-radius: var(--radius-pill); transition: width 0.4s var(--ease); }
 .next-level { font-size: var(--fs-13); color: var(--text-2); }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; }
-/* Secondary: glass with a light border. Primary: solid, the opposite of the background. */
 .btn {
   border: 1px solid var(--btn-border);
   background: var(--glass);
@@ -128,7 +122,6 @@ main { flex: 1; display: flex; min-height: 0; }
   flex-direction: column;
   gap: var(--space-4);
 }
-/* Which branch the skill is in: a muted dot in the branch colour, grey text. */
 .chip {
   align-self: flex-start;
   display: inline-flex;
@@ -257,7 +250,6 @@ main { flex: 1; display: flex; min-height: 0; }
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
-  /* Fixed at left 50%, a box only gets half the screen unless told its own width. */
   width: max-content;
   max-width: min(560px, calc(100% - 32px));
   text-align: center;
@@ -266,7 +258,6 @@ main { flex: 1; display: flex; min-height: 0; }
   z-index: 9;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-/* Only the button takes taps, so the message never blocks the skill under it. */
 .toast.show.has-action { display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; justify-content: center; }
 .toast-action {
   pointer-events: auto;
@@ -414,7 +405,6 @@ main { flex: 1; display: flex; min-height: 0; }
 }
 .test-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-/* The two rows of pills under the header: the tree (Football / Strength), then its branches. */
 .switcher {
   display: flex;
   flex-direction: column;
@@ -426,13 +416,11 @@ main { flex: 1; display: flex; min-height: 0; }
 .branch-tabs {
   display: flex;
   gap: var(--space-2);
-  /* Room for the focus ring, which an overflow:auto row would otherwise cut off. */
   padding: 3px;
   margin: -3px;
   overflow-x: auto;
   scrollbar-width: none;
 }
-/* Glass pills; a muted dot says which branch. The open one is solid. */
 .branch-tab {
   flex-shrink: 0;
   display: flex;
@@ -448,7 +436,6 @@ main { flex: 1; display: flex; min-height: 0; }
   font-weight: 600;
   transition: transform var(--dur-fast) var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
-/* The ring shows how much of the branch is passed; the dot in the middle is the branch colour. On the open pill the arc turns to the pill's text colour. */
 .branch-ring { width: 1.625rem; height: 1.625rem; flex-shrink: 0; transform: rotate(-90deg); }
 .branch-ring circle { fill: none; stroke-width: 3; }
 .branch-ring .ring-track { stroke: currentColor; opacity: 0.22; }
@@ -469,7 +456,6 @@ main { flex: 1; display: flex; min-height: 0; }
   .switcher {
     padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
     gap: var(--space-2);
-    /* The tree scrolls under the pills, so they get the same frosted glass as the tab bar. */
     -webkit-backdrop-filter: blur(20px) saturate(1.6);
     backdrop-filter: blur(20px) saturate(1.6);
   }
@@ -481,7 +467,6 @@ main { flex: 1; display: flex; min-height: 0; }
   .tree-switch-option { flex: 1 0 auto; justify-content: center; min-height: 44px; }
   .actions { width: 100%; }
   .actions .btn { flex: 1; }
-  /* Two resting heights: half (ends under the test's buttons, measured in useSheet) and full. */
   .panel.sheet {
     position: fixed;
     left: 0;
@@ -528,7 +513,6 @@ main { flex: 1; display: flex; min-height: 0; }
     place-items: center;
   }
   .panel.sheet .close svg { width: 20px; height: 20px; }
-  /* Dims the app behind the skill sheet; a tap on it closes the sheet. */
   .sheet-backdrop {
     position: fixed;
     inset: 0;
@@ -552,7 +536,6 @@ main { flex: 1; display: flex; min-height: 0; }
   .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top)); transform: translate(-50%, -20px); }
   .toast.show { transform: translate(-50%, 0); }
 }
-/* A phone held sideways has little height: both rows of pills share one line. */
 @media (max-height: 500px) and (pointer: coarse) {
   .switcher { flex-direction: row; align-items: center; gap: var(--space-3); }
   .switcher .tree-switch { width: auto; flex: none; margin: 0; }
@@ -566,11 +549,9 @@ main { flex: 1; display: flex; min-height: 0; }
 }
 @keyframes level-bump { 0% { transform: scale(1); } 30% { transform: scale(1.3); color: var(--chalk); } 100% { transform: scale(1); } }
 .skill.fx-done .skill-node { animation: tile-pop 0.5s ease-out; }
-/* After the scroll and the line have arrived (see edge-grow in tree.css). */
 .skill.fx-unlock .skill-node { animation: unlock-glow 0.8s ease-out 0.85s backwards; }
 .level.bump { display: inline-block; animation: level-bump 0.7s ease-out; }
 
-/* Reduced motion: nothing moves or changes size, but the same events still get a brief colour cue. */
 @keyframes tile-flash { from { background-color: var(--fg); } }
 @keyframes unlock-ring {
   from { box-shadow: 0 0 0 6px var(--unlock-glow); }
@@ -622,20 +603,16 @@ a.btn { color: inherit; text-decoration: none; display: inline-flex; align-items
 }
 
 
-/* Privacy links in the header and the sign-in dialog. */
 .privacy-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .privacy-link:hover { color: var(--chalk); }
 .dialog-note { font-size: var(--fs-14); }
-/* The skill's name gets focus when the sheet opens (for screen readers); no focus ring on a heading. */
 .panel h2[tabindex="-1"]:focus { outline: none; }
 
-/* Without backdrop-filter, glass would be see-through without the blur, so panels go solid. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .header, .branch-tabs, .tabbar, .card:not(.skill), .settings-list, .next-up { background: var(--glass-solid); }
   .panel, .level-picker, .dialog, .video-poster .play { background: var(--glass-solid-raised); }
 }
 
-/* Test mode: counts or times a skill's test at the pitch. Big targets for sweaty hands. */
 .test-overlay { z-index: 40; }
 .dialog.test-mode { width: min(460px, 100%); max-height: 100%; overflow-y: auto; gap: var(--space-4); }
 .test-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
@@ -672,7 +649,6 @@ a.btn { color: inherit; text-decoration: none; display: inline-flex; align-items
   .test-controls { margin-top: auto; }
 }
 
-/* Leaderboard (#96) */
 .field { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .field > span, .field > legend { color: var(--text); font-weight: 600; padding: 0; }
 .field small { color: var(--text-2); }
@@ -700,12 +676,10 @@ a.btn { color: inherit; text-decoration: none; display: inline-flex; align-items
 .lb-report { grid-row: 1 / span 2; grid-column: 3; min-height: 44px; padding: 0 10px; background: none; border: 0; color: var(--text-2); font: inherit; text-decoration: underline; cursor: pointer; }
 .lb-gap { text-align: center; color: var(--text-2); }
 
-/* Player card (#123) */
 .player-overall { display: flex; align-items: baseline; gap: 10px; }
 .player-ratings { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: var(--space-2); }
 .player-ratings li { display: grid; grid-template-columns: minmax(84px, 38%) 1fr 2.2em; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
 .player-ratings strong { text-align: right; }
-/* The track is --glass-border-strong so it stays visible on the light and dark cards. */
 .player-ratings-bar { height: 8px; border-radius: 4px; background: var(--glass-border-strong); overflow: hidden; }
 .player-ratings-bar > span { display: block; height: 100%; border-radius: 4px; }
 .player-history { display: flex; align-items: center; gap: var(--space-2); margin: 4px 0 8px; color: var(--fg); }

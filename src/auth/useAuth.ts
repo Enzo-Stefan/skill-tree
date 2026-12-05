@@ -11,15 +11,11 @@ export interface Account {
 }
 
 export interface Auth {
-  /** False when the Supabase keys aren't set. The app then works without accounts. */
   configured: boolean;
   account: Account | null;
-  /** True while we check for an existing session. */
   loading: boolean;
-  /** Starts Google sign-in. Resolves to an error message, or null when the browser is being redirected. */
   signInWithGoogle: () => Promise<string | null>;
   signOut: () => Promise<void>;
-  /** Deletes the account and its saved progress for good, then signs out. Resolves to an error message, or null on success. */
   deleteAccount: () => Promise<string | null>;
 }
 
@@ -35,7 +31,6 @@ function toAccount(user: User): Account {
 
 export function useAuth(): Auth {
   const [account, setAccount] = useState<Account | null>(null);
-  // Only wait for a session check when there may be a session; everyone else never loads the library at startup.
   const [loading, setLoading] = useState(mayHaveSession);
 
   useEffect(() => {
@@ -54,7 +49,6 @@ export function useAuth(): Auth {
         if (!active) unsubscribe();
       })
       .catch(() => {
-        // A failed download or session check just means the player looks signed out.
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -91,7 +85,6 @@ export function useAuth(): Auth {
       // supabase/migrations/002_delete_account.sql
       const { error } = await supabase.rpc("delete_my_account");
       if (error) return t.accountDialog.deleteFailed;
-      // The account no longer exists on the server, so only clear this browser's session.
       await supabase.auth.signOut({ scope: "local" });
       return null;
     } catch {

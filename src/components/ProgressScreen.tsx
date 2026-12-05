@@ -20,44 +20,31 @@ import type { PlayerCard as Card, RatingSnapshot } from "../lib/ratingHistory";
 interface Props {
   tree: Tree;
   done: Set<string>;
-  /** The player's level and step, e.g. "Beginner 2", or null if they haven't picked one. */
   playerLevelName: string | null;
-  /** The step inside the level, 1 to 4. */
   playerStep: number;
-  /** False at the very top step, where there's no level test left to train toward. */
   levelTestAhead: boolean;
   practiceDays: DayKey[];
   today: DayKey;
   daysThisWeek: number;
-  /** False in the week the player changed step: that week can't count toward the streak. */
   weekCanCount: boolean;
   streakWeeks: number;
-  /** The tree's lift log, for the personal bests. */
   liftLog: LiftEntry[];
   onShare: () => void;
-  /** Opens the level picker; only for trees that have levels. */
   onPickLevel?: () => void;
-  /** Opens the leaderboard; leave undefined for trees that don't have one. */
   onOpenLeaderboard?: () => void;
-  /** Form XP and level (#121). Left out, the card is not shown. */
   xp?: XpState;
-  /** Branch ratings and weekly history (#123). Left out, the player card is not shown. */
   ratings?: Ratings;
   ratingHistory?: RatingSnapshot[];
-  /** Saved sessions, results and the player's level, for the Career view (#124). */
   sessions?: SessionEntry[];
   results?: TestResult[];
   playerLevelId?: string | null;
-  /** True once the player has passed a skill. The player card shows its prompt until then. */
   hasProgress: boolean;
-  /** Position and preferred foot, and how to change them. */
   card?: Card;
   onCardChange?: (next: Card) => void;
   /** Opens the share picture of the player card. */
   onShareCard?: () => void;
 }
 
-/** Rank, your level and streak, training this week, each branch, personal bests on lifts, and the share picture. */
 export function ProgressScreen(props: Props) {
   const { tree, done, playerLevelName, playerStep, levelTestAhead, practiceDays, today, daysThisWeek, weekCanCount, streakWeeks, liftLog, onShare, onPickLevel, onOpenLeaderboard, xp, ratings, ratingHistory, hasProgress, card, onCardChange, onShareCard, sessions = [], results = [], playerLevelId = null } = props;
   const [view, setView] = useState<"overview" | "career">("overview");
@@ -114,7 +101,6 @@ export function ProgressScreen(props: Props) {
                 <span style={{ width: `${xp.level.progress * 100}%` }} />
               </div>
               <p className="card-note">{t.xp.toNext(xp.level.span - xp.level.into)}</p>
-              {/* Without ratings the player card (and its trophy summary) is not shown, so this line is the only count. */}
               {!ratings && <p className="card-note">{t.xp.trophies(xp.earned.filter((id) => ACHIEVEMENTS.some((a) => a.id === id)).length, ACHIEVEMENTS.length)}</p>}
             </section>
           )}
@@ -155,7 +141,6 @@ export function ProgressScreen(props: Props) {
             </section>
           )}
 
-          {/* Everyone gets this week and the streak; with a level, the streak also shows in the level card. */}
           <section className="card" aria-labelledby="progress-week">
             <div className="card-row">
               <h2 className="card-label" id="progress-week">

@@ -19,14 +19,10 @@ interface Props {
   ticks: Set<string>;
   sessions: SessionEntry[];
   today: string;
-  /** What the daily, weekly and season challenges count: the days trained, the skills worked on, the days skills were passed. */
   challengeContext: ChallengeContext;
-  /** The player's rank name ("Rookie"), from the finished skills. */
   rank: string;
-  /** The suggested next skill (nextSkill), shown as the Next up card. */
   suggested: Skill | null;
   onOpenSkill: (skill: Skill) => void;
-  /** Opens today's session on the Training tab. */
   onOpenToday: () => void;
   practice?: ReactNode;
   trainButton?: ReactNode;

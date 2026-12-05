@@ -4,7 +4,6 @@ import { WeekDots } from "./WeekDots";
 
 interface Props {
   daysThisWeek: number;
-  /** Every day the player trained, for the week's dots. */
   days: DayKey[];
   today: DayKey;
   streak: number;

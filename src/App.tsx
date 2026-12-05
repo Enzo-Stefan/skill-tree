@@ -90,28 +90,20 @@ import { useLeaderboardProfile } from "./lib/useLeaderboardProfile";
 import { LEADERBOARD_TREE } from "./lib/leaderboardApi";
 import { chooseLanguage, language, t, type Language } from "./i18n";
 
-// The trees with their skill content in the app's language (English where a translation is missing).
 const trees = treesIn(language);
 
 export default function App() {
-  // The tree the player last chose (src/lib/activeTree.ts). Switching reloads the app.
-  // A shared link (?skill=ps3) opens that skill, in whichever tree has it. Read once per page load.
   const [link] = useState(() => skillFromSearch(trees, window.location.search));
   const [tree] = useState(() => link?.tree ?? activeTree(trees));
   const auth = useAuth();
-  // The sign-in screen that opens the app. Decided once per page load: a player who is signed in
-  // when the session check finishes never sees it, so signing out or an expired session later doesn't bring it up.
   const [welcomeSkipped, setWelcomeSkipped] = useState(loadWelcomeSkipped);
   const [welcomeHidden, setWelcomeHidden] = useState(false);
   useEffect(() => {
     if (!auth.loading && auth.account) setWelcomeHidden(true);
   }, [auth.loading, auth.account]);
   const welcomeOpen = auth.configured && !auth.loading && !auth.account && !welcomeSkipped && !welcomeHidden;
-  // Weights logged on lifts (Strength tree). Saved in this browser and, when signed in, in the account.
   const lifts = useLiftLog(tree);
-  // Times saved from test mode (sprints). Saved to the account too, like the lift log.
   const results = useResults(tree);
-  // Which skills were trained on which day (idea 5). Saved to the account too, like the lift log.
   const sessions = useSessions(tree);
   const [done, setDone] = useState<Set<string>>(() => loadProgress(tree));
   const [selectedId, setSelectedId] = useState(link?.skillId ?? tree.skills[0].id);
@@ -124,42 +116,33 @@ export default function App() {
   const trainScroll = useRef<number[]>([]);
   // Keep in sync with the phone media query in index.css. The height clause catches phones held sideways.
   const isPhone = useMediaQuery("(max-width: 700px), (max-height: 500px) and (pointer: coarse)");
-  // The branch pill: highlighted in the tree, and remembered in this browser. null is "All".
   const [branchId, setBranchId] = useState<string | null>(
     () => (link && tree.skills.find((s) => s.id === link.skillId)?.branch) || activeBranch(tree),
   );
-  // Set when an area is picked on the Areas tab: the tree slides in from that side once Train shows again.
   const [slide, setSlide] = useState<{ dir: -1 | 0 | 1; n: number }>({ dir: 0, n: 0 });
   useEffect(() => {
     if (slide.n > 0) slideIn(document.getElementById(TREE_PANEL_ID), slide.dir);
   }, [slide]);
-  // Where the tree should scroll to next (after picking a branch, or when a skill opens).
   const [scrollTo, setScrollTo] = useState<ScrollRequest | null>(link ? { id: link.skillId } : null);
-  // A skill's own page, shown instead of the tree. A shared link opens it, and its address stays in the address bar.
   const [pageId, setPageId] = useState<string | null>(link?.skillId ?? null);
   const [sheetOpen, setSheetOpen] = useState(false);
   // Stays mounted briefly after closing so the sheet can slide away.
   const sheetExit = useExitTransition(sheetOpen);
   const [playerLevelId, setPlayerLevelId] = useState<string | null>(() => loadPlayerLevel(tree));
   const hasLevels = (tree.playerLevels?.length ?? 0) > 0;
-  // Ask on first visit; after that, only when the player asks to change.
   const [pickerOpen, setPickerOpen] = useState(() => hasLevels && loadPlayerLevel(tree) === null);
-  // The button that opened the picker, so closing it returns focus there even if that button was hidden meanwhile.
   const pickerOpener = useRef<HTMLElement | null>(null);
   function openPicker() {
     pickerOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setPickerOpen(true);
   }
   const [playerStep, setPlayerStep] = useState(() => loadPlayerStep(tree.id));
-  // Where the player trains: their level and the step inside it, e.g. Beginner 2.
   const rung: Rung | null = playerLevelId ? { levelId: playerLevelId, step: playerStep } : null;
   const playerRungName = rungName(tree, rung);
   const [practiceDays, setPracticeDays] = useState(() => loadPracticeDays(tree.id));
   const [streakState, setStreakState] = useState(() => loadStreakState(tree.id));
   const [testOpen, setTestOpen] = useState(false);
-  // A first pick above the easiest level: the level being tested, until the player passes or picks again.
   const [placementId, setPlacementId] = useState<string | null>(null);
-  // Snapshot of the progress when Share was tapped, so the image isn't redrawn on every re-render.
   const [sharing, setSharing] = useState<ShareStats | null>(null);
   const [sharingCard, setSharingCard] = useState<{ stats: ShareStats; custom: ShareCustom } | null>(null);
   const today = useToday();
@@ -170,12 +153,10 @@ export default function App() {
   const testItems = testTargets(tree, nextForTest, language);
   const placementRung: Rung | null = placementId ? { levelId: placementId, step: 1 } : null;
 
-  // Everything that is saved to a signed-in player's account.
   const progress: SavedProgress = useMemo(
     () => ({ done: [...done], playerLevel: playerLevelId, playerStep, practiceDays, streak: streakState, liftLog: lifts.log, results: results.results, sessions: sessions.sessions }),
     [done, playerLevelId, playerStep, practiceDays, streakState, lifts.log, results.results, sessions.sessions],
   );
-  // The ranked leaderboard (#96): the player's profile, and whether its screen or its profile dialog is open.
   const leaderboard = useLeaderboardProfile(auth.account?.id ?? null);
   const hasLeaderboard = tree.id === LEADERBOARD_TREE;
   const [boardOpen, setBoardOpen] = useState(false);
@@ -187,38 +168,31 @@ export default function App() {
   const { card: playerCard, setCard: setPlayerCard } = useCard(auth.account?.id ?? null, cloud.status, showToast);
   const accountAuth = {
     ...auth,
-    // Send any waiting save before signing out, while the account can still be written to.
     signOut: async () => {
       await cloud.flush();
       await auth.signOut();
     },
-    // Drop any waiting save before deleting the account, so nothing is sent to an account that's gone.
     deleteAccount: async () => {
       cloud.discard();
       return auth.deleteAccount();
     },
   };
 
-  // The switch's counts come from the browser, except the open tree's, which can be a change ahead.
   const treeChoices = treeSummaries(trees, tree, upcomingTrees).map((choice) =>
     choice.active ? { ...choice, done: tree.skills.filter((s) => done.has(s.id)).length } : choice,
   );
 
-  /** Send any waiting save to the account (up to 3 seconds), then reload into the other tree. */
   async function switchToTree(id: string) {
     await Promise.race([cloud.flush(), new Promise((resolve) => window.setTimeout(resolve, 3000))]);
-    // The reload must not reopen this tree's skill page in the other tree.
     window.history.replaceState(window.history.state, "", withoutSkillParam(window.location.href));
     switchTree(trees, tree, id);
   }
 
-  /** Like switching trees: send any waiting save first, then reload in the new language. */
   async function switchLanguage(code: Language | null) {
     await Promise.race([cloud.flush(), new Promise((resolve) => window.setTimeout(resolve, 3000))]);
     if (chooseLanguage(code) === "notSaved") showToast(t.app.languageNotSaved);
   }
 
-  /** Show progress loaded from the account, and keep it in the browser too. */
   function applySaved(p: SavedProgress) {
     setDone(new Set(p.done));
     lifts.replace(p.liftLog ?? []);
@@ -226,7 +200,6 @@ export default function App() {
     sessions.replace(p.sessions ?? []);
     setPracticeDays(p.practiceDays);
     savePracticeDays(tree.id, p.practiceDays);
-    // An account without a level never clears the level picked in this browser.
     if (p.playerLevel) {
       setPlayerLevelId(p.playerLevel);
       savePlayerLevel(tree.id, p.playerLevel);
@@ -243,14 +216,12 @@ export default function App() {
   }
 
   function toggleTrainedToday() {
-    // Work the date out now: the page may have been open since yesterday.
     const now = dayKey(new Date());
     const next = practiceDays.includes(now) ? practiceDays.filter((d) => d !== now) : [...practiceDays, now];
     setPracticeDays(next);
     savePracticeDays(tree.id, next);
   }
 
-  /** Passing a test counts as training today (#46). Only adds the day: undoing a pass leaves it. */
   function markTrainedToday() {
     const next = addTrainingDay(practiceDays, dayKey(new Date()));
     if (next === practiceDays) return;
@@ -258,7 +229,6 @@ export default function App() {
     savePracticeDays(tree.id, next);
   }
 
-  /** "Finish session" on the Training tab: a finished planned session counts as a training day. */
   function finishSession() {
     markTrainedToday();
     showToast(t.training.finished);
@@ -270,7 +240,6 @@ export default function App() {
   }
 
   function moveTo(next: Rung) {
-    // Moving to a different step starts a fresh streak. The very first pick doesn't, so that week counts.
     const moved = rung !== null && (next.levelId !== rung.levelId || next.step !== rung.step);
     if (moved) updateStreak({ since: weekOf(dayKey(new Date())), askedWeek: null });
     setPlayerLevelId(next.levelId);
@@ -280,7 +249,6 @@ export default function App() {
     showToast(t.app.showingTargets(rungName(tree, next) ?? ""));
   }
 
-  /** From the Level picker: the same level keeps your step, any other level starts at its step 1. */
   function pickLevel(id: string) {
     setPickerOpen(false);
     if (needsPlacementTest(tree, playerLevelId, id)) {
@@ -290,7 +258,6 @@ export default function App() {
     moveTo({ levelId: id, step: id === playerLevelId ? playerStep : 1 });
   }
 
-  /** From the branch pills: remember the pick, highlight that branch and scroll to where the player is in it. */
   function chooseBranch(id: string | null) {
     setBranchId(id);
     saveActiveBranch(tree.id, id);
@@ -298,15 +265,12 @@ export default function App() {
     if (target) setScrollTo({ id: target.id });
   }
 
-  // A shared link makes its tree the active one. Its ?skill= stays in the address bar while the skill's page is open,
-  // and comes out when the page closes (see closePage) or the tree changes (see switchToTree).
   useEffect(() => {
     if (link) saveActiveTree(link.tree.id);
   }, [link]);
 
   const pageInHistory = useRef(false);
   const closingToTree = useRef(false);
-  /** Opens a skill's page. It gets its own history entry, so Back returns to where the player was. */
   function openPage(id: string) {
     setSelectedId(id);
     setSheetOpen(false);
@@ -318,14 +282,12 @@ export default function App() {
     window.scrollTo(0, 0);
   }
 
-  /** Back to the tree. */
   function closePage() {
     // Only step back over entries this session pushed (after a reload history.state can still say skillPage while
     // the previous entry is another site). Following prerequisites stacks entries, so go back over all of them.
     const depth = pageInHistory.current ? (window.history.state?.pageDepth ?? 0) : 0;
     if (depth > 0) {
       pageInHistory.current = false;
-      // A shared link starts on a skill page: once back on that entry, it has to become the tree.
       closingToTree.current = link !== null;
       window.history.go(-depth);
       return;
@@ -334,7 +296,6 @@ export default function App() {
     setPageId(null);
   }
 
-  // Back and Forward between skill pages (and the tree) follow the address.
   useEffect(() => {
     const onPop = () => {
       if (closingToTree.current) {
@@ -361,9 +322,6 @@ export default function App() {
       .catch(() => window.prompt(t.panel.copyLink, url));
   }
 
-  // Shares "I did X in 13.2 s. Beat it?" with the player's best time for the skill (not the run that just ended)
-  // plus the skill link: the share sheet where there is one, else the clipboard.
-  // Only stopwatch tests save a number (the button is hidden for other kinds), so the result is always seconds.
   function challengeMate(skillId: string) {
     const skill = tree.skills.find((s) => s.id === skillId);
     const better = skill ? resultDirection(tree, skill) : null;
@@ -404,13 +362,11 @@ export default function App() {
   useSheetHistory(isPhone, sheetOpen, () => closeSheet(), () => setSheetOpen(true));
 
   useEffect(() => saveProgress(tree.id, done), [tree.id, done]);
-  // The toast's Undo runs after later renders (a cloud load can land in between), so it reads this.
   const doneRef = useRef(done);
   useEffect(() => {
     doneRef.current = done;
   }, [done]);
 
-  /** A short message. With an action (Undo), it stays longer so there's time to tap it. */
   function showToast(text: string, action?: ToastAction) {
     setToast({ text, action });
     hideToastIn(action ? 6000 : 2800);
@@ -421,7 +377,6 @@ export default function App() {
     toastTimer.current = window.setTimeout(() => setToast(null), ms);
   }
 
-  /** A test passed again on a skill already passed: silver or gold when it was at a higher level than last time. */
   function retest(id: string) {
     const skill = tree.skills.find((s) => s.id === id)!;
     const result = xp.retest(id, levelStepOf(tree, playerLevelId, playerStep));
@@ -440,20 +395,15 @@ export default function App() {
     const after = levelInfo(tree.levels, next.size).current.name;
     setDone(next);
     markTrainedToday();
-    // The tree grows upward: follow the new growth up to the skill that just opened.
     const reveal = revealTarget(unlocked);
     if (reveal) setScrollTo({ id: reveal.id });
-    // On laptops the panel stays on screen, but "I passed" turns into Undo there, so focus goes
-    // to the skill in the tree, the same as on phones.
     if (sheetOpen) closeSheet(id);
-    // Undo right here, for a mis-tap: the sheet has closed, so its own Undo is out of reach.
     const undoPass = { label: t.app.undo, accessibleLabel: t.app.undoPass(skill.name), run: () => undoPassed(id) };
     if (after !== before) showToast(t.app.newRank(after), undoPass);
     else if (unlocked.length) showToast(t.app.skillCompleteUnlocked(skill.name, unlocked.map((s) => s.name)), undoPass);
     else showToast(t.app.skillComplete(skill.name), undoPass);
   }
 
-  /** Un-passes a skill, unless a skill that needs it has been passed since. Works from the latest progress, not a stale copy. */
   function undoPassed(id: string) {
     const skill = tree.skills.find((s) => s.id === id)!;
     const { blockers } = undoPass(tree, doneRef.current, id);
@@ -463,7 +413,6 @@ export default function App() {
       setDone((current) => undoPass(tree, current, id).done);
       showToast(t.app.undone(skill.name));
     }
-    // The Undo button is gone, so focus goes to the skill instead of falling to the page.
     focusSkill(id);
   }
 
@@ -480,7 +429,6 @@ export default function App() {
     }
   }
 
-  /** Clears everything for this tree: finished skills, level and step, training days, streak, logged weights and saved times. */
   function reset() {
     setDone(new Set());
     setPlayerLevelId(null);
@@ -504,7 +452,6 @@ export default function App() {
   }
 
   const streak = streakWeeks(practiceDays, streakState.since, today);
-  // Sessions from today's plan whose exercises are all ticked: each pays its mission XP once.
   const missionKeys = useMemo(() => completedMissionKeys(tree, planState.plan, planState.ticks, today), [tree, planState.plan, planState.ticks, today]);
   const xp = useXp(tree, auth.account?.id ?? null, cloud.status, done, practiceDays, {
     streakWeeks: streak,
@@ -515,19 +462,16 @@ export default function App() {
     levelIndex: (tree.playerLevels ?? []).findIndex((l) => l.id === playerLevelId),
     results: results.results.length,
   });
-  // The player's ratings and weekly history (#123), with the mastery tiers from the XP ledger (#121 item 5).
   const { ratings, history: ratingHistory } = useRatings(tree, auth.account?.id ?? null, cloud.status, done, playerLevelId, playerStep, today, xp.mastery);
   const suggested = nextSkill(tree, done);
   const passDays = useMemo(() => passDaysFromLedger(xp.events), [xp.events]);
 
-  /** Train's two scroll areas: the whole tab (phones) and the tree (wider screens). */
   function trainScrollers(): HTMLElement[] {
     const train = trainRef.current;
     const tree = train?.querySelector<HTMLElement>(".tree-wrap");
     return [train, tree].filter((e): e is HTMLElement => !!e);
   }
 
-  // Back on Train: put both scroll areas where they were.
   useEffect(() => {
     if (tab !== "train") return;
     trainScrollers().forEach((e, i) => (e.scrollTop = trainScroll.current[i] ?? e.scrollTop));
@@ -547,10 +491,6 @@ export default function App() {
     }
   }
 
-  /**
-   * The skill panel: as the sheet or side panel beside the tree (asSheet), or on a skill's own page.
-   * Beside the tree it is the selected skill; on the page it is the page's skill, with no "open the page" link.
-   */
   function panel(beside: boolean) {
     const id = beside ? selectedId : pageId!;
     const skill = tree.skills.find((s) => s.id === id)!;
@@ -575,7 +515,6 @@ export default function App() {
         onCopyLink={copySkillLink}
         onOpenPage={beside ? openPage : undefined}
         onChallenge={challengeMate}
-        // One sheet at a time: on phones the skill sheet steps aside while a level dialog is open.
         hidden={beside && isPhone && (pickerOpen || testOpen || placementId !== null)}
       />
     );
@@ -780,7 +719,6 @@ export default function App() {
         <SignInDialog
           welcome
           onGoogle={auth.signInWithGoogle}
-          // Tapping outside or Escape only hides it for this visit. Only the Skip button remembers it.
           onClose={() => setWelcomeHidden(true)}
           onSkip={() => {
             saveWelcomeSkipped();
@@ -794,8 +732,6 @@ export default function App() {
           currentId={playerLevelId}
           onPick={pickLevel}
           canPick={(id) => canPickLevel(tree, playerLevelId, id)}
-          // Skipping saves nothing, so the picker asks again next visit. Players who skip
-          // (or whose browser can't save, like private windows) can still pick from the panel.
           onClose={() => setPickerOpen(false)}
           closeLabel={playerLevelId ? t.app.cancel : t.app.skipForNow}
           opener={pickerOpener.current}
@@ -825,7 +761,6 @@ export default function App() {
             moveTo(placementRung);
             markTrainedToday();
           }}
-          // Not passed yet: back to the picker, where the easiest level is always open.
           onNotYet={() => {
             setPlacementId(null);
             setPickerOpen(true);
@@ -861,7 +796,6 @@ export default function App() {
             className="toast-action"
             type="button"
             aria-label={toast.action.accessibleLabel}
-            // Not removed while it has keyboard focus; the countdown restarts when focus leaves.
             onFocus={() => window.clearTimeout(toastTimer.current)}
             onBlur={() => hideToastIn(2800)}
             onClick={() => {

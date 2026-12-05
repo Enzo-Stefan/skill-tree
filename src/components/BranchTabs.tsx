@@ -8,12 +8,10 @@ import { t } from "../i18n";
 interface Props {
   tree: Tree;
   done: Set<string>;
-  /** The branch picked, or null for "All". */
   activeId: string | null;
   onChange: (branchId: string | null) => void;
 }
 
-/** A ring around a dot: the share of the branch passed, drawn as an arc (the circle is 2 * pi * 10 long). */
 function Ring({ done, total }: { done: number; total: number }) {
   const length = 2 * Math.PI * 10;
   return (
@@ -29,13 +27,7 @@ function Ring({ done, total }: { done: number; total: number }) {
 
 const branchTabId = (branchId: string | null) => `branch-tab-${branchId ?? "all"}`;
 
-/**
- * Level 2 of the switcher: a scrollable row of pills under the tree switch. "All" shows the whole
- * tree; a branch pill jumps to that branch and highlights it. They are tabs, and a pill gets picked
- * as soon as the arrow keys put focus on it, since picking one only scrolls and highlights.
- */
 export function BranchTabs({ tree, done, activeId, onChange }: Props) {
-  // The pill a Tab key press lands on. It follows the focus, and starts on the picked one.
   const [stop, setStop] = useState<string | null>(null);
   const picked = branchTabId(activeId);
   const stopId = stop ?? picked;
@@ -48,7 +40,6 @@ export function BranchTabs({ tree, done, activeId, onChange }: Props) {
     if (to !== null) onChange(ids[to]);
   }
 
-  // Once focus leaves the row, the picked pill is the Tab stop again.
   const onBlur = (event: FocusEvent<HTMLElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) setStop(null);
   };
