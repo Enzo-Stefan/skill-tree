@@ -8,6 +8,9 @@ import './motion.css'
 import './skeleton.css'
 import './touch.css'
 import App from './App.tsx'
+import { startTheme } from './lib/theme.ts'
+
+startTheme()
 
 const AdminEntry = lazy(() => import('./admin/AdminEntry.tsx'))
 const wantsAdmin = window.location.hash === '#admin'
