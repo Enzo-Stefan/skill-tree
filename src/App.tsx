@@ -453,7 +453,6 @@ export default function App() {
       after !== before ? t.app.newRank(after)
       : unlocked.length ? t.app.skillCompleteUnlocked(skill.name, unlocked.map((s) => s.name))
       : t.app.skillComplete(skill.name);
-    // The toast is the one thing read out, so a completed branch is said there too.
     showToast(party?.branch ? `${message} ${t.celebration.branchComplete(party.branch)}` : message, undoPass);
   }
 
@@ -548,7 +547,6 @@ export default function App() {
   function goTo(next: Tab) {
     if (next !== tab) leaveScreen(document.querySelector<HTMLElement>(".content"));
     if (tab === "train") trainScroll.current = trainScrollers().map((e) => e.scrollTop);
-    // Hidden animations start over when Train shows again, so leaving ends the celebration.
     if (next !== tab) dismissCelebration();
     setTab(next);
     setBoardOpen(false);

@@ -14,7 +14,6 @@ export function useCelebration(done: Set<string>) {
     return () => window.clearTimeout(timer);
   }, [current]);
 
-  // Cleared, not only hidden: a sync that removes and restores the skill must not bring it back.
   useEffect(() => {
     if (current && !done.has(current.skillId)) setCurrent(null);
   }, [current, done]);

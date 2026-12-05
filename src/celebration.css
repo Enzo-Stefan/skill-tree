@@ -7,13 +7,12 @@
   position: absolute;
   inset: calc(-1 * var(--space-1));
   border-radius: inherit;
-  border: 2px solid var(--unlock-glow);
+  border: var(--size-celebrate-ring) solid var(--unlock-glow);
   box-shadow: 0 0 var(--size-celebrate-glow) var(--unlock-glow);
   opacity: 0;
   pointer-events: none;
 }
 
-/* Below the toast (z-index 9), so its Undo is never covered. */
 .celebration {
   position: fixed;
   inset: 0;

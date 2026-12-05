@@ -105,7 +105,6 @@ describe("App celebration", () => {
 
   it("shows a card for a new rank alone", () => {
     const rank = football.levels.find((l) => l.at > 1)!;
-    // Passed in tree order (prerequisites first), spread so that no branch gets completed.
     const done = new Set<string>();
     while (done.size < rank.at - 1) {
       const open = football.skills.filter((s) => !done.has(s.id) && s.requires.every((r) => done.has(r)));
