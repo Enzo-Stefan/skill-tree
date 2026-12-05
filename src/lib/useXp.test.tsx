@@ -16,7 +16,6 @@ vi.mock("./xpSync", async (importOriginal) => ({
 
 const tree = { id: "football", branches: [], skills: [{ id: "a" }, { id: "b" }] } as unknown as Tree;
 const T0 = "2026-11-20T10:00:00.000Z";
-/** What a skill that was already passed when the app loaded earns: the pass only (its bronze mastery pays no XP). */
 const PASS = XP_AMOUNTS.skill;
 
 beforeEach(() => {
@@ -88,11 +87,9 @@ describe("useXp", () => {
   it("earns achievements from progress, keeps them after an undo, and adds no XP for them", () => {
     const { result, rerender } = renderHook(({ done }) => useXp(tree, null, "off", done, [], { streakWeeks: 4, levelIndex: 1, results: 0 }), { initialProps: { done: new Set(["a"]) } });
     expect(result.current.earned).toEqual(expect.arrayContaining(["first-skill", "streak-4", "pick-level", "intermediate"]));
-    // The skill, plus the 4-week streak bonus: the achievements themselves add nothing.
     expect(result.current.total).toBe(PASS + XP_AMOUNTS.streak[4]!);
     rerender({ done: new Set<string>() });
     expect(result.current.earned).toContain("first-skill");
-    // The skill's XP goes with the undo; the streak bonus stays, because the milestone was reached.
     expect(result.current.total).toBe(XP_AMOUNTS.streak[4]);
   });
 
@@ -111,12 +108,10 @@ describe("useXp", () => {
       initialProps: { done: new Set(["a"]), weeks: 4 },
     });
     expect(result.current.total).toBe(PASS + XP_AMOUNTS.streak[4]!);
-    // "Reset everything": progress and streak are cleared, then the ledger is switched off.
     rerender({ done: new Set<string>(), weeks: 0 });
     act(() => result.current.reset());
     expect(result.current.total).toBe(0);
     expect(result.current.earned).toEqual([]);
-    // Four good weeks again: the same start-of-run key pays again, once.
     rerender({ done: new Set<string>(), weeks: 4 });
     expect(result.current.total).toBe(XP_AMOUNTS.streak[4]);
     rerender({ done: new Set<string>(), weeks: 4 });
@@ -149,7 +144,6 @@ describe("useXp", () => {
   it("a challenge that asks for a pass counts only passes recorded by day, never one the app merely noticed", () => {
     const days = ["2026-11-26"];
     const base = { streakWeeks: 0, levelIndex: -1, results: 0, today: "2026-11-26" };
-    // A skill already done when the app loads (a legacy pass) gives no pass-day marker, so no pass goal is met by it.
     const legacy = renderHook(() => useXp(tree, null, "off", new Set(["a", "b"]), days, base));
     expect(legacy.result.current.events.some((e) => e.key.startsWith("passday:"))).toBe(false);
     cleanup();
@@ -171,7 +165,6 @@ describe("useXp", () => {
     });
     const days = () => result.current.events.filter((e) => e.active && e.key.startsWith("passday:")).map((e) => e.key);
     expect(days()).toEqual(["passday:a:2026-11-24"]);
-    // Undo, then pass again on a later day: no new day is written.
     rerender({ done: new Set<string>() });
     expect(days()).toEqual([]);
     act(() => {
@@ -197,20 +190,17 @@ describe("useXp", () => {
     const key = "mission:2026-11-26:a";
     const { result, rerender } = renderHook(({ done, keys }) => useXp(tree, null, "off", done, [], { ...base, missionKeys: keys }), { initialProps: { done: new Set(["a"]), keys: [key] } });
     expect(result.current.total).toBe(XP_AMOUNTS.skill + XP_AMOUNTS.mission);
-    // The app does all of this in one handler: progress, ticks (so no mission key) and the ledger are reset together.
     act(() => {
       rerender({ done: new Set<string>(), keys: [] });
       result.current.reset();
     });
     expect(result.current.total).toBe(0);
-    // If the ticks were NOT cleared, the mission key would come back and pay again: this is what clearTicks guards.
     rerender({ done: new Set<string>(), keys: [key] });
     expect(result.current.total).toBe(XP_AMOUNTS.mission);
   });
 
   it("records the step a skill was passed at, earns silver from a retest a level higher, and refuses a retest that is too soon", () => {
     const { result, rerender } = renderHook(({ done }) => useXp(tree, null, "off", done, []), { initialProps: { done: new Set<string>() } });
-    // Like the app's pass handler: the step is recorded in the same update that ticks the skill.
     act(() => {
       result.current.recordPass("a", 2);
       rerender({ done: new Set(["a"]) });

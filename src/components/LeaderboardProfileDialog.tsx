@@ -7,20 +7,16 @@ import { useModalFocus } from "./useModalFocus";
 import { language, t } from "../i18n";
 
 interface Props {
-  /** The saved profile, or null for a player joining for the first time. */
   initial: LeaderboardProfile | null;
-  /** Resolves to a problem code, or null once it is saved. */
   onSave: (profile: LeaderboardProfile) => Promise<NameProblem | "taken" | "failed" | null>;
   onClose: () => void;
 }
 
-/** Display name, country and the on/off choice: the whole leaderboard profile in one dialog. */
 export function LeaderboardProfileDialog({ initial, onSave, onClose }: Props) {
   const dialog = useRef<HTMLDivElement>(null);
   const [name, setName] = useState(initial?.displayName ?? "");
   const [country, setCountry] = useState(initial?.countryCode ?? "");
   const [hemisphere, setHemisphere] = useState<Hemisphere | null>(initial?.hemisphere ?? null);
-  // Someone who opened this to join starts switched on; someone editing keeps their choice.
   const [optIn, setOptIn] = useState(initial ? initial.leaderboardOptIn : true);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<NameProblem | "taken" | "failed" | null>(null);

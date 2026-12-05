@@ -6,9 +6,6 @@ import { forLevel } from "./progress";
 import { dayKey, PRACTICE_DAYS_PER_WEEK, weekOf, type DayKey, type WeekKey } from "./streak";
 import { lastResetDay, type XpEvent } from "./xp";
 
-// The career page (#124): lifetime numbers worked out from what the app already saves: the training days,
-// the saved sessions and results, the XP ledger and the weekly rating snapshots. Nothing is stored here.
-
 const WEEK_DAYS = 7;
 
 const localDay = (iso: string): DayKey | null => {
@@ -22,17 +19,12 @@ const addDays = (week: WeekKey, n: number): WeekKey => {
 };
 
 export interface Totals {
-  /** Distinct days with training: practice days plus days with a saved session. */
   sessions: number;
-  /** Estimated minutes: each saved session counts its skill's routine length at the player's level. */
   minutes: number;
-  /** Most weeks in a row with enough training days. */
   longestStreak: number;
-  /** Saved test results. */
   results: number;
 }
 
-/** The longest run of consecutive weeks that each have PRACTICE_DAYS_PER_WEEK or more training days. */
 export function longestStreak(days: DayKey[]): number {
   const perWeek = new Map<WeekKey, Set<DayKey>>();
   for (const d of days) {
@@ -60,7 +52,6 @@ export function careerTotals(tree: Tree, practiceDays: DayKey[], sessions: Sessi
   return { sessions: dates.size, minutes, longestStreak: longestStreak(practiceDays), results: results.length };
 }
 
-/** Hours and minutes for a number of minutes: 135 gives { hours: 2, minutes: 15 }. */
 export function splitMinutes(total: number): { hours: number; minutes: number } {
   const m = Math.max(0, Math.round(total));
   return { hours: Math.floor(m / 60), minutes: m % 60 };
@@ -68,13 +59,11 @@ export function splitMinutes(total: number): { hours: number; minutes: number } 
 
 const active = (events: XpEvent[], prefix: string) => events.filter((e) => e.active && e.key.startsWith(prefix));
 
-/** How many missions the ledger holds as earned. */
 export const missionsCompleted = (events: XpEvent[]): number => active(events, "mission:").length;
 
 export interface WeekXp {
   week: WeekKey;
   xp: number;
-  /** True when some of this week's XP has no day of its own and is placed by the time its ledger event last changed. */
   undated: boolean;
 }
 
@@ -93,14 +82,12 @@ function firstPassDays(events: XpEvent[]): Map<string, DayKey> {
   return out;
 }
 
-/** The day an event is for when its key carries one: sessions, missions and challenges (a weekly challenge's day is its Monday). */
 function dayFromKey(key: string): DayKey | null {
   const m = /^(?:session:(\d{4}-\d{2}-\d{2})|mission:(\d{4}-\d{2}-\d{2}):.+|challenge:.+:(\d{4}-\d{2}-\d{2}))$/.exec(key);
   const day = m?.[1] ?? m?.[2] ?? m?.[3];
   return day ? (day as DayKey) : null;
 }
 
-/** The day an XP event belongs to, or null when its key has none (a skill pass with no marker, mastery, achievements, streaks, season challenges). */
 function ownDay(e: XpEvent, passDays: Map<string, DayKey>): DayKey | null {
   const fromKey = dayFromKey(e.key);
   if (fromKey) return fromKey;
@@ -108,11 +95,6 @@ function ownDay(e: XpEvent, passDays: Map<string, DayKey>): DayKey | null {
   return pass ? (passDays.get(pass[1]!) ?? null) : null;
 }
 
-/**
- * XP per week for the last `weeks` weeks ending with the week of `today`, oldest first, empty weeks as 0. Each event
- * counts in the week of its own day (the local day in its key, or the day of a skill's first pass). Only an event with
- * no day of its own falls back to the local day its ledger entry last changed.
- */
 export function xpPerWeek(events: XpEvent[], today: DayKey, weeks: number): WeekXp[] {
   const passDays = firstPassDays(events);
   const byWeek = new Map<WeekKey, { xp: number; undated: boolean }>();
@@ -135,7 +117,6 @@ export function xpPerWeek(events: XpEvent[], today: DayKey, weeks: number): Week
 
 export interface RankReached {
   name: string;
-  /** Day the rank was reached, or null when the ledger can't tell (progress from before XP). */
   day: DayKey | null;
 }
 
@@ -159,12 +140,9 @@ export function ranksReached(tree: Tree, done: Set<string>, events: XpEvent[]): 
 
 export interface BranchLine {
   branchId: string;
-  /** Rating of the first and last snapshot. */
   first: number;
   last: number;
-  /** SVG polyline points, or "" with fewer than two weeks. */
   points: string;
-  /** Lowest and highest value the line is scaled to. */
   low: number;
   high: number;
 }
@@ -174,7 +152,6 @@ export const LINE_H = 64;
 const PAD = 6;
 const MIN_SPAN = 10;
 
-/** One line per branch from the weekly snapshots, each scaled to its own range (at least 10 points wide). */
 export function branchLines(tree: Tree, history: RatingSnapshot[]): BranchLine[] {
   return tree.branches.flatMap((b) => {
     const values = history.map((s) => s.ratings[b.id]).filter((v): v is number => typeof v === "number");

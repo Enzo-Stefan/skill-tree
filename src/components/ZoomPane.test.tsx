@@ -15,7 +15,6 @@ beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get: () => CONTENT.width });
   Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, get: () => CONTENT.height });
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
-  // Reduced motion on, so the zoom and fit buttons change the view at once.
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
 });
 
@@ -36,7 +35,6 @@ function renderPane() {
   return { pane, map };
 }
 
-/** The scale the map is drawn at, read from its transform (translate(...) scale(s)). */
 function scaleOf(map: HTMLElement): number {
   const m = /scale\(([-\d.e]+)\)/.exec(map.style.transform);
   if (!m) throw new Error(`no scale in transform "${map.style.transform}"`);
@@ -96,7 +94,6 @@ describe("ZoomPane wheel", () => {
 
   it("Cmd plus wheel also zooms", () => {
     const { pane, map } = renderPane();
-    // The start view is already at the fit floor, so zoom in first to have room to zoom out.
     fireEvent.click(zoomIn());
     const start = scaleOf(map);
     fireEvent.wheel(pane, { deltaY: 100, metaKey: true, clientX: 200, clientY: 300 });

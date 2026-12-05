@@ -5,7 +5,6 @@ import { continentOf, hemisphereFor } from "../lib/leaderboard";
 
 const sql = readFileSync(new URL("../../supabase/migrations/005_leaderboard.sql", import.meta.url), "utf8");
 
-/** The codes in `when code = any (array[...]) then 'X'` for one result, from the SQL function with that name. */
 function sqlCodes(fn: string, result: string): string[] {
   const body = sql.slice(sql.indexOf(`function public.${fn}`));
   const line = body.split("\n").find((l) => l.includes("array[") && l.includes(`then ${result}`) || l.includes("array[") && l.includes(`then picked`) && result === "picked");

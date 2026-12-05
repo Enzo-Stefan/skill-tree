@@ -8,25 +8,18 @@ import { deviceLanguage, LANGUAGES, savedLanguage, t, type Language } from "../i
 
 interface Props {
   auth: Auth;
-  /** The tree's short name, e.g. "Football", for the Reset row. */
   treeName: string;
-  /** The player's level and step, e.g. "Beginner 2". Leave undefined for trees without levels. */
   playerLevelName?: string | null;
   onChangeLevel?: () => void;
   onCopy: () => void;
   onReset: () => void;
-  /** Called with the chosen language, or null to follow the phone. */
   onLanguage: (code: Language | null) => void;
-  /** Called after the account was deleted, e.g. to show a message. */
   onDeleted: () => void;
-  /** The player's leaderboard profile; leave undefined for trees without a leaderboard. */
   leaderboard?: LeaderboardProfileState;
   onMessage?: (text: string) => void;
-  /** Opens the leaderboard profile dialog. */
   onEditProfile?: () => void;
 }
 
-/** Level, account, copy and reset, language, and About: everything that isn't training. */
 export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel, onCopy, onReset, onLanguage, onDeleted, leaderboard, onMessage, onEditProfile }: Props) {
   const [signInOpen, setSignInOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -148,7 +141,6 @@ export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel,
   );
 }
 
-/** An email to both of us, with the build in the body so a bug report says which version it's about. */
 function feedbackLink(): string {
   const subject = encodeURIComponent(t.settings.feedbackSubject);
   const body = encodeURIComponent(`\n\n${t.settings.version}: ${__APP_VERSION__}`);
@@ -171,9 +163,7 @@ interface RowProps {
   icon?: ReactNode;
   chevron?: boolean;
   danger?: boolean;
-  /** Shows a check mark and marks the row as the current choice. */
   checked?: boolean;
-  /** The row's language, when it differs from the app's (language names). */
   lang?: string;
   onClick: () => void;
 }
@@ -199,7 +189,6 @@ function Row({ label, sub, value, icon, chevron, danger, checked, lang, onClick 
   );
 }
 
-/** Reset needs a second tap within 3 seconds, like it did in the header. */
 function ResetRow({ treeName, onReset }: { treeName: string; onReset: () => void }) {
   const [armed, setArmed] = useState(false);
   const timer = useRef<number | undefined>(undefined);
@@ -226,7 +215,6 @@ function ResetRow({ treeName, onReset }: { treeName: string; onReset: () => void
   );
 }
 
-/** Follow the phone, or pick a language. The chosen row has a check mark. */
 function LanguageGroup({ onLanguage }: { onLanguage: (code: Language | null) => void }) {
   const saved = savedLanguage();
   const nameOf = (code: Language) => LANGUAGES.find((l) => l.code === code)?.name ?? code;

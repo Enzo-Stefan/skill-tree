@@ -5,11 +5,9 @@ import { BG, BODY, FG, FG_2, FG_FAINT, GLOW, SHARE_HEIGHT, SHARE_WIDTH, mutedBra
 import { t } from "../i18n";
 import { FINISH_SHARE_HUES, cardTier, type CardTierId } from "../data/cardTiers";
 
-/** The player card share image (#123): same size and look as the progress image, with ratings instead of the tree. */
 export interface CardShareStats {
   title: string;
   levelName: string | null;
-  /** "MID · Left foot", or an empty string when neither is chosen. */
   details: string;
   overall: number;
   finish: CardTierId;
@@ -30,15 +28,10 @@ export function cardShareStats(tree: Tree, ratings: Ratings, card: PlayerCard, l
   };
 }
 
-/** Smallest size the fit helper shrinks to before it truncates. */
 export const MIN_FONT_PX = 22;
 const MARGIN = 90;
 const TEXT_GAP = 40;
 
-/**
- * Picks the largest font size (from maxPx down to MIN_FONT_PX) at which the text fits in maxWidth, and truncates
- * with an ellipsis when even the smallest size is too wide. Leaves ctx.font at the chosen size.
- */
 export function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, weight: number, maxPx: number): string {
   for (let px = maxPx; px >= MIN_FONT_PX; px -= 2) {
     ctx.font = `${weight} ${px}px ${BODY}`;

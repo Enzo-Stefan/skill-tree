@@ -177,7 +177,6 @@ describe("next skill", () => {
     const { nextSkill } = await import("./progress");
     const firsts = football.branches.map((b) => football.skills.find((s) => s.branch === b.id && s.requires.includes("root"))!.id);
     expect(nextSkill(football, new Set(["root"]))?.branch).toBe(football.branches[0].id);
-    // Finish the first skill of every branch except Fitness: Fitness has the smallest share now.
     const done = new Set(["root", ...firsts.slice(0, -1)]);
     expect(nextSkill(football, done)?.branch).toBe(football.branches[football.branches.length - 1].id);
   });
@@ -185,7 +184,6 @@ describe("next skill", () => {
   it("only suggests unlocked skills that aren't done", async () => {
     const { nextSkill } = await import("./progress");
     let done = new Set<string>();
-    // Follow the suggestions all the way: each one must be available, and it ends with everything done.
     for (let i = 0; i < football.skills.length; i++) {
       const next = nextSkill(football, done);
       expect(next).not.toBeNull();
@@ -233,7 +231,6 @@ describe("test checks (idea 4)", () => {
   });
 
   it("catches numbers that don't match the test text", () => {
-    // ps1 says "8 of 10 passes".
     expect(validateTree(withCheck("ps1", { kind: "hits", needed: 7, attempts: 10 }))).toContain("ps1: check needed 7 isn't in the test text");
   });
 
@@ -264,20 +261,17 @@ describe("test checks: in a row, and time numbers", () => {
     for (const tree of [football, weights]) {
       for (const s of tree.skills) {
         const inARow = s.check?.kind === "count" && s.check.inARow === true;
-        // In the English trees the sentence says so; translations are checked by their own tests.
         expect(inARow, `${tree.id}/${s.id}`).toBe(/in a row/i.test(s.test) && s.check?.kind === "count");
       }
     }
   });
 
   it("catches best-of and repeat counts that don't match the sentence", () => {
-    // ft2 says "best of 3 tries", ft4 says "10 sprints".
     expect(validateTree(withCheck("ft2", { kind: "time", tries: 5 }))).toContain("ft2: check tries 5 isn't in the test text");
     expect(validateTree(withCheck("ft4", { kind: "time", reps: 12 }))).toContain("ft4: check reps 12 isn't in the test text");
   });
 
   it("catches seconds that don't match, and accepts them written as minutes", () => {
-    // ps3 says "in 60 seconds"; df5 says "in 2 minutes"; ft5 says "under 25 minutes".
     expect(validateTree(withCheck("ps3", { kind: "count", needed: 40, seconds: 90 }))).toContain("ps3: check seconds 90 isn't in the test text");
     expect(validateTree(football).filter((e) => e.startsWith("df5") || e.startsWith("ft5"))).toEqual([]);
     expect(validateTree(withCheck("dr1", { kind: "time", under: 20 }))).toContain("dr1: check under 20 isn't in the test text");
@@ -293,8 +287,6 @@ describe("numbers in the reader's language", () => {
     expect(formatNumber(5.675, "en")).toBe("5.68");
     const ft2 = football.skills.find((s) => s.id === "ft2")!;
     expect(targetFor(football, ft2, { levelId: "beginner", step: 1 })).toBe("Under 5.8 seconds.");
-    // Only the number follows the locale here. The sentence comes from the tree's data, which is
-    // the English tree in this test; the app passes the Spanish tree from treesIn("es").
     expect(targetFor(football, ft2, { levelId: "beginner", step: 1 }, "es")).toBe("Under 5,8 seconds.");
   });
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
-import { cleanCard, loadCard, loadStored, mergeCard, reconcileCard, sameCard, storeCard } from "./cardStore";
+import { cleanCard, loadStored, mergeCard, reconcileCard, sameCard, storeCard } from "./cardStore";
 
 beforeEach(() => localStorage.clear());
 
@@ -21,24 +21,14 @@ describe("card store", () => {
   });
 
   it("lets the later change win per field, including a change to none", () => {
-    // Cleared in the account at 2000; this browser still holds the choice from 1000: it stays cleared.
     expect(mergeCard(stamped(null, null, at(2000, null)), stamped("FWD", null, at(1000, null)))).toEqual(stamped(null, null, at(2000, null)));
-    // Cleared here at 3000, still set in the account from 2000: the clear wins.
     expect(mergeCard(stamped("GK", null, at(2000, null)), stamped(null, null, at(3000, null)))).toEqual(stamped(null, null, at(3000, null)));
-    // A newer choice here beats an older one in the account.
     expect(mergeCard(stamped("GK", null, at(1000, null)), stamped("FWD", null, at(2000, null))).position).toBe("FWD");
   });
 
   it("compares cards by value", () => {
     expect(sameCard({ position: "GK", foot: null }, { position: "GK", foot: null })).toBe(true);
     expect(sameCard({ position: "GK", foot: null }, { position: "GK", foot: "left" })).toBe(false);
-  });
-
-  it("stores and loads, and survives broken storage", () => {
-    storeCard({ position: "DEF", foot: "right" });
-    expect(loadCard()).toEqual({ position: "DEF", foot: "right" });
-    localStorage.setItem("skill-tree:card", "{not json");
-    expect(loadCard()).toEqual({ position: null, foot: null });
   });
 
   it("remembers which account the card belongs to, and treats the old unstamped format as signed out", () => {
@@ -52,6 +42,11 @@ describe("card store", () => {
     expect(loadStored()).toEqual({ card: { position: "MID", foot: "left" }, at: at(null, null), userId: null });
     localStorage.setItem("skill-tree:card", JSON.stringify({ position: "MID", foot: null, userId: 5 }));
     expect(loadStored().userId).toBeNull();
+  });
+
+  it("falls back to an empty card when the stored value is malformed", () => {
+    localStorage.setItem("skill-tree:card", "{not json");
+    expect(loadStored().card).toEqual({ position: null, foot: null });
   });
 
   describe("reconcileCard", () => {

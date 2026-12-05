@@ -12,12 +12,9 @@ import "./playerCard.css";
 interface Props {
   tree: Tree;
   ratings: Ratings;
-  /** One snapshot per week, oldest first. */
   history: RatingSnapshot[];
-  /** True once the player has passed a skill. Until then the card shows a prompt instead of zeros. */
   hasProgress: boolean;
   rank?: string;
-  /** Position and preferred foot. Left out, the pickers are not shown. */
   card?: Card;
   onCardChange?: (next: Card) => void;
   /** Opens the share picture of the card. Left out, there is no button. */
@@ -26,10 +23,6 @@ interface Props {
   earned?: string[];
 }
 
-/**
- * One optional choice, as a radio group: the chosen button (or the first when none is chosen) is the only tab stop,
- * and arrow keys move to the next or previous button and choose it. A "Clear" button empties the choice.
- */
 function Pick<T extends string>({ label, options, names, value, onPick }: { label: string; options: readonly T[]; names: Record<T, string>; value: T | null; onPick: (next: T | null) => void }) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const labelId = useId();
@@ -85,10 +78,6 @@ function shapeOf(values: number[]): string {
   return `polygon(${corners.join(", ")})`;
 }
 
-/**
- * The player card (#123): the overall rating, one rating per branch, and how the overall changed week by week.
- * Ratings are worked out on this device from progress.
- */
 export function PlayerCard({ tree, ratings, history, hasProgress, rank, card, onCardChange, onShareCard, earned }: Props) {
   const points = historyPoints(history);
   const first = history[0]?.overall;

@@ -10,7 +10,6 @@ const base: SavedProgress = { ...empty, done: ["root"], playerLevel: "beginner",
 
 describe("rebaseProgress: step moves on two devices", () => {
   it("answering 'ask later' here doesn't undo a step another device moved up to", () => {
-    // Device A moved up to Beginner 3 and saved. Device B, offline, only tapped "ask me later".
     const account: SavedProgress = { ...base, playerStep: 3, streak: { since: "2026-11-16", askedWeek: null } };
     const local: SavedProgress = { ...base, streak: { since: "2026-11-02", askedWeek: "2026-11-16" } };
     const out = rebaseProgress(football, account, base, local);

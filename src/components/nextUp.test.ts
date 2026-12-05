@@ -28,7 +28,6 @@ describe("nextUpReason", () => {
   });
 
   it("ignores finished branches when deciding least", () => {
-    // Every branch done except one skill in the first branch: that branch isn't "level" with done ones.
     const first = football.branches[0].id;
     const last = inUnlockOrder(football.skills.filter((s) => s.branch === first)).slice(-1)[0];
     const done = new Set(football.skills.filter((s) => s.id !== "final" && s.id !== last.id).map((s) => s.id));
