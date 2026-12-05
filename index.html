@@ -7,7 +7,6 @@
     <meta name="description" content="32 football skills, each with a drill, a test and a tip. Pass the test, unlock the next one." />
     <meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f1f2f5" media="(prefers-color-scheme: light)" />
-    <!-- Theme: set before first paint from the Settings choice, else the phone's setting. src/lib/theme.ts takes over once the app loads. -->
     <script>
       (function () {
         var choice = null;
@@ -41,7 +40,6 @@
       .splash-note, .splash-retry { margin: 0; font-size: 0.95rem; font-weight: 500; line-height: 1.4; }
       .splash-retry { font-family: inherit; padding: 0.5rem 1rem; border: 1px solid currentColor; border-radius: 999px; background: none; color: inherit; cursor: pointer; }
       :root[data-theme="light"] .splash { background: #f1f2f5; color: #0b0c0e; }
-      /* Without JavaScript there is no data-theme, so the splash follows the phone. */
       @media (prefers-color-scheme: light) { :root:not([data-theme]) .splash { background: #f1f2f5; color: #0b0c0e; } }
       @media (prefers-reduced-motion: no-preference) { .splash-brand { animation: splash-pulse 1.2s ease-in-out infinite; } }
       @keyframes splash-pulse { 50% { opacity: 0.45; } }

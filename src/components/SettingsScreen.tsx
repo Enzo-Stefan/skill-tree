@@ -27,7 +27,6 @@ interface Props {
   onEditProfile?: () => void;
 }
 
-/** Level, account, copy and reset, appearance, language, and About: everything that isn't training. */
 export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel, onCopy, onReset, onLanguage, onDeleted, leaderboard, onMessage, onEditProfile }: Props) {
   const [signInOpen, setSignInOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -177,7 +176,6 @@ interface RowProps {
   /** The row's language, when it differs from the app's (language names). */
   lang?: string;
   onClick: () => void;
-  /** Set when the row is one option of a radio group. */
   radio?: { tabIndex: number; ref: Ref<HTMLButtonElement>; onKeyDown: (e: KeyboardEvent) => void };
 }
 
@@ -232,7 +230,6 @@ function ResetRow({ treeName, onReset }: { treeName: string; onReset: () => void
   );
 }
 
-/** Auto (follow the phone), Light or Dark, applied at once. Arrow keys move the choice, as in any radio group. */
 function ThemeGroup({ onMessage }: { onMessage?: (text: string) => void }) {
   const [choice, setChoice] = useState(themePreference);
   const rows = useRef<(HTMLButtonElement | null)[]>([]);

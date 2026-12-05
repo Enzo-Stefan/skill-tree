@@ -1,6 +1,4 @@
 /* Design tokens: every colour, blur, radius, shadow and timing lives here, so the look is tuned in one place.
-   Two looks: graphite-black (dark) and graphite-white (light). data-theme on <html> picks one; it comes from the
-   Settings choice, or the phone's setting in Auto (see src/lib/theme.ts). Gold and silver are the
    brand accents; branch colours stay muted and only say which branch a skill is in (#78). */
 :root {
   /* Surface */
@@ -138,11 +136,8 @@
   --glow-1: rgba(255, 255, 255, 0.95);
   --glow-2: rgba(11, 12, 14, 0.045);
   --fg: #0b0c0e;
-  /* 7.2:1 on the background, 8.1:1 on the brightest glass over a glow. */
   --fg-2: #4a505b;
   --fg-3: rgba(11, 12, 14, 0.3);
-  /* Gold and silver are too pale to read as text on light surfaces, so text and icons use darker inks:
-     gold-ink 5.7:1 and silver-ink 6.2:1 on the background. The fills stay the same. */
   --brand-gold-ink: #7a5a08;
   --brand-silver-ink: #4f5a73;
   --brand-edge: rgba(11, 12, 14, 0.6);

@@ -18,7 +18,6 @@ function changeSystem(light: boolean) {
 
 const theme = () => document.documentElement.dataset.theme;
 const barColors = () => [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => m.getAttribute("content"));
-/** Makes reading window.localStorage throw. Spying on Storage.prototype misses the storage vitest.setup.ts installs on newer Node. */
 let unblockStorage: (() => void) | undefined;
 const blockStorage = () => {
   const original = Object.getOwnPropertyDescriptor(window, "localStorage")!;
