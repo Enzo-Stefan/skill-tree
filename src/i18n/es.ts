@@ -265,6 +265,7 @@ export const es: Strings = {
     hint: "Elige qué entrenar. Al elegir, se abren sus habilidades.",
     branches: (name: string) => `Ramas de ${name}`,
     album: "Álbum",
+    albumEnds: "Inicio y final",
     change: (name: string) => `${name}. Cambiar de área`,
   },
   treeSwitch: {

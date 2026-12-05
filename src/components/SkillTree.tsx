@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import type { Skill, SkillState, Tree } from "../types";
 import { skillState } from "../lib/progress";
 import { StickerFace } from "./StickerFace";
+import { skillStatus } from "./mastery";
 import type { MasteryTier } from "../lib/xp";
 import type { Celebration } from "../lib/celebration";
 import { ZoomPane, type ZoomPaneHandle } from "./ZoomPane";
@@ -34,7 +35,6 @@ export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, n
   const start = tree.skills.filter((s) => s.branch === null && s.requires.length === 0);
   const finish = tree.skills.filter((s) => s.branch === null && s.requires.length > 0);
   const colorOf = (s: Skill) => tree.branches.find((b) => b.id === s.branch)?.color ?? "var(--fg-2)";
-  const nameOf = (id: string) => tree.skills.find((s) => s.id === id)?.name ?? id;
   const grid = useMemo(() => treeGrid(tree), [tree]);
   const room = useWidth(wrapEl);
   const stacked = phone || (room ?? window.innerWidth) < (grid.columns / 2) * SLOT_PX + WRAP_PADDING_PX;
@@ -48,7 +48,6 @@ export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, n
 
   const item = (s: Skill) => {
     const state = skillState(s, done);
-    const waitingFor = s.requires.filter((id) => !done.has(id)).map(nameOf);
     const tier = tiers.get(s.id);
     return (
       <SkillItem
@@ -62,7 +61,7 @@ export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, n
         effect={effects.get(s.id)}
         tier={tier}
         number={tree.skills.indexOf(s) + 1}
-        sub={state === "done" ? (tier ? t.tree.passedWith(t.tree.mastery[tier]) : t.tree.passed) : state === "locked" ? t.tree.after(waitingFor) : t.panel.status.available}
+        sub={skillStatus(tree, done, s, state, tier)}
         onSelect={onSelect}
       />
     );

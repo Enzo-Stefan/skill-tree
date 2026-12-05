@@ -80,19 +80,27 @@
 .card-art .silhouette { width: 1.5rem; height: 2rem; }
 .card-no { font-size: var(--fs-11); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--fg-2); }
 .card-open { width: 8px; height: 8px; border-radius: 50%; background: var(--fg); }
-/* Foil edge: a thin ring that fills clockwise from the bottom as the mastery tier rises. */
+/* Foil edge: a thin ring that fills clockwise from the bottom as the mastery tier rises, with a hairline either side so it reads on light surfaces. */
+.skill-node::before,
 .skill-node::after {
   content: "";
   position: absolute;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.skill-node::before {
+  inset: -4px;
+  border-radius: calc(var(--radius-sm) + 4px);
+  padding: 4px;
+  background: conic-gradient(from 180deg, var(--brand-edge) calc(var(--foil, 0) * 360deg), transparent 0);
+}
+.skill-node::after {
   inset: -3px;
   border-radius: calc(var(--radius-sm) + 3px);
   padding: 2px;
   background: conic-gradient(from 180deg, var(--foil-color, var(--brand-silver)) calc(var(--foil, 0) * 360deg), transparent 0);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  filter: drop-shadow(0 0 0.5px var(--brand-edge));
-  pointer-events: none;
 }
 .skill-node[data-tier="bronze"] { --foil-color: var(--tier-bronze); }
 .skill-node[data-tier="silver"] { --foil-color: var(--brand-silver); }
@@ -116,14 +124,17 @@
   border-radius: var(--radius-pill);
   border: 2px solid var(--bg);
   background: var(--m);
+  z-index: 1;
 }
 .mastery i { width: 4px; height: 4px; border-radius: 50%; background: var(--on-brand); }
 .mastery.silver { --m: var(--brand-silver); }
 .mastery.gold { --m: var(--brand-gold); }
 .skill.available .skill-node { border: 2px solid var(--fg); background: var(--glass-strong); box-shadow: 0 0 0 4px var(--node-ring); }
 .skill.done .skill-node { border-color: var(--c-ink, var(--fg)); background: color-mix(in srgb, var(--c-ink, var(--fg)) 16%, var(--glass-solid)); color: var(--fg); box-shadow: var(--node-done-glow); }
-.skill.locked .skill-node { border: 1.5px dashed var(--fg-3); background: transparent; color: var(--fg-3); }
-.skill.locked .card-no { color: var(--fg-3); }
+.skill.available .card-art { color: var(--fg); }
+.skill.locked .skill-node { border: 1.5px dashed var(--fg-2); background: transparent; color: var(--fg-2); }
+.skill.locked .card-art { color: var(--fg-2); opacity: 0.75; }
+.skill.locked .card-no { color: var(--fg-2); }
 .skill.locked .skill-name { color: var(--text-2); }
 .skill.big .skill-node { width: 4.5rem; height: 5.75rem; font-size: var(--fs-20); }
 .skill-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -316,4 +327,4 @@
 .album-count { font-size: var(--fs-13); font-weight: 500; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .album-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: var(--space-3); }
 .album-grid .skill.card { padding: 4px 0; }
-.album-grid .skill-name { font-size: var(--fs-12); }
+.album-grid .skill.card .skill-name { font-size: var(--fs-12); }
