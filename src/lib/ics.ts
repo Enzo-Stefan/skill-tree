@@ -1,3 +1,4 @@
+import { APP_NAME } from "../brand";
 
 const BYDAY = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"] as const;
 const DEFAULT_START_HOUR = 17;
@@ -51,7 +52,7 @@ export function trainingIcs(input: TrainingCalendarInput): string {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//hapi skill//Training plan//EN",
+    `PRODID:-//${APP_NAME}//Training plan//EN`,
     "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
     `UID:${escapeText(`hapi-skill-training:${url.host}${url.pathname}`)}`,
