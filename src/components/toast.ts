@@ -8,7 +8,6 @@ export interface ToastAction {
 export const TOAST_MS = 2800;
 export const TOAST_ACTION_MS = 6000;
 export const TOAST_RESUME_MS = 2000;
-/** Keep in step with --dur-toast-exit in tokens.css. */
 export const TOAST_EXIT_MS = 200;
 
 export interface Toast {
