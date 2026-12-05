@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { football } from "./data/football";
 import { loadCelebrated, passCelebration } from "./lib/celebration";
 import { loadProgress, saveProgress } from "./lib/progress";
@@ -34,7 +34,7 @@ const last = inBranch.find((s) => !inBranch.some((o) => o.requires.includes(s.id
 const before = new Set(football.skills.filter((s) => s.requires.length === 0 || (s.branch === branch.id && s !== last)).map((s) => s.id));
 
 describe("App celebration", () => {
-  it("keeps the toast's Undo working from another tab", () => {
+  it("keeps the toast's Undo working from another tab", async () => {
     saveProgress(football.id, before);
     window.history.replaceState(null, "", `/?skill=${last.id}`);
     const { container } = render(<App />);
@@ -43,9 +43,9 @@ describe("App celebration", () => {
     const tab = [...container.querySelectorAll<HTMLButtonElement>(".tabbar-item")].find((b) => b.textContent?.includes(t.tabs.progress))!;
     fireEvent.click(tab);
     fireEvent.click(screen.getByRole("button", { name: t.app.undoPass(last.name) }));
-    expect(container.querySelector(".toast")?.textContent).toContain(t.app.undone(last.name));
     expect(loadProgress(football).has(last.id)).toBe(false);
     expect(document.activeElement).toBe(tab);
+    await waitFor(() => expect(container.querySelector(".toast")?.textContent).toContain(t.app.undone(last.name)));
   });
 
   it("is quiet on load, celebrates a completed branch on a real pass, and drops it on undo", () => {

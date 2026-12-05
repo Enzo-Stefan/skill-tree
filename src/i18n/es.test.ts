@@ -47,6 +47,11 @@ describe("Spanish language file", () => {
     expect(es.lifts.upFrom("20 kg", 2)).toBe("Antes: 20 kg · 2 registros");
   });
 
+  it("names up to two unlocked skills and counts more", () => {
+    expect(es.app.skillCompleteUnlocked("Toques", ["Pase", "Regate"])).toBe("Toques completada. Desbloqueadas: Pase, Regate.");
+    expect(es.app.skillCompleteUnlocked("Toques", ["Pase", "Regate", "Tiro"])).toBe("Toques completada. 3 habilidades desbloqueadas.");
+  });
+
   it("writes test times with a decimal comma", () => {
     expect(es.testMode.seconds(5.8)).toBe("5,8 s");
     expect(es.testMode.seconds(5.61)).toBe("5,61 s");

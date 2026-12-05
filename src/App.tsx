@@ -415,7 +415,6 @@ export default function App() {
     doneRef.current = done;
   }, [done]);
 
-  /** A short message, optionally with an action (Undo). ToastView times it and takes it away. */
   function showToast(text: string, action?: ToastAction) {
     setToast({ id: ++toastCount.current, text, action });
   }

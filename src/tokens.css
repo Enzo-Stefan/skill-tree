@@ -93,6 +93,9 @@
   --dur-toast-exit: 200ms;
   --toast-clearance: 128px;
 
+  --rail-w: 200px;
+  --content-left: var(--rail-w);
+
   /* Motion */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-fast: 150ms;
@@ -118,7 +121,6 @@
   --on-gold: var(--bg);
   --gold-wash: var(--glass-strong);
   --test-wash: var(--glass);
-  --toast-text: var(--bg);
   --panel: var(--glass-solid);
   --bar-bg: var(--glass-bar);
   --on-branch: var(--bg);

@@ -1,5 +1,5 @@
 import { formatNumber } from "../lib/progress";
-import type { Strings } from "./en";
+import { MAX_NAMED_UNLOCKS, type Strings } from "./en";
 
 /**
  * Every piece of app text in Spanish: neutral Spanish with "tú", like the skill content in src/data/es/.
@@ -22,7 +22,7 @@ export const es: Strings = {
     linkCopied: "Enlace copiado.",
     newRank: (rank: string) => `Nuevo rango: ${rank}.`,
     skillCompleteUnlocked: (skill: string, unlocked: string[]) =>
-      `${skill} completada. ${unlocked.length > 2 ? `${unlocked.length} habilidades desbloqueadas` : `Desbloqueadas: ${unlocked.join(", ")}`}.`,
+      `${skill} completada. ${unlocked.length > MAX_NAMED_UNLOCKS ? `${unlocked.length} habilidades desbloqueadas` : `Desbloqueadas: ${unlocked.join(", ")}`}.`,
     skillComplete: (skill: string) => `${skill} completada.`,
     masterySilver: (skill: string) => `${skill}: ¡maestría de plata!`,
     masteryGold: (skill: string) => `${skill}: ¡maestría de oro!`,
@@ -35,6 +35,7 @@ export const es: Strings = {
     accountDeleted: "Tu cuenta y su progreso guardado se han borrado.",
     undo: "Deshacer",
     dismissToast: "Descartar mensaje",
+    actionAvailable: (action: string) => `Opción disponible: ${action}`,
     undoPass: (skill: string) => `Deshacer el aprobado de ${skill}`,
     undone: (skill: string) => `${skill} vuelve a estar lista para entrenar.`,
     cancel: "Cancelar",

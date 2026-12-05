@@ -28,6 +28,7 @@ function Host({ first }: { first: Toast }) {
 }
 
 const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
+const spoken = `Passed ${t.app.actionAvailable("Undo")}`;
 const message = () => screen.getByRole("status").textContent;
 const card = () => document.querySelector(".toast-card")!;
 const undo = () => screen.getByRole("button", { name: "Undo" });
@@ -59,8 +60,8 @@ describe("ToastView", () => {
   });
 
   it.each([
-    ["hover", () => pointer("pointerover", "mouse", card()), () => pointer("pointerout", "mouse", card())],
-    ["touch", () => pointer("pointerdown", "touch", card()), () => pointer("pointerup", "touch", document.body)],
+    ["hover", () => pointer("pointerover", "mouse", undo()), () => pointer("pointerout", "mouse", undo())],
+    ["touch", () => pointer("pointerdown", "touch", close()), () => pointer("pointerup", "touch", document.body)],
     ["focus", () => act(() => undo().focus()), () => act(() => undo().blur())],
   ])("pauses on %s and then runs only the time that was left", (_, start, stop) => {
     render(<Host first={passed} />);
@@ -68,7 +69,7 @@ describe("ToastView", () => {
     start();
     wait(60_000);
     expect(card().classList.contains("paused")).toBe(true);
-    expect(message()).toBe("Passed");
+    expect(message()).toBe(spoken);
     stop();
     wait(TOAST_ACTION_MS - 4000 - 1);
     expect(card().classList.contains("leaving")).toBe(false);
@@ -79,8 +80,8 @@ describe("ToastView", () => {
   it("always leaves time to reach Undo after a late pause", () => {
     render(<Host first={passed} />);
     wait(TOAST_ACTION_MS - 100);
-    pointer("pointerdown", "touch", card());
-    pointer("pointerup", "touch", card());
+    pointer("pointerdown", "touch", undo());
+    pointer("pointerup", "touch", undo());
     wait(TOAST_RESUME_MS - 1);
     expect(card().classList.contains("leaving")).toBe(false);
     wait(1);
@@ -109,13 +110,39 @@ describe("ToastView", () => {
     expect(run).not.toHaveBeenCalled();
   });
 
-  it("runs the action once and keeps only the text in the one live region", () => {
+  it("runs the action once, at once, and plays the exit", () => {
     run.mockClear();
     render(<Host first={passed} />);
     expect(screen.getAllByRole("status")).toHaveLength(1);
-    expect(message()).toBe("Passed");
+    expect(message()).toBe(spoken);
     fireEvent.click(undo());
     expect(run).toHaveBeenCalledTimes(1);
+    expect(card().classList.contains("leaving")).toBe(true);
+    wait(TOAST_EXIT_MS - 1);
+    expect(message()).toBe(spoken);
+    wait(1);
     expect(message()).toBe("");
+  });
+
+  it("shows the action's own message after the exit, with its full time", () => {
+    function Replies() {
+      const [toast, setToast] = useState<Toast | null>({
+        id: 1,
+        text: "Passed",
+        action: { label: "Undo", run: () => setToast({ id: 2, text: "Undone" }) },
+      });
+      return <ToastView toast={toast} onGone={() => setToast(null)} />;
+    }
+    render(<Replies />);
+    fireEvent.click(undo());
+    expect(card().classList.contains("leaving")).toBe(true);
+    expect(message()).toBe(spoken);
+    wait(TOAST_EXIT_MS);
+    expect(message()).toBe("Undone");
+    expect(card().classList.contains("leaving")).toBe(false);
+    wait(TOAST_MS - 1);
+    expect(card().classList.contains("leaving")).toBe(false);
+    wait(1);
+    expect(card().classList.contains("leaving")).toBe(true);
   });
 });

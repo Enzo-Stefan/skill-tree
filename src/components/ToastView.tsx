@@ -8,6 +8,9 @@ export function ToastView({ toast, onGone }: { toast: Toast | null; onGone: () =
   const [focused, setFocused] = useState(false);
   const [touched, setTouched] = useState(false);
   const [leftId, setLeftId] = useState<number | null>(null);
+  const [acted, setActed] = useState<Toast | null>(null);
+  const shown = acted ?? toast;
+  const latestId = useRef<number | null>(null);
   const card = useRef<HTMLDivElement>(null);
   const cameFrom = useRef<HTMLElement | null>(null);
   const remaining = useRef(0);
@@ -15,11 +18,12 @@ export function ToastView({ toast, onGone }: { toast: Toast | null; onGone: () =
   const onGoneRef = useRef(onGone);
   useEffect(() => {
     onGoneRef.current = onGone;
+    latestId.current = toast?.id ?? null;
   });
 
-  const id = toast?.id ?? null;
-  const duration = toast?.action ? TOAST_ACTION_MS : TOAST_MS;
-  const leaving = id !== null && leftId === id;
+  const id = shown?.id ?? null;
+  const duration = shown?.action ? TOAST_ACTION_MS : TOAST_MS;
+  const leaving = id !== null && (acted !== null || leftId === id);
   const paused = hovered || focused || touched;
 
   useEffect(() => {
@@ -43,9 +47,12 @@ export function ToastView({ toast, onGone }: { toast: Toast | null; onGone: () =
 
   useEffect(() => {
     if (!leaving) return;
-    const timer = window.setTimeout(() => onGoneRef.current(), TOAST_EXIT_MS);
+    const timer = window.setTimeout(() => {
+      setActed(null);
+      if (!acted || latestId.current === acted.id) onGoneRef.current();
+    }, TOAST_EXIT_MS);
     return () => window.clearTimeout(timer);
-  }, [leaving]);
+  }, [leaving, acted]);
 
   useEffect(() => {
     if (!touched) return;
@@ -67,12 +74,21 @@ export function ToastView({ toast, onGone }: { toast: Toast | null; onGone: () =
     setFocused(true);
   }
 
+  function handBackFocus() {
+    if (!card.current?.contains(document.activeElement)) return;
+    const back = cameFrom.current?.isConnected ? cameFrom.current : document.querySelector<HTMLElement>('.tabbar [aria-current="page"]');
+    back?.focus();
+  }
+
   function close() {
-    if (card.current?.contains(document.activeElement)) {
-      const back = cameFrom.current?.isConnected ? cameFrom.current : document.querySelector<HTMLElement>('.tabbar [aria-current="page"]');
-      back?.focus();
-    }
+    handBackFocus();
     setLeftId(id);
+  }
+
+  function act() {
+    handBackFocus();
+    setActed(shown);
+    shown!.action!.run();
   }
 
   const buttonState = { disabled: leaving, "aria-hidden": leaving || undefined };
@@ -81,7 +97,7 @@ export function ToastView({ toast, onGone }: { toast: Toast | null; onGone: () =
     <div className="toast">
       <div
         ref={card}
-        className={toast ? `toast-card${leaving ? " leaving" : ""}${paused ? " paused" : ""}` : "toast-idle"}
+        className={shown ? `toast-card${leaving ? " leaving" : ""}${paused ? " paused" : ""}` : "toast-idle"}
         onPointerEnter={hover}
         onPointerMove={hover}
         onPointerLeave={() => setHovered(false)}
@@ -94,24 +110,25 @@ export function ToastView({ toast, onGone }: { toast: Toast | null; onGone: () =
         }}
       >
         <div className="toast-message" role="status">
-          {toast && <span key={toast.id}>{toast.text}</span>}
+          {shown && (
+            <span key={shown.id}>
+              {shown.text}
+              {shown.action && <span className="sr-only"> {t.app.actionAvailable(shown.action.label)}</span>}
+            </span>
+          )}
         </div>
-        {toast?.action && (
+        {shown?.action && (
           <button
             className="toast-action"
             type="button"
-            aria-label={toast.action.accessibleLabel}
+            aria-label={shown.action.accessibleLabel}
             {...buttonState}
-            onClick={() => {
-              const action = toast.action!;
-              onGone();
-              action.run();
-            }}
+            onClick={act}
           >
-            {toast.action.label}
+            {shown.action.label}
           </button>
         )}
-        {toast && (
+        {shown && (
           <>
             <button className="toast-close" type="button" aria-label={t.app.dismissToast} {...buttonState} onClick={close}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -120,7 +137,7 @@ export function ToastView({ toast, onGone }: { toast: Toast | null; onGone: () =
             </button>
             {!leaving && (
               <span
-                key={`${toast.id}-${left}`}
+                key={`${shown.id}-${left}`}
                 className="toast-timer"
                 aria-hidden="true"
                 style={{ animationDuration: `${duration}ms`, animationDelay: `${Math.min(left - duration, 0)}ms` }}
