@@ -1,7 +1,6 @@
 import { completedDependents } from "../lib/progress";
 import type { Skill, Tree } from "../types";
 
-/** A copy of `done` without `id`. */
 export function withoutSkill(done: Set<string>, id: string): Set<string> {
   const next = new Set(done);
   next.delete(id);

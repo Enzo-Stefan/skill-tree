@@ -3,12 +3,8 @@ import type { RoutineText } from "../../lib/translate";
 // Spanish for the football routines (#80): only the words. Every number (sets, reps, seconds, rest,
 // sessions, minutes) stays in src/data/routines-football.ts, and the tests check that the numbers
 // written in these sentences match the English ones. Exercises are in the same order as the English.
-//
 // A FIRST DRAFT, like the rest of the Spanish: someone fluent should check it, especially the football
 // and gym terms, before Spanish is picked up from the phone's setting (#19).
-//
-// The wording leans towards Spain ("móvil", "portería", "ve a por él", "gemelos", "diana"). If players in
-// Latin America are in scope, those are the words to adapt ("celular", "arco", "ve por él", "pantorrillas").
 
 const WARM_BALL = "5 minutos: trote suave, balanceos de piernas y círculos de cadera, y luego 20 toques suaves al balón con los dos pies.";
 const COOL_BALL = "5 minutos: camina y luego estira gemelos, isquiotibiales y cadera, 20 segundos de cada lado.";

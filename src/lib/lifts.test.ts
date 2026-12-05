@@ -191,7 +191,6 @@ describe("replaying lifts twice", () => {
   it("doesn't double an entry whose save already reached the account", () => {
     const base = [squat("2026-11-18", 40)];
     const here = [squat("2026-11-18", 40), squat("2026-11-20", 45)];
-    // The save got through, but the page closed before the browser updated its copy of the account.
     const account = here;
     expect(replayLiftLog(weights, account, base, here)).toEqual(here);
   });
@@ -211,7 +210,6 @@ describe("replaying lifts twice", () => {
   it("doesn't remove a second copy when an undo's save already reached the account", () => {
     const base = [squat("2026-11-20", 45), squat("2026-11-20", 45)];
     const here = [squat("2026-11-20", 45)];
-    // The undo got through, but the page closed before the browser updated its copy of the account.
     const account = replayLiftLog(weights, base, base, here);
     expect(account).toEqual(here);
     expect(replayLiftLog(weights, account, base, here)).toEqual(here);

@@ -7,17 +7,14 @@ export type { Tab };
 interface Props {
   active: Tab;
   onChange: (tab: Tab) => void;
-  /** Rank, skill count and level, shown under the tabs in the laptop sidebar. */
   rank: string;
   summary: string[];
 }
 
-/** The app's main navigation: a bar at the bottom on phones, a sidebar on wider screens. */
 export function TabBar({ active, onChange, rank, summary }: Props) {
   return (
     <nav className="tabbar" aria-label={t.tabs.label}>
       <span className="tabbar-brand">{t.tabs.brand}</span>
-      {/* Phones only: one highlight that slides under the current tab. */}
       <span className="tabbar-glass" aria-hidden="true" style={{ "--tab-index": TABS.indexOf(active) } as CSSProperties} />
       {TABS.map((tab) => (
         <button

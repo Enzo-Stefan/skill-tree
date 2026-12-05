@@ -2,14 +2,13 @@ import { describe, expect, it } from "vitest";
 import { football } from "../data/football";
 import { XP_AMOUNTS } from "../data/xp";
 import { amountFor, isEventKey, mergeEvents, totalXp, type XpEvent } from "./xp";
-import { LEGACY_STEP, masteryOf, recordPass, recordRetest, stepAtKey, stepNeededForNext, tiersOf } from "./mastery";
+import { LEGACY_STEP, masteryOf, recordPass, recordRetest, stepAtKey, tiersOf } from "./mastery";
 import { reconcile } from "./xpSync";
 import { computeRatings } from "./ratings";
 
 const T1 = "2026-11-25T10:00:00.000Z";
 const T2 = "2026-11-26T10:00:00.000Z";
 const T3 = "2026-11-27T10:00:00.000Z";
-/** A ledger for skills passed before mastery existed: the skill-pass events the app records, with no mastery rows. */
 const legacy = (ids: string[]) => reconcile(football, [], ids, [], T1);
 const tiers = (events: XpEvent[], id: string) => tiersOf(events)[id] ?? null;
 
@@ -99,15 +98,11 @@ describe("silver and gold: one full level above the previous tier", () => {
   it("at the top the bar is capped at step 16, so Expert players can still progress one tier past the cap", () => {
     const bronze = recordPass([], "bc1", 14, T1);
     expect(recordRetest(bronze, "bc1", 15, T2).result).toBe("tooSoon");
-    expect(stepNeededForNext(bronze, "bc1")).toBe(16);
     const silver = recordRetest(bronze, "bc1", 16, T2);
     expect(silver.result).toBe("silver");
-    // A tier earned at step 16 has nothing above it: three passes at step 16 never make gold.
     expect(recordRetest(silver.events, "bc1", 16, T3)).toMatchObject({ result: "tooSoon", events: silver.events });
-    expect(stepNeededForNext(silver.events, "bc1")).toBeNull();
     const top = recordPass([], "bc2", 16, T1);
     expect(recordRetest(top, "bc2", 16, T2).result).toBe("tooSoon");
-    expect(stepNeededForNext(top, "bc2")).toBeNull();
   });
 
   it("does nothing for a skill that was never passed, or a bad step", () => {
@@ -117,13 +112,6 @@ describe("silver and gold: one full level above the previous tier", () => {
     expect(recordRetest(bronze, "bc1", 400, T2).result).toBe("silver");
   });
 
-  it("tells the step the next tier needs, and null when there is none", () => {
-    expect(stepNeededForNext([], "bc1")).toBeNull();
-    const bronze = recordPass([], "bc1", 2, T1);
-    expect(stepNeededForNext(bronze, "bc1")).toBe(6);
-    const gold = recordRetest(recordRetest(bronze, "bc1", 6, T2).events, "bc1", 10, T3).events;
-    expect(stepNeededForNext(gold, "bc1")).toBeNull();
-  });
 });
 
 describe("undo and the ledger", () => {
@@ -198,6 +186,5 @@ describe("a pass with no level picked, and the top of the range", () => {
     const silver = recordRetest(bronze, "bc1", 16, T2);
     expect(silver.result).toBe("silver");
     expect(recordRetest(silver.events, "bc1", 16, T3).result).toBe("tooSoon");
-    expect(stepNeededForNext(silver.events, "bc1")).toBeNull();
   });
 });

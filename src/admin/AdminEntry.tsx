@@ -4,10 +4,6 @@ import { loadSupabase } from "../auth/client";
 import { fetchIsAdmin } from "./adminApi";
 import { AdminPage } from "./AdminPage";
 
-/**
- * What /#admin shows. Only an admin sees the page; everyone else, signed in or not, gets the normal app
- * (children) and nothing says an admin page exists. To sign in, use the app's own sign-in, then open /#admin.
- */
 export default function AdminEntry({ children }: { children: ReactNode }) {
   const [state, setState] = useState<{ kind: "checking" } | { kind: "app" } | { kind: "admin"; client: SupabaseClient }>({ kind: "checking" });
 

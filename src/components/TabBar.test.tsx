@@ -10,7 +10,6 @@ afterEach(cleanup);
 
 const bar = (active: Tab) => <TabBar active={active} onChange={() => {}} rank="" summary={[]} />;
 
-// jsdom applies no layout or media queries, so the style rules are checked in the source.
 const css = readFileSync(resolve(process.cwd(), "src/nav.css"), "utf8");
 
 describe("phone tab bar highlight", () => {
@@ -23,7 +22,6 @@ describe("phone tab bar highlight", () => {
     expect(first.style.getPropertyValue("--tab-index")).toBe("0");
 
     rerender(bar("settings"));
-    // The same node moves, so the browser can animate it.
     expect(glass()[0]).toBe(first);
     expect(first.style.getPropertyValue("--tab-index")).toBe("4");
     const current = container.querySelectorAll('[aria-current="page"]');
@@ -37,7 +35,6 @@ describe("phone tab bar highlight", () => {
 
   it("slides with transform only, stays off the sidebar and respects reduced motion", () => {
     expect(css).toMatch(/^\.tabbar-glass \{ display: none; \}/m);
-    // One cell: with end lines left out, the highlight would stretch to the bar's edge.
     expect(css).toMatch(/grid-area: 1 \/ 1 \/ 2 \/ 2;/);
     expect(css).toMatch(/transform: translateX\(calc\(var\(--tab-index\) \* 100%\)\);\s*transition: transform var\(--dur-glide\) var\(--ease-glide\);/);
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{[^@]*?\.tabbar-glass \{ transition: none; \}/);

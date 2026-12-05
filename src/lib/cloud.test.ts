@@ -76,7 +76,6 @@ describe("cleanProgress (old or broken saves)", () => {
   });
 });
 
-/** A stand-in for the Supabase client that records what the app sends. */
 function fakeClient(row: object | null, error: { message: string } | null = null) {
   const upserts: unknown[] = [];
   const query = {
@@ -156,7 +155,6 @@ describe("createCloudSaver", () => {
 
   it("never lets an older save finish after a newer one", async () => {
     vi.useFakeTimers();
-    // The first save is slow. While it is still running, the player makes another change.
     const finished: string[][] = [];
     let release!: () => void;
     let calls = 0;
@@ -171,9 +169,9 @@ describe("createCloudSaver", () => {
     const client = { from: () => query } as unknown as SupabaseClient;
     const saver = createCloudSaver(client, "u1", "football", () => {});
     saver.save({ ...empty, done: ["root"] });
-    await vi.advanceTimersByTimeAsync(800); // first save starts and hangs
+    await vi.advanceTimersByTimeAsync(800);
     saver.save({ ...empty, done: ["root", "bc1"] });
-    await vi.advanceTimersByTimeAsync(800); // second save is queued, not sent yet
+    await vi.advanceTimersByTimeAsync(800);
     expect(calls).toBe(1);
     release();
     await vi.runAllTimersAsync();
@@ -188,7 +186,6 @@ describe("createCloudSaver", () => {
     expect(errors).toEqual(["Couldn't save your progress: offline"]);
   });
 
-  /** A client whose saves fail until `online` is set to true. */
   function flakyClient() {
     const state = { online: false, saved: [] as { done: string[] }[] };
     const query = {

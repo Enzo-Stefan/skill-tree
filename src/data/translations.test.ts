@@ -4,10 +4,6 @@ import { validateTree } from "../lib/progress";
 import { translateTree, translationErrors } from "../lib/translate";
 import type { Routine } from "../types";
 
-// The numbers in a text, each with the unit of measure that follows it ("10 m", "5 min", "70 %"). Counting
-// words ("reps", "times") aren't units: a translation may add one where the English leaves it implied. Number words count
-// too, so "every fifth touch" becoming "cada cuatro toques" is caught. "one", "two", "first" and "second" are
-// left out: they double as articles ("un balón"), "both" ("los dos pies") and a unit of time.
 const NUMBER_WORDS: Record<string, number> = {
   three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
   eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30,
@@ -57,7 +53,6 @@ describe.each(pairs)("$language $tree.id", ({ tree, tr }) => {
 
   it("changes only words: ids, unlock order, positions and numbers stay the same", () => {
     const translated = translateTree(tree, tr);
-    // A routine's numbers: everything except the words.
     const routineNumbers = (r: Routine | undefined) =>
       r && {
         sessionsPerWeek: r.sessionsPerWeek,
