@@ -16,9 +16,10 @@ interface Props {
   onPickBranch: (branchId: string | null) => void;
   /** A card in the album was tapped. */
   onOpenSkill: (skillId: string) => void;
+  onSharePage: (branchId: string) => void;
 }
 
-export function AreasScreen({ tree, done, tiers, trees, branchId, onSwitchTree, onPickBranch, onOpenSkill }: Props) {
+export function AreasScreen({ tree, done, tiers, trees, branchId, onSwitchTree, onPickBranch, onOpenSkill, onSharePage }: Props) {
   return (
     <section className="screen areas-screen" aria-labelledby="areas-title">
       <div className="screen-head">
@@ -29,7 +30,7 @@ export function AreasScreen({ tree, done, tiers, trees, branchId, onSwitchTree, 
       <h2 className="areas-sub">{t.areas.branches(tree.shortName ?? tree.title)}</h2>
       <BranchTabs tree={tree} done={done} activeId={branchId} onChange={onPickBranch} />
       <h2 className="areas-sub">{t.areas.album}</h2>
-      <AlbumPage tree={tree} done={done} tiers={tiers} onOpenSkill={onOpenSkill} />
+      <AlbumPage tree={tree} done={done} tiers={tiers} onOpenSkill={onOpenSkill} onSharePage={onSharePage} />
     </section>
   );
 }
