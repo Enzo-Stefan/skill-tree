@@ -1,4 +1,5 @@
 /* Design tokens: every colour, blur, radius, shadow and timing lives here, so the look is tuned in one place.
+   Two looks follow the phone's setting: graphite-black (dark) and graphite-white (light). Gold and silver are the
    brand accents; branch colours stay muted and only say which branch a skill is in (#78). */
 :root {
   /* Surface */
