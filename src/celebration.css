@@ -1,0 +1,73 @@
+.skill.fx-done .skill-node::after,
+.skill.fx-unlock .skill-node::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-1));
+  border-radius: inherit;
+  border: var(--size-celebrate-ring) solid var(--unlock-glow);
+  box-shadow: 0 0 var(--size-celebrate-glow) var(--unlock-glow);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  pointer-events: none;
+}
+.celebration-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: min(16rem, 100%);
+  max-width: 100%;
+  padding: var(--space-6);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-card);
+  background: var(--glass-solid-raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--fg);
+  text-align: center;
+}
+.celebration-card p { display: flex; flex-direction: column; margin: 0; overflow-wrap: anywhere; }
+.celebration-card strong { font-size: var(--fs-24); letter-spacing: var(--tracking-tight); }
+.celebration-label { font-size: var(--fs-13); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--fg-2); }
+.celebration-rays { position: absolute; left: 50%; top: 50%; }
+.celebration-rays span { position: absolute; }
+.celebration-rays i { position: absolute; left: calc(var(--size-celebrate-ray-w) / -2); top: calc(var(--size-celebrate-ray-h) / -2); width: var(--size-celebrate-ray-w); height: var(--size-celebrate-ray-h); border-radius: var(--radius-pill); background: var(--fg); opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .skill.fx-done .skill-node { animation: celebrate-pop var(--dur-celebrate-pop) var(--ease); }
+  .skill.fx-done .skill-node::after { animation: celebrate-glow var(--dur-celebrate-glow) var(--ease); }
+  .skill.fx-unlock .skill-node { animation: celebrate-pop var(--dur-celebrate-pop) var(--ease) var(--delay-celebrate-flow); }
+  .skill.fx-unlock .skill-node::after { animation: celebrate-glow var(--dur-celebrate-glow) var(--ease) var(--delay-celebrate-flow); }
+  .celebration-card { animation: celebrate-card var(--dur-celebrate-big) var(--ease) forwards; }
+  .celebration-rays i { animation: celebrate-ray var(--dur-celebrate-glow) var(--ease) var(--dur-fast); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill.fx-done .skill-node::after,
+  .skill.fx-unlock .skill-node::after { opacity: 1; }
+  .celebration-rays { display: none; }
+}
+
+@keyframes celebrate-pop { 40% { transform: scale(1.25); } }
+@keyframes celebrate-glow {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.7); }
+}
+@keyframes celebrate-card {
+  0% { opacity: 0; transform: scale(0.85); }
+  12% { opacity: 1; transform: scale(1.04); }
+  18%, 85% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: translateY(calc(-1 * var(--space-2))); }
+}
+@keyframes celebrate-ray {
+  from { opacity: 1; transform: translateY(calc(-1 * var(--size-celebrate-ray-from))) scaleY(0.4); }
+  to { opacity: 0; transform: translateY(calc(-1 * var(--size-celebrate-ray-to))) scaleY(1); }
+}

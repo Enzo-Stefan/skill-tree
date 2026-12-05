@@ -139,6 +139,8 @@ export const en = {
     trained: "Trained",
     todayWord: "Today",
     challenges: "Challenges",
+    progress: "Your progress",
+    challengesDone: (done: number, total: number) => `${done} of ${total} done`,
     challengeDaily: "Today",
     challengeWeekly: "This week",
     challengeSeason: (title: string) => `Season: ${title}`,
@@ -227,6 +229,12 @@ export const en = {
     progress: "Progress",
     reset: "Reset everything",
     resetSub: (tree: string) => `Clears all your ${tree} progress`,
+    appearance: "Appearance",
+    themeAuto: "Auto",
+    themeAutoSub: "Same as your phone",
+    themeLight: "Light",
+    themeDark: "Dark",
+    themeNotSaved: "This browser couldn't save your choice, so it lasts until you reload.",
     language: "Language",
     phoneLanguage: "Same as your phone",
     about: "About",
@@ -238,7 +246,6 @@ export const en = {
     videos: "Videos",
     videosSub: "From creators on YouTube. Each video belongs to its channel, which the player shows.",
     version: "Version",
-    followsPhone: "Light or dark follows your phone's setting.",
   },
   header: {
     skillsCount: (done: number, total: number) => `${done} of ${total} skills`,
@@ -583,6 +590,11 @@ export const en = {
   },
   /** Trophy names and hints, read from the achievement data so English is not kept in two places. Spanish is in es.ts. */
   trophyText: Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, { title: a.title, text: a.text }])) as Record<string, { title: string; text: string }>,
+  celebration: {
+    branch: "Branch complete",
+    rank: "New rank",
+    branchComplete: (branch: string) => `Branch complete: ${branch}.`,
+  },
 };
 
 export type Strings = typeof en;
