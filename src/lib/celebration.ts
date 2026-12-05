@@ -10,7 +10,6 @@ export interface Celebration {
   branch: string | null;
   /** The name of the rank this pass reached, or null if the rank did not go up. */
   rank: string | null;
-  /** What to record as celebrated, so an undo and re-pass doesn't show it again. */
   keys: string[];
 }
 
@@ -21,7 +20,6 @@ const branchKey = (branchId: string) => `branch:${branchId}`;
 const rankKey = (at: number) => `rank:${at}`;
 const branchComplete = (tree: Tree, done: Set<string>, branchId: string) => tree.skills.every((s) => s.branch !== branchId || done.has(s.id));
 
-/** The keys of every completed branch and reached rank in `done`. Recorded on undo, as the player has had them. */
 export function heldKeys(tree: Tree, done: Set<string>): string[] {
   return [
     ...tree.branches.filter((b) => branchComplete(tree, done, b.id)).map((b) => branchKey(b.id)),
@@ -45,7 +43,7 @@ export function markCelebrated(treeId: string, keys: string[]): void {
   try {
     localStorage.setItem(storageKey(treeId), JSON.stringify([...new Set([...loadCelebrated(treeId), ...keys])]));
   } catch {
-    // Storage can be blocked. A re-pass may then celebrate again.
+    return;
   }
 }
 
@@ -54,15 +52,10 @@ export function clearCelebrated(treeId: string): void {
   try {
     localStorage.removeItem(storageKey(treeId));
   } catch {
-    // Storage can be blocked, and then nothing was recorded.
+    return;
   }
 }
 
-/**
- * The celebration for passing `skillId` when `done` was passed before it. Null if it was already passed.
- * A branch or rank in `seen` is left out. Only call this for a pass the player has just made: loading,
- * syncing and undoing are not passes.
- */
 export function passCelebration(tree: Tree, done: Set<string>, skillId: string, seen: ReadonlySet<string> = new Set()): Celebration | null {
   const skill = tree.skills.find((s) => s.id === skillId);
   if (!skill || done.has(skillId)) return null;
