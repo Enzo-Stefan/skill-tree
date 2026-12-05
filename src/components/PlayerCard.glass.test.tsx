@@ -62,8 +62,6 @@ describe("card identity", () => {
 });
 
 describe("browser seeds for each finish", () => {
-  // The same data as the localStorage recipes in the pull request. The app writes the seeded passes into the XP ledger,
-  // where each counts as a bronze mastery, so the ratings here go through the same steps.
   const ids = "root bc1 bc2 bc3 bc4 bc5 ps1 ps2 ps3 ps4 ps5 dr1 dr2 dr3 dr4 dr5 sh1 sh2 sh3 sh4 sh5 df1 df2 df4 df3 df5 ft1 ft2 ft3 ft4 ft5 final".split(" ");
 
   it.each([
@@ -80,7 +78,6 @@ describe("browser seeds for each finish", () => {
   });
 });
 
-/** WCAG relative luminance of an [r, g, b] colour. */
 const luminance = (c: number[]) => c.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
 const contrast = (a: number[], b: number[]) => {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
@@ -91,7 +88,6 @@ const mix = (top: number[], under: number[], alpha: number) => top.map((v, i) =>
 
 describe("card contrast", () => {
   const tokens = readFileSync("src/tokens.css", "utf8");
-  /** Dark is the first definition of a token, light the second. */
   const token = (name: string, theme: number) => rgb([...tokens.matchAll(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, "gi"))][theme][1]);
   const finishes = CARD_TIERS.map((c) => {
     const rule = c.id === "glass" ? css.match(/\.card\.player-card \{[^}]*\}/)![0] : css.match(new RegExp(`\\[data-finish="${c.id}"\\] \\{[^}]*\\}`))![0];
@@ -100,7 +96,6 @@ describe("card contrast", () => {
   });
 
   it("keeps hex colours out of the card stylesheet", () => {
-    // Issue numbers in comments look like hex colours, so only the rules are checked.
     expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
 
@@ -110,7 +105,6 @@ describe("card contrast", () => {
       for (const under of [token("bg", theme), token("glass-solid", theme)]) {
         const glass = mix(token("glass-solid", theme), under, 0.78);
         for (const hue of names.map((n) => token(n, theme))) {
-          // Worst case: the surface tint and the sheen on top of each other, and the shape behind the overall.
           const surface = mix(hue, mix(hue, glass, tint), tint);
           expect(contrast(token("fg-2", theme), surface)).toBeGreaterThanOrEqual(4.5);
           expect(contrast(token("fg", theme), mix(hue, surface, 0.16))).toBeGreaterThanOrEqual(4.5);
@@ -125,7 +119,6 @@ describe("card stylesheet", () => {
     expect(css).toMatch(/@supports not \(\(backdrop-filter/);
     expect(css).toMatch(/prefers-reduced-transparency: reduce\)[^}]*background-color: var\(--glass-solid\)/);
     expect(css).toMatch(/\.player-pick \.btn \{ min-width: 44px/);
-    // The caption sits over the shape, where only --fg stays AA.
     expect(css).toMatch(/\.player-overall \.card-note \{ color: var\(--fg\);/);
   });
 

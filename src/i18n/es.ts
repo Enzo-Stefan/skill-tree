@@ -157,7 +157,6 @@ export const es: Strings = {
   playerCard: {
     rank: "Rango",
     unset: "Sin elegir",
-    /** The card's finish, earned by the overall rating (#189). */
     finish: (name: string) => `Acabado ${name}`,
     finishes: { glass: "Cristal", frost: "Escarcha", aurora: "Boreal", crystal: "Diamante" },
     title: "Tarjeta de jugador",

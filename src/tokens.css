@@ -67,7 +67,6 @@
   --shadow-raised: 0 24px 48px rgba(11, 12, 14, 0.5);
   --video-bg: #0b0c0e;
 
-  /* Player card finishes (#189): faint tint, edge, sheen and marks only, never text. */
   --finish-glass: #8c8c8c;
   --finish-frost: #5aa9e6;
   --finish-aurora: #2fbf91;

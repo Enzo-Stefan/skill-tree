@@ -1,5 +1,3 @@
-/* The frosted glass player card (#187) and its finishes (#189). Colours come from the theme tokens; a finish only
-   adds its hue as a faint tint, an edge and a sheen. Text stays --fg or --fg-2. */
 .card.player-card {
   --pc-hue: var(--finish-glass);
   --pc-hue-2: var(--pc-hue);
@@ -7,7 +5,7 @@
   --pc-edge: 30%;
   position: relative;
   isolation: isolate;
-  flex-shrink: 0; /* overflow: hidden would otherwise let the screen column squash the card */
+  flex-shrink: 0;
   overflow: hidden;
   gap: var(--space-4);
   border: 1px solid color-mix(in srgb, var(--pc-hue) var(--pc-edge), var(--glass-border-strong));
@@ -22,7 +20,6 @@
 .card.player-card[data-finish="aurora"] { --pc-hue: var(--finish-aurora); --pc-hue-2: var(--finish-aurora-2); --pc-tint: 11%; --pc-edge: 70%; }
 .card.player-card[data-finish="crystal"] { --pc-hue: var(--finish-crystal); --pc-hue-2: var(--finish-crystal-2); --pc-tint: 12%; --pc-edge: 85%; }
 
-/* The edge that catches the light. */
 .card.player-card::before {
   content: "";
   position: absolute;
@@ -34,7 +31,6 @@
 }
 .card.player-card[data-finish="crystal"]::before { height: 3px; opacity: 1; }
 
-/* One slow pass of light, behind the text. */
 .card.player-card::after {
   content: "";
   position: absolute;
@@ -58,7 +54,6 @@
 
 .pc-hero { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-4); }
 .pc-score { position: relative; display: grid; place-items: center; min-width: 124px; min-height: 124px; }
-/* The player's own shape: one corner per branch, further out the higher the rating. Decoration only. */
 .pc-shape { position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--pc-hue) 16%, transparent); }
 .player-card .player-overall { flex-direction: column; align-items: center; gap: 0; }
 .player-card .player-overall .card-big, .pc-blank { font-size: var(--fs-80); font-weight: 200; line-height: 0.95; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }

@@ -182,7 +182,6 @@ describe("share image finish", () => {
     const [hue, hue2] = FINISH_SHARE_HUES[id];
     expect(rects[0]).toMatchObject({ x: 0, y: 0, w: SHARE_WIDTH, fill: BG });
     expect(rects.filter((r) => r.y === 0 && r.w === SHARE_WIDTH / 2).map((r) => r.fill)).toEqual([hue, hue2]);
-    // The name is written in the light text colour on the dark background.
     expect(drawn.find((d) => d.text.endsWith(" FINISH"))!.fill).toBe(FG);
   });
 

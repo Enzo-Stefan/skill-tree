@@ -12,7 +12,6 @@ export interface CardShareStats {
   /** "MID · Left foot", or an empty string when neither is chosen. */
   details: string;
   overall: number;
-  /** The finish the overall earns (#189), the same as on the card on screen. */
   finish: CardTierId;
   branches: { name: string; color: string; value: number }[];
   site: string;
@@ -67,7 +66,6 @@ export function drawCardImage(ctx: CanvasRenderingContext2D, stats: CardShareSta
   const header = fitText(ctx, `${stats.title} · ${t.playerCard.title}`.toUpperCase(), contentWidth, 600, 34);
   ctx.fillText(header, MARGIN, 120);
 
-  // The finish: its two hues as an edge along the top and a mark beside its name. The name stays in a text colour.
   const [hue, hue2] = FINISH_SHARE_HUES[stats.finish];
   ctx.fillStyle = hue;
   ctx.fillRect(0, 0, SHARE_WIDTH / 2, 12);

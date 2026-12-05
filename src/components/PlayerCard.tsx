@@ -16,7 +16,6 @@ interface Props {
   history: RatingSnapshot[];
   /** True once the player has passed a skill. Until then the card shows a prompt instead of zeros. */
   hasProgress: boolean;
-  /** The rank name in this tree, e.g. "Academy". Left out, it is not shown. */
   rank?: string;
   /** Position and preferred foot. Left out, the pickers are not shown. */
   card?: Card;
@@ -77,7 +76,6 @@ function Pick<T extends string>({ label, options, names, value, onPick }: { labe
   );
 }
 
-/** The branch ratings as a polygon, one corner per branch, for the shape behind the overall. */
 function shapeOf(values: number[]): string {
   const corners = values.map((v, i) => {
     const angle = (2 * Math.PI * i) / values.length - Math.PI / 2;
