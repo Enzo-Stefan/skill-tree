@@ -11,7 +11,6 @@ export interface AdminReport {
   reporter: string;
 }
 
-/** One reported player with their reports. rowKey is the player's row key, never a user id. */
 export interface ReportedPlayer {
   rowKey: string | null;
   displayName: string;
@@ -34,7 +33,6 @@ interface ListRow {
   reports: { id: number | string; reason: string; reported_at: string; status: AdminReport["status"]; reporter: string }[] | null;
 }
 
-/** True when the signed-in player is an admin. A failed call counts as "no". */
 export async function fetchIsAdmin(client: SupabaseClient): Promise<boolean> {
   const { data, error } = await client.rpc("is_admin");
   return !error && data === true;
@@ -54,7 +52,6 @@ export async function fetchReports(client: SupabaseClient, which: ReportList): P
   }));
 }
 
-/** dismiss closes one report. hide takes the reported player off the board and closes all their open reports. */
 export async function resolveReport(client: SupabaseClient, reportId: number, action: "dismiss" | "hide"): Promise<void> {
   const { error } = await client.rpc("admin_resolve_report", { report_id: reportId, action });
   if (error) throw new Error(error.message);

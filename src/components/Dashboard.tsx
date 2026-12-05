@@ -17,20 +17,15 @@ interface Props {
   ticks: Set<string>;
   sessions: SessionEntry[];
   today: string;
-  /** What the daily, weekly and season challenges count: the days trained, the skills worked on, the days skills were passed. */
   challengeContext: ChallengeContext;
-  /** The player's rank name ("Rookie"), from the finished skills. */
   rank: string;
-  /** The suggested next skill (nextSkill), shown as the Next up card. */
   suggested: Skill | null;
   onOpenSkill: (skill: Skill) => void;
-  /** Opens today's session on the Training tab. */
   onOpenToday: () => void;
 }
 
 const pct = (n: number, of: number) => (of > 0 ? (n / of) * 100 : 0);
 
-/** The top of the Train tab: level and XP, football progress, today's and the week's sessions, recent activity, and Continue training. */
 export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challengeContext, rank, suggested, onOpenSkill, onOpenToday }: Props) {
   const names = new Map(tree.skills.map((s) => [s.id, s.name]));
   const target = continueTarget(tree, plan, ticks, done, today);

@@ -15,7 +15,6 @@ const BRANCH_MIX = 0.55;
 const BRANCH_GREY = [0x8c, 0x8c, 0x8c];
 export const BODY = '-apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
-/** Mixes a "#rrggbb" branch colour toward grey, as the app does, so the image stays near-monochrome. */
 export function mutedBranchColor(hex: string): string {
   const m = /^#([0-9a-f]{6})$/i.exec(hex.trim());
   if (!m) return `rgb(${BRANCH_GREY.join(", ")})`;
@@ -36,7 +35,6 @@ export interface ShareStats {
   site: string;
 }
 
-/** Everything the share image shows, worked out from the player's progress. */
 export function shareStats(
   tree: Tree,
   done: Set<string>,
@@ -76,7 +74,6 @@ function drawMiniTree(ctx: CanvasRenderingContext2D, stats: ShareStats, top: num
   const rows = Math.max(...stats.nodes.map((n) => n.row));
   const pos = (n: ShareStats["nodes"][number]) => ({
     x: left + (n.x + 0.5) * (width / slots),
-    // Row 0 (the first skill) is at the bottom: the tree grows upward, like in the app (#79).
     y: top + (rows === 0 ? height : height - (n.row / rows) * height),
   });
   const byId = new Map(stats.nodes.map((n) => [n.id, n]));
@@ -116,7 +113,6 @@ function drawMiniTree(ctx: CanvasRenderingContext2D, stats: ShareStats, top: num
   }
 }
 
-/** Draws the share image onto a SHARE_WIDTH x SHARE_HEIGHT canvas. */
 export function drawShareImage(ctx: CanvasRenderingContext2D, stats: ShareStats): void {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, SHARE_WIDTH, SHARE_HEIGHT);
@@ -174,7 +170,6 @@ export function drawShareImage(ctx: CanvasRenderingContext2D, stats: ShareStats)
   ctx.fillText(stats.site, SHARE_WIDTH / 2, SHARE_HEIGHT - 50);
 }
 
-/** Renders the share image to a PNG. Waits for the app's fonts so the text matches the app. */
 export async function renderShareImage(stats: ShareStats): Promise<Blob> {
   try {
     await Promise.all([document.fonts.load(`700 112px ${BODY}`), document.fonts.load(`600 44px ${BODY}`)]);

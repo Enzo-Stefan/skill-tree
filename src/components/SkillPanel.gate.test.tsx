@@ -43,7 +43,6 @@ describe("SkillPanel test gating", () => {
   });
 
   it("keeps the plain button on an advanced skill whose check has no counter or timer", () => {
-    // df1 is a 'done' check on a low tier; ft1 too. The final skill is a 'done' check at the top.
     panel("final", { done: new Set(football.skills.filter((s) => s.id !== "final").map((s) => s.id)) });
     expect(passedButton()).not.toBeNull();
   });

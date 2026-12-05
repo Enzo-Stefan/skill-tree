@@ -1,65 +1,47 @@
-/* Design tokens: every colour, blur, radius, shadow and timing lives here, so the look is tuned in one place.
-   Two looks follow the phone's setting: graphite-black (dark) and graphite-white (light). Gold and silver are the
-   brand accents; branch colours stay muted and only say which branch a skill is in (#78). */
 :root {
-  /* Surface */
   --bg: #0b0c0e;
   --glow-1: rgba(201, 209, 227, 0.07);
   --glow-2: rgba(201, 209, 227, 0.045);
   --fg: #f3f4f6;
-  /* Secondary text: 8.7:1 on the background, 6.3:1 on the brightest glass over a glow. */
   --fg-2: #a7adb9;
-  /* Lines and borders only, too faint for text. */
   --fg-3: rgba(201, 209, 227, 0.3);
 
-  /* Brand. Gold and silver are the only brand accents; the gradients are for the logo and foil edges only. */
   --brand-gold: #f2c14e;
   --brand-silver: #c9d1e3;
-  /* Gold and silver as text or thin icons: 11.7:1 and 12.8:1 on the background. */
   --brand-gold-ink: var(--brand-gold);
   --brand-silver-ink: var(--brand-silver);
-  /* Text on a gold or silver fill: 11.7:1 on gold, 12.8:1 on silver. */
   --on-brand: #0b0c0e;
   --gradient-gold: linear-gradient(135deg, #fbe39a 0%, #f2c14e 38%, #b98a22 72%, #f2c14e 100%);
   --gradient-silver: linear-gradient(135deg, #f4f7fd 0%, #c9d1e3 38%, #8d97ad 72%, #c9d1e3 100%);
-  /* The interactive accent (buttons, focus, selected tab) is silver. Gold stays for the logo and foil. */
   --accent: var(--brand-silver);
-  /* Outline for gold or silver fills: none on dark, dark on light where the fills are only 1.5:1 against the background. */
   --brand-edge: transparent;
   --accent-ink: var(--brand-silver-ink);
 
-  /* Glass: translucent white over the dark, blurred. */
   --glass-faint: rgba(201, 209, 227, 0.03);
   --glass: rgba(201, 209, 227, 0.05);
   --glass-strong: rgba(201, 209, 227, 0.09);
-  /* Sheets and dialogs sit over the tree, so they need a darker base for text to stay readable. */
   --glass-raised: rgba(24, 26, 29, 0.72);
   --glass-bar: rgba(11, 12, 14, 0.6);
   --glass-border: rgba(201, 209, 227, 0.12);
   --glass-border-strong: rgba(201, 209, 227, 0.22);
   --glass-edge: inset 0 1px 0 rgba(201, 209, 227, 0.08);
   --glass-blur: blur(24px) saturate(1.6);
-  /* Browsers without backdrop-filter get a solid panel instead. */
   --glass-solid: #15171a;
   --glass-solid-raised: #1b1e22;
   --hover: rgba(201, 209, 227, 0.07);
 
-  /* Buttons */
   --btn-primary-bg: #f3f4f6;
   --btn-primary-fg: #0b0c0e;
   --btn-border: rgba(201, 209, 227, 0.32);
   --btn-border-hover: rgba(201, 209, 227, 0.7);
 
-  /* Skill states */
   --node-done-glow: 0 0 18px rgba(201, 209, 227, 0.28);
   --node-ring: rgba(201, 209, 227, 0.1);
   --unlock-glow: rgba(201, 209, 227, 0.55);
 
-  /* Branch colours, muted: this much of the branch's own colour, the rest grey. */
   --branch-mix: 55%;
   --branch-grey: #8c8c8c;
 
-  /* Only for destructive actions and errors. */
   --danger: #c96a6a;
   --danger-text: #f0a8a8;
 
@@ -67,7 +49,6 @@
   --shadow-raised: 0 24px 48px rgba(11, 12, 14, 0.5);
   --video-bg: #0b0c0e;
 
-  /* Shape. Spacing sticks to multiples of 4px. */
   --radius-card: 18px;
   --radius-md: 12px;
   --radius-sm: 8px;
@@ -85,7 +66,6 @@
   --size-celebrate-ray-from: 60px;
   --size-celebrate-ray-to: 190px;
 
-  /* Motion */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-fast: 150ms;
   --dur: 200ms;
@@ -97,7 +77,6 @@
   --tracking-caps: 0.04em;
   --fw-semibold: 600;
 
-  /* Older names, still used across the app (and by #83), mapped onto the tokens above. */
   --grass: var(--bg);
   --grass-2: var(--glass-solid);
   --chalk: var(--fg);
@@ -118,7 +97,6 @@
   --success: var(--fg);
   --sheet-shadow: rgba(11, 12, 14, 0.5);
 
-  /* Type scale, in px at the default 16px root. */
   --fs-11: 0.6875rem;
   --fs-12: 0.75rem;
   --fs-13: 0.8125rem;
@@ -137,7 +115,6 @@
   --fs-64: 4rem;
   --fs-80: 5rem;
 
-  /* Spacing, multiples of 4px. */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -151,11 +128,8 @@
     --glow-1: rgba(255, 255, 255, 0.95);
     --glow-2: rgba(11, 12, 14, 0.045);
     --fg: #0b0c0e;
-    /* 7.2:1 on the background, 8.1:1 on the brightest glass over a glow. */
     --fg-2: #4a505b;
     --fg-3: rgba(11, 12, 14, 0.3);
-    /* Gold and silver are too pale to read as text on light surfaces, so text and icons use darker inks:
-       gold-ink 5.7:1 and silver-ink 6.2:1 on the background. The fills stay the same. */
     --brand-gold-ink: #7a5a08;
     --brand-silver-ink: #4f5a73;
     --brand-edge: rgba(11, 12, 14, 0.6);

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { football } from "../data/football";
 import { addTrainingDay, canPickLevel, daysThisWeek, levelUpDue, needsPlacementTest, streakWeeks, weekCanCount, weekNudge, weekOf, type StreakState } from "./streak";
 
-// 2026-11-23 is a Monday.
 const week = (monday: string, count: number): string[] =>
   Array.from({ length: count }, (_, i) => {
     const d = new Date(Number(monday.slice(0, 4)), Number(monday.slice(5, 7)) - 1, Number(monday.slice(8)) + i);
@@ -27,7 +26,6 @@ describe("weeks", () => {
 });
 
 describe("weekNudge", () => {
-  // 2026-11-23 is a Monday, so 27 is a Friday and 28 a Saturday.
   it("only shows on Friday and Saturday", () => {
     expect(weekNudge(["2026-11-23"], null, "2026-11-26")).toBeNull();
     expect(weekNudge(["2026-11-23"], null, "2026-11-27")).toBe(2);
@@ -69,7 +67,6 @@ describe("streak", () => {
   });
 
   it("counts only weeks in the last 8, the current one included", () => {
-    // Oldest counting week for 2026-11-26 is the one starting 2026-10-05.
     const old = ["2026-08-03", "2026-09-07", "2026-09-28"].flatMap((m) => week(m, 3));
     const recent = ["2026-10-05", "2026-11-23"].flatMap((m) => week(m, 3));
     expect(streakWeeks([...old, ...recent], null, TODAY)).toBe(2);

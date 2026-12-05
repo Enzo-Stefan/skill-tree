@@ -13,21 +13,16 @@ const SCOPES: LeaderboardScope[] = ["global", "continent", "hemisphere", "countr
 interface Props {
   tree: Tree;
   auth: Auth;
-  /** The player's leaderboard settings, or null if they haven't made any. */
   profile: LeaderboardProfile | null;
   profileLoading: boolean;
-  /** Loading the profile failed; show a retry instead of the Join flow. */
   profileError: boolean;
   onRetryProfile: () => void;
   onBack: () => void;
-  /** Opens the profile dialog to join or to add the missing place. */
   onEditProfile: () => void;
   onSignIn: () => void;
-  /** Shows a short message, such as the thanks after a report. */
   onMessage: (text: string) => void;
 }
 
-/** The ranked leaderboard: four scope tabs, an optional single-test filter, the top 50 and your own row. */
 export function LeaderboardScreen({ tree, auth, profile, profileLoading, profileError, onRetryProfile, onBack, onEditProfile, onSignIn, onMessage }: Props) {
   const [scope, setScope] = useState<LeaderboardScope>("global");
   const [sprintOnly, setSprintOnly] = useState(false);
@@ -191,7 +186,6 @@ export function LeaderboardScreen({ tree, auth, profile, profileLoading, profile
   );
 }
 
-/** One player: rank, flag and name, and the score. Your own row is marked and has no Report button. */
 function Row({ row, tree, sprintOnly, onReport }: { row: LeaderboardRow; tree: Tree; sprintOnly: boolean; onReport: (row: LeaderboardRow) => void }) {
   const flag = flagEmoji(row.countryCode);
   const sprint = row.bestSprint !== null ? t.leaderboard.sprint(formatNumber(row.bestSprint, language)) : null;

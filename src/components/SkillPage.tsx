@@ -15,17 +15,11 @@ interface Props {
   sessions: SessionEntry[];
   xpEvents: XpEvent[];
   tier?: MasteryTier;
-  /** Goes to another skill's page (a prerequisite or a skill this one opens). */
   onOpen: (skillId: string) => void;
   onBack: () => void;
-  /** The skill's actions and details: the drill, the test, the pass button. */
   children: ReactNode;
 }
 
-/**
- * One skill on its own page, with its own address (?tree=...&skill=...). It shows what the skill needs,
- * what passing gives, and the player's history with it, above the same panel the tree shows beside or over it.
- */
 export function SkillPage({ tree, done, skill, results, sessions, xpEvents, tier, onOpen, onBack, children }: Props) {
   const state = skillState(skill, done);
   const branch = tree.branches.find((b) => b.id === skill.branch);

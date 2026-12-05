@@ -1,23 +1,14 @@
-// Achievements and trophies (#121 item 4). A rule here says what earns one; src/lib/achievements.ts checks it.
 // Adding an achievement is a change to this file (and its Spanish text in src/i18n/es.ts). Ids never change:
 // they are part of the XP event key ("achievement:<id>").
 
 export type AchievementRule =
-  /** This many skills passed. */
   | { kind: "skills"; count: number }
-  /** Every skill in the tree passed. */
   | { kind: "everySkill" }
-  /** This many branches completely passed. */
   | { kind: "branchesComplete"; count: number }
-  /** At least one skill passed in every branch. */
   | { kind: "everyBranchTouched" }
-  /** This many different days trained. */
   | { kind: "trainDays"; count: number }
-  /** A training streak this many weeks long. */
   | { kind: "streakWeeks"; count: number }
-  /** A player level picked: 0 Beginner, 1 Intermediate, 2 Advanced, 3 Expert. */
   | { kind: "levelAtLeast"; index: number }
-  /** This many test results saved from test mode. */
   | { kind: "results"; count: number };
 
 export interface Achievement {

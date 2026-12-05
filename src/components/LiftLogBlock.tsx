@@ -3,7 +3,6 @@ import { formatKg, liftHistory, parseKg, personalBest, type LiftEntry } from "..
 import type { LiftLog, LoggedLift } from "./useLiftLog";
 import { language, t } from "../i18n";
 
-/** How many of the latest entries the sheet lists under the input. */
 const RECENT = 5;
 
 interface Props {
@@ -11,10 +10,6 @@ interface Props {
   lifts: LiftLog;
 }
 
-/**
- * "Your weights" in the skill sheet for a lift: log today's weight, see the personal best and the
- * latest entries. Render it with key={skillId} so the input and the Undo reset when the skill changes.
- */
 export function LiftLogBlock({ skillId, lifts }: Props) {
   const inputId = useId();
   const errorId = useId();

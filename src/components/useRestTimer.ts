@@ -1,15 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export interface RestTimer {
-  /** Whole seconds left, or null when no rest is running. */
   left: number | null;
-  /** True for a moment after a rest ends, so the screen can say so. */
   over: boolean;
   start: (seconds: number) => void;
   skip: () => void;
 }
 
-/** A countdown for the rest between sets. It counts against the clock, so a hidden tab doesn't make it drift. */
 export function useRestTimer(): RestTimer {
   const [endsAt, setEndsAt] = useState<number | null>(null);
   const [left, setLeft] = useState<number | null>(null);
