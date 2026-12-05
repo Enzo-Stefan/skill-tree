@@ -117,7 +117,7 @@ export function saveDayMinutes(minutes: number): void {
     localStorage.setItem(dayMinutesKey, String(cleanDayMinutes(minutes)));
   } catch {
     // Storage can be blocked. The limit then only lasts for this visit.
-}
+  }
 }
 
 export function cleanRestDays(days: unknown): number[] {
@@ -143,5 +143,5 @@ export function saveRestDays(days: number[]): void {
     localStorage.setItem(restDaysKey, JSON.stringify(cleanRestDays(days)));
   } catch {
     // Storage can be blocked. The choice then only lasts for this visit.
-}
+  }
 }

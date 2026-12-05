@@ -82,7 +82,7 @@ export function saveSnapshots(treeId: string, history: RatingSnapshot[]): void {
     localStorage.setItem(storageKey(treeId), JSON.stringify(history));
   } catch {
     // Storage can be full or blocked. The next week's snapshot is taken again.
-}
+  }
 }
 
 interface Row {

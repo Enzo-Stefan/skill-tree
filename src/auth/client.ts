@@ -31,6 +31,6 @@ export function mayHaveSession(): boolean {
     }
   } catch {
     // Storage can be blocked. Then there is no saved session to restore.
-}
+  }
   return false;
 }

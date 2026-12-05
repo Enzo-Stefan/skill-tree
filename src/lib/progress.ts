@@ -60,7 +60,7 @@ export function saveProgress(treeId: string, done: Set<string>): void {
     localStorage.setItem(storageKey(treeId), JSON.stringify([...done]));
   } catch {
     // Storage can be blocked (private mode). The app still works for this visit.
-}
+  }
 }
 
 const playerLevelKey = (treeId: string) => `skill-tree:${treeId}:player-level`;
@@ -79,7 +79,7 @@ export function savePlayerLevel(treeId: string, levelId: string): void {
     localStorage.setItem(playerLevelKey(treeId), levelId);
   } catch {
     // Storage can be blocked. The choice still works for this visit.
-}
+  }
 }
 
 const playerStepKey = (treeId: string) => `skill-tree:${treeId}:player-step`;
@@ -97,7 +97,7 @@ export function savePlayerStep(treeId: string, step: number): void {
     localStorage.setItem(playerStepKey(treeId), String(cleanStep(step)));
   } catch {
     // Storage can be blocked. The step still works for this visit.
-}
+  }
 }
 
 export function clearPlayerLevel(treeId: string): void {
@@ -106,7 +106,7 @@ export function clearPlayerLevel(treeId: string): void {
     localStorage.removeItem(playerStepKey(treeId));
   } catch {
     // Storage can be blocked. The app still forgets the level for this visit.
-}
+  }
 }
 
 export const STEPS_PER_LEVEL = 4;

@@ -21,7 +21,7 @@ export function saveActiveTree(treeId: string): void {
     localStorage.setItem(ACTIVE_KEY, treeId);
   } catch {
     // Storage can be blocked. Then the app opens on the first tree next time.
-}
+  }
 }
 
 export function activeBranch(tree: Tree): string | null {
@@ -39,7 +39,7 @@ export function saveActiveBranch(treeId: string, branchId: string | null): void 
     else localStorage.setItem(`${BRANCH_KEY}:${treeId}`, branchId);
   } catch {
     // Storage can be blocked. Then the tree opens on "All" next time.
-}
+  }
 }
 
 export function switchTree(trees: Tree[], current: Tree, treeId: string, reload: () => void = () => window.location.reload()): boolean {

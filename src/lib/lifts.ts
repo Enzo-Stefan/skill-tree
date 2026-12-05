@@ -98,7 +98,7 @@ export function saveLiftLog(treeId: string, log: LiftEntry[]): void {
     localStorage.setItem(logKey(treeId), JSON.stringify(log));
   } catch {
     // Storage can be blocked. The log then only lasts for this visit.
-}
+  }
 }
 
 const entryKey = (e: LiftEntry) => `${e.skillId}|${e.date}|${e.kg}`;

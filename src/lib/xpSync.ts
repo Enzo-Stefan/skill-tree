@@ -33,7 +33,7 @@ export function saveXp(treeId: string, events: XpEvent[]): void {
     localStorage.setItem(storageKey(treeId), JSON.stringify(events));
   } catch {
     // Storage can be full or blocked. The ledger is rebuilt from the progress next time.
-}
+  }
 }
 
 interface Row {

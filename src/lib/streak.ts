@@ -111,7 +111,7 @@ export function savePracticeDays(treeId: string, days: DayKey[]): void {
     localStorage.setItem(daysKey(treeId), JSON.stringify([...new Set(days)].sort()));
   } catch {
     // Storage can be blocked. Check-ins then only last for this visit.
-}
+  }
 }
 
 function weekOrNull(value: unknown): WeekKey | null {
@@ -137,7 +137,7 @@ export function saveStreakState(treeId: string, state: StreakState): void {
     localStorage.setItem(stateKey(treeId), JSON.stringify(state));
   } catch {
     // Storage can be blocked. The state then only lasts for this visit.
-}
+  }
 }
 
 export function needsPlacementTest(tree: Tree, currentId: string | null, targetId: string): boolean {

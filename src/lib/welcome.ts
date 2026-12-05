@@ -14,5 +14,5 @@ export function saveWelcomeSkipped(): void {
     localStorage.setItem(SKIPPED_KEY, "1");
   } catch {
     // Storage can be blocked. Then the sign-in screen is shown again next visit.
-}
+  }
 }

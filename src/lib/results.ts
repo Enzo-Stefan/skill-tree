@@ -112,7 +112,7 @@ export function saveResults(treeId: string, results: TestResult[]): void {
     localStorage.setItem(resultsKey(treeId), JSON.stringify(results));
   } catch {
     // Storage can be blocked. The results then only last for this visit.
-}
+  }
 }
 
 const resultKey = (r: TestResult) => `${r.skillId}|${r.date}|${r.value}`;

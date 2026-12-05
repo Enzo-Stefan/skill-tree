@@ -44,6 +44,11 @@ describe("card store", () => {
     expect(loadStored().userId).toBeNull();
   });
 
+  it("falls back to an empty card when the stored value is malformed", () => {
+    localStorage.setItem("skill-tree:card", "{not json");
+    expect(loadStored().card).toEqual({ position: null, foot: null });
+  });
+
   describe("reconcileCard", () => {
     const none = { position: false, foot: false };
     const account = stamped("GK", null);

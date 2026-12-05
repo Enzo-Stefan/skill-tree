@@ -14,7 +14,7 @@ export function setOwner(treeId: string, kind: string, userId: string): void {
     localStorage.setItem(key(treeId, kind), userId);
   } catch {
     // Storage can be blocked. Then the next sign-in cannot tell, and merges as for a guest.
-}
+  }
 }
 
 export function belongsToAnother(treeId: string, kind: string, userId: string): boolean {

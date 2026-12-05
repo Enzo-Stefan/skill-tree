@@ -83,5 +83,5 @@ export function saveSessions(treeId: string, sessions: SessionEntry[]): void {
     localStorage.setItem(sessionsKey(treeId), JSON.stringify(sessions));
   } catch {
     // Storage can be blocked. The sessions then only last for this visit.
-}
+  }
 }

@@ -31,7 +31,7 @@ export function forgetOtherAccount(treeId: string): void {
     localStorage.removeItem(resultsSyncedKey(treeId));
   } catch {
     // Storage can be blocked; there is then nothing stored to forget.
-}
+  }
 }
 
 export function isSyncedHere(treeId: string, userId: string): boolean {
@@ -65,7 +65,7 @@ export function markSyncedHere(treeId: string, userId: string): void {
     localStorage.setItem(resultsSyncedKey(treeId), userId);
   } catch {
     // Storage can be blocked. Then the next load merges again, which loses nothing.
-}
+  }
 }
 
 export function hasUnsavedChanges(treeId: string): boolean {
@@ -82,7 +82,7 @@ export function setUnsavedChanges(treeId: string, unsaved: boolean): void {
     else localStorage.removeItem(unsavedKey(treeId));
   } catch {
     // Storage can be blocked. hasUnsavedChanges() then says true, which merges and loses nothing.
-}
+  }
 }
 
 const accountCopyKey = (treeId: string) => `skill-tree:${treeId}:account-copy`;
@@ -105,7 +105,7 @@ export function saveAccountCopy(treeId: string, userId: string, p: SavedProgress
     localStorage.setItem(accountCopyKey(treeId), JSON.stringify({ userId, progress: p }));
   } catch {
     // Storage can be blocked. Then the next merge keeps everything from both copies, which loses nothing.
-}
+  }
 }
 
 export function rebaseProgress(tree: Tree, account: SavedProgress | null, base: SavedProgress, local: SavedProgress): SavedProgress {

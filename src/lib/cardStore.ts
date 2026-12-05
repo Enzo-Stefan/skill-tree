@@ -71,5 +71,5 @@ export function storeCard(card: PlayerCard, userId: string | null = null, at: Ca
     localStorage.setItem(KEY, JSON.stringify({ ...card, userId, at }));
   } catch {
     // Storage can be full or blocked. The choice is still kept in memory and in the account.
-}
+  }
 }
