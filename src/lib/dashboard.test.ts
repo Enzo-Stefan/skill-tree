@@ -113,4 +113,15 @@ describe("challengeCards", () => {
     const daily = challengeCards(day, trained, []).find((c) => c.kind === "daily")!;
     expect(daily).toMatchObject({ have: 1, need: 1, done: true });
   });
+
+  it("offers the play-of-the-day challenge on the football tree only", () => {
+    const days = Array.from({ length: 30 }, (_, i) => `2026-11-${String(i + 1).padStart(2, "0")}`);
+    const ids = (treeId?: string) => days.map((d) => challengeCards(d, empty, [], treeId).find((c) => c.kind === "daily")!.id);
+    expect(ids("football")).toContain("d-theory");
+    expect(ids("weights")).not.toContain("d-theory");
+    expect(ids()).not.toContain("d-theory");
+    const day = days.find((d) => challengeCards(d, empty, [], "football").find((c) => c.kind === "daily")!.id === "d-theory")!;
+    const done = challengeCards(day, { ...empty, theoryDays: [day] }, [], "football").find((c) => c.kind === "daily")!;
+    expect(done).toMatchObject({ have: 1, need: 1, done: true });
+  });
 });

@@ -83,8 +83,8 @@ function firstPassDays(events: XpEvent[]): Map<string, DayKey> {
 }
 
 function dayFromKey(key: string): DayKey | null {
-  const m = /^(?:session:(\d{4}-\d{2}-\d{2})|mission:(\d{4}-\d{2}-\d{2}):.+|challenge:.+:(\d{4}-\d{2}-\d{2}))$/.exec(key);
-  const day = m?.[1] ?? m?.[2] ?? m?.[3];
+  const m = /^(?:session:(\d{4}-\d{2}-\d{2})|mission:(\d{4}-\d{2}-\d{2}):.+|challenge:.+:(\d{4}-\d{2}-\d{2})|theory:(\d{4}-\d{2}-\d{2}))$/.exec(key);
+  const day = m?.[1] ?? m?.[2] ?? m?.[3] ?? m?.[4];
   return day ? (day as DayKey) : null;
 }
 

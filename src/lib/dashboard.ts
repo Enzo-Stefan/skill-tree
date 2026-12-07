@@ -1,7 +1,7 @@
 import type { Challenge } from "../data/challenges";
 import { SEASONS, type Season } from "../data/seasons";
 import type { Skill, Tree } from "../types";
-import { challengeProgress, dailyChallenge, weeklyChallenge, type ChallengeContext } from "./challenges";
+import { challengeProgress, dailyChallenge, dailyPool, weeklyChallenge, type ChallengeContext } from "./challenges";
 import type { WeekPlan } from "./plan";
 import { exerciseTickKey } from "./missions";
 import { nextSkill } from "./progress";
@@ -88,12 +88,12 @@ export interface ChallengeCard {
 }
 
 /** Today's challenge, this week's challenge, and the active season's challenges, each with progress capped at its goal. */
-export function challengeCards(day: string, ctx: ChallengeContext, seasons: Season[] = SEASONS): ChallengeCard[] {
+export function challengeCards(day: string, ctx: ChallengeContext, seasons: Season[] = SEASONS, treeId?: string): ChallengeCard[] {
   const card = (c: Challenge): ChallengeCard => {
     const { have, need } = challengeProgress(c, day, ctx);
     return { id: c.id, kind: c.period, title: c.title, text: c.text, have: Math.min(have, need), need, done: have >= need };
   };
-  const cards = [card(dailyChallenge(day)), card(weeklyChallenge(day))];
+  const cards = [card(dailyChallenge(day, dailyPool(treeId))), card(weeklyChallenge(day))];
   const season = activeSeason(day, seasons);
   for (const c of season?.challenges ?? []) {
     const { have, need } = seasonProgress(season!, c, ctx);

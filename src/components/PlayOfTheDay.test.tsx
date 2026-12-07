@@ -1,0 +1,135 @@
+// @vitest-environment jsdom
+import { useState } from "react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { TheoryTier } from "../data/theory";
+import { t } from "../i18n";
+import { applyPlay, pickPlay } from "../lib/theory";
+import type { XpEvent } from "../lib/xp";
+import { PlayOfTheDay } from "./PlayOfTheDay";
+
+const DAY = "2026-12-06";
+const NOW = "2026-12-06T10:00:00.000Z";
+
+function Harness({ position = null, start = [] }: { position?: string | null; start?: XpEvent[] }) {
+  const [events, setEvents] = useState(start);
+  return (
+    <PlayOfTheDay
+      treeId="football"
+      day={DAY}
+      level="beginner"
+      position={position}
+      events={events}
+      onAnswer={(day: string, tier: TheoryTier) => setEvents((e) => applyPlay(e, day, tier, NOW))}
+    />
+  );
+}
+
+const question = pickPlay(DAY, "beginner", null)!;
+const best = question.options.find((o) => o.tier === "best")!;
+const open = (container: HTMLElement) => {
+  const details = container.querySelector("details")!;
+  fireEvent.click(details.querySelector("summary")!);
+  return details;
+};
+
+beforeEach(() => localStorage.clear());
+afterEach(cleanup);
+
+describe("PlayOfTheDay", () => {
+  it("is closed by default and shows what it can pay", () => {
+    const { container } = render(<Harness />);
+    const details = container.querySelector("details")!;
+    expect(details.open).toBe(false);
+    expect(within(details.querySelector("summary")!).getByText(t.theory.title)).toBeTruthy();
+    expect(within(details.querySelector("summary")!).getByText(t.theory.figureOpen(30))).toBeTruthy();
+  });
+
+  it("offers the options as a labelled group of radios, with the answer locked until one is chosen", () => {
+    const { container } = render(<Harness />);
+    open(container);
+    const group = screen.getByRole("group", { name: question.scenario });
+    const radios = within(group).getAllByRole("radio");
+    expect(radios).toHaveLength(question.options.length);
+    expect(new Set(radios.map((r) => r.getAttribute("name"))).size).toBe(1);
+    const lock = screen.getByRole("button", { name: t.theory.lockIn }) as HTMLButtonElement;
+    expect(lock.disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText(best.text));
+    expect(lock.disabled).toBe(false);
+  });
+
+  it("answers from the keyboard form: choose, then submit, and shows every explanation and the XP", () => {
+    const { container } = render(<Harness />);
+    const details = open(container);
+    fireEvent.click(screen.getByLabelText(best.text));
+    fireEvent.submit(details.querySelector("form")!);
+    expect(screen.getByRole("status").textContent).toContain(t.theory.tiers.best);
+    expect(screen.getByRole("status").textContent).toContain(t.theory.earned(20));
+    for (const o of question.options) {
+      expect(screen.getByText(o.text)).toBeTruthy();
+      expect(screen.getByText(o.why)).toBeTruthy();
+    }
+    expect(screen.getByText(new RegExp(t.theory.yourAnswer))).toBeTruthy();
+    expect(within(details.querySelector("summary")!).getByText(t.theory.figureDone)).toBeTruthy();
+  });
+
+  it("blocks a second answer: the choices are gone after the first", () => {
+    const { container } = render(<Harness />);
+    const details = open(container);
+    const miss = question.options.find((o) => o.tier === "miss")!;
+    fireEvent.click(screen.getByLabelText(miss.text));
+    fireEvent.submit(details.querySelector("form")!);
+    expect(screen.queryAllByRole("radio")).toHaveLength(0);
+    expect(details.querySelector("form")).toBeNull();
+    expect(screen.getByRole("status").textContent).toContain(t.theory.earned(5));
+  });
+
+  it("shows the result again after a reload, from what is kept on the device and in the ledger", () => {
+    const first = render(<Harness />);
+    const details = open(first.container);
+    fireEvent.click(screen.getByLabelText(best.text));
+    fireEvent.submit(details.querySelector("form")!);
+    const ledger = applyPlay([], DAY, "best", NOW);
+    first.unmount();
+    const again = render(<Harness start={ledger} />);
+    open(again.container);
+    expect(screen.getByRole("status").textContent).toContain(t.theory.tiers.best);
+    expect(screen.getByText(best.why)).toBeTruthy();
+    expect(screen.queryAllByRole("radio")).toHaveLength(0);
+  });
+
+  it("shows Done with the amount, without the explanations, when the ledger has the day from another device", () => {
+    const { container } = render(<Harness start={applyPlay([], DAY, "creative", NOW)} />);
+    const details = open(container);
+    expect(within(details.querySelector("summary")!).getByText(t.theory.figureDone)).toBeTruthy();
+    expect(screen.getByText(t.theory.doneElsewhere(30))).toBeTruthy();
+    expect(screen.queryByText(best.why)).toBeNull();
+    expect(screen.queryAllByRole("radio")).toHaveLength(0);
+  });
+
+  it("plays again once the ledger no longer has the day (a reset)", () => {
+    const first = render(<Harness />);
+    const details = open(first.container);
+    fireEvent.click(screen.getByLabelText(best.text));
+    fireEvent.submit(details.querySelector("form")!);
+    first.unmount();
+    const again = render(<Harness />);
+    open(again.container);
+    expect(screen.getAllByRole("radio")).toHaveLength(question.options.length);
+  });
+
+  it("nudges toward the player card only when no position is set", () => {
+    const none = render(<Harness position={null} />);
+    fireEvent.click(none.container.querySelector("summary")!);
+    fireEvent.click(screen.getByLabelText(best.text));
+    fireEvent.submit(none.container.querySelector("form")!);
+    expect(screen.getByText(t.theory.positionNudge)).toBeTruthy();
+    none.unmount();
+    localStorage.clear();
+    const set = render(<Harness position="MID" />);
+    fireEvent.click(set.container.querySelector("summary")!);
+    fireEvent.click(screen.getByLabelText(best.text));
+    fireEvent.submit(set.container.querySelector("form")!);
+    expect(screen.queryByText(t.theory.positionNudge)).toBeNull();
+  });
+});

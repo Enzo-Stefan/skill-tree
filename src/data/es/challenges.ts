@@ -13,6 +13,7 @@ export const challengesEs: Record<string, ChallengeWords> = {
   "d-focus": { title: "Dos habilidades", text: "Trabaja dos habilidades distintas hoy." },
   "d-train2": { title: "Mantén el ritmo", text: "Haz una sesión de entrenamiento hoy." },
   "d-mix": { title: "Mézclalo", text: "Trabaja tres habilidades distintas hoy." },
+  "d-theory": { title: "Lee la jugada", text: "Responde la jugada del día de hoy." },
   "w-days3": { title: "Tres días", text: "Entrena en tres días distintos esta semana." },
   "w-days4": { title: "Cuatro días", text: "Entrena en cuatro días distintos esta semana." },
   "w-pass2": { title: "Pasa dos", text: "Pasa dos habilidades esta semana." },

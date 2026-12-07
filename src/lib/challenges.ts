@@ -2,8 +2,9 @@ import { CHALLENGES, type Challenge } from "../data/challenges";
 import type { SessionEntry } from "./sessions";
 import { weekOf, type DayKey, type WeekKey } from "./streak";
 import { challengeKey } from "./xp";
+import { THEORY_TREE } from "../data/theory";
 
-function hash(text: string): number {
+export function hash(text: string): number {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);
@@ -12,7 +13,7 @@ function hash(text: string): number {
   return h >>> 0;
 }
 
-function random(seed: number): () => number {
+export function random(seed: number): () => number {
   let a = seed;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -22,7 +23,7 @@ function random(seed: number): () => number {
   };
 }
 
-function dayNumber(day: DayKey): number {
+export function dayNumber(day: DayKey): number {
   const [y, m, d] = day.split("-").map(Number);
   return Math.round(Date.UTC(y, m - 1, d) / 86_400_000);
 }
@@ -49,9 +50,10 @@ function pick(pool: Challenge[], kind: string, n: number): Challenge {
 }
 
 const daily = CHALLENGES.filter((c) => c.period === "daily");
+export const dailyPool = (treeId?: string): Challenge[] => daily.filter((c) => c.goal.kind !== "theoryDay" || treeId === THEORY_TREE);
 const weekly = CHALLENGES.filter((c) => c.period === "weekly");
 
-export function dailyChallenge(day: DayKey, pool: Challenge[] = daily): Challenge {
+export function dailyChallenge(day: DayKey, pool: Challenge[] = dailyPool()): Challenge {
   return pick(pool, "daily", dayNumber(day));
 }
 
@@ -71,6 +73,7 @@ export interface ChallengeContext {
   practiceDays: DayKey[];
   sessions: SessionEntry[];
   passDays: DayKey[];
+  theoryDays?: DayKey[];
 }
 
 const inPeriod = (challenge: Challenge, day: DayKey) => (d: DayKey) => (challenge.period === "weekly" ? weekOf(d) === weekOf(day) : d === day);
@@ -87,6 +90,8 @@ export function challengeProgress(challenge: Challenge, day: DayKey, ctx: Challe
       return { have: ctx.passDays.filter(inside).length, need: g.count };
     case "differentSkills":
       return { have: new Set(ctx.sessions.filter((e) => inside(e.date)).map((e) => e.skillId)).size, need: g.count };
+    case "theoryDay":
+      return { have: (ctx.theoryDays ?? []).some(inside) ? 1 : 0, need: 1 };
   }
 }
 
