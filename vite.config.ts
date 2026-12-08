@@ -3,6 +3,13 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { execSync } from 'node:child_process'
+import { APP_NAME } from './src/brand'
+
+const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
+
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char])
+}
 
 /** The commit this build came from: CI and Vercel set it, local builds ask git. */
 function commitSha(): string {
@@ -30,13 +37,14 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(`${commitSha()} · ${new Date().toISOString().slice(0, 10)}`),
   },
   plugins: [
+    { name: 'app-name', transformIndexHtml: (html: string) => html.replaceAll('%APP_NAME%', () => escapeHtml(APP_NAME)) },
     react(),
     VitePWA({
       // New deploys replace the cached app on the next visit, so nobody gets stuck on an old version.
       registerType: 'autoUpdate',
       manifest: {
-        name: 'hapi skill',
-        short_name: 'hapi skill',
+        name: APP_NAME,
+        short_name: APP_NAME,
         description: 'Learn football the way you level up in a game. Pass the test, unlock the next skill.',
         theme_color: '#0b0c0e',
         background_color: '#0b0c0e',
