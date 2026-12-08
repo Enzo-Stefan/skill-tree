@@ -1,11 +1,12 @@
 import type { Tree } from "../types";
+import { APP_NAME } from "../brand";
 import { footballRoutines } from "./routines-football";
 
 // Run `npm run check-trees` after editing.
 
 const footballContent: Tree = {
   "id": "football",
-  "title": "hapi skill",
+  "title": APP_NAME,
   "shortName": "Football",
   "tagline": "Tap a skill, pass its test, unlock the next one.",
   "branches": [
