@@ -437,3 +437,24 @@
   .dash > .dash-card { padding: var(--space-3) var(--space-4); }
   .dash > .dash-card .dash-list li { min-height: 32px; }
 }
+
+.theory { display: flex; flex-direction: column; gap: var(--space-3); }
+.theory-choices { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.theory-scenario { margin: 0; padding: 0; font-size: var(--fs-16); font-weight: 600; }
+.theory-choice { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding: var(--space-2) var(--space-3); border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: var(--glass); cursor: pointer; }
+.theory-choice:hover { border-color: var(--btn-border-hover); background: var(--glass-strong); }
+.theory-choice.on { border-color: var(--fg); background: var(--glass-strong); }
+.theory-choice input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--fg); }
+.theory-choice:has(input:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.theory-submit { align-self: flex-start; min-height: 44px; }
+.theory-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+.theory-result { margin: 0; font-size: var(--fs-18); font-weight: 700; }
+.theory-result:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
+.theory-result.creative { color: var(--brand-gold-ink); }
+.theory-options { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.theory-option { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3); border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: var(--glass); }
+.theory-option.mine { border-color: var(--fg); }
+.theory-option.creative { border-color: var(--brand-gold-ink); }
+.theory-tier { font-size: var(--fs-12); font-weight: 600; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-2); }
+.theory-option.creative .theory-tier { color: var(--brand-gold-ink); }
+.theory-text { font-weight: 600; }

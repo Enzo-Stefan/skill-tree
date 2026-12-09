@@ -2,30 +2,8 @@ import { CHALLENGES, type Challenge } from "../data/challenges";
 import type { SessionEntry } from "./sessions";
 import { weekOf, type DayKey, type WeekKey } from "./streak";
 import { challengeKey } from "./xp";
-
-function hash(text: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-function random(seed: number): () => number {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function dayNumber(day: DayKey): number {
-  const [y, m, d] = day.split("-").map(Number);
-  return Math.round(Date.UTC(y, m - 1, d) / 86_400_000);
-}
+import { THEORY_TREE } from "../data/theory";
+import { dayNumber, hash, random } from "./seed";
 
 function shuffled(pool: Challenge[], kind: string, round: number): Challenge[] {
   const rand = random(hash(`${kind}:${round}`));
@@ -49,9 +27,16 @@ function pick(pool: Challenge[], kind: string, n: number): Challenge {
 }
 
 const daily = CHALLENGES.filter((c) => c.period === "daily");
+/**
+ * "Read the play" joins the daily rotation only from this day on. Changing the pool changes which daily `pick` returns,
+ * so adding it on a fixed future day (not on deploy day) means nobody sees today's daily switch under them.
+ */
+export const THEORY_DAILY_FROM: DayKey = "2026-12-12";
+export const dailyPool = (treeId?: string, day?: DayKey): Challenge[] =>
+  daily.filter((c) => c.goal.kind !== "theoryDay" || (treeId === THEORY_TREE && day !== undefined && day >= THEORY_DAILY_FROM));
 const weekly = CHALLENGES.filter((c) => c.period === "weekly");
 
-export function dailyChallenge(day: DayKey, pool: Challenge[] = daily): Challenge {
+export function dailyChallenge(day: DayKey, pool: Challenge[] = dailyPool(undefined, day)): Challenge {
   return pick(pool, "daily", dayNumber(day));
 }
 
@@ -71,6 +56,7 @@ export interface ChallengeContext {
   practiceDays: DayKey[];
   sessions: SessionEntry[];
   passDays: DayKey[];
+  theoryDays?: DayKey[];
 }
 
 const inPeriod = (challenge: Challenge, day: DayKey) => (d: DayKey) => (challenge.period === "weekly" ? weekOf(d) === weekOf(day) : d === day);
@@ -87,6 +73,8 @@ export function challengeProgress(challenge: Challenge, day: DayKey, ctx: Challe
       return { have: ctx.passDays.filter(inside).length, need: g.count };
     case "differentSkills":
       return { have: new Set(ctx.sessions.filter((e) => inside(e.date)).map((e) => e.skillId)).size, need: g.count };
+    case "theoryDay":
+      return { have: (ctx.theoryDays ?? []).some(inside) ? 1 : 0, need: 1 };
   }
 }
 

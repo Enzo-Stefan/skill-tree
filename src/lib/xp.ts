@@ -1,4 +1,4 @@
-import { XP_AMOUNTS, XP_LEVEL_STEP } from "../data/xp";
+import { THEORY_CAP, XP_AMOUNTS, XP_LEVEL_STEP } from "../data/xp";
 
 // XP (#121). Every award has an event key ("skill:bc1:pass"), and a key can only be in the ledger once, so the
 // same thing never pays twice, on one device, offline, on two devices, or after a sync merge. Undoing a pass
@@ -42,6 +42,7 @@ export const streakKey = (weeks: number, run: string | null) => `streak:${weeks}
 export const passDayKey = (skillId: string, day: string) => `passday:${skillId}:${day}`;
 export const resetKey = (day: string) => `reset:${day}`;
 export const achievementKey = (id: string) => `achievement:${id}`;
+export const theoryKey = (day: string) => `theory:${day}`;
 
 const KEY = /^[a-z]+:[A-Za-z0-9_.:-]{1,90}$/;
 
@@ -80,6 +81,8 @@ export function amountFor(key: string, weekly = false): number | null {
       return key.split(":").length === 2 && /^\d{4}-\d{2}-\d{2}$/.test(a ?? "") ? 0 : null;
     case "achievement":
       return XP_AMOUNTS.achievement;
+    case "theory":
+      return key.split(":").length === 2 && /^\d{4}-\d{2}-\d{2}$/.test(a ?? "") ? THEORY_CAP : null;
     case "stepat":
       return /^\d{1,2}$/.test(parts4(key)) ? 0 : null;
     default:

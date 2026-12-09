@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CHALLENGES } from "../data/challenges";
 import { football } from "../data/football";
 import type { Season } from "../data/seasons";
 import { XP_AMOUNTS } from "../data/xp";
@@ -122,5 +123,19 @@ describe("missions from the Training screen's ticks", () => {
   it("ignores a mission key it cannot price", () => {
     expect(applyMissionRewards([], ["mission"], NOW)).toEqual([]);
     expect(award([], "nonsense", 10, NOW)).toEqual([]);
+  });
+});
+
+describe("one daily per day", () => {
+  it("pays no second daily when the rotation changes during a day that already paid one", () => {
+    const day = "2026-11-26";
+    const first = dailyChallenge(day);
+    const other = CHALLENGES.find((c) => c.period === "daily" && c.id !== first.id && c.goal.kind !== "theoryDay")!;
+    const paid = award([], challengeAwardKey(other, day), amountFor(challengeAwardKey(other, day)), NOW);
+    const sessions = ["bc1", "bc2", "bc3", "bc4"].map((skillId) => ({ date: day, skillId }));
+    const passes = [passedOn("bc1", 2026, 11, 26), passedOn("bc2", 2026, 11, 26)];
+    const after = applyChallengeRewards([...paid, ...passes], input({ practiceDays: [day], sessions }), NOW, []);
+    expect(after.some((e) => e.key === challengeAwardKey(first, day))).toBe(false);
+    expect(after.filter((e) => e.active && /^challenge:d-/.test(e.key))).toHaveLength(1);
   });
 });
