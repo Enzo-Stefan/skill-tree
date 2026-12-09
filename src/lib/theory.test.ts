@@ -151,17 +151,18 @@ describe("theoryDay challenge", () => {
     expect(challengeDone(challenge, DAY, ctx([DAY]))).toBe(true);
   });
 
-  it("is only given on the football tree", () => {
-    expect(dailyPool("football")).toContain(challenge);
-    expect(dailyPool("weights")).not.toContain(challenge);
-    expect(dailyPool()).not.toContain(challenge);
+  it("is only given on the football tree, from its start day so the rotation does not change on deploy day", () => {
+    expect(dailyPool("football", "2026-12-12")).toContain(challenge);
+    expect(dailyPool("football", "2026-12-11")).not.toContain(challenge);
+    expect(dailyPool("weights", "2026-12-12")).not.toContain(challenge);
+    expect(dailyPool(undefined, "2026-12-12")).not.toContain(challenge);
   });
 
   it("pays the daily challenge once the play is in the ledger", () => {
     const answered = applyPlay([], DAY, "best", NOW);
     let found = "";
     for (let d = 1; d <= 28 && !found; d++) {
-      const day = `2026-12-${String(d).padStart(2, "0")}`;
+      const day = `2027-01-${String(d).padStart(2, "0")}`;
       const rewards = applyChallengeRewards(applyPlay([], day, "best", NOW), { practiceDays: [], sessions: [], today: day, treeId: "football" }, NOW, []);
       if (rewards.some((e) => e.key === `challenge:d-theory:${day}`)) found = day;
     }

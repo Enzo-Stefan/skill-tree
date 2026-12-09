@@ -11,12 +11,12 @@ import { PlayOfTheDay } from "./PlayOfTheDay";
 const DAY = "2026-12-06";
 const NOW = "2026-12-06T10:00:00.000Z";
 
-function Harness({ position = null, start = [] }: { position?: string | null; start?: XpEvent[] }) {
+function Harness({ position = null, start = [], day = DAY }: { position?: string | null; start?: XpEvent[]; day?: string }) {
   const [events, setEvents] = useState(start);
   return (
     <PlayOfTheDay
       treeId="football"
-      day={DAY}
+      day={day}
       level="beginner"
       position={position}
       events={events}
@@ -131,5 +131,19 @@ describe("PlayOfTheDay", () => {
     fireEvent.click(screen.getByLabelText(best.text));
     fireEvent.submit(set.container.querySelector("form")!);
     expect(screen.queryByText(t.theory.positionNudge)).toBeNull();
+  });
+
+  it("drops a choice left over from yesterday when the day changes with the app open", () => {
+    const { container, rerender } = render(<Harness />);
+    open(container);
+    fireEvent.click(screen.getByLabelText(best.text));
+    const next = "2026-12-07";
+    const tomorrow = pickPlay(next, "beginner", null)!;
+    expect(tomorrow.id).not.toBe(question.id);
+    rerender(<Harness day={next} />);
+    expect((screen.getByRole("button", { name: t.theory.lockIn }) as HTMLButtonElement).disabled).toBe(true);
+    for (const r of screen.getAllByRole("radio") as HTMLInputElement[]) expect(r.checked).toBe(false);
+    fireEvent.click(screen.getByLabelText(tomorrow.options[0]!.text));
+    expect((screen.getByRole("button", { name: t.theory.lockIn }) as HTMLButtonElement).disabled).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
-import type { Challenge } from "../data/challenges";
 import type { Season } from "../data/seasons";
 import { SEASONS } from "../data/seasons";
+import { CHALLENGES, type Challenge } from "../data/challenges";
 import { challengeAwardKey, challengeDone, dailyChallenge, dailyPool, weeklyChallenge, type ChallengeContext } from "./challenges";
 import type { SessionEntry } from "./sessions";
 import { activeSeason, seasonAwardKey, seasonChallengeDone } from "./seasons";
@@ -36,7 +36,10 @@ export function applyChallengeRewards(events: XpEvent[], input: ChallengeInput, 
     const key = challengeAwardKey(challenge, input.today);
     next = award(next, key, amountFor(key, challenge.period === "weekly"), now);
   };
-  grant(dailyChallenge(input.today, dailyPool(input.treeId)));
+  // At most one daily per day: if any daily already paid today (say the rotation changed after an update, or another
+  // device ran a different version), today's daily pays nothing more.
+  const dailyPaid = CHALLENGES.some((c) => c.period === "daily" && events.some((e) => e.active && e.key === challengeAwardKey(c, input.today)));
+  if (!dailyPaid) grant(dailyChallenge(input.today, dailyPool(input.treeId, input.today)));
   grant(weeklyChallenge(input.today));
   const season = activeSeason(input.today, seasons);
   if (season) {

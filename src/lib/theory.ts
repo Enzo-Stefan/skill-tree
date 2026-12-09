@@ -1,7 +1,7 @@
 import { THEORY_LEVELS, THEORY_QUESTIONS, type TheoryQuestion, type TheoryTier } from "../data/theory";
 import { theoryEs } from "../data/es/theory";
 import { XP_AMOUNTS } from "../data/xp";
-import { dayNumber, hash, random } from "./challenges";
+import { dayNumber, hash, random } from "./seed";
 import { amountFor, award, theoryKey, type XpEvent } from "./xp";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

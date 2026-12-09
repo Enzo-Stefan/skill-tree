@@ -93,7 +93,7 @@ export function challengeCards(day: string, ctx: ChallengeContext, seasons: Seas
     const { have, need } = challengeProgress(c, day, ctx);
     return { id: c.id, kind: c.period, title: c.title, text: c.text, have: Math.min(have, need), need, done: have >= need };
   };
-  const cards = [card(dailyChallenge(day, dailyPool(treeId))), card(weeklyChallenge(day))];
+  const cards = [card(dailyChallenge(day, dailyPool(treeId, day))), card(weeklyChallenge(day))];
   const season = activeSeason(day, seasons);
   for (const c of season?.challenges ?? []) {
     const { have, need } = seasonProgress(season!, c, ctx);

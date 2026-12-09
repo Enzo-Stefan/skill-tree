@@ -19,6 +19,12 @@ export function PlayOfTheDay({ treeId, day, level, position, events, onAnswer }:
   const [saved, setSaved] = useState(() => loadAnswer(treeId));
   const [choice, setChoice] = useState<string | null>(null);
   const [justAnswered, setJustAnswered] = useState(false);
+  const [choiceDay, setChoiceDay] = useState(day);
+  // A new day (the app stayed open past midnight) brings a new question: drop the old day's choice.
+  if (choiceDay !== day) {
+    setChoiceDay(day);
+    setChoice(null);
+  }
   const resultRef = useRef<HTMLHeadingElement>(null);
 
   const ledger = events.find((e) => e.key === theoryKey(day) && e.active);
@@ -47,6 +53,7 @@ export function PlayOfTheDay({ treeId, day, level, position, events, onAnswer }:
     onAnswer(day, option.tier);
   }
 
+  const choiceValid = choice !== null && words.options.some((o) => o.id === choice);
   const order = optionOrder(question, day);
   const sorted = order.map((id) => words.options.find((o) => o.id === id)!);
 
@@ -97,7 +104,7 @@ export function PlayOfTheDay({ treeId, day, level, position, events, onAnswer }:
                 </label>
               ))}
             </fieldset>
-            <button type="submit" className="btn primary theory-submit" disabled={choice === null}>
+            <button type="submit" className="btn primary theory-submit" disabled={!choiceValid}>
               {t.theory.lockIn}
             </button>
             <p className="card-note">{t.theory.lockNote}</p>
