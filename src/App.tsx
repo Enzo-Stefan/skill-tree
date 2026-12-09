@@ -25,6 +25,7 @@ import { PracticeBar, TrainedButton } from "./components/PracticeBar";
 import { useToday } from "./components/useToday";
 import { ShareDialog, type ShareCustom } from "./components/ShareDialog";
 import { shareStats, type ShareStats } from "./components/shareImage";
+import { albumPageStats, renderAlbumPageImage, renderStickerCardImage, stickerCardStats } from "./components/albumShareImage";
 import { slideDirection, slideIn } from "./lib/areaSlide";
 import { TREE_PANEL_ID } from "./components/treeView";
 import { AreasScreen } from "./components/AreasScreen";
@@ -338,6 +339,36 @@ export default function App() {
     void shareChallenge(t.challenge.title(skill.name), text, t.challenge.copyPrompt, () => showToast(t.challenge.copied), browserShare());
   }
 
+  function shareSticker(id: string) {
+    const card = stickerCardStats(tree, done, id, tiers, window.location.host);
+    if (!card) return;
+    setSharingCard({
+      stats: shareStats(tree, done, playerRungName, streak, window.location.host),
+      custom: {
+        title: t.share.cardTitle,
+        render: () => renderStickerCardImage(card),
+        alt: t.share.cardAlt(card.card.name, card.branchName),
+        text: t.share.cardText(card.card.name, card.branchName),
+        fileName: "my-card.png",
+      },
+    });
+  }
+
+  function sharePage(branchId: string) {
+    const page = albumPageStats(tree, done, branchId, tiers, window.location.host);
+    if (!page) return;
+    setSharingCard({
+      stats: shareStats(tree, done, playerRungName, streak, window.location.host),
+      custom: {
+        title: t.share.pageTitle,
+        render: () => renderAlbumPageImage(page),
+        alt: t.share.pageAlt(page.branchName, page.done, page.slots.length),
+        text: t.share.pageText(page.branchName, page.done, page.slots.length),
+        fileName: "my-album-page.png",
+      },
+    });
+  }
+
   function select(id: string) {
     setSelectedId(id);
     setSheetOpen(true);
@@ -474,6 +505,7 @@ export default function App() {
     results: results.results.length,
   });
   const { ratings, history: ratingHistory } = useRatings(tree, auth.account?.id ?? null, cloud.status, done, playerLevelId, playerStep, today, xp.mastery);
+  const tiers = useMemo(() => new Map(Object.entries(xp.mastery)), [xp.mastery]);
   const suggested = nextSkill(tree, done);
   const passDays = useMemo(() => passDaysFromLedger(xp.events), [xp.events]);
 
@@ -517,6 +549,7 @@ export default function App() {
         skillId={id}
         onComplete={complete}
         onUndo={undo}
+        onShareCard={shareSticker}
         onRetest={retest}
         onClose={beside && isPhone ? () => closeSheet() : undefined}
         playerLevelName={playerRungName}
@@ -601,6 +634,7 @@ export default function App() {
               selectedId={selectedId}
               onSelect={select}
               branchId={branchId}
+              tiers={tiers}
               phone={isPhone}
               scrollTo={scrollTo}
               celebration={celebration}
@@ -630,9 +664,15 @@ export default function App() {
           <AreasScreen
             tree={tree}
             done={done}
+            tiers={tiers}
             trees={treeChoices}
             branchId={branchId}
             onSwitchTree={switchToTree}
+            onSharePage={sharePage}
+            onOpenSkill={(id) => {
+              goTo("train");
+              openPage(id);
+            }}
             onPickBranch={(id) => {
               // Forget Train's saved scroll: restoring it runs after SkillTree's scroll to the branch and would undo it.
               trainScroll.current = [];
