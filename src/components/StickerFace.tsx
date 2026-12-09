@@ -16,6 +16,7 @@ export function StickerFace({ state, number, tier, open }: Props) {
   const foil = state === "done" && tier ? FOIL_FILL[tier] : 0;
   return (
     <span className="skill-node" aria-hidden="true" data-tier={tier} style={{ "--foil": foil } as CSSProperties}>
+      <span className="foil" />
       <span className="card-art">{state === "done" ? <Silhouette /> : state === "locked" ? <LockIcon /> : open}</span>
       <span className="card-no">{number}</span>
       {state === "done" && tier && (
