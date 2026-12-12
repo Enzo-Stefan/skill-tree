@@ -1,3 +1,4 @@
+import { APP_NAME } from "../brand";
 import { formatNumber } from "../lib/progress";
 import { ACHIEVEMENTS } from "../data/achievements";
 
@@ -39,7 +40,7 @@ export const en = {
   },
   tabs: {
     label: "Main",
-    brand: "hapi skill",
+    brand: APP_NAME,
     train: "Train",
     areas: "Areas",
     plan: "Training",
@@ -93,7 +94,7 @@ export const en = {
     inPlan: "In your plan: it's unlocked and not passed yet.",
     addToCalendar: "Add training days to my calendar",
     calendarSummary: "Training",
-    calendarDescription: "Your weekly training days in hapi skill. Open the app to see today's session:",
+    calendarDescription: `Your weekly training days in ${APP_NAME}. Open the app to see today's session:`,
     calendarNote: (reminderMinutes: number) =>
       `Events are 17:00 to 18:00 with a reminder ${reminderMinutes} minutes before. You can edit the time in your calendar. Importing the file twice, or again after your plan changes, can create a duplicate repeating event, so delete the old one first.`,
     calendarSaved: "Calendar file downloaded. Open it to add your training days.",
@@ -246,7 +247,7 @@ export const en = {
     privacySub: "What we save and how to delete it",
     feedback: "Send feedback",
     feedbackSub: "Ideas, bugs or a skill that's too hard",
-    feedbackSubject: "hapi skill feedback",
+    feedbackSubject: `${APP_NAME} feedback`,
     videos: "Videos",
     videosSub: "From creators on YouTube. Each video belongs to its channel, which the player shows.",
     version: "Version",
@@ -265,6 +266,10 @@ export const en = {
     title: "Areas",
     hint: "Pick what to train. Choosing one opens its skills.",
     branches: (name: string) => `${name} branches`,
+    album: "Album",
+    sharePage: "Share page",
+    sharePageNamed: (branch: string) => `Share page: ${branch}`,
+    albumEnds: "Start and final",
     change: (name: string) => `${name}. Change area`,
   },
   treeSwitch: {
@@ -357,6 +362,7 @@ export const en = {
     passed: "I passed the test",
     undoFirst: (skills: string[]) => `To undo this, first undo: ${skills.join(", ")}.`,
     undo: "Undo",
+    shareCard: "Share card",
   },
   testMode: {
     open: "Start test",
@@ -410,7 +416,7 @@ export const en = {
   challenge: {
     lower: (skill: string, time: string) => `I did ${skill} in ${time}. Beat it?`,
     higher: (skill: string, time: string) => `I got ${time} on ${skill}. Beat it?`,
-    title: (skill: string) => `hapi skill challenge: ${skill}`,
+    title: (skill: string) => `${APP_NAME} challenge: ${skill}`,
     copied: "Challenge copied. Paste it to a mate.",
     copyPrompt: "Copy this challenge to send to a mate",
   },
@@ -466,6 +472,12 @@ export const en = {
     shareFailed: "Sharing didn't work here. Try Download instead.",
     imageFailed: "Couldn't make the image.",
     cantDraw: "This browser can't draw images.",
+    cardTitle: "Share this card",
+    cardAlt: (name: string, branch: string) => `${name}, a ${branch} card`,
+    cardText: (name: string, branch: string) => `Got ${name} in my ${branch} page.`,
+    pageTitle: "Share this page",
+    pageAlt: (branch: string, done: number, total: number) => `${branch} page: ${done} of ${total} cards`,
+    pageText: (branch: string, done: number, total: number) => `${done} of ${total} cards on my ${branch} page.`,
     imageSkills: (done: number, total: number) => `${done} of ${total} skills`,
     imageStreak: (weeks: number) => ` · ${weeks}-week streak`,
     imageTraining: (rung: string, streak: string) => `Training at ${rung}${streak}`,
@@ -512,7 +524,7 @@ export const en = {
     rankOf: (rank: number) => `Rank ${rank}`,
     report: "Report",
     reportTitle: (name: string) => `Report ${name}`,
-    reportBody: "Tell us what is wrong. Any signed-in player can report a row. The two people who run hapi skill read the reports and may hide the row. Admins see your display name with your report on the admin page.",
+    reportBody: `Tell us what is wrong. Any signed-in player can report a row. The two people who run ${APP_NAME} read the reports and may hide the row. Admins see your display name with your report on the admin page.`,
     reportReason: "Reason",
     reportCount: (n: number, max: number) => `${n} / ${max}`,
     reportSend: "Send report",

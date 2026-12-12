@@ -1,3 +1,4 @@
+import { APP_NAME } from "../../brand";
 import type { TreeTranslation } from "../../lib/translate";
 import { footballRoutinesEs } from "./routines-football";
 
@@ -6,7 +7,7 @@ import { footballRoutinesEs } from "./routines-football";
 // so the level targets and test checks still match.
 
 const footballContent: TreeTranslation = {
-  title: "hapi skill",
+  title: APP_NAME,
   shortName: "Fútbol",
   tagline: "Toca una habilidad, supera su prueba y desbloquea la siguiente.",
   branches: {

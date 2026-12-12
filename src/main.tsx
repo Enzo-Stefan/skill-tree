@@ -1,4 +1,5 @@
 import { lazy, StrictMode, Suspense } from 'react'
+import { APP_NAME } from './brand'
 import { createRoot } from 'react-dom/client'
 import './tokens.css'
 import './index.css'
@@ -16,8 +17,8 @@ const AdminEntry = lazy(() => import('./admin/AdminEntry.tsx'))
 const wantsAdmin = window.location.hash === '#admin'
 // Same splash as index.html, so the screen does not go blank while the admin chunk loads.
 const splash = (
-  <div className="splash" role="status" aria-label="hapi skill">
-    <span className="splash-brand" aria-hidden="true">hapi skill</span>
+  <div className="splash" role="status" aria-label={APP_NAME}>
+    <span className="splash-brand" aria-hidden="true">{APP_NAME}</span>
   </div>
 )
 

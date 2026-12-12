@@ -1,3 +1,4 @@
+import { APP_NAME } from "../brand";
 import { formatNumber } from "../lib/progress";
 import { MAX_NAMED_UNLOCKS, type Strings } from "./en";
 
@@ -37,7 +38,7 @@ export const es: Strings = {
   },
   tabs: {
     label: "Principal",
-    brand: "hapi skill",
+    brand: APP_NAME,
     train: "Entrenar",
     areas: "Áreas",
     plan: "Plan",
@@ -91,7 +92,7 @@ export const es: Strings = {
     inPlan: "Está en tu plan: ya está desbloqueada y aún no la has pasado.",
     addToCalendar: "Añadir mis días de entrenamiento al calendario",
     calendarSummary: "Entrenamiento",
-    calendarDescription: "Tus días de entrenamiento semanales en hapi skill. Abre la app para ver la sesión de hoy:",
+    calendarDescription: `Tus días de entrenamiento semanales en ${APP_NAME}. Abre la app para ver la sesión de hoy:`,
     calendarNote: (reminderMinutes: number) =>
       `Los eventos son de 17:00 a 18:00 con un aviso ${reminderMinutes} minutos antes. Puedes cambiar la hora en tu calendario. Si importas el archivo dos veces, o de nuevo tras cambiar tu plan, puede crearse un evento repetido duplicado: borra primero el anterior.`,
     calendarSaved: "Archivo de calendario descargado. Ábrelo para añadir tus días de entrenamiento.",
@@ -245,7 +246,7 @@ export const es: Strings = {
     privacySub: "Qué guardamos y cómo borrarlo",
     feedback: "Enviar comentarios",
     feedbackSub: "Ideas, errores o una habilidad demasiado difícil",
-    feedbackSubject: "Comentarios sobre hapi skill",
+    feedbackSubject: `Comentarios sobre ${APP_NAME}`,
     videos: "Vídeos",
     videosSub: "De creadores en YouTube. Cada vídeo pertenece a su canal, que aparece en el reproductor.",
     version: "Versión",
@@ -264,6 +265,10 @@ export const es: Strings = {
     title: "Áreas",
     hint: "Elige qué entrenar. Al elegir, se abren sus habilidades.",
     branches: (name: string) => `Ramas de ${name}`,
+    album: "Álbum",
+    sharePage: "Compartir página",
+    sharePageNamed: (branch: string) => `Compartir página: ${branch}`,
+    albumEnds: "Inicio y final",
     change: (name: string) => `${name}. Cambiar de área`,
   },
   treeSwitch: {
@@ -357,6 +362,7 @@ export const es: Strings = {
     passed: "He superado la prueba",
     undoFirst: (skills: string[]) => `Para deshacer esto, primero deshaz: ${skills.join(", ")}.`,
     undo: "Deshacer",
+    shareCard: "Compartir carta",
   },
   testMode: {
     open: "Empezar prueba",
@@ -410,7 +416,7 @@ export const es: Strings = {
   challenge: {
     lower: (skill: string, time: string) => `He hecho ${skill} en ${time}. ¿Lo superas?`,
     higher: (skill: string, time: string) => `He conseguido ${time} en ${skill}. ¿Lo superas?`,
-    title: (skill: string) => `Reto de hapi skill: ${skill}`,
+    title: (skill: string) => `Reto de ${APP_NAME}: ${skill}`,
     copied: "Reto copiado. Pégaselo a un colega.",
     copyPrompt: "Copia este reto para enviárselo a un colega",
   },
@@ -468,6 +474,12 @@ export const es: Strings = {
     shareFailed: "Aquí no se pudo compartir. Prueba con Descargar.",
     imageFailed: "No se pudo crear la imagen.",
     cantDraw: "Este navegador no puede dibujar imágenes.",
+    cardTitle: "Compartir esta carta",
+    cardAlt: (name: string, branch: string) => `${name}, una carta de ${branch}`,
+    cardText: (name: string, branch: string) => `Conseguí ${name} en mi página de ${branch}.`,
+    pageTitle: "Compartir esta página",
+    pageAlt: (branch: string, done: number, total: number) => `Página de ${branch}: ${done} de ${total} cartas`,
+    pageText: (branch: string, done: number, total: number) => `${done} de ${total} cartas en mi página de ${branch}.`,
     imageSkills: (done: number, total: number) => `${done} de ${total} habilidades`,
     imageStreak: (weeks: number) => ` · racha de ${weeks} ${weeks === 1 ? "semana" : "semanas"}`,
     imageTraining: (rung: string, streak: string) => `Entrenando en ${rung}${streak}`,
@@ -514,7 +526,7 @@ export const es: Strings = {
     rankOf: (rank: number) => `Puesto ${rank}`,
     report: "Reportar",
     reportTitle: (name: string) => `Reportar a ${name}`,
-    reportBody: "Dinos qué pasa. Cualquier jugador con sesión iniciada puede reportar una fila. Las dos personas que llevan hapi skill leen los reportes y pueden ocultar la fila. Los administradores ven tu nombre visible junto a tu reporte.",
+    reportBody: `Dinos qué pasa. Cualquier jugador con sesión iniciada puede reportar una fila. Las dos personas que llevan ${APP_NAME} leen los reportes y pueden ocultar la fila. Los administradores ven tu nombre visible junto a tu reporte.`,
     reportReason: "Motivo",
     reportCount: (n: number, max: number) => `${n} / ${max}`,
     reportSend: "Enviar reporte",
