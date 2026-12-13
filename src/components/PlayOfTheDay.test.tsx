@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { TheoryTier } from "../data/theory";
 import { t } from "../i18n";
+import { THEORY_QUESTIONS } from "../data/theory";
 import { applyPlay, pickPlay, saveAnswer } from "../lib/theory";
 import type { XpEvent } from "../lib/xp";
 import { PlayOfTheDay } from "./PlayOfTheDay";
@@ -48,7 +49,7 @@ describe("PlayOfTheDay", () => {
   it("offers the options as a labelled group of radios, with the answer locked until one is chosen", () => {
     const { container } = render(<Harness />);
     open(container);
-    const group = screen.getByRole("group", { name: question.scenario });
+    const group = screen.getByRole("group", { name: (n) => n.startsWith(question.scenario) && n.includes(t.theory.choose) });
     const radios = within(group).getAllByRole("radio");
     expect(radios).toHaveLength(question.options.length);
     expect(new Set(radios.map((r) => r.getAttribute("name"))).size).toBe(1);
@@ -89,11 +90,11 @@ describe("PlayOfTheDay", () => {
     expect(screen.queryByRole("heading", { level: 3 })).toBeNull();
   });
 
-  it("drops the choice when the question changes on the same day", () => {
+  it("drops the choice when the day changes to a different question", () => {
     const { container, rerender } = render(<Harness />);
     open(container);
     fireEvent.click(screen.getByLabelText(best.text));
-    rerender(<Harness level="expert" />);
+    rerender(<Harness day="2026-12-07" />);
     expect((screen.getByRole("button", { name: t.theory.lockIn }) as HTMLButtonElement).disabled).toBe(true);
     for (const r of screen.getAllByRole("radio") as HTMLInputElement[]) expect(r.checked).toBe(false);
   });
@@ -170,5 +171,36 @@ describe("PlayOfTheDay", () => {
     for (const r of screen.getAllByRole("radio") as HTMLInputElement[]) expect(r.checked).toBe(false);
     fireEvent.click(screen.getByLabelText(tomorrow.options[0]!.text));
     expect((screen.getByRole("button", { name: t.theory.lockIn }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("keeps the day's question when the player card changes before it is answered, also after a reload", () => {
+    const first = pickPlay(DAY, "beginner", null)!;
+    expect(pickPlay(DAY, "intermediate", null)!.id, "a level that changes the day's question").not.toBe(first.id);
+    const scenario = () => document.querySelector(".theory-scenario")!.textContent;
+
+    const a = render(<Harness level="beginner" />);
+    open(a.container);
+    expect(scenario()).toContain(first.scenario);
+    a.rerender(<Harness level="intermediate" />);
+    expect(scenario()).toContain(first.scenario);
+    a.unmount();
+
+    const b = render(<Harness level="intermediate" />);
+    open(b.container);
+    expect(scenario()).toContain(first.scenario);
+  });
+
+  it("starts a new day with that day's own question", () => {
+    const next = "2026-12-07";
+    render(<Harness day={DAY} />).unmount();
+    const { container } = render(<Harness day={next} />);
+    open(container);
+    expect(document.querySelector(".theory-scenario")!.textContent).toContain(pickPlay(next, "beginner", null)!.scenario);
+  });
+
+  it("names the group by the scenario and the prompt together", () => {
+    const { container } = render(<Harness />);
+    open(container);
+    expect(container.querySelector("fieldset legend")!.textContent).toContain(t.theory.choose);
   });
 });
