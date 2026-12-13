@@ -4,20 +4,20 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { TheoryTier } from "../data/theory";
 import { t } from "../i18n";
-import { applyPlay, pickPlay } from "../lib/theory";
+import { applyPlay, pickPlay, saveAnswer } from "../lib/theory";
 import type { XpEvent } from "../lib/xp";
 import { PlayOfTheDay } from "./PlayOfTheDay";
 
 const DAY = "2026-12-06";
 const NOW = "2026-12-06T10:00:00.000Z";
 
-function Harness({ position = null, start = [], day = DAY }: { position?: string | null; start?: XpEvent[]; day?: string }) {
+function Harness({ position = null, start = [], day = DAY, level = "beginner" }: { position?: string | null; start?: XpEvent[]; day?: string; level?: string }) {
   const [events, setEvents] = useState(start);
   return (
     <PlayOfTheDay
       treeId="football"
       day={day}
-      level="beginner"
+      level={level}
       position={position}
       events={events}
       onAnswer={(day: string, tier: TheoryTier) => setEvents((e) => applyPlay(e, day, tier, NOW))}
@@ -63,14 +63,39 @@ describe("PlayOfTheDay", () => {
     const details = open(container);
     fireEvent.click(screen.getByLabelText(best.text));
     fireEvent.submit(details.querySelector("form")!);
-    expect(screen.getByRole("status").textContent).toContain(t.theory.tiers.best);
-    expect(screen.getByRole("status").textContent).toContain(t.theory.earned(20));
+    expect(screen.getByRole("heading", { level: 3 }).textContent).toContain(t.theory.tiers.best);
+    expect(screen.getByRole("heading", { level: 3 }).textContent).toContain(t.theory.earned(20));
     for (const o of question.options) {
       expect(screen.getByText(o.text)).toBeTruthy();
       expect(screen.getByText(o.why)).toBeTruthy();
     }
     expect(screen.getByText(new RegExp(t.theory.yourAnswer))).toBeTruthy();
     expect(within(details.querySelector("summary")!).getByText(t.theory.figureDone)).toBeTruthy();
+  });
+
+  it("moves focus to the result, which stays a heading", () => {
+    const { container } = render(<Harness />);
+    const details = open(container);
+    fireEvent.click(screen.getByLabelText(best.text));
+    fireEvent.submit(details.querySelector("form")!);
+    expect(document.activeElement).toBe(screen.getByRole("heading", { level: 3 }));
+  });
+
+  it("does not put another device's amount next to this device's answer", () => {
+    saveAnswer("football", { day: DAY, qid: question.id, optionId: question.options.find((o) => o.tier === "miss")!.id });
+    const { container } = render(<Harness start={applyPlay([], DAY, "best", NOW)} />);
+    open(container);
+    expect(screen.getByText(t.theory.doneElsewhere(20))).toBeTruthy();
+    expect(screen.queryByRole("heading", { level: 3 })).toBeNull();
+  });
+
+  it("drops the choice when the question changes on the same day", () => {
+    const { container, rerender } = render(<Harness />);
+    open(container);
+    fireEvent.click(screen.getByLabelText(best.text));
+    rerender(<Harness level="expert" />);
+    expect((screen.getByRole("button", { name: t.theory.lockIn }) as HTMLButtonElement).disabled).toBe(true);
+    for (const r of screen.getAllByRole("radio") as HTMLInputElement[]) expect(r.checked).toBe(false);
   });
 
   it("blocks a second answer: the choices are gone after the first", () => {
@@ -81,7 +106,7 @@ describe("PlayOfTheDay", () => {
     fireEvent.submit(details.querySelector("form")!);
     expect(screen.queryAllByRole("radio")).toHaveLength(0);
     expect(details.querySelector("form")).toBeNull();
-    expect(screen.getByRole("status").textContent).toContain(t.theory.earned(5));
+    expect(screen.getByRole("heading", { level: 3 }).textContent).toContain(t.theory.earned(5));
   });
 
   it("shows the result again after a reload, from what is kept on the device and in the ledger", () => {
@@ -93,7 +118,7 @@ describe("PlayOfTheDay", () => {
     first.unmount();
     const again = render(<Harness start={ledger} />);
     open(again.container);
-    expect(screen.getByRole("status").textContent).toContain(t.theory.tiers.best);
+    expect(screen.getByRole("heading", { level: 3 }).textContent).toContain(t.theory.tiers.best);
     expect(screen.getByText(best.why)).toBeTruthy();
     expect(screen.queryAllByRole("radio")).toHaveLength(0);
   });

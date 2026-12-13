@@ -82,7 +82,7 @@ export function amountFor(key: string, weekly = false): number | null {
     case "achievement":
       return XP_AMOUNTS.achievement;
     case "theory":
-      return key.split(":").length === 2 && /^\d{4}-\d{2}-\d{2}$/.test(a ?? "") ? THEORY_CAP : null;
+      return /^theory:\d{4}-\d{2}-\d{2}(:\d+)?$/.test(key) ? THEORY_CAP : null;
     case "stepat":
       return /^\d{1,2}$/.test(parts4(key)) ? 0 : null;
     default:

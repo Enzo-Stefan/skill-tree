@@ -137,8 +137,18 @@ describe("theory XP key", () => {
     expect(totalXp(missed)).toBe(playXp("miss"));
     const reset = resetLedger(missed, DAY, "2026-12-06T12:00:00.000Z");
     const replayed = applyPlay(reset, DAY, "creative", "2026-12-06T13:00:00.000Z");
-    expect(replayed.find((e) => e.key === theoryKey(DAY))).toMatchObject({ active: true, xp: playXp("creative") });
     expect(totalXp(replayed)).toBe(playXp("creative"));
+    expect(applyPlay(replayed, DAY, "best", "2026-12-06T14:00:00.000Z")).toBe(replayed);
+  });
+
+  it("keeps the replayed amount through a sync with the copy saved before the replay", () => {
+    const account = resetLedger(applyPlay([], DAY, "miss", NOW), DAY, "2026-12-06T12:00:00.000Z");
+    const replayed = applyPlay(account, DAY, "creative", "2026-12-06T13:00:00.000Z");
+    for (const merged of [mergeEvents(account, replayed), mergeEvents(replayed, account)]) {
+      expect(totalXp(merged)).toBe(playXp("creative"));
+      expect(theoryDaysFromLedger(merged)).toEqual([DAY]);
+      expect(xpPerWeek(merged, DAY, 1)[0]).toMatchObject({ xp: playXp("creative"), undated: false });
+    }
   });
 
   it("counts toward the week of its day in the career XP", () => {

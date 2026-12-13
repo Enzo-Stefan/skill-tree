@@ -29,21 +29,24 @@ export function optionOrder(question: TheoryQuestion, day: string): string[] {
 
 export const playXp = (tier: TheoryTier): number => XP_AMOUNTS.theory[tier];
 
-export function applyPlay(events: XpEvent[], day: string, tier: TheoryTier, now: string): XpEvent[] {
+export function activePlay(events: XpEvent[], day: string): XpEvent | undefined {
   const key = theoryKey(day);
+  return events.find((e) => e.active && (e.key === key || e.key.startsWith(`${key}:`)));
+}
+
+export function applyPlay(events: XpEvent[], day: string, tier: TheoryTier, now: string): XpEvent[] {
+  if (activePlay(events, day)) return events;
+  const first = theoryKey(day);
+  let key = first;
+  for (let n = 2; events.some((e) => e.key === key); n++) key = `${first}:${n}`;
   const cap = amountFor(key);
-  if (cap === null) return events;
-  const amount = Math.min(playXp(tier), cap);
-  // A reset switches the day's event off but keeps its amount; award() would switch it back on with the old one.
-  const earlier = events.find((e) => e.key === key);
-  const base = earlier && !earlier.active && earlier.xp !== amount ? events.map((e) => (e === earlier ? { ...e, xp: amount } : e)) : events;
-  return award(base, key, amount, now);
+  return cap === null ? events : award(events, key, Math.min(playXp(tier), cap), now);
 }
 
 export function theoryDaysFromLedger(events: XpEvent[]): string[] {
   const days: string[] = [];
   for (const e of events) {
-    const m = e.active ? /^theory:(\d{4}-\d{2}-\d{2})$/.exec(e.key) : null;
+    const m = e.active ? /^theory:(\d{4}-\d{2}-\d{2})(?::\d+)?$/.exec(e.key) : null;
     if (m) days.push(m[1]!);
   }
   return days;

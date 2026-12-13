@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { THEORY_QUESTIONS, type TheoryTier } from "../data/theory";
 import { THEORY_CAP } from "../data/xp";
 import { language, t } from "../i18n";
-import { loadAnswer, optionOrder, pickPlay, playWords, playXp, saveAnswer, type PlayAnswer } from "../lib/theory";
-import { theoryKey, type XpEvent } from "../lib/xp";
+import { activePlay, loadAnswer, optionOrder, pickPlay, playWords, playXp, saveAnswer, type PlayAnswer } from "../lib/theory";
+import type { XpEvent } from "../lib/xp";
 import { Disclosure } from "./Disclosure";
 
 interface Props {
@@ -19,17 +19,18 @@ export function PlayOfTheDay({ treeId, day, level, position, events, onAnswer }:
   const [saved, setSaved] = useState(() => loadAnswer(treeId));
   const [choice, setChoice] = useState<string | null>(null);
   const [justAnswered, setJustAnswered] = useState(false);
-  const [choiceDay, setChoiceDay] = useState(day);
-  // A new day (the app stayed open past midnight) brings a new question: drop the old day's choice.
-  if (choiceDay !== day) {
-    setChoiceDay(day);
-    setChoice(null);
-  }
+  const [choiceFor, setChoiceFor] = useState("");
   const resultRef = useRef<HTMLHeadingElement>(null);
 
-  const ledger = events.find((e) => e.key === theoryKey(day) && e.active);
+  const ledger = activePlay(events, day);
   const answer = ledger && saved?.day === day ? saved : null;
   const question = (answer && THEORY_QUESTIONS.find((q) => q.id === answer.qid)) || pickPlay(day, level, position);
+
+  const asked = `${day}:${question?.id}`;
+  if (choiceFor !== asked) {
+    setChoiceFor(asked);
+    setChoice(null);
+  }
 
   useEffect(() => {
     if (justAnswered) resultRef.current?.focus();
@@ -38,7 +39,8 @@ export function PlayOfTheDay({ treeId, day, level, position, events, onAnswer }:
   if (!question) return null;
 
   const words = playWords(question, language);
-  const picked = answer ? words.options.find((o) => o.id === answer.optionId) : undefined;
+  const chosen = answer ? words.options.find((o) => o.id === answer.optionId) : undefined;
+  const picked = chosen && ledger?.xp === playXp(chosen.tier) ? chosen : undefined;
   const earned = ledger?.xp ?? (picked ? playXp(picked.tier) : 0);
   const done = !!ledger || !!picked;
 
@@ -63,7 +65,7 @@ export function PlayOfTheDay({ treeId, day, level, position, events, onAnswer }:
         <h2 className="card-label">{t.theory.title}</h2>
         {picked ? (
           <>
-            <h3 className={`theory-result ${picked.tier}`} tabIndex={-1} ref={resultRef} role="status">
+            <h3 className={`theory-result ${picked.tier}`} tabIndex={-1} ref={resultRef}>
               {t.theory.tiers[picked.tier]} · {t.theory.earned(earned)}
             </h3>
             <p className="theory-scenario">{words.scenario}</p>

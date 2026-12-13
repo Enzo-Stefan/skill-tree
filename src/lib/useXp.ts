@@ -50,8 +50,8 @@ export function useXp(tree: Tree, userId: string | null, status: SyncStatus, don
   const [events, setEvents] = useState<XpEvent[]>(() => loadXp(tree.id));
   const accountReady = useRef<string | null>(null);
   const { streakWeeks, streakSince = null, levelIndex, results, sessions, today, missionKeys } = extra;
-  const latest = useRef({ events, done, practiceDays, extra });
-  latest.current = { events, done, practiceDays, extra };
+  const latest = useRef({ events, status, done, practiceDays, extra });
+  latest.current = { events, status, done, practiceDays, extra };
 
 
   useEffect(() => {
@@ -113,8 +113,13 @@ export function useXp(tree: Tree, userId: string | null, status: SyncStatus, don
   }, []);
 
   const recordPlay = useCallback((day: string, tier: TheoryTier) => {
-    setEvents((current) => applyPlay(current, day, tier, new Date().toISOString()));
-  }, []);
+    const now = new Date().toISOString();
+    setEvents((current) => {
+      const played = applyPlay(current, day, tier, now);
+      const { status, done, practiceDays, extra } = latest.current;
+      return status === "loading" ? played : follow(tree, played, done, practiceDays, extra, now);
+    });
+  }, [tree]);
 
   const retest = useCallback((skillId: string, step: number): RetestResult => {
     const now = new Date().toISOString();

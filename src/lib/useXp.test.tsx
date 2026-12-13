@@ -6,6 +6,7 @@ import { XP_AMOUNTS } from "../data/xp";
 import type { XpEvent } from "./xp";
 import { fetchXp, pushXp } from "./xpSync";
 import { useXp } from "./useXp";
+import { dailyChallenge, dailyPool, THEORY_DAILY_FROM } from "./challenges";
 
 vi.mock("../auth/client", () => ({ loadSupabase: vi.fn(async () => ({})) }));
 vi.mock("./xpSync", async (importOriginal) => ({
@@ -37,6 +38,17 @@ describe("useXp", () => {
     localStorage.setItem("skill-tree:football:xp", JSON.stringify([{ key: "skill:a:pass", xp: 100, active: true, at: T0 }]));
     const { result } = renderHook(() => useXp(tree, "u1", "loading", new Set<string>(), []));
     expect(result.current.total).toBe(100);
+  });
+
+  it("pays the daily theory challenge as soon as the play is answered", () => {
+    let day = THEORY_DAILY_FROM;
+    while (dailyChallenge(day, dailyPool("football", day)).id !== "d-theory") day = new Date(Date.parse(`${day}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
+    const done = new Set<string>();
+    const days: string[] = [];
+    const extra = { streakWeeks: 0, levelIndex: -1, results: 0, today: day };
+    const { result } = renderHook(() => useXp(tree, null, "off", done, days, extra));
+    act(() => result.current.recordPlay(day, "best"));
+    expect(result.current.events).toContainEqual(expect.objectContaining({ key: `challenge:d-theory:${day}`, active: true }));
   });
 
   it("removes the XP when a skill is un-ticked", () => {
