@@ -7,6 +7,8 @@ import { TestMode } from "./TestMode";
 import { RoutineBlock } from "./RoutineBlock";
 import { isRunnable } from "./testRun";
 import { needsTest } from "../lib/testGate";
+import type { NextTier } from "../lib/mastery";
+import { levelStepName } from "../lib/leaderboardApi";
 import type { LiftLog } from "./useLiftLog";
 import type { Results } from "./useResults";
 import { bestResult, resultDirection } from "../lib/results";
@@ -21,6 +23,8 @@ interface Props {
   onUndo: (id: string) => void;
   onShareCard?: (id: string) => void;
   onRetest?: (id: string) => void;
+  nextTier?: NextTier | null;
+  levelStep?: number;
   playerLevelName: string | null;
   target: string | null;
   onChangeLevel: () => void;
@@ -45,6 +49,8 @@ export function SkillPanel({
   onUndo,
   onShareCard,
   onRetest,
+  nextTier = null,
+  levelStep = 0,
   onClose,
   playerLevelName,
   target,
@@ -99,6 +105,7 @@ export function SkillPanel({
   const query = encodeURIComponent(t.panel.youtubeSearch(tree.id, skill.name));
   const runnable = isRunnable(skill.check) && state !== "locked";
   const testOnly = needsTest(skill) && isRunnable(skill.check);
+  const nextTierLevel = state === "done" && onRetest && isRunnable(skill.check) && nextTier ? levelStepName(tree, nextTier.step) : null;
   const touch = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
 
   const headline = (
@@ -169,6 +176,11 @@ export function SkillPanel({
       )}
       {state === "available" && testOnly && <p className="hint">{t.panel.testRequired}</p>}
       {isSheet && startTest}
+      {nextTier && nextTierLevel && (
+        <p className="hint">
+          {levelStep >= nextTier.step ? t.panel.tierNow[nextTier.tier] : t.panel.tierLater[nextTier.tier](nextTierLevel)}
+        </p>
+      )}
       {state === "done" && skill.branch && onShareCard && (
         <button className="btn" type="button" onClick={() => onShareCard(skill.id)}>
           {t.panel.shareCard}

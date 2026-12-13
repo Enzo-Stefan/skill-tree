@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { football } from "../data/football";
 import { XP_AMOUNTS } from "../data/xp";
 import { amountFor, isEventKey, mergeEvents, totalXp, type XpEvent } from "./xp";
-import { LEGACY_STEP, masteryOf, recordPass, recordRetest, stepAtKey, tiersOf } from "./mastery";
+import { LEGACY_STEP, masteryOf, nextTier, recordPass, recordRetest, stepAtKey, tiersOf } from "./mastery";
 import { reconcile } from "./xpSync";
 import { computeRatings } from "./ratings";
 
@@ -186,5 +186,26 @@ describe("a pass with no level picked, and the top of the range", () => {
     const silver = recordRetest(bronze, "bc1", 16, T2);
     expect(silver.result).toBe("silver");
     expect(recordRetest(silver.events, "bc1", 16, T3).result).toBe("tooSoon");
+  });
+});
+
+describe("the next tier", () => {
+  it("is silver four steps after bronze, then gold, capped at the last step", () => {
+    expect(nextTier({ tier: "bronze", steps: { bronze: 5 } })).toEqual({ tier: "silver", step: 9 });
+    expect(nextTier({ tier: "silver", steps: { silver: 13 } })).toEqual({ tier: "gold", step: 16 });
+    expect(nextTier(masteryOf(legacy(["bc1"])).bc1)).toEqual({ tier: "silver", step: 5 });
+  });
+
+  it("is nothing when not passed, gold, or earned at the last step", () => {
+    expect(nextTier(undefined)).toBeNull();
+    expect(nextTier({ tier: "gold", steps: { gold: 3 } })).toBeNull();
+    expect(nextTier({ tier: "bronze", steps: { bronze: 16 } })).toBeNull();
+  });
+
+  it("matches what a retest accepts", () => {
+    const passed = recordPass([], "bc1", 3, T1);
+    const { step } = nextTier(masteryOf(passed).bc1)!;
+    expect(recordRetest(passed, "bc1", step - 1, T2).result).toBe("tooSoon");
+    expect(recordRetest(passed, "bc1", step, T2).result).toBe("silver");
   });
 });
