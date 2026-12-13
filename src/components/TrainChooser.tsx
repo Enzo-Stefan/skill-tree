@@ -119,8 +119,8 @@ export function TrainChooser({ tree, trees, done, tiers, nav, suggested, celebra
                   type="button"
                   className="card chooser-card area"
                   aria-busy={switching === a.id}
-                  disabled={switching !== null}
-                  onClick={() => onPickArea(a.id)}
+                  aria-disabled={switching !== null || undefined}
+                  onClick={() => switching === null && onPickArea(a.id)}
                 >
                   {cardBody(a.id, a.shortName, a.done, a.total)}
                 </button>

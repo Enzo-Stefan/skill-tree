@@ -8,6 +8,9 @@ import { Dashboard } from "./components/Dashboard";
 import { Disclosure } from "./components/Disclosure";
 import { TrainChooser } from "./components/TrainChooser";
 import { readTrainNav, trainState, type TrainNav } from "./components/trainNav";
+import { PlayOfTheDay } from "./components/PlayOfTheDay";
+import { THEORY_TREE } from "./data/theory";
+import { clearAnswer, theoryDaysFromLedger } from "./lib/theory";
 import { passDaysFromLedger } from "./lib/challengeRewards";
 import { SkillPanel } from "./components/SkillPanel";
 import { SkillPage } from "./components/SkillPage";
@@ -315,6 +318,7 @@ export default function App() {
     navRef.current = entry;
     setNav(entry);
     setSheetOpen(false);
+    setMoreOpen(false);
   }
 
   /** Opens a part (or the list of parts, for null), with the steps before it behind it for Back. */
@@ -328,6 +332,7 @@ export default function App() {
       window.history.replaceState({ ...window.history.state, train: next }, "");
       navRef.current = next;
       setNav(next);
+      setMoreOpen(false);
     } else pushStep({ tree: tree.id, branch });
   }
 
@@ -400,9 +405,19 @@ export default function App() {
     setPageId(null);
   }
 
+  const switchRef = useRef(switchToTree);
+  useEffect(() => {
+    switchRef.current = switchToTree;
+  });
   useEffect(() => {
     const onPop = () => {
       const step = readTrainNav(window.history.state);
+      // Back onto a step of another area (after switching area from inside a part): go back to that area.
+      if (step && step.tree !== tree.id && trees.some((x) => x.id === step.tree)) {
+        setSwitching(step.tree);
+        void switchRef.current(step.tree);
+        return;
+      }
       if (step?.tree !== navRef.current?.tree || step?.branch !== navRef.current?.branch) {
         navRef.current = step;
         setNav(step);
@@ -588,6 +603,7 @@ export default function App() {
     results.clear();
     sessions.clear();
     xp.reset();
+    clearAnswer(tree.id);
     planState.clearTicks();
     setTestOpen(false);
     setSelectedId(tree.skills[0].id);
@@ -615,6 +631,7 @@ export default function App() {
   const tiers = useMemo(() => new Map(Object.entries(xp.mastery)), [xp.mastery]);
   const suggested = nextSkill(tree, done);
   const passDays = useMemo(() => passDaysFromLedger(xp.events), [xp.events]);
+  const theoryDays = useMemo(() => theoryDaysFromLedger(xp.events), [xp.events]);
 
   function trainScrollers(): HTMLElement[] {
     const train = trainRef.current;
@@ -709,6 +726,11 @@ export default function App() {
                 onBack={stepBack}
                 onOpenSkill={select}
               />
+              {!stepHere && tree.id === THEORY_TREE && (
+                <div className="train-play">
+                  <PlayOfTheDay treeId={tree.id} day={today} level={playerLevelId} position={playerCard.position} events={xp.events} onAnswer={xp.recordPlay} />
+                </div>
+              )}
               {!stepHere && (
               <div className="train-more">
                 <Disclosure title={t.chooser.more} group open={moreOpen} onToggle={(open) => {
@@ -716,60 +738,60 @@ export default function App() {
                   // The tree scrolls to its last request when it appears, which would jump past the top of More.
                   if (open) setScrollTo(null);
                 }}>
-          <div className="switcher">
-            <div className="area-row">
-              <button type="button" className="area-pill" aria-label={t.areas.change(treeName)} onClick={() => goTo("areas")}>
-                {treeName}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-              </button>
-              <StrengthPanel trees={treeChoices} onSwitch={switchToTree} />
-            </div>
-          </div>
-          <Dashboard
-            tree={tree}
-            xp={xp}
-            done={done}
-            plan={planState.plan}
-            ticks={planState.ticks}
-            sessions={sessions.sessions}
-            today={today}
-            challengeContext={{ practiceDays, sessions: sessions.sessions, passDays }}
-            rank={levelInfo(tree.levels, done.size).current.name}
-            suggested={suggested}
-            onOpenToday={() => goTo("plan")}
-            nudge={hasLevels && playerLevelId ? weekNudge(practiceDays, streakState.since, today) : null}
-            practice={
-              hasLevels &&
-              playerLevelId && (
-                <PracticeBar
-                  daysThisWeek={daysThisWeek(practiceDays, today)}
-                  days={practiceDays}
-                  today={today}
-                  streak={streak}
-                />
-              )
-            }
-            trainButton={hasLevels && playerLevelId && <TrainedButton trainedToday={trainedToday} onToggle={toggleTrainedToday} />}
-            onOpenSkill={showSkill}
-          />
+                  <div className="switcher">
+                    <div className="area-row">
+                      <button type="button" className="area-pill" aria-label={t.areas.change(treeName)} onClick={() => goTo("areas")}>
+                        {treeName}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                      </button>
+                      <StrengthPanel trees={treeChoices} onSwitch={switchToTree} />
+                    </div>
+                  </div>
+                  <Dashboard
+                    tree={tree}
+                    xp={xp}
+                    done={done}
+                    plan={planState.plan}
+                    ticks={planState.ticks}
+                    sessions={sessions.sessions}
+                    today={today}
+                    challengeContext={{ practiceDays, sessions: sessions.sessions, passDays, theoryDays }}
+                    rank={levelInfo(tree.levels, done.size).current.name}
+                    suggested={suggested}
+                    onOpenToday={() => goTo("plan")}
+                    nudge={hasLevels && playerLevelId ? weekNudge(practiceDays, streakState.since, today) : null}
+                    practice={
+                      hasLevels &&
+                      playerLevelId && (
+                        <PracticeBar
+                          daysThisWeek={daysThisWeek(practiceDays, today)}
+                          days={practiceDays}
+                          today={today}
+                          streak={streak}
+                        />
+                      )
+                    }
+                    trainButton={hasLevels && playerLevelId && <TrainedButton trainedToday={trainedToday} onToggle={toggleTrainedToday} />}
+                    onOpenSkill={showSkill}
+                  />
                   {/* Mounted only while open: the tree measures and scrolls itself when it appears. */}
                   {moreOpen && (
                     <>
                       <h2 className="card-label">{t.chooser.allSkills}</h2>
                       <div className="train-map">
-            <SkillTree
-              nextId={suggested?.id ?? null}
-              tree={tree}
-              done={done}
-              selectedId={selectedId}
-              onSelect={select}
-              branchId={branchId}
-              tiers={tiers}
-              phone={isPhone}
-              scrollTo={scrollTo}
-              celebration={celebration}
-              embedded
-            />
+                        <SkillTree
+                          nextId={suggested?.id ?? null}
+                          tree={tree}
+                          done={done}
+                          selectedId={selectedId}
+                          onSelect={select}
+                          branchId={branchId}
+                          tiers={tiers}
+                          phone={isPhone}
+                          scrollTo={scrollTo}
+                          celebration={celebration}
+                          embedded
+                        />
                       </div>
                     </>
                   )}

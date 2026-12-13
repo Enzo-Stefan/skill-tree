@@ -130,7 +130,7 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challe
           </ul>
         </div>
 
-        <DashboardChallenges cards={challengeCards(today, challengeContext)} />
+        <DashboardChallenges cards={challengeCards(today, challengeContext, undefined, tree.id)} />
 
         <div className="card dash-card">
           <h2 className="card-label">{t.dashboard.recent}</h2>
