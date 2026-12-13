@@ -72,7 +72,7 @@ export const en = {
     repsOnly: (reps: number) => `${reps} ${reps === 1 ? "rep" : "reps"}`,
     rest: (duration: string) => `Rest ${duration}`,
     startRest: (duration: string) => `Start ${duration} rest`,
-    restRunning: (left: number) => `Rest: ${left} s`,
+    restLabel: "Rest",
     restOver: "Rest over. Next set.",
     skipRest: "Skip rest",
     finish: "Finish session",

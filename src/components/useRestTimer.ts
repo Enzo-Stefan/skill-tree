@@ -3,12 +3,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export interface RestTimer {
   left: number | null;
   over: boolean;
+  // For the progress line: the length of the running rest and when it began.
+  total: number;
+  startedAt: number | null;
   start: (seconds: number) => void;
   skip: () => void;
 }
 
 export function useRestTimer(): RestTimer {
   const [endsAt, setEndsAt] = useState<number | null>(null);
+  const [total, setTotal] = useState(0);
   const [left, setLeft] = useState<number | null>(null);
   const [over, setOver] = useState(false);
   const overTimer = useRef<number | undefined>(undefined);
@@ -36,6 +40,7 @@ export function useRestTimer(): RestTimer {
 
   const start = useCallback((seconds: number) => {
     setOver(false);
+    setTotal(seconds);
     setEndsAt(Date.now() + seconds * 1000);
   }, []);
   const skip = useCallback(() => {
@@ -44,5 +49,7 @@ export function useRestTimer(): RestTimer {
     setOver(false);
   }, []);
 
-  return { left, over, start, skip };
+  const startedAt = endsAt === null ? null : endsAt - total * 1000;
+
+  return { left, over, total, startedAt, start, skip };
 }

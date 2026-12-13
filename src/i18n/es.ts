@@ -70,7 +70,7 @@ export const es: Strings = {
     repsOnly: (reps: number) => `${reps} ${reps === 1 ? "repetición" : "repeticiones"}`,
     rest: (duration: string) => `Descanso ${duration}`,
     startRest: (duration: string) => `Iniciar descanso de ${duration}`,
-    restRunning: (left: number) => `Descanso: ${left} s`,
+    restLabel: "Descanso",
     restOver: "Descanso terminado. Siguiente serie.",
     skipRest: "Saltar descanso",
     finish: "Terminar sesión",
