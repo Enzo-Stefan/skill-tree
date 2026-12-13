@@ -363,7 +363,7 @@ export const en = {
     undoFirst: (skills: string[]) => `To undo this, first undo: ${skills.join(", ")}.`,
     undo: "Undo",
     shareCard: "Share card",
-    tierNow: { silver: "Pass the test again for silver.", gold: "Pass the test again for gold." },
+    tierNow: { silver: "Pass the test again to reach silver.", gold: "Pass the test again to reach gold." },
     tierLater: { silver: (level: string) => `Silver unlocks at ${level}.`, gold: (level: string) => `Gold unlocks at ${level}.` },
   },
   testMode: {

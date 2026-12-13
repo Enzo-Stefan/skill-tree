@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { football } from "../data/football";
-import { weights } from "../data/weights";
+import { trees } from "../data";
 import { STEPS_PER_LEVEL } from "./progress";
 import { XP_AMOUNTS } from "../data/xp";
 import { amountFor, isEventKey, mergeEvents, totalXp, type XpEvent } from "./xp";
@@ -16,7 +16,7 @@ const tiers = (events: XpEvent[], id: string) => tiersOf(events)[id] ?? null;
 
 describe("the top step", () => {
   it("is enough for every tree with player levels, so a larger tree is not silently capped", () => {
-    for (const tree of [football, weights]) {
+    for (const tree of trees) {
       expect((tree.playerLevels ?? []).length * STEPS_PER_LEVEL, tree.id).toBeLessThanOrEqual(MAX_STEP);
     }
   });

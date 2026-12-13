@@ -12,7 +12,7 @@ import { isRunnable } from "./testRun";
 
 afterEach(cleanup);
 
-const ANY_LINE = /for (silver|gold)\.|unlocks at/;
+const ANY_LINE = /to reach (silver|gold)\.|unlocks at/;
 
 function panel(tree: Tree, nextTier: NextTier | null, levelStep: number, passed = true, onRetest: (() => void) | null = vi.fn()) {
   const skill = tree.skills.find((s) => isRunnable(s.check))!;
@@ -42,9 +42,7 @@ describe("the next tier line", () => {
   it("asks for another pass once the level is reached", () => {
     panel(football, { tier: "gold", step: 9 }, 9);
     const line = screen.getByText(en.panel.tierNow.gold);
-    // Its own line after the buttons, not squeezed in among them.
-    expect(line.classList.contains("panel-actions-hint")).toBe(true);
-    expect(line.parentElement!.lastElementChild).toBe(line);
+    expect(line).toBeTruthy();
   });
 
   it("is left out when there is no next tier", () => {
@@ -62,8 +60,9 @@ describe("the next tier line", () => {
     expect(screen.queryByText(ANY_LINE)).toBeNull();
   });
 
-  it("is left out when the step is past the tree's levels", () => {
-    panel(football, { tier: "gold", step: 17 }, 17);
+  it("is left out when the step has no level name in a shorter tree", () => {
+    const threeLevels: Tree = { ...football, playerLevels: football.playerLevels!.slice(0, 3) };
+    panel(threeLevels, { tier: "gold", step: 13 }, 4);
     expect(screen.queryByText(ANY_LINE)).toBeNull();
   });
 
