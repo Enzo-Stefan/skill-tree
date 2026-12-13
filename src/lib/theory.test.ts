@@ -6,7 +6,7 @@ import { THEORY_CAP, XP_AMOUNTS } from "../data/xp";
 import { challengeDone, challengeProgress, dailyPool, THEORY_DAILY_FROM } from "./challenges";
 import { applyChallengeRewards } from "./challengeRewards";
 import { xpPerWeek } from "./career";
-import { applyPlay, cleanAnswer, loadAnswer, optionOrder, pickPlay, playWords, playXp, saveAnswer, theoryDaysFromLedger } from "./theory";
+import { applyPlay, cleanAnswer, loadAnswer, loadShown, optionOrder, pickPlay, playWords, playXp, saveAnswer, saveShown, theoryDaysFromLedger } from "./theory";
 import { amountFor, mergeEvents, resetLedger, revoke, theoryKey, totalXp } from "./xp";
 
 const NOW = "2026-12-06T10:00:00.000Z";
@@ -208,6 +208,24 @@ describe("answers kept on the device", () => {
     expect(cleanAnswer({ day: "today", qid: question.id, optionId: "a" })).toBeNull();
     expect(cleanAnswer(null)).toBeNull();
     expect(cleanAnswer("x")).toBeNull();
+  });
+});
+
+describe("the day's shown question", () => {
+  it("is kept by id only, so both languages word the same question", () => {
+    localStorage.clear();
+    const question = THEORY_QUESTIONS[0]!;
+    saveShown("football", { day: DAY, qid: question.id });
+    expect(loadShown("football")).toEqual({ day: DAY, qid: question.id });
+    expect(loadShown("weights")).toBeNull();
+    for (const language of ["en", "es"]) expect(playWords(question, language).options.map((o) => o.id)).toEqual(question.options.map((o) => o.id));
+  });
+
+  it("ignores a stored value that is not a known question and day", () => {
+    for (const bad of ["x", "null", JSON.stringify({ day: DAY, qid: "nope" }), JSON.stringify({ day: "today", qid: THEORY_QUESTIONS[0]!.id })]) {
+      localStorage.setItem("skill-tree:football:play-shown", bad);
+      expect(loadShown("football"), bad).toBeNull();
+    }
   });
 });
 
