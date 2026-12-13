@@ -4,7 +4,7 @@ import { activeBranch, activeTree, saveActiveBranch, saveActiveTree, switchTree,
 import { Header } from "./components/Header";
 import { SkillTree, type ScrollRequest } from "./components/SkillTree";
 import { SectionView } from "./components/SectionView";
-import { branchFocusSkill, revealTarget } from "./components/treeView";
+import { branchFocusSkill } from "./components/treeView";
 import { Dashboard } from "./components/Dashboard";
 import { passDaysFromLedger } from "./lib/challengeRewards";
 import { SkillPanel } from "./components/SkillPanel";
@@ -20,13 +20,14 @@ import { LevelPicker } from "./components/LevelPicker";
 import { LevelUpBanner } from "./components/LevelUpBanner";
 import { CelebrationBurst } from "./components/CelebrationBurst";
 import { useCelebration } from "./components/useCelebration";
-import { clearCelebrated, heldKeys, loadCelebrated, markCelebrated, passCelebration } from "./lib/celebration";
-import { LevelTestDialog } from "./components/LevelTestDialog";
+import { clearCelebrated } from "./lib/celebration";
+import { LevelTestDialogs } from "./components/LevelTestDialogs";
 import { PracticeBar, TrainedButton } from "./components/PracticeBar";
 import { useToday } from "./components/useToday";
-import { ShareDialog, type ShareCustom } from "./components/ShareDialog";
-import { shareStats, type ShareStats } from "./components/shareImage";
-import { albumPageStats, renderAlbumPageImage, renderStickerCardImage, stickerCardStats } from "./components/albumShareImage";
+import { ShareDialog } from "./components/ShareDialog";
+import { useShareFlow } from "./components/useShareFlow";
+import { usePracticeLog } from "./components/usePracticeLog";
+import { useSkillActions } from "./components/useSkillActions";
 import { slideDirection, slideIn } from "./lib/areaSlide";
 import { TREE_PANEL_ID } from "./components/treeView";
 import { AreasScreen } from "./components/AreasScreen";
@@ -50,7 +51,6 @@ import {
   loadPlayerLevel,
   loadPlayerStep,
   loadProgress,
-  newlyUnlocked,
   nextRung,
   nextSkill,
   progressSummary,
@@ -59,7 +59,6 @@ import {
   savePlayerStep,
   saveProgress,
   targetFor,
-  testTargets,
   timeLimit,
   type Rung,
 } from "./lib/progress";
@@ -69,29 +68,21 @@ import {
   dayKey,
   daysThisWeek,
   levelUpDue,
-  loadPracticeDays,
-  loadStreakState,
   savePracticeDays,
-  addTrainingDay,
-  saveStreakState,
   streakWeeks,
   weekCanCount,
   weekNudge,
   weekOf,
-  type StreakState,
 } from "./lib/streak";
 import { useLiftLog } from "./components/useLiftLog";
 import { useResults } from "./components/useResults";
 import { useSessions } from "./components/useSessions";
-import { undoPass, withoutSkill } from "./components/undoPass";
 import type { SavedProgress } from "./lib/cloud";
 import { useCloudSync } from "./lib/useCloudSync";
 import { useXp } from "./lib/useXp";
 import { completedMissionKeys } from "./lib/missions";
 import { useRatings } from "./lib/useRatings";
-import { levelStepOf } from "./lib/ratings";
 import { useCard } from "./lib/useCard";
-import { cardShareStats, renderCardImage } from "./components/cardShareImage";
 import { LeaderboardScreen } from "./components/LeaderboardScreen";
 import { challengeCards } from "./lib/dashboard";
 import { LeaderboardProfileDialog } from "./components/LeaderboardProfileDialog";
@@ -151,18 +142,14 @@ export default function App() {
   const [playerStep, setPlayerStep] = useState(() => loadPlayerStep(tree.id));
   const rung: Rung | null = playerLevelId ? { levelId: playerLevelId, step: playerStep } : null;
   const playerRungName = rungName(tree, rung);
-  const [practiceDays, setPracticeDays] = useState(() => loadPracticeDays(tree.id));
-  const [streakState, setStreakState] = useState(() => loadStreakState(tree.id));
+  const { practiceDays, setPracticeDays, streakState, updateStreak, toggleTrainedToday, markTrainedToday } = usePracticeLog(tree);
   const [testOpen, setTestOpen] = useState(false);
   const [placementId, setPlacementId] = useState<string | null>(null);
-  const [sharing, setSharing] = useState<ShareStats | null>(null);
-  const [sharingCard, setSharingCard] = useState<{ stats: ShareStats; custom: ShareCustom } | null>(null);
   const today = useToday();
   const trainedToday = practiceDays.includes(today);
   const planState = usePlan(tree, done, playerLevelId, today);
   const nextUp = pickerOpen || testOpen || placementId ? null : levelUpDue(tree, rung, practiceDays, today, streakState);
   const nextForTest = levelUpDue(tree, rung, practiceDays, today, streakState);
-  const testItems = testTargets(tree, nextForTest, language);
   const placementRung: Rung | null = placementId ? { levelId: placementId, step: 1 } : null;
 
   const progress: SavedProgress = useMemo(
@@ -216,25 +203,6 @@ export default function App() {
       updateStreak(p.streak);
       setPickerOpen(false);
     }
-  }
-
-  function updateStreak(next: StreakState) {
-    setStreakState(next);
-    saveStreakState(tree.id, next);
-  }
-
-  function toggleTrainedToday() {
-    const now = dayKey(new Date());
-    const next = practiceDays.includes(now) ? practiceDays.filter((d) => d !== now) : [...practiceDays, now];
-    setPracticeDays(next);
-    savePracticeDays(tree.id, next);
-  }
-
-  function markTrainedToday() {
-    const next = addTrainingDay(practiceDays, dayKey(new Date()));
-    if (next === practiceDays) return;
-    setPracticeDays(next);
-    savePracticeDays(tree.id, next);
   }
 
   function finishSession() {
@@ -340,36 +308,6 @@ export default function App() {
     void shareChallenge(t.challenge.title(skill.name), text, t.challenge.copyPrompt, () => showToast(t.challenge.copied), browserShare());
   }
 
-  function shareSticker(id: string) {
-    const card = stickerCardStats(tree, done, id, tiers, window.location.host);
-    if (!card) return;
-    setSharingCard({
-      stats: shareStats(tree, done, playerRungName, streak, window.location.host),
-      custom: {
-        title: t.share.cardTitle,
-        render: () => renderStickerCardImage(card),
-        alt: t.share.cardAlt(card.card.name, card.branchName),
-        text: t.share.cardText(card.card.name, card.branchName),
-        fileName: "my-card.png",
-      },
-    });
-  }
-
-  function sharePage(branchId: string) {
-    const page = albumPageStats(tree, done, branchId, tiers, window.location.host);
-    if (!page) return;
-    setSharingCard({
-      stats: shareStats(tree, done, playerRungName, streak, window.location.host),
-      custom: {
-        title: t.share.pageTitle,
-        render: () => renderAlbumPageImage(page),
-        alt: t.share.pageAlt(page.branchName, page.done, page.slots.length),
-        text: t.share.pageText(page.branchName, page.done, page.slots.length),
-        fileName: "my-album-page.png",
-      },
-    });
-  }
-
   function select(id: string) {
     setSelectedId(id);
     setSheetOpen(true);
@@ -400,65 +338,9 @@ export default function App() {
   useSheetHistory(isPhone, sheetOpen, () => closeSheet(), () => setSheetOpen(true));
 
   useEffect(() => saveProgress(tree.id, done), [tree.id, done]);
-  const doneRef = useRef(done);
-  useEffect(() => {
-    doneRef.current = done;
-  }, [done]);
 
   function showToast(text: string, action?: ToastAction) {
     setToast({ id: ++toastCount.current, text, action });
-  }
-
-  function retest(id: string) {
-    const skill = tree.skills.find((s) => s.id === id)!;
-    const result = xp.retest(id, levelStepOf(tree, playerLevelId, playerStep));
-    if (result === "silver") showToast(t.app.masterySilver(skill.name));
-    else if (result === "gold") showToast(t.app.masteryGold(skill.name));
-    else if (result === "maxed") showToast(t.app.masteryMaxed);
-    else if (result === "tooSoon") showToast(t.app.masteryTooSoon);
-  }
-  function complete(id: string) {
-    const skill = tree.skills.find((s) => s.id === id)!;
-    const unlocked = newlyUnlocked(tree, done, id);
-    const next = new Set(done).add(id);
-    xp.recordPassDay(id, today);
-    xp.recordPass(id, levelStepOf(tree, playerLevelId, playerStep));
-    const before = levelInfo(tree.levels, done.size).current.name;
-    const after = levelInfo(tree.levels, next.size).current.name;
-    setDone(next);
-    const party = passCelebration(tree, done, id, loadCelebrated(tree.id));
-    celebrate(party);
-    markCelebrated(tree.id, party?.keys ?? []);
-    markTrainedToday();
-    const reveal = revealTarget(unlocked);
-    if (reveal) setScrollTo({ id: reveal.id });
-    if (sheetOpen) closeSheet(id);
-    const undoPass = { label: t.app.undo, accessibleLabel: t.app.undoPass(skill.name), run: () => undoPassed(id) };
-    const message =
-      after !== before ? t.app.newRank(after)
-      : unlocked.length ? t.app.skillCompleteUnlocked(skill.name, unlocked.map((s) => s.name))
-      : t.app.skillComplete(skill.name);
-    showToast(party?.branch ? `${message} ${t.celebration.branchComplete(party.branch)}` : message, undoPass);
-  }
-
-  function undoPassed(id: string) {
-    const skill = tree.skills.find((s) => s.id === id)!;
-    const { blockers } = undoPass(tree, doneRef.current, id);
-    if (blockers.length) {
-      showToast(t.panel.undoFirst(blockers.map((s) => s.name)));
-    } else {
-      dismissCelebration();
-      markCelebrated(tree.id, heldKeys(tree, doneRef.current));
-      setDone((current) => undoPass(tree, current, id).done);
-      showToast(t.app.undone(skill.name));
-    }
-    focusSkill(id);
-  }
-
-  function undo(id: string) {
-    dismissCelebration();
-    markCelebrated(tree.id, heldKeys(tree, done));
-    setDone((current) => withoutSkill(current, id));
   }
 
   async function copy() {
@@ -509,6 +391,30 @@ export default function App() {
   const tiers = useMemo(() => new Map(Object.entries(xp.mastery)), [xp.mastery]);
   const suggested = nextSkill(tree, done);
   const passDays = useMemo(() => passDaysFromLedger(xp.events), [xp.events]);
+  const { complete, retest, undo } = useSkillActions({
+    tree,
+    done,
+    setDone,
+    playerLevelId,
+    playerStep,
+    today,
+    xp,
+    celebrate,
+    dismissCelebration,
+    markTrainedToday,
+    showToast,
+    setScrollTo,
+    sheetOpen,
+    closeSheet,
+    focusSkill,
+  });
+  const { sharing, setSharing, sharingCard, setSharingCard, shareProgress, shareSticker, sharePage, shareProfileCard } = useShareFlow({
+    tree,
+    done,
+    tiers,
+    playerRungName,
+    streak,
+  });
 
   function trainScrollers(): HTMLElement[] {
     const train = trainRef.current;
@@ -731,19 +637,7 @@ export default function App() {
             hasProgress={done.size > 0}
             card={playerCard}
             onCardChange={setPlayerCard}
-            onShareCard={() => {
-              const card = cardShareStats(tree, ratings, playerCard, playerRungName, window.location.host);
-              setSharingCard({
-                stats: shareStats(tree, done, playerRungName, streak, window.location.host),
-                custom: {
-                  title: t.playerCard.share,
-                  render: () => renderCardImage(card),
-                  alt: t.playerCard.shareAlt(card.overall),
-                  text: t.playerCard.shareText(card.overall, card.title),
-                  fileName: "my-player-card.png",
-                },
-              });
-            }}
+            onShareCard={() => shareProfileCard(ratings, playerCard)}
             done={done}
             playerLevelName={playerRungName}
             playerStep={playerStep}
@@ -755,7 +649,7 @@ export default function App() {
             streakWeeks={streak}
             liftLog={lifts.log}
             challenges={challengeCards(today, { practiceDays, sessions: sessions.sessions, passDays })}
-            onShare={() => setSharing(shareStats(tree, done, playerRungName, streak, window.location.host))}
+            onShare={shareProgress}
             onPickLevel={hasLevels ? () => setPickerOpen(true) : undefined}
           />
         )}
@@ -797,40 +691,27 @@ export default function App() {
           opener={pickerOpener.current}
         />
       )}
-      {testOpen && nextForTest && (
-        <LevelTestDialog
-          nextName={rungName(tree, nextForTest) ?? ""}
-          items={testItems}
-          onPass={() => {
-            setTestOpen(false);
-            moveTo(nextForTest);
-            markTrainedToday();
-          }}
-          onNotYet={askLater}
-          onDismiss={() => setTestOpen(false)}
-        />
-      )}
-      {placementRung && (
-        <LevelTestDialog
-          nextName={rungName(tree, placementRung) ?? ""}
-          items={testTargets(tree, placementRung, language)}
-          intro={t.levelTest.placementIntro(rungName(tree, placementRung) ?? "")}
-          notYetLabel={t.levelTest.pickAnother}
-          onPass={() => {
-            setPlacementId(null);
-            moveTo(placementRung);
-            markTrainedToday();
-          }}
-          onNotYet={() => {
-            setPlacementId(null);
-            setPickerOpen(true);
-          }}
-          onDismiss={() => {
-            setPlacementId(null);
-            setPickerOpen(true);
-          }}
-        />
-      )}
+      <LevelTestDialogs
+        tree={tree}
+        test={testOpen ? nextForTest : null}
+        placement={placementRung}
+        onTestPass={(rung) => {
+          setTestOpen(false);
+          moveTo(rung);
+          markTrainedToday();
+        }}
+        onTestNotYet={askLater}
+        onTestDismiss={() => setTestOpen(false)}
+        onPlacementPass={(rung) => {
+          setPlacementId(null);
+          moveTo(rung);
+          markTrainedToday();
+        }}
+        onPlacementBack={() => {
+          setPlacementId(null);
+          setPickerOpen(true);
+        }}
+      />
       {profileOpen && !leaderboard.error && (
         <LeaderboardProfileDialog
           initial={leaderboard.profile}
