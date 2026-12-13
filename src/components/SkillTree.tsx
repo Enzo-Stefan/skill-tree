@@ -6,7 +6,7 @@ import { skillStatus } from "./mastery";
 import type { MasteryTier } from "../lib/xp";
 import type { Celebration } from "../lib/celebration";
 import { ZoomPane, type ZoomPaneHandle } from "./ZoomPane";
-import { connectorPath, TREE_PANEL_ID, treeEdges, treeGrid } from "./treeView";
+import { celebrationEffects, connectorPath, TREE_PANEL_ID, treeEdges, treeGrid, type Effect } from "./treeView";
 import { t } from "../i18n";
 
 export interface ScrollRequest {
@@ -366,11 +366,4 @@ function PlayIcon() {
       <path d="M8.5 5.5v13l10-6.5z" />
     </svg>
   );
-}
-
-type Effect = "done" | "unlock";
-
-export function celebrationEffects(celebration: Celebration | null): Map<string, Effect> {
-  if (!celebration) return new Map();
-  return new Map<string, Effect>([[celebration.skillId, "done"], ...celebration.unlocked.map((id): [string, Effect] => [id, "unlock"])]);
 }
