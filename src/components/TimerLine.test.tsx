@@ -4,6 +4,9 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { football } from "../data/football";
 import { weights } from "../data/weights";
 import { t } from "../i18n";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { TimerLine } from "./TimerLine";
 import { TestMode } from "./TestMode";
 import { isRunnable } from "./testRun";
 
@@ -72,5 +75,34 @@ describe("the line under the test clock", () => {
 
     act(() => vi.advanceTimersByTime(30_000));
     expect(bar().style.transform).toBe("scaleX(0.8)");
+  });
+});
+
+describe("TimerLine animation delay", () => {
+  it("is negative when mounted mid-run so the bar starts partway through", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(100_000);
+    render(<TimerLine mode="drain" phase="running" seconds={30} over={false} startedAt={100_000 - 12_000} />);
+    expect(bar().style.animationDelay).toBe("-12s");
+    expect(bar().style.animationDuration).toBe("30s");
+  });
+
+  it("is zero when mounted at the start", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(100_000);
+    render(<TimerLine mode="fill" phase="running" seconds={30} over={false} startedAt={100_000} />);
+    expect(bar().style.animationDelay).toMatch(/^-?0s$/);
+  });
+});
+
+describe("timer.css reduced motion", () => {
+  const css = readFileSync(resolve(process.cwd(), "src/timer.css"), "utf8");
+  const block = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
+
+  it("stops the running animation and shows a static bar", () => {
+    expect(block).toMatch(/\[data-phase="running"\] \.timer-line-bar \{ animation: none; \}/);
+    expect(block).toMatch(/\[data-mode="drain"\]\[data-phase="running"\] \.timer-line-bar \{ transform: scaleX\(1\); \}/);
+    expect(block).toMatch(/\[data-mode="fill"\]\[data-phase="running"\] \.timer-line-bar \{ transform: scaleX\(0\); \}/);
+    expect(block).not.toContain("steps(");
   });
 });
