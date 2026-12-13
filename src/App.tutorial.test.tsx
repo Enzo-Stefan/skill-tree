@@ -176,6 +176,8 @@ describe("Tutorial", () => {
   ])("stays off when the account has progress in %s", async (_, tree) => {
     signIn([row(tree.id, [tree.skills[0].id])]);
     render(<App />);
+    if (tree === football)
+      await waitFor(() => expect(document.querySelector(".chooser-continue")).not.toBeNull());
     await settle();
     expect(tour()).toBeNull();
   });
@@ -183,6 +185,7 @@ describe("Tutorial", () => {
   it("does not come back after Reset for a player with progress", async () => {
     signIn([row(football.id, [football.skills[0].id])]);
     render(<App />);
+    await waitFor(() => expect(document.querySelector(".chooser-continue")).not.toBeNull());
     await settle();
     reset();
     await settle();
