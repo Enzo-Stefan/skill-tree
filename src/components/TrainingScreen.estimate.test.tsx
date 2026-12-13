@@ -56,6 +56,9 @@ describe("estimated time and difficulty on the Training screen (#126 item 2)", (
     expect(line.getAttribute("aria-hidden")).toBe("true");
     expect(line.dataset.mode).toBe("drain");
     expect(line.dataset.phase).toBe("running");
+    const bar = line.firstElementChild as HTMLElement;
+    expect(bar.style.animationDuration).toMatch(/^\d+s$/);
+    expect(bar.style.getPropertyValue("--timer-steps")).toBe(bar.style.animationDuration.replace("s", ""));
     fireEvent.click(screen.getByRole("button", { name: t.training.skipRest }));
     expect(document.querySelector(".timer-line")).toBeNull();
   });

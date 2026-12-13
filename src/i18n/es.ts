@@ -71,6 +71,7 @@ export const es: Strings = {
     rest: (duration: string) => `Descanso ${duration}`,
     startRest: (duration: string) => `Iniciar descanso de ${duration}`,
     restLabel: "Descanso",
+    restUnit: "s",
     restOver: "Descanso terminado. Siguiente serie.",
     skipRest: "Saltar descanso",
     finish: "Terminar sesión",

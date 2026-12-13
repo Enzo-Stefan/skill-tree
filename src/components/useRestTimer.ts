@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export interface RestTimer {
   left: number | null;
   over: boolean;
-  // For the progress line: the length of the running rest and when it began.
   total: number;
   startedAt: number | null;
   start: (seconds: number) => void;

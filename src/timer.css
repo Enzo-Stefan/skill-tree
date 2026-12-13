@@ -7,14 +7,12 @@
 
 @keyframes timer-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @keyframes timer-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-/* The segment is 30% of the track, so 233% of its own width is the far end. */
 @keyframes timer-slide { from { transform: translateX(0); } to { transform: translateX(233.333%); } }
 
 @media (prefers-reduced-motion: no-preference) {
   .timer-line[data-mode="slide"]:not([data-phase="idle"]) .timer-line-bar { animation: timer-slide 1.2s ease-in-out infinite alternate; }
   .timer-line[data-mode="slide"][data-phase="frozen"] .timer-line-bar { animation-play-state: paused; }
 }
-/* Still shows the real time left, one step a second instead of gliding. */
 @media (prefers-reduced-motion: reduce) {
   .timer-line[data-mode][data-phase="running"] .timer-line-bar { animation-timing-function: steps(var(--timer-steps, 1), end); }
 }
