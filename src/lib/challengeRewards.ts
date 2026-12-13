@@ -1,10 +1,11 @@
-import type { Challenge } from "../data/challenges";
 import type { Season } from "../data/seasons";
 import { SEASONS } from "../data/seasons";
-import { challengeAwardKey, challengeDone, dailyChallenge, weeklyChallenge, type ChallengeContext } from "./challenges";
+import { CHALLENGES, type Challenge } from "../data/challenges";
+import { challengeAwardKey, challengeDone, dailyChallenge, dailyPool, weeklyChallenge, type ChallengeContext } from "./challenges";
 import type { SessionEntry } from "./sessions";
 import { activeSeason, seasonAwardKey, seasonChallengeDone } from "./seasons";
 import { amountFor, award, type XpEvent } from "./xp";
+import { theoryDaysFromLedger } from "./theory";
 
 /**
  * The days skills were passed on, from the day markers written when each pass happened (passDayKey). A pass made before
@@ -24,17 +25,21 @@ export interface ChallengeInput {
   practiceDays: string[];
   sessions: SessionEntry[];
   today: string;
+  treeId?: string;
 }
 
 export function applyChallengeRewards(events: XpEvent[], input: ChallengeInput, now: string, seasons: Season[] = SEASONS): XpEvent[] {
-  const ctx: ChallengeContext = { practiceDays: input.practiceDays, sessions: input.sessions, passDays: passDaysFromLedger(events) };
+  const ctx: ChallengeContext = { practiceDays: input.practiceDays, sessions: input.sessions, passDays: passDaysFromLedger(events), theoryDays: theoryDaysFromLedger(events) };
   let next = events;
   const grant = (challenge: Challenge) => {
     if (!challengeDone(challenge, input.today, ctx)) return;
     const key = challengeAwardKey(challenge, input.today);
     next = award(next, key, amountFor(key, challenge.period === "weekly"), now);
   };
-  grant(dailyChallenge(input.today));
+  // At most one daily per day: if any daily already paid today (say the rotation changed after an update, or another
+  // device ran a different version), today's daily pays nothing more.
+  const dailyPaid = CHALLENGES.some((c) => c.period === "daily" && events.some((e) => e.active && e.key === challengeAwardKey(c, input.today)));
+  if (!dailyPaid) grant(dailyChallenge(input.today, dailyPool(input.treeId, input.today)));
   grant(weeklyChallenge(input.today));
   const season = activeSeason(input.today, seasons);
   if (season) {

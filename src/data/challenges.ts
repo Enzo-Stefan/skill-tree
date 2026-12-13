@@ -3,6 +3,7 @@
 //   passSkills        pass this many skills in the period (a skill pass is recorded with its time)
 //   trainDays         train on this many different days of the week
 //   differentSkills   work on this many different skills in the period (training sessions list the skills)
+//   theoryDay         answer the play of the day (the day's theory event is in the XP ledger)
 //
 // Ids never change once a challenge has been given: they are part of the XP event key.
 
@@ -10,7 +11,8 @@ export type ChallengeGoal =
   | { kind: "trainDay" }
   | { kind: "passSkills"; count: number }
   | { kind: "trainDays"; count: number }
-  | { kind: "differentSkills"; count: number };
+  | { kind: "differentSkills"; count: number }
+  | { kind: "theoryDay" };
 
 export interface Challenge {
   id: string;
@@ -26,6 +28,7 @@ export const CHALLENGES: Challenge[] = [
   { id: "d-focus", period: "daily", goal: { kind: "differentSkills", count: 2 }, title: "Two skills", text: "Work on two different skills today." },
   { id: "d-train2", period: "daily", goal: { kind: "trainDay" }, title: "Keep the ball rolling", text: "Do one training session today." },
   { id: "d-mix", period: "daily", goal: { kind: "differentSkills", count: 3 }, title: "Mix it up", text: "Work on three different skills today." },
+  { id: "d-theory", period: "daily", goal: { kind: "theoryDay" }, title: "Read the play", text: "Answer today's play of the day." },
   { id: "w-days3", period: "weekly", goal: { kind: "trainDays", count: 3 }, title: "Three days", text: "Train on three different days this week." },
   { id: "w-days4", period: "weekly", goal: { kind: "trainDays", count: 4 }, title: "Four days", text: "Train on four different days this week." },
   { id: "w-pass2", period: "weekly", goal: { kind: "passSkills", count: 2 }, title: "Pass two", text: "Pass two skills this week." },

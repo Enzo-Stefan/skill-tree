@@ -5,6 +5,9 @@ import { Header } from "./components/Header";
 import { SkillTree, type ScrollRequest } from "./components/SkillTree";
 import { branchFocusSkill, revealTarget } from "./components/treeView";
 import { Dashboard } from "./components/Dashboard";
+import { PlayOfTheDay } from "./components/PlayOfTheDay";
+import { THEORY_TREE } from "./data/theory";
+import { clearAnswer, theoryDaysFromLedger } from "./lib/theory";
 import { passDaysFromLedger } from "./lib/challengeRewards";
 import { SkillPanel } from "./components/SkillPanel";
 import { SkillPage } from "./components/SkillPage";
@@ -483,6 +486,7 @@ export default function App() {
     results.clear();
     sessions.clear();
     xp.reset();
+    clearAnswer(tree.id);
     planState.clearTicks();
     setTestOpen(false);
     setSelectedId(tree.skills[0].id);
@@ -508,6 +512,7 @@ export default function App() {
   const tiers = useMemo(() => new Map(Object.entries(xp.mastery)), [xp.mastery]);
   const suggested = nextSkill(tree, done);
   const passDays = useMemo(() => passDaysFromLedger(xp.events), [xp.events]);
+  const theoryDays = useMemo(() => theoryDaysFromLedger(xp.events), [xp.events]);
 
   function trainScrollers(): HTMLElement[] {
     const train = trainRef.current;
@@ -603,11 +608,16 @@ export default function App() {
             ticks={planState.ticks}
             sessions={sessions.sessions}
             today={today}
-            challengeContext={{ practiceDays, sessions: sessions.sessions, passDays }}
+            challengeContext={{ practiceDays, sessions: sessions.sessions, passDays, theoryDays }}
             rank={levelInfo(tree.levels, done.size).current.name}
             suggested={suggested}
             onOpenToday={() => goTo("plan")}
             nudge={hasLevels && playerLevelId ? weekNudge(practiceDays, streakState.since, today) : null}
+            play={
+              tree.id === THEORY_TREE && (
+                <PlayOfTheDay treeId={tree.id} day={today} level={playerLevelId} position={playerCard.position} events={xp.events} onAnswer={xp.recordPlay} />
+              )
+            }
             practice={
               hasLevels &&
               playerLevelId && (
