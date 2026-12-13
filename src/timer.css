@@ -16,5 +16,5 @@
 }
 /* Still shows the real time left, one step a second instead of gliding. */
 @media (prefers-reduced-motion: reduce) {
-  .timer-line[data-phase="running"] .timer-line-bar { animation-timing-function: steps(var(--timer-steps, 1), end); }
+  .timer-line[data-mode][data-phase="running"] .timer-line-bar { animation-timing-function: steps(var(--timer-steps, 1), end); }
 }
