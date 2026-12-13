@@ -33,7 +33,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .card.chooser-card, .chooser .skill.row { transition: transform var(--dur-fast) var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
   .card.chooser-card:active:not(:disabled), .chooser .skill.row:active { transform: scale(0.98); }
-  .chooser-list > li, .chooser .skill-list > li { animation: chooser-in var(--dur-slow) var(--ease) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
+  .chooser-list .chooser-card, .chooser .skill-list > li { animation: chooser-in var(--dur-slow) var(--ease) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
 }
 @keyframes chooser-in { from { opacity: 0; transform: translateY(8px); } }
 .train-more { margin-top: var(--space-6); }
