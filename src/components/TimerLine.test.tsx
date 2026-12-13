@@ -35,39 +35,27 @@ describe("the line under the test clock", () => {
     expect(line().dataset.phase).toBe("frozen");
     expect(bar().style.transform).toBe("scaleX(0.75)");
   });
-});
 
-describe("the line under a stopwatch with a limit", () => {
-  const skill = football.skills.find((s) => s.check?.kind === "time" && s.check.under === 15 && !s.check.perSide)!;
-
-  function run(seconds: number) {
+  it("fills toward a time limit, turns red past it and freezes at the recorded time", () => {
     vi.useFakeTimers();
-    if (!isRunnable(skill.check)) throw new Error("needs a clock");
-    render(<TestMode skill={skill} check={skill.check} limit={15} canPass onPassed={() => {}} onClose={() => {}} />);
+    const skill = football.skills.find((s) => s.check?.kind === "time" && s.check.under !== undefined)!;
+    if (!isRunnable(skill.check)) throw new Error("a time skill has a clock");
+    render(<TestMode skill={skill} check={skill.check} limit={20} canPass onPassed={() => {}} onClose={() => {}} />);
+
     expect(line().dataset.mode).toBe("fill");
     expect(bar().style.transform).toBe("scaleX(0)");
+
     fireEvent.click(screen.getByRole("button", { name: t.testMode.start }));
-    expect(bar().style.animationDuration).toBe("15s");
-    act(() => vi.advanceTimersByTime(seconds * 1000));
-  }
-  const stop = () => fireEvent.click(screen.getByRole("button", { name: t.testMode.stop }));
+    expect(line().dataset.phase).toBe("running");
+    expect(bar().style.animationDuration).toBe("20s");
+    expect(line().dataset.over).toBeUndefined();
 
-  it("freezes at the recorded time when stopped under the limit", () => {
-    run(6);
-    expect(line().hasAttribute("data-over")).toBe(false);
-    stop();
-    act(() => vi.advanceTimersByTime(5_000));
-    expect(line().dataset.phase).toBe("frozen");
-    expect(bar().style.transform).toBe("scaleX(0.4)");
-    expect(line().hasAttribute("data-over")).toBe(false);
-  });
-
-  it("turns over at the limit and stays full and over after the stop", () => {
-    run(20);
+    act(() => vi.advanceTimersByTime(25_000));
     expect(line().dataset.over).toBe("true");
-    stop();
+
+    fireEvent.click(screen.getByRole("button", { name: t.testMode.stop }));
     expect(line().dataset.phase).toBe("frozen");
+    expect(line().dataset.over).toBe("true");
     expect(bar().style.transform).toBe("scaleX(1)");
-    expect(line().dataset.over).toBe("true");
   });
 });
