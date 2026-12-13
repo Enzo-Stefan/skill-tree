@@ -312,6 +312,7 @@ export const es: Strings = {
     viewMap: "Mapa",
     startSkill: "Empezar",
     seeAll: "Ver todas",
+    hideLocked: "Ocultar bloqueadas",
   },
   skillPage: {
     back: "Volver al árbol",

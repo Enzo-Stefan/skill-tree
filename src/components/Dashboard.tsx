@@ -43,7 +43,7 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, rank, 
 
   return (
     <section className="dash" aria-label={t.dashboard.label}>
-      {target && (
+      {target && done.size > 0 && (
         <button
           type="button"
           className="btn primary dash-continue"

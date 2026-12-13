@@ -312,6 +312,7 @@ export const en = {
     viewMap: "Map",
     startSkill: "Start",
     seeAll: "See all",
+    hideLocked: "Hide locked",
   },
   skillPage: {
     back: "Back to the tree",

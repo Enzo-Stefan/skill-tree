@@ -71,7 +71,7 @@ describe("Train dashboard", () => {
       <Dashboard
         tree={football}
         xp={xp}
-        done={new Set()}
+        done={new Set(["root"])}
         plan={{ days: [], unplaced: [] }}
         ticks={new Set()}
         sessions={[]}
@@ -93,6 +93,26 @@ describe("Train dashboard", () => {
     expect(sections(container)).toEqual([t.dashboard.progress]);
     for (const text of [t.xp.form, t.dashboard.football, t.dashboard.recent]) expect(getByText(text).closest("details"), text).not.toBeNull();
     for (const selector of ["#practice", ".dash-rank"]) expect(container.querySelector(selector)!.closest("details"), selector).not.toBeNull();
+  });
+
+  it("shows no Continue training button before any skill is passed", () => {
+    const { container } = render(
+      <Dashboard
+        tree={football}
+        xp={xp}
+        done={new Set()}
+        plan={{ days: [], unplaced: [] }}
+        ticks={new Set()}
+        sessions={[]}
+        today="2026-12-02"
+        rank="Rookie"
+        suggested={football.skills[0]!}
+        onOpenSkill={noop}
+        onOpenToday={noop}
+      />,
+    );
+    expect(container.querySelector(".dash-continue")).toBeNull();
+    expect(container.querySelectorAll(".btn.primary")).toHaveLength(0);
   });
 
   it("renders without the practice bar and trained button", () => {
@@ -122,7 +142,7 @@ describe("Train dashboard", () => {
       <Dashboard
         tree={football}
         xp={xp}
-        done={new Set()}
+        done={new Set(["root"])}
         plan={{ days: [{ date: "2026-12-02", rest: false, items: [{ skillId: skill.id, minutes: 15, heavy: false }], minutes: 15 }], unplaced: [] }}
         ticks={new Set()}
         sessions={[]}

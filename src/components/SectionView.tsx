@@ -17,10 +17,11 @@ interface Props {
   selectedId: string;
   tiers?: Map<string, MasteryTier>;
   celebration?: Celebration | null;
+  showStart?: boolean;
   onSelect: (id: string) => void;
 }
 
-export function SectionView({ tree, done, branchId, selectedId, tiers, celebration = null, onSelect }: Props) {
+export function SectionView({ tree, done, branchId, selectedId, tiers, celebration = null, showStart = true, onSelect }: Props) {
   const [showLocked, setShowLocked] = useState(false);
   const effects = celebrationEffects(celebration);
   const branch = tree.branches.find((b) => b.id === branchId);
@@ -66,9 +67,11 @@ export function SectionView({ tree, done, branchId, selectedId, tiers, celebrati
       {next && (
         <div className="section-next">
           {item(next, true)}
-          <button type="button" className="btn primary" onClick={() => onSelect(next.id)}>
-            {t.tree.startSkill}
-          </button>
+          {showStart && (
+            <button type="button" className="btn primary section-start" onClick={() => onSelect(next.id)}>
+              {t.tree.startSkill}
+            </button>
+          )}
         </div>
       )}
       <ol className="section-list">
@@ -81,7 +84,7 @@ export function SectionView({ tree, done, branchId, selectedId, tiers, celebrati
       {locked.length > 0 && (
         <>
           <button type="button" className="btn section-see-all" aria-expanded={showLocked} onClick={() => setShowLocked((open) => !open)}>
-            {t.tree.seeAll}
+            {showLocked ? t.tree.hideLocked : t.tree.seeAll}
           </button>
           {showLocked && (
             <ol className="section-list">

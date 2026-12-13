@@ -531,7 +531,7 @@ export default function App() {
           />
           <main data-sheet-closing={sheetExit.closing || undefined}>
             {branchId ? (
-              <SectionView tree={tree} done={done} branchId={branchId} selectedId={selectedId} tiers={tiers} celebration={celebration} onSelect={select} />
+              <SectionView tree={tree} done={done} branchId={branchId} selectedId={selectedId} tiers={tiers} celebration={celebration} showStart={done.size === 0} onSelect={select} />
             ) : (
               <SkillTree
                 nextId={suggested?.id ?? null}

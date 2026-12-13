@@ -7,7 +7,9 @@ import { skillState } from "../lib/progress";
 import type { Skill } from "../types";
 import { inUnlockOrder } from "./nextUp";
 import { skillStatus } from "./mastery";
+import { Dashboard } from "./Dashboard";
 import { SectionView } from "./SectionView";
+import type { XpState } from "../lib/useXp";
 
 afterEach(cleanup);
 
@@ -15,52 +17,84 @@ vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect()
 
 const branch = football.branches[0];
 const branchSkills = inUnlockOrder(football.skills.filter((s) => s.branch === branch.id));
+const fresh = new Set<string>();
 const done = new Set(["root"]);
 const locked = branchSkills.filter((s) => skillState(s, done) === "locked");
 const firstAvailable = branchSkills.find((s) => skillState(s, done) === "available")!;
 
-function renderSection(doneSet: Set<string>, onSelect = vi.fn()) {
-  render(<SectionView tree={football} done={doneSet} branchId={branch.id} selectedId="" onSelect={onSelect} />);
+function renderSection(doneSet: Set<string>, showStart: boolean, onSelect = vi.fn()) {
+  render(<SectionView tree={football} done={doneSet} branchId={branch.id} selectedId="" showStart={showStart} onSelect={onSelect} />);
   return onSelect;
 }
 
-const seeAll = () => screen.getByRole("button", { name: t.tree.seeAll });
+const toggle = () => document.querySelector<HTMLButtonElement>(".section-see-all")!;
 const startButtons = () => screen.queryAllByRole("button", { name: t.tree.startSkill });
 const lockedStatus = (s: Skill) => skillStatus(football, done, s, "locked");
 
 describe("SectionView", () => {
-  it("shows only the next skill with one Start button, and hides locked skills", () => {
+  it("shows one Start inside the NEXT UP card for a new player, and hides locked skills", () => {
     expect(locked.length).toBeGreaterThan(0);
-    renderSection(done);
+    renderSection(fresh, true);
     expect(startButtons()).toHaveLength(1);
-    expect(screen.getByText(firstAvailable.name)).toBeTruthy();
+    expect(startButtons()[0].closest(".section-next")!.querySelector(".skill.next")).not.toBeNull();
     for (const s of locked) expect(screen.queryByText(s.name)).toBeNull();
-    expect(screen.queryByText(lockedStatus(locked[0]))).toBeNull();
-    expect(seeAll().getAttribute("aria-expanded")).toBe("false");
+    expect(toggle().getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("See all reveals the locked skills with their After lines, and hides them again", () => {
-    renderSection(done);
-    fireEvent.click(seeAll());
-    expect(seeAll().getAttribute("aria-expanded")).toBe("true");
+  it("drops the Start button once a skill is passed, because Continue training carries the action", () => {
+    renderSection(done, false);
+    expect(screen.getByText(firstAvailable.name)).toBeTruthy();
+    expect(startButtons()).toHaveLength(0);
+    expect(document.querySelectorAll(".section-next .btn.primary")).toHaveLength(0);
+  });
+
+  it("the toggle reads See all, then Hide locked, and reveals the locked skills", () => {
+    renderSection(done, false);
+    expect(toggle().textContent).toBe(t.tree.seeAll);
+    fireEvent.click(toggle());
+    expect(toggle().getAttribute("aria-expanded")).toBe("true");
+    expect(toggle().textContent).toBe(t.tree.hideLocked);
     for (const s of locked) expect(screen.getByText(s.name)).toBeTruthy();
     expect(screen.getAllByText(lockedStatus(locked[0])).length).toBeGreaterThan(0);
-    fireEvent.click(seeAll());
-    expect(seeAll().getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(toggle());
+    expect(toggle().getAttribute("aria-expanded")).toBe("false");
+    expect(toggle().textContent).toBe(t.tree.seeAll);
     for (const s of locked) expect(screen.queryByText(s.name)).toBeNull();
   });
 
-  it("lists passed skills in the section without a Start button", () => {
-    const passedDone = new Set(["root", firstAvailable.id]);
-    renderSection(passedDone);
-    expect(screen.getByText(firstAvailable.name)).toBeTruthy();
-    expect(startButtons()).toHaveLength(1);
-    expect(startButtons()[0].closest(".section-next")).not.toBeNull();
-  });
-
-  it("Start calls onSelect with the next skill's id", () => {
-    const onSelect = renderSection(done);
+  it("Start calls onSelect with the NEXT UP skill's id", () => {
+    const onSelect = renderSection(fresh, true);
     fireEvent.click(startButtons()[0]);
-    expect(onSelect).toHaveBeenCalledWith(firstAvailable.id);
+    expect(onSelect).toHaveBeenCalledWith(document.querySelector<HTMLElement>(".section-next [data-skill-id]")!.dataset.skillId);
+  });
+});
+
+const xp = { total: 0, level: { level: 1, into: 0, span: 100, progress: 0 }, earned: [], events: [] } as unknown as XpState;
+
+describe("Train screen primary action", () => {
+  it.each([
+    ["a new player", fresh, 1],
+    ["a player with a passed skill", done, 1],
+  ])("has exactly one filled button for %s", (_, passed, expected) => {
+    const next = football.skills.find((s) => s.branch === null)!;
+    const { container } = render(
+      <>
+        <Dashboard
+          tree={football}
+          xp={xp}
+          done={passed}
+          plan={{ days: [], unplaced: [] }}
+          ticks={new Set()}
+          sessions={[]}
+          today="2026-12-02"
+          rank="Rookie"
+          suggested={next}
+          onOpenSkill={vi.fn()}
+          onOpenToday={vi.fn()}
+        />
+        <SectionView tree={football} done={passed} branchId={branch.id} selectedId="" showStart={passed.size === 0} onSelect={vi.fn()} />
+      </>,
+    );
+    expect(container.querySelectorAll(".btn.primary")).toHaveLength(expected);
   });
 });
