@@ -44,6 +44,7 @@ export const es: Strings = {
     plan: "Plan",
     progress: "Progreso",
     settings: "Ajustes",
+    menu: "Menú",
   },
   training: {
     today: "Hoy",
@@ -263,6 +264,7 @@ export const es: Strings = {
   },
   areas: {
     title: "¿Qué quieres entrenar?",
+    continueTo: (skill: string) => `Continuar: ${skill}`,
     hint: "Elige un área y luego la parte que quieres trabajar.",
     branches: (name: string) => `${name}: ¿qué parte?`,
     album: "Álbum",
@@ -308,6 +310,8 @@ export const es: Strings = {
     viewLabel: "Cómo mostrar el árbol",
     viewList: "Lista",
     viewMap: "Mapa",
+    startSkill: "Empezar",
+    seeAll: "Ver todas",
   },
   skillPage: {
     back: "Volver al árbol",

@@ -7,6 +7,7 @@ import type { MasteryTier } from "../lib/xp";
 import type { Celebration } from "../lib/celebration";
 import { ZoomPane, type ZoomPaneHandle } from "./ZoomPane";
 import { connectorPath, TREE_PANEL_ID, treeEdges, treeGrid } from "./treeView";
+import { celebrationEffects, type Effect } from "./celebrationEffects";
 import { t } from "../i18n";
 
 export interface ScrollRequest {
@@ -330,7 +331,7 @@ interface ItemProps {
   onSelect: (id: string) => void;
 }
 
-function SkillItem({ skill, state, layout, color, selected, next, effect, tier, number, sub, onSelect }: ItemProps) {
+export function SkillItem({ skill, state, layout, color, selected, next, effect, tier, number, sub, onSelect }: ItemProps) {
   const classes = ["skill", layout, state, selected && "selected", next && "next", skill.big && "big", effect && `fx-${effect}`];
   return (
     <button
@@ -366,9 +367,3 @@ function PlayIcon() {
   );
 }
 
-type Effect = "done" | "unlock";
-
-function celebrationEffects(celebration: Celebration | null): Map<string, Effect> {
-  if (!celebration) return new Map();
-  return new Map<string, Effect>([[celebration.skillId, "done"], ...celebration.unlocked.map((id): [string, Effect] => [id, "unlock"])]);
-}

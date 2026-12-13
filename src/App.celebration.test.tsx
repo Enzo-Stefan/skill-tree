@@ -88,13 +88,14 @@ describe("App celebration", () => {
     passLast();
     tab(t.tabs.progress);
     expect(container.querySelector(".celebration")).toBeNull();
-    tab(t.tabs.train);
+    tab(t.tabs.areas);
     expect(container.querySelector(".celebration, .fx-done")).toBeNull();
   });
 
   it("ends on reset, and forgets what was celebrated", () => {
     const container = start(before, last.id);
     passLast();
+    tab(t.tabs.menu);
     tab(t.tabs.settings);
     fireEvent.click(screen.getByText(t.settings.reset));
     fireEvent.click(screen.getByText(t.header.resetConfirm));

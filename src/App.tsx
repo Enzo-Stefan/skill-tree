@@ -3,6 +3,7 @@ import { treesIn, upcomingTrees } from "./data";
 import { activeBranch, activeTree, saveActiveBranch, saveActiveTree, switchTree, treeSummaries } from "./lib/activeTree";
 import { Header } from "./components/Header";
 import { SkillTree, type ScrollRequest } from "./components/SkillTree";
+import { SectionView } from "./components/SectionView";
 import { branchFocusSkill, revealTarget } from "./components/treeView";
 import { Dashboard } from "./components/Dashboard";
 import { passDaysFromLedger } from "./lib/challengeRewards";
@@ -29,9 +30,10 @@ import { albumPageStats, renderAlbumPageImage, renderStickerCardImage, stickerCa
 import { slideDirection, slideIn } from "./lib/areaSlide";
 import { TREE_PANEL_ID } from "./components/treeView";
 import { AreasScreen } from "./components/AreasScreen";
-import { StrengthPanel } from "./components/StrengthPanel";
 import { TabBar } from "./components/TabBar";
-import { TABS, type Tab } from "./components/tabs";
+import { barTab, TABS, type Tab } from "./components/tabs";
+import { MenuScreen } from "./components/MenuScreen";
+import { CareerView } from "./components/CareerView";
 import { TrainingScreen } from "./components/TrainingScreen";
 import { usePlan } from "./components/usePlan";
 import { ProgressScreen } from "./components/ProgressScreen";
@@ -91,6 +93,7 @@ import { levelStepOf } from "./lib/ratings";
 import { useCard } from "./lib/useCard";
 import { cardShareStats, renderCardImage } from "./components/cardShareImage";
 import { LeaderboardScreen } from "./components/LeaderboardScreen";
+import { challengeCards } from "./lib/dashboard";
 import { LeaderboardProfileDialog } from "./components/LeaderboardProfileDialog";
 import { useLeaderboardProfile } from "./lib/useLeaderboardProfile";
 import { LEADERBOARD_TREE } from "./lib/leaderboardApi";
@@ -168,11 +171,7 @@ export default function App() {
   );
   const leaderboard = useLeaderboardProfile(auth.account?.id ?? null);
   const hasLeaderboard = tree.id === LEADERBOARD_TREE;
-  const [boardOpen, setBoardOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  useEffect(() => {
-    if (!hasLeaderboard) setBoardOpen(false);
-  }, [hasLeaderboard]);
   const cloud = useCloudSync({ tree, userId: auth.account?.id ?? null, progress, apply: applySaved, onMessage: showToast });
   const { card: playerCard, setCard: setPlayerCard } = useCard(auth.account?.id ?? null, cloud.status, showToast);
   const accountAuth = {
@@ -522,18 +521,24 @@ export default function App() {
     trainScrollers().forEach((e, i) => (e.scrollTop = trainScroll.current[i] ?? e.scrollTop));
   }, [tab]);
 
-  const treeName = tree.shortName ?? tree.title;
+  function continueSuggested() {
+    if (!suggested) return;
+    trainScroll.current = [];
+    goTo("train");
+    if (suggested.branch) chooseBranch(suggested.branch);
+    else setScrollTo({ id: suggested.id });
+    select(suggested.id);
+  }
 
   function goTo(next: Tab) {
     if (next !== tab) {
       const content = document.querySelector<HTMLElement>(".content");
-      content?.setAttribute("data-dir", TABS.indexOf(next) > TABS.indexOf(tab) ? "next" : "back");
+      content?.setAttribute("data-dir", TABS.indexOf(barTab(next)) >= TABS.indexOf(barTab(tab)) ? "next" : "back");
       if (!isPhone) leaveScreen(content);
     }
     if (tab === "train") trainScroll.current = trainScrollers().map((e) => e.scrollTop);
     if (next !== tab) dismissCelebration();
     setTab(next);
-    setBoardOpen(false);
     setSheetOpen(false);
     if (pageId) {
       window.history.replaceState(window.history.state, "", withoutSkillParam(window.location.href));
@@ -574,7 +579,7 @@ export default function App() {
   return (
     <div className="app">
       <TabBar
-        active={tab}
+        active={barTab(tab)}
         onChange={goTo}
         rank={levelInfo(tree.levels, done.size).current.name}
         summary={[t.header.skillsCount(done.size, tree.skills.length), ...(playerRungName ? [playerRungName] : [])]}
@@ -587,15 +592,6 @@ export default function App() {
             playerLevelName={playerRungName}
             onChangeLevel={hasLevels ? openPicker : undefined}
           />
-          <div className="switcher">
-            <div className="area-row">
-              <button type="button" className="area-pill" aria-label={t.areas.change(treeName)} onClick={() => goTo("areas")}>
-                {treeName}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-              </button>
-              <StrengthPanel trees={treeChoices} onSwitch={switchToTree} />
-            </div>
-          </div>
           {nextUp && <LevelUpBanner onYes={() => setTestOpen(true)} onLater={askLater} />}
           <Dashboard
             tree={tree}
@@ -605,7 +601,6 @@ export default function App() {
             ticks={planState.ticks}
             sessions={sessions.sessions}
             today={today}
-            challengeContext={{ practiceDays, sessions: sessions.sessions, passDays }}
             rank={levelInfo(tree.levels, done.size).current.name}
             suggested={suggested}
             onOpenToday={() => goTo("plan")}
@@ -629,18 +624,22 @@ export default function App() {
             }}
           />
           <main data-sheet-closing={sheetExit.closing || undefined}>
-            <SkillTree
-              nextId={suggested?.id ?? null}
-              tree={tree}
-              done={done}
-              selectedId={selectedId}
-              onSelect={select}
-              branchId={branchId}
-              tiers={tiers}
-              phone={isPhone}
-              scrollTo={scrollTo}
-              celebration={celebration}
-            />
+            {branchId ? (
+              <SectionView tree={tree} done={done} branchId={branchId} selectedId={selectedId} tiers={tiers} celebration={celebration} onSelect={select} />
+            ) : (
+              <SkillTree
+                nextId={suggested?.id ?? null}
+                tree={tree}
+                done={done}
+                selectedId={selectedId}
+                onSelect={select}
+                branchId={branchId}
+                tiers={tiers}
+                phone={isPhone}
+                scrollTo={scrollTo}
+                celebration={celebration}
+              />
+            )}
             {/* Not kept while Train is hidden, so a playing video stops. */}
             {tab === "train" && isPhone && sheetExit.mounted && !(pickerOpen || testOpen || placementId !== null) && (
               <div className="sheet-backdrop" aria-hidden="true" onClick={() => closeSheet()} />
@@ -671,6 +670,8 @@ export default function App() {
             branchId={branchId}
             onSwitchTree={switchToTree}
             onSharePage={sharePage}
+            continueSkill={done.size > 0 ? suggested : null}
+            onContinue={continueSuggested}
             onOpenSkill={(id) => {
               goTo("train");
               openPage(id);
@@ -695,16 +696,10 @@ export default function App() {
             suggestedName={suggested?.name}
             allDone={tree.skills.every((s) => done.has(s.id))}
             onOpenProgress={() => goTo("progress")}
-            onPickSkill={() => {
-              goTo("train");
-              if (!suggested) return;
-              if (suggested.branch) chooseBranch(suggested.branch);
-              else setScrollTo({ id: suggested.id });
-              select(suggested.id);
-            }}
+            onPickSkill={continueSuggested}
           />
         )}
-        {tab === "progress" && boardOpen && hasLeaderboard && (
+        {tab === "leaderboard" && hasLeaderboard && (
           <LeaderboardScreen
             tree={tree}
             auth={auth}
@@ -712,21 +707,27 @@ export default function App() {
             profileLoading={leaderboard.loading}
             profileError={leaderboard.error}
             onRetryProfile={leaderboard.retry}
-            onBack={() => setBoardOpen(false)}
+            onBack={() => goTo("menu")}
             onEditProfile={() => setProfileOpen(true)}
             onSignIn={() => void auth.signInWithGoogle()}
             onMessage={showToast}
           />
         )}
-        {tab === "progress" && !(boardOpen && hasLeaderboard) && (
+        {tab === "menu" && <MenuScreen showLeaderboard={hasLeaderboard} onOpen={goTo} />}
+        {tab === "career" && (
+          <section className="screen">
+            <div className="screen-head">
+              <h1 className="screen-title">{t.career.career}</h1>
+            </div>
+            <CareerView tree={tree} done={done} practiceDays={practiceDays} today={today} sessions={sessions.sessions} results={results.results} playerLevelId={playerLevelId} xpEvents={xp.events} ratingHistory={ratingHistory ?? []} liftLog={lifts.log} />
+          </section>
+        )}
+        {tab === "progress" && (
           <ProgressScreen
             tree={tree}
             xp={xp}
             ratings={hasLevels ? ratings : undefined}
             ratingHistory={ratingHistory}
-            sessions={sessions.sessions}
-            results={results.results}
-            playerLevelId={playerLevelId}
             hasProgress={done.size > 0}
             card={playerCard}
             onCardChange={setPlayerCard}
@@ -753,9 +754,9 @@ export default function App() {
             weekCanCount={weekCanCount(streakState.since, today)}
             streakWeeks={streak}
             liftLog={lifts.log}
+            challenges={challengeCards(today, { practiceDays, sessions: sessions.sessions, passDays })}
             onShare={() => setSharing(shareStats(tree, done, playerRungName, streak, window.location.host))}
             onPickLevel={hasLevels ? () => setPickerOpen(true) : undefined}
-            onOpenLeaderboard={hasLeaderboard ? () => setBoardOpen(true) : undefined}
           />
         )}
         {tab === "settings" && (

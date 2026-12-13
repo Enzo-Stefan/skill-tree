@@ -1,4 +1,10 @@
-export type Tab = "train" | "areas" | "plan" | "progress" | "settings";
+export type Tab = "areas" | "train" | "progress" | "menu" | "plan" | "career" | "leaderboard" | "settings";
 
-// The first tab is the one the app opens on: pick what to train, then the part of it. "train" is the skills view.
-export const TABS: Tab[] = ["areas", "train", "plan", "progress", "settings"];
+export type BarTab = "areas" | "progress" | "menu";
+
+export const TABS: BarTab[] = ["areas", "progress", "menu"];
+
+export const barTab = (tab: Tab): BarTab => {
+  if (tab === "train") return "areas";
+  return TABS.find((bar) => bar === tab) ?? "menu";
+};

@@ -76,7 +76,6 @@ describe("Train dashboard", () => {
         ticks={new Set()}
         sessions={[]}
         today="2026-12-02"
-        challengeContext={{ practiceDays: [], sessions: [], passDays: [] }}
         rank="Rookie"
         suggested={football.skills[0]!}
         onOpenSkill={noop}
@@ -92,7 +91,7 @@ describe("Train dashboard", () => {
     expect(outside(container.querySelector("#trained")!)).toBe(true);
     expect(container.querySelectorAll(".btn.primary")).toHaveLength(1);
     expect(sections(container)).toEqual([t.dashboard.progress]);
-    for (const text of [t.xp.form, t.dashboard.football, t.dashboard.challenges, t.dashboard.recent]) expect(getByText(text).closest("details"), text).not.toBeNull();
+    for (const text of [t.xp.form, t.dashboard.football, t.dashboard.recent]) expect(getByText(text).closest("details"), text).not.toBeNull();
     for (const selector of ["#practice", ".dash-rank"]) expect(container.querySelector(selector)!.closest("details"), selector).not.toBeNull();
   });
 
@@ -106,7 +105,6 @@ describe("Train dashboard", () => {
         ticks={new Set()}
         sessions={[]}
         today="2026-12-02"
-        challengeContext={{ practiceDays: [], sessions: [], passDays: [] }}
         rank="Rookie"
         suggested={null}
         onOpenSkill={noop}
@@ -129,7 +127,6 @@ describe("Train dashboard", () => {
         ticks={new Set()}
         sessions={[]}
         today="2026-12-02"
-        challengeContext={{ practiceDays: [], sessions: [], passDays: [] }}
         rank="Rookie"
         suggested={football.skills[0]!}
         onOpenSkill={noop}
@@ -154,36 +151,22 @@ describe("Progress screen", () => {
     streakWeeks: 0,
     liftLog: [],
     onShare: noop,
-    onOpenLeaderboard: noop,
+    challenges: [],
     hasProgress: true,
     ratings: { branches: {}, overall: 10 },
     xp,
   };
-  const common = [t.progressScreen.rankLabel, t.playerCard.title, t.leaderboard.title, t.progressScreen.branches];
+  const common = [t.progressScreen.rankLabel, t.playerCard.title, t.progressScreen.branches];
 
   it("shows form, level and week, and collapses the rest", () => {
     const { container } = render(<ProgressScreen {...props} tree={football} />);
     for (const id of ["progress-form", "progress-level", "progress-week"]) expect(outside(container.querySelector(`#${id}`)), id).toBe(true);
-    for (const id of ["progress-rank", "player-card-title", "progress-board", "progress-branches"]) expect(container.querySelector(`#${id}`)!.closest("details"), id).not.toBeNull();
+    for (const id of ["progress-rank", "player-card-title", "progress-branches"]) expect(container.querySelector(`#${id}`)!.closest("details"), id).not.toBeNull();
     expect(sections(container)).toEqual(common);
   });
 
   it("adds personal bests only for a tree with lifts", () => {
     const { container } = render(<ProgressScreen {...props} tree={weights} />);
     expect(sections(container)).toEqual([...common, t.lifts.bestsTitle]);
-  });
-
-  it("keeps the collapsed sections inside the Overview view", () => {
-    const { container, getByRole } = render(<ProgressScreen {...props} tree={football} />);
-    expect(outside(getByRole("button", { name: t.career.career }))).toBe(true);
-    expect(container.querySelectorAll("#progress-rank")).toHaveLength(1);
-
-    fireEvent.click(getByRole("button", { name: t.career.career }));
-    expect(container.querySelectorAll("details.more")).toHaveLength(0);
-    expect(container.querySelector("#career-totals")).not.toBeNull();
-
-    fireEvent.click(getByRole("button", { name: t.career.overview }));
-    expect(container.querySelector("#career-totals")).toBeNull();
-    expect(sections(container)).toEqual(common);
   });
 });

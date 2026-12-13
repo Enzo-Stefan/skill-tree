@@ -33,8 +33,8 @@ function startAt(url: string) {
 
 const search = () => window.location.search;
 const onPage = () => document.querySelector(".skill-page");
-/** The app opens on "what do you want to train?"; the skill tree is on the Skills tab. */
-const openSkills = () => fireEvent.click(screen.getByRole("button", { name: t.tabs.train }));
+/** The app opens on "what do you want to train?"; the skill tree opens from its All section tab. */
+const openSkills = () => fireEvent.click(document.querySelector(".branch-tab.all")!);
 const back = () => screen.getByRole("button", { name: t.skillPage.back });
 
 /** Waits for a history.go() to land: it is async in jsdom and fires popstate. */

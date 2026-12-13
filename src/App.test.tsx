@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { football } from "./data/football";
+import { saveProgress } from "./lib/progress";
 import { t } from "./i18n";
 import App from "./App";
 
@@ -12,34 +14,91 @@ vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, 
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
 
-describe("App Strength handle", () => {
-  it("shows the Strength handle next to the area pill in the Skills header and opens the panel", () => {
-    render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: t.tabs.train }));
-    const handle = screen.getByRole("button", { name: t.strengthPanel.handleLabel });
-    const row = handle.closest(".area-row");
-    expect(row).not.toBeNull();
-    expect(row?.querySelector(".area-pill")).not.toBeNull();
-    fireEvent.click(handle);
-    expect(screen.getByRole("dialog", { name: t.strengthPanel.title })).not.toBeNull();
+const home = () => {
+  window.history.replaceState(null, "", "/");
+  return render(<App />);
+};
+const continueButtons = () => screen.queryAllByRole("button", { name: /^Continue:/ });
+
+beforeEach(() => localStorage.clear());
+
+describe("App Skills screen", () => {
+  it("has no area or Strength pills; the area is chosen on the home screen", () => {
+    home();
+    fireEvent.click(document.querySelector(".branch-tab.all")!);
+    expect(document.querySelector(".train")!.hasAttribute("hidden")).toBe(false);
+    expect(screen.queryByRole("button", { name: t.strengthPanel.handleLabel })).toBeNull();
+    expect(document.querySelector(".area-pill")).toBeNull();
   });
 });
 
 describe("App tab direction", () => {
   it("marks which way the new screen travels, so it follows the tab bar highlight", () => {
-    render(<App />);
+    home();
     const content = () => document.querySelector(".content")!;
-    fireEvent.click(screen.getByRole("button", { name: t.tabs.settings }));
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.progress }));
     expect(content().getAttribute("data-dir")).toBe("next");
     fireEvent.click(screen.getByRole("button", { name: t.tabs.areas }));
     expect(content().getAttribute("data-dir")).toBe("back");
   });
 });
 
+describe("App bottom bar", () => {
+  it("has three tabs: Train, Progress and Menu", () => {
+    home();
+    const labels = [...document.querySelectorAll(".tabbar-item")].map((b) => b.textContent);
+    expect(labels).toEqual([t.tabs.areas, t.tabs.progress, t.tabs.menu]);
+  });
+});
+
+describe("App menu", () => {
+  it("opens My plan, Career and Settings from the menu, each as its own screen", () => {
+    home();
+    for (const label of [t.tabs.plan, t.career.career, t.tabs.settings]) {
+      fireEvent.click(screen.getByRole("button", { name: t.tabs.menu }));
+      fireEvent.click(screen.getByRole("button", { name: label }));
+      expect(screen.getByRole("heading", { level: 1, name: label })).not.toBeNull();
+    }
+  });
+
+  it("opens the Leaderboard from the menu when the tree has one", () => {
+    home();
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.menu }));
+    fireEvent.click(screen.getByRole("button", { name: t.leaderboard.title }));
+    expect(screen.getByRole("heading", { level: 1, name: t.leaderboard.title })).not.toBeNull();
+    expect(screen.getByRole("button", { name: t.tabs.menu }).getAttribute("aria-current")).toBe("page");
+  });
+});
+
+describe("App continue button", () => {
+  it("is absent for a new player", () => {
+    home();
+    expect(continueButtons()).toHaveLength(0);
+  });
+
+  it("is the one Continue button on home for a returning player, and it opens the next skill", () => {
+    saveProgress(football.id, new Set([football.skills.find((s) => s.requires.length === 0)!.id]));
+    home();
+    expect(continueButtons()).toHaveLength(1);
+    fireEvent.click(continueButtons()[0]);
+    expect(screen.queryByRole("heading", { level: 1, name: t.areas.title })).toBeNull();
+  });
+});
+
+describe("App challenges", () => {
+  it("are listed in Progress and nowhere on home or in Skills", () => {
+    home();
+    expect(screen.queryByRole("heading", { name: t.dashboard.challenges })).toBeNull();
+    fireEvent.click(document.querySelector(".branch-tab.all")!);
+    expect(screen.queryByRole("heading", { name: t.dashboard.challenges })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.progress }));
+    expect(screen.getByRole("heading", { name: t.dashboard.challenges })).not.toBeNull();
+  });
+});
+
 describe("App home screen", () => {
   it("opens on 'what do you want to train?', with the sections of the area and no level popup", () => {
-    window.history.replaceState(null, "", "/");
-    render(<App />);
+    home();
     expect(screen.getByRole("heading", { level: 1, name: t.areas.title })).not.toBeNull();
     expect(screen.getByRole("button", { name: t.tabs.areas }).getAttribute("aria-current")).toBe("page");
     expect(screen.getAllByRole("tab").length).toBeGreaterThan(1);
