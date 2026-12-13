@@ -22,9 +22,6 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
   const step = STEPS[index];
   return (
     <div className="tut" role="dialog" aria-modal="true" aria-label={t.tutorial.label} ref={ref}>
-      <button type="button" className="tut-skip" onClick={onDone}>
-        {last ? t.tutorial.close : t.tutorial.skip}
-      </button>
       <div className="tut-stage" key={index} aria-live="polite">
         <Art index={index} />
         <h2 className="tut-title">{step.title}</h2>
@@ -47,6 +44,9 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
           </button>
         </div>
       </div>
+      <button type="button" className="tut-skip" onClick={onDone}>
+        {last ? t.tutorial.close : t.tutorial.skip}
+      </button>
     </div>
   );
 }

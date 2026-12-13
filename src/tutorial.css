@@ -13,7 +13,10 @@
   color: var(--fg);
 }
 .tut-skip {
+  grid-row: 1;
+  grid-column: 1;
   justify-self: end;
+  border-radius: var(--radius-pill);
   min-height: 44px;
   padding: 0 var(--space-3);
   background: none;
@@ -25,6 +28,7 @@
 }
 .tut-skip:hover { color: var(--fg); }
 .tut-stage {
+  grid-row: 2;
   align-self: center;
   width: min(420px, 100%);
   display: grid;
@@ -79,6 +83,7 @@
 .tut-art-4 .tut-chip.b { left: 78px; background: var(--accent); border: 0; }
 .tut-art-4 .tut-chip.c { left: 132px; }
 .tut-foot {
+  grid-row: 3;
   width: min(420px, 100%);
   display: grid;
   gap: var(--space-4);
