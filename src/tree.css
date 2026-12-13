@@ -21,7 +21,7 @@
 }
 .branch-col.focused { border-color: var(--c-ink); background: color-mix(in srgb, var(--c-ink) 12%, transparent); }
 .branch-head { grid-column: 1 / -1; grid-row: 1; padding: 0 4px; text-align: center; }
-.branch-head h3 { margin: 0; font-size: var(--fs-15); font-weight: 700; }
+.branch-head h3 { margin: 0; font-size: var(--fs-15); font-weight: var(--fw-bold); }
 .branch-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--c-ink); }
 .branch-head h3 .branch-dot { margin-right: 6px; vertical-align: 0.1em; }
 .branch-count { margin: 0 0 8px; font-size: var(--fs-13); color: var(--text-2); font-variant-numeric: tabular-nums; }
@@ -72,13 +72,13 @@
   background: var(--glass);
   font-family: var(--font-display);
   font-size: var(--fs-13);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   transition: box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
 .skill-node svg { width: 1.25rem; height: 1.25rem; }
 .card-art { flex: 1; display: grid; place-items: center; min-height: 0; color: var(--c-ink, var(--fg)); }
 .card-art .silhouette { width: 1.5rem; height: 2rem; }
-.card-no { font-size: var(--fs-11); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--fg-2); }
+.card-no { font-size: var(--fs-11); font-weight: var(--fw-bold); line-height: 1; font-variant-numeric: tabular-nums; color: var(--fg-2); }
 .card-open { width: 8px; height: 8px; border-radius: 50%; background: var(--fg); }
 /* Foil edge: a thin ring that fills clockwise from the bottom as the mastery tier rises, with a hairline either side so it reads on light surfaces. It lives on its own .foil span so .skill-node::after stays free for the celebration glow (celebration.css). */
 .foil {
@@ -144,7 +144,7 @@
 .skill.locked .skill-name { color: var(--text-2); }
 .skill.big .skill-node { width: 4.5rem; height: 5.75rem; font-size: var(--fs-20); }
 .skill-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.skill-name { font-size: var(--fs-14); font-weight: 600; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
+.skill-name { font-size: var(--fs-14); font-weight: var(--fw-semibold); line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
 .skill-sub { font-size: var(--fs-14); color: var(--text-2); }
 .skill-badge {
   padding: 2px 8px;
@@ -152,7 +152,7 @@
   background: var(--btn-primary-bg);
   color: var(--btn-primary-fg);
   font-size: var(--fs-12);
-  font-weight: 700;
+  font-weight: var(--fw-bold);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -210,8 +210,8 @@
 .next-up:active { transform: scale(0.99); }
 .next-up .branch-dot { width: 12px; height: 12px; }
 .next-up-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.next-up-label { font-size: var(--fs-13); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-2); }
-.next-up-name { font-size: var(--fs-18); font-weight: 600; }
+.next-up-label { font-size: var(--fs-13); font-weight: var(--fw-semibold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-2); }
+.next-up-name { font-size: var(--fs-18); font-weight: var(--fw-semibold); }
 .next-up-reason { font-size: var(--fs-14); color: var(--text-2); }
 
 /* Keep in sync with the phone media query in App.tsx. */
@@ -287,7 +287,7 @@
   padding: 0 16px;
   border-radius: var(--radius-pill);
   font-size: var(--fs-15);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   color: var(--text-2);
 }
 .view-toggle button[aria-pressed="true"] { background: var(--btn-primary-bg); color: var(--btn-primary-fg); }
@@ -303,7 +303,7 @@
 .skill-block h3 { margin: 8px 0 0; font-size: var(--fs-14); color: var(--text-2); }
 .skill-links, .history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .history-list li { font-size: var(--fs-15); }
-.reward-xp { margin: 0; font-size: var(--fs-18); font-weight: 700; }
+.reward-xp { margin: 0; font-size: var(--fs-18); font-weight: var(--fw-bold); }
 .skill-link {
   width: 100%;
   min-height: 2.75rem;
@@ -317,12 +317,12 @@
   background: var(--glass-faint);
   color: var(--fg);
   font-size: var(--fs-15);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   text-align: left;
 }
 .skill-link:hover { background: var(--hover); }
 .skill-link.locked { border-style: dashed; color: var(--fg-2); }
-.skill-link-state { font-size: var(--fs-13); font-weight: 600; color: var(--text-2); white-space: nowrap; }
+.skill-link-state { font-size: var(--fs-13); font-weight: var(--fw-semibold); color: var(--text-2); white-space: nowrap; }
 .skill-page .panel { width: 100%; max-height: none; padding: 0; border-width: 0; overflow: visible; background: transparent; }
 .panel .btn, .skill-page .btn { min-height: 2.75rem; }
 
@@ -330,7 +330,7 @@
 .album { display: flex; flex-direction: column; gap: var(--space-4); }
 .album-page { padding: var(--space-4); border-radius: var(--radius-card); background: var(--glass-faint); border: 1px solid var(--glass-border); }
 .album-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: 0 0 var(--space-3); font-size: var(--fs-15); }
-.album-count { font-size: var(--fs-13); font-weight: 500; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.album-count { font-size: var(--fs-13); font-weight: var(--fw-medium); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .album-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: var(--space-3); }
 .album-grid .skill.card { padding: 4px 0; }
 .album-grid .skill.card .skill-name { font-size: var(--fs-12); }

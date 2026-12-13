@@ -97,7 +97,10 @@
   --font-display: var(--font-body);
   --tracking-tight: -0.02em;
   --tracking-caps: 0.04em;
+  --fw-regular: 400;
+  --fw-medium: 500;
   --fw-semibold: 600;
+  --fw-bold: 700;
 
   --grass: var(--bg);
   --grass-2: var(--glass-solid);
