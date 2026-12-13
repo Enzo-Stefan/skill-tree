@@ -20,8 +20,8 @@
 .chooser-card .chooser-chevron { grid-area: chevron; justify-self: end; }
 .chooser-bar { grid-area: bar; height: 4px; margin-top: var(--space-1); border-radius: var(--radius-pill); background: var(--glass-border); overflow: hidden; }
 .chooser-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent-ink); }
-.card.chooser-card:hover:not(:disabled) { border-color: var(--glass-border-strong); background: var(--glass-strong); }
-.card.chooser-card:disabled { opacity: 0.6; }
+.card.chooser-card:hover:not([aria-disabled="true"]) { border-color: var(--glass-border-strong); background: var(--glass-strong); }
+.card.chooser-card[aria-disabled="true"] { opacity: 0.6; }
 .card.chooser-card[aria-busy="true"] { opacity: 1; cursor: progress; border-color: var(--accent-ink); }
 .btn.chooser-back { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; padding-left: var(--space-3); }
 .chooser > .btn:not(.chooser-back, .primary) { min-height: 44px; }
@@ -32,7 +32,7 @@
 .chooser .skill.row:hover { border-color: var(--glass-border-strong); }
 @media (prefers-reduced-motion: no-preference) {
   .card.chooser-card, .chooser .skill.row { transition: transform var(--dur-fast) var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
-  .card.chooser-card:active:not(:disabled), .chooser .skill.row:active { transform: scale(0.98); }
+  .card.chooser-card:active:not([aria-disabled="true"]), .chooser .skill.row:active { transform: scale(0.98); }
   .chooser-list .chooser-card, .chooser .skill-list > li { animation: chooser-in var(--dur-slow) var(--ease) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
 }
 @keyframes chooser-in { from { opacity: 0; transform: translateY(8px); } }
