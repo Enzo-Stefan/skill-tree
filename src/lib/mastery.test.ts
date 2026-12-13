@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { football } from "../data/football";
+import { weights } from "../data/weights";
+import { STEPS_PER_LEVEL } from "./progress";
 import { XP_AMOUNTS } from "../data/xp";
 import { amountFor, isEventKey, mergeEvents, totalXp, type XpEvent } from "./xp";
-import { LEGACY_STEP, masteryOf, nextTier, recordPass, recordRetest, stepAtKey, tiersOf } from "./mastery";
+import { LEGACY_STEP, MAX_STEP, masteryOf, nextTier, recordPass, recordRetest, stepAtKey, tiersOf } from "./mastery";
 import { reconcile } from "./xpSync";
 import { computeRatings } from "./ratings";
 
@@ -11,6 +13,14 @@ const T2 = "2026-11-26T10:00:00.000Z";
 const T3 = "2026-11-27T10:00:00.000Z";
 const legacy = (ids: string[]) => reconcile(football, [], ids, [], T1);
 const tiers = (events: XpEvent[], id: string) => tiersOf(events)[id] ?? null;
+
+describe("the top step", () => {
+  it("is enough for every tree with player levels, so a larger tree is not silently capped", () => {
+    for (const tree of [football, weights]) {
+      expect((tree.playerLevels ?? []).length * STEPS_PER_LEVEL, tree.id).toBeLessThanOrEqual(MAX_STEP);
+    }
+  });
+});
 
 describe("the step marker key", () => {
   it("is a valid key worth nothing, and only for real tiers and steps", () => {

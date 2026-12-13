@@ -3,7 +3,9 @@ import { amountFor, award, hasAward, masteryKey, type MasteryTier, type XpEvent 
 
 export const TIERS: MasteryTier[] = ["bronze", "silver", "gold"];
 export const STEPS_BETWEEN_TIERS = STEPS_PER_LEVEL;
-const MAX_STEP = 16;
+// The top player step: 4 levels of STEPS_PER_LEVEL, as in football. A tree with more levels needs this raised
+// (mastery.test.ts checks every tree fits).
+export const MAX_STEP = 16;
 
 export const LEGACY_STEP = 1;
 

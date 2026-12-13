@@ -8,7 +8,7 @@ import { RoutineBlock } from "./RoutineBlock";
 import { isRunnable } from "./testRun";
 import { needsTest } from "../lib/testGate";
 import type { NextTier } from "../lib/mastery";
-import { levelStepName } from "../lib/leaderboardApi";
+import { levelStepName } from "../lib/ratings";
 import type { LiftLog } from "./useLiftLog";
 import type { Results } from "./useResults";
 import { bestResult, resultDirection } from "../lib/results";
