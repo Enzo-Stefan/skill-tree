@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { t } from "./i18n";
 import { football } from "./data/football";
+import { weights } from "./data/weights";
 import { loadPlayerLevel, saveProgress } from "./lib/progress";
 import App from "./App";
 
@@ -125,6 +126,41 @@ describe("Train chooser", () => {
     expect(next.textContent).toBe(t.chooser.continue(football.skills.find((s) => s.id === id)!.name));
     expect(document.querySelector(".panel h2")?.textContent).toBe(football.skills.find((s) => s.id === id)!.name);
     expect(picker()).toBeNull();
+  });
+
+  it("lands on the skill's part after closing a skill link", () => {
+    window.history.replaceState(null, "", `/?skill=${inBranch[0].id}`);
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: t.skillPage.back }));
+    expect(heading()).toBe(branch.name);
+  });
+
+  it("lands on the Strength parts after the reload that switching area does, with no level question", () => {
+    store.set("skill-tree:active-tree", weights.id);
+    window.history.replaceState({ train: { tree: weights.id, branch: null, pushed: true } }, "");
+    render(<App />);
+    expect(heading()).toBe(t.chooser.partTitle);
+    expect(document.querySelectorAll(".chooser-card")).toHaveLength(weights.branches.length);
+    fireEvent.click(chooser().getByRole("button", { name: starts(weights.branches[0].name) }));
+    expect(heading()).toBe(weights.branches[0].name);
+    expect(picker()).toBeNull();
+  });
+
+  it("opens More at its top after a part was visited on a phone", async () => {
+    phone = true;
+    render(<App />);
+    openArea();
+    openPart();
+    fireEvent.click(screen.getByRole("button", { name: t.app.skipForNow }));
+    await goBack(() => window.history.back());
+    await goBack(() => window.history.back());
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    const more = document.querySelector<HTMLDetailsElement>(".train-more > details")!;
+    fireEvent.click(more.querySelector("summary")!);
+    await waitFor(() => expect(more.querySelector(".tree")).not.toBeNull());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(scroll).not.toHaveBeenCalled();
   });
 
   it("keeps the old Train content and the whole tree under More", async () => {

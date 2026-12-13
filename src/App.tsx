@@ -706,7 +706,11 @@ export default function App() {
               />
               {!stepHere && (
               <div className="train-more">
-                <Disclosure title={t.chooser.more} group open={moreOpen} onToggle={setMoreOpen}>
+                <Disclosure title={t.chooser.more} group open={moreOpen} onToggle={(open) => {
+                  setMoreOpen(open);
+                  // The tree scrolls to its last request when it appears, which would jump past the top of More.
+                  if (open) setScrollTo(null);
+                }}>
           <div className="switcher">
             <div className="area-row">
               <button type="button" className="area-pill" aria-label={t.areas.change(treeName)} onClick={() => goTo("areas")}>

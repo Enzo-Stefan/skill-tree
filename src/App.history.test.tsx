@@ -98,6 +98,8 @@ describe("skill page history", () => {
     await waitFor(() => expect(onPage()).toBeNull());
     expect(search()).not.toContain("skill=");
     expect(search()).not.toContain("tree=");
+    // The first skill belongs to no part, so a link to it lands on the list of parts.
+    expect(chooser().getByRole("heading", { level: 2 }).textContent).toBe(t.chooser.partTitle);
   });
 
   it("(d) reload: state says skillPage but nothing was pushed this session, so close uses replaceState, not go/back", () => {
