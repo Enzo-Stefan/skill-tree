@@ -11,7 +11,7 @@ function leaves(node: object, path = ""): [string, unknown][] {
   );
 }
 
-const SAME_IN_BOTH = new Set(["tabs.brand", "tree.finalTile", "testMode.add"]);
+const SAME_IN_BOTH = new Set(["tabs.brand", "tree.finalTile", "testMode.add", "training.restUnit"]);
 
 describe("Spanish language file", () => {
   it("has every piece of text English has, and nothing empty", () => {

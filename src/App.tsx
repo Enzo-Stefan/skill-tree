@@ -8,6 +8,9 @@ import { Dashboard } from "./components/Dashboard";
 import { Disclosure } from "./components/Disclosure";
 import { TrainChooser } from "./components/TrainChooser";
 import { readTrainNav, trainState, type TrainNav } from "./components/trainNav";
+import { PlayOfTheDay } from "./components/PlayOfTheDay";
+import { THEORY_TREE } from "./data/theory";
+import { clearAnswer, theoryDaysFromLedger } from "./lib/theory";
 import { passDaysFromLedger } from "./lib/challengeRewards";
 import { SkillPanel } from "./components/SkillPanel";
 import { SkillPage } from "./components/SkillPage";
@@ -600,6 +603,7 @@ export default function App() {
     results.clear();
     sessions.clear();
     xp.reset();
+    clearAnswer(tree.id);
     planState.clearTicks();
     setTestOpen(false);
     setSelectedId(tree.skills[0].id);
@@ -627,6 +631,7 @@ export default function App() {
   const tiers = useMemo(() => new Map(Object.entries(xp.mastery)), [xp.mastery]);
   const suggested = nextSkill(tree, done);
   const passDays = useMemo(() => passDaysFromLedger(xp.events), [xp.events]);
+  const theoryDays = useMemo(() => theoryDaysFromLedger(xp.events), [xp.events]);
 
   function trainScrollers(): HTMLElement[] {
     const train = trainRef.current;
@@ -721,6 +726,11 @@ export default function App() {
                 onBack={stepBack}
                 onOpenSkill={select}
               />
+              {!stepHere && tree.id === THEORY_TREE && (
+                <div className="train-play">
+                  <PlayOfTheDay treeId={tree.id} day={today} level={playerLevelId} position={playerCard.position} events={xp.events} onAnswer={xp.recordPlay} />
+                </div>
+              )}
               {!stepHere && (
               <div className="train-more">
                 <Disclosure title={t.chooser.more} group open={moreOpen} onToggle={(open) => {
@@ -745,7 +755,7 @@ export default function App() {
             ticks={planState.ticks}
             sessions={sessions.sessions}
             today={today}
-            challengeContext={{ practiceDays, sessions: sessions.sessions, passDays }}
+            challengeContext={{ practiceDays, sessions: sessions.sessions, passDays, theoryDays }}
             rank={levelInfo(tree.levels, done.size).current.name}
             suggested={suggested}
             onOpenToday={() => goTo("plan")}
