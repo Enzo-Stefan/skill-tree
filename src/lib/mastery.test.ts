@@ -15,7 +15,7 @@ const legacy = (ids: string[]) => reconcile(football, [], ids, [], T1);
 const tiers = (events: XpEvent[], id: string) => tiersOf(events)[id] ?? null;
 
 describe("the top step", () => {
-  it("is enough for every tree with player levels, so a larger tree is not silently capped", () => {
+  it("holds every tree's player levels", () => {
     for (const tree of trees) {
       expect((tree.playerLevels ?? []).length * STEPS_PER_LEVEL, tree.id).toBeLessThanOrEqual(MAX_STEP);
     }
