@@ -6,7 +6,7 @@ import { THEORY_CAP, XP_AMOUNTS } from "../data/xp";
 import { challengeDone, challengeProgress, dailyPool, THEORY_DAILY_FROM } from "./challenges";
 import { applyChallengeRewards } from "./challengeRewards";
 import { xpPerWeek } from "./career";
-import { applyPlay, cleanAnswer, loadAnswer, optionOrder, pickPlay, playWords, playXp, saveAnswer, theoryDaysFromLedger } from "./theory";
+import { applyPlay, cleanAnswer, loadAnswer, loadShown, optionOrder, pickPlay, playWords, playXp, saveAnswer, saveShown, theoryDaysFromLedger } from "./theory";
 import { amountFor, mergeEvents, resetLedger, revoke, theoryKey, totalXp } from "./xp";
 
 const NOW = "2026-12-06T10:00:00.000Z";
@@ -89,16 +89,25 @@ describe("optionOrder", () => {
 });
 
 describe("scoring", () => {
-  it("pays best 20, creative 30, good 12 and a miss 5", () => {
-    expect(XP_AMOUNTS.theory).toEqual({ best: 20, creative: 30, good: 12, miss: 5 });
+  it("pays best 30, creative 20, good 12 and a miss 5", () => {
+    expect(XP_AMOUNTS.theory).toEqual({ best: 30, creative: 20, good: 12, miss: 5 });
+    expect(playXp("best")).toBe(Math.max(...Object.values(XP_AMOUNTS.theory)));
     expect(THEORY_CAP).toBe(30);
-    for (const [tier, xp] of [["best", 20], ["creative", 30], ["good", 12], ["miss", 5]] as const) {
+    for (const [tier, xp] of [["best", 30], ["creative", 20], ["good", 12], ["miss", 5]] as const) {
       expect(totalXp(applyPlay([], DAY, tier, NOW))).toBe(xp);
     }
   });
 });
 
 describe("theory XP key", () => {
+  it("leaves amounts earned before the retune as they were, through a sync and a repeat answer", () => {
+    for (const xp of [20, 30]) {
+      const old = [{ key: theoryKey(DAY), xp, active: true, at: NOW }];
+      expect(applyPlay(old, DAY, "best", NOW)).toBe(old);
+      expect(totalXp(mergeEvents(old, applyPlay([], DAY, "best", NOW)))).toBe(xp);
+    }
+  });
+
   it("is worth the daily cap for a valid day and nothing for an invalid key", () => {
     expect(amountFor("theory:2026-12-06")).toBe(THEORY_CAP);
     expect(amountFor(theoryKey(DAY))).toBe(THEORY_CAP);
@@ -113,7 +122,7 @@ describe("theory XP key", () => {
 
   it("pays again on another day", () => {
     const two = applyPlay(applyPlay([], DAY, "best", NOW), "2026-12-07", "best", NOW);
-    expect(totalXp(two)).toBe(40);
+    expect(totalXp(two)).toBe(60);
   });
 
   it("pays once when two devices answer the same day and merge", () => {
@@ -154,7 +163,7 @@ describe("theory XP key", () => {
   it("counts toward the week of its day in the career XP", () => {
     const events = applyPlay([], DAY, "best", NOW);
     const weeks = xpPerWeek(events, DAY, 1);
-    expect(weeks.reduce((sum, w) => sum + w.xp, 0)).toBe(20);
+    expect(weeks.reduce((sum, w) => sum + w.xp, 0)).toBe(30);
     expect(weeks.every((w) => !w.undated)).toBe(true);
   });
 });
@@ -208,6 +217,24 @@ describe("answers kept on the device", () => {
     expect(cleanAnswer({ day: "today", qid: question.id, optionId: "a" })).toBeNull();
     expect(cleanAnswer(null)).toBeNull();
     expect(cleanAnswer("x")).toBeNull();
+  });
+});
+
+describe("the day's shown question", () => {
+  it("is kept by id only, so both languages word the same question", () => {
+    localStorage.clear();
+    const question = THEORY_QUESTIONS[0]!;
+    saveShown("football", { day: DAY, qid: question.id });
+    expect(loadShown("football")).toEqual({ day: DAY, qid: question.id });
+    expect(loadShown("weights")).toBeNull();
+    for (const language of ["en", "es"]) expect(playWords(question, language).options.map((o) => o.id)).toEqual(question.options.map((o) => o.id));
+  });
+
+  it("ignores a stored value that is not a known question and day", () => {
+    for (const bad of ["x", "null", JSON.stringify({ day: DAY, qid: "nope" }), JSON.stringify({ day: "today", qid: THEORY_QUESTIONS[0]!.id })]) {
+      localStorage.setItem("skill-tree:football:play-shown", bad);
+      expect(loadShown("football"), bad).toBeNull();
+    }
   });
 });
 

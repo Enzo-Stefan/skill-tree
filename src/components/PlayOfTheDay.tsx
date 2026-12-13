@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { THEORY_QUESTIONS, type TheoryTier } from "../data/theory";
 import { THEORY_CAP } from "../data/xp";
 import { language, t } from "../i18n";
-import { activePlay, loadAnswer, loadShown, optionOrder, pickPlay, playWords, playXp, saveAnswer, saveShown, type PlayAnswer } from "../lib/theory";
+import { activePlay, answerXp, loadAnswer, loadShown, optionOrder, pickPlay, playWords, playXp, saveAnswer, saveShown, type PlayAnswer } from "../lib/theory";
 import type { XpEvent } from "../lib/xp";
 import { Disclosure } from "./Disclosure";
 
@@ -24,7 +24,6 @@ export function PlayOfTheDay({ treeId, day, level, position, events, onAnswer }:
 
   const ledger = activePlay(events, day);
   const answer = ledger && saved?.day === day ? saved : null;
-  // The day's question is fixed the first time it is shown, so changing position or level cannot swap it.
   const [shown, setShown] = useState(() => loadShown(treeId));
   const fixed = shown?.day === day ? THEORY_QUESTIONS.find((q) => q.id === shown.qid) : undefined;
   const question = (answer && THEORY_QUESTIONS.find((q) => q.id === answer.qid)) || fixed || pickPlay(day, level, position);
@@ -50,15 +49,15 @@ export function PlayOfTheDay({ treeId, day, level, position, events, onAnswer }:
 
   const words = playWords(question, language);
   const chosen = answer ? words.options.find((o) => o.id === answer.optionId) : undefined;
-  const picked = chosen && ledger?.xp === playXp(chosen.tier) ? chosen : undefined;
-  const earned = ledger?.xp ?? (picked ? playXp(picked.tier) : 0);
-  const done = !!ledger || !!picked;
+  const picked = answer && chosen && ledger?.xp === answerXp(answer, chosen.tier) ? chosen : undefined;
+  const earned = ledger?.xp ?? 0;
+  const done = !!ledger;
 
   function lockIn(e: FormEvent) {
     e.preventDefault();
     const option = words.options.find((o) => o.id === choice);
     if (!option || done) return;
-    const next: PlayAnswer = { day, qid: question!.id, optionId: option.id };
+    const next: PlayAnswer = { day, qid: question!.id, optionId: option.id, xp: playXp(option.tier) };
     saveAnswer(treeId, next);
     setSaved(next);
     setJustAnswered(true);

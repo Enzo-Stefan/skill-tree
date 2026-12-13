@@ -1,6 +1,6 @@
 import { THEORY_LEVELS, THEORY_QUESTIONS, type TheoryQuestion, type TheoryTier } from "../data/theory";
 import { theoryEs } from "../data/es/theory";
-import { XP_AMOUNTS } from "../data/xp";
+import { THEORY_XP_BEFORE_RETUNE, XP_AMOUNTS } from "../data/xp";
 import { dayNumber, hash, random } from "./seed";
 import { amountFor, award, theoryKey, type XpEvent } from "./xp";
 
@@ -28,6 +28,8 @@ export function optionOrder(question: TheoryQuestion, day: string): string[] {
 }
 
 export const playXp = (tier: TheoryTier): number => XP_AMOUNTS.theory[tier];
+
+export const answerXp = (answer: PlayAnswer, tier: TheoryTier): number => answer.xp ?? THEORY_XP_BEFORE_RETUNE[tier];
 
 export function activePlay(events: XpEvent[], day: string): XpEvent | undefined {
   const key = theoryKey(day);
@@ -73,16 +75,18 @@ export interface PlayAnswer {
   day: string;
   qid: string;
   optionId: string;
+  xp?: number;
 }
 
 const answerKey = (treeId: string) => `skill-tree:${treeId}:theory`;
 
 export function cleanAnswer(raw: unknown): PlayAnswer | null {
   if (typeof raw !== "object" || raw === null) return null;
-  const { day, qid, optionId } = raw as Partial<PlayAnswer>;
+  const { day, qid, optionId, xp } = raw as Partial<PlayAnswer>;
   if (typeof day !== "string" || !DAY.test(day) || typeof qid !== "string" || typeof optionId !== "string") return null;
   const question = THEORY_QUESTIONS.find((q) => q.id === qid);
-  return question?.options.some((o) => o.id === optionId) ? { day, qid, optionId } : null;
+  if (!question?.options.some((o) => o.id === optionId)) return null;
+  return typeof xp === "number" && Number.isInteger(xp) && xp >= 0 ? { day, qid, optionId, xp } : { day, qid, optionId };
 }
 
 export function loadAnswer(treeId: string): PlayAnswer | null {
@@ -123,7 +127,7 @@ export function saveShown(treeId: string, shown: PlayShown): void {
   try {
     localStorage.setItem(shownKey(treeId), JSON.stringify(shown));
   } catch {
-    // Storage can be blocked. The question then follows the player card until it is answered.
+    return;
   }
 }
 

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { TheoryTier } from "../data/theory";
+import { THEORY_QUESTIONS, type TheoryTier } from "../data/theory";
 import { t } from "../i18n";
 import { applyPlay, pickPlay, saveAnswer } from "../lib/theory";
 import type { XpEvent } from "../lib/xp";
@@ -64,7 +64,7 @@ describe("PlayOfTheDay", () => {
     fireEvent.click(screen.getByLabelText(best.text));
     fireEvent.submit(details.querySelector("form")!);
     expect(screen.getByRole("heading", { level: 3 }).textContent).toContain(t.theory.tiers.best);
-    expect(screen.getByRole("heading", { level: 3 }).textContent).toContain(t.theory.earned(20));
+    expect(screen.getByRole("heading", { level: 3 }).textContent).toContain(t.theory.earned(30));
     for (const o of question.options) {
       expect(screen.getByText(o.text)).toBeTruthy();
       expect(screen.getByText(o.why)).toBeTruthy();
@@ -85,8 +85,22 @@ describe("PlayOfTheDay", () => {
     saveAnswer("football", { day: DAY, qid: question.id, optionId: question.options.find((o) => o.tier === "miss")!.id });
     const { container } = render(<Harness start={applyPlay([], DAY, "best", NOW)} />);
     open(container);
-    expect(screen.getByText(t.theory.doneElsewhere(20))).toBeTruthy();
+    expect(screen.getByText(t.theory.doneElsewhere(30))).toBeTruthy();
     expect(screen.queryByRole("heading", { level: 3 })).toBeNull();
+  });
+
+  it("still shows the result of a play answered before the retune, with the amount earned then", () => {
+    for (const [tier, xp] of [["best", 20], ["creative", 30]] as const) {
+      const asked = THEORY_QUESTIONS.find((q) => q.options.some((o) => o.tier === tier))!;
+      const option = asked.options.find((o) => o.tier === tier)!;
+      saveAnswer("football", { day: DAY, qid: asked.id, optionId: option.id });
+      const { container, unmount } = render(<Harness start={[{ key: `theory:${DAY}`, xp, active: true, at: NOW }]} />);
+      open(container);
+      const heading = screen.getByRole("heading", { level: 3 }).textContent;
+      expect(heading).toContain(t.theory.tiers[tier]);
+      expect(heading).toContain(t.theory.earned(xp));
+      unmount();
+    }
   });
 
   it("drops the choice when the day changes to a different question", () => {
@@ -127,7 +141,7 @@ describe("PlayOfTheDay", () => {
     const { container } = render(<Harness start={applyPlay([], DAY, "creative", NOW)} />);
     const details = open(container);
     expect(within(details.querySelector("summary")!).getByText(t.theory.figureDone)).toBeTruthy();
-    expect(screen.getByText(t.theory.doneElsewhere(30))).toBeTruthy();
+    expect(screen.getByText(t.theory.doneElsewhere(20))).toBeTruthy();
     expect(screen.queryByText(best.why)).toBeNull();
     expect(screen.queryAllByRole("radio")).toHaveLength(0);
   });
