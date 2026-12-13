@@ -24,11 +24,13 @@ interface Props {
   scrollTo: ScrollRequest | null;
   tiers?: Map<string, MasteryTier>;
   celebration?: Celebration | null;
+  /** Shown inside another scrolling page: leave that page's scroll alone. */
+  embedded?: boolean;
 }
 
 const NO_TIERS = new Map<string, MasteryTier>();
 
-export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, nextId, scrollTo, tiers = NO_TIERS, celebration = null }: Props) {
+export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, nextId, scrollTo, tiers = NO_TIERS, celebration = null, embedded = false }: Props) {
   const effects = useMemo(() => celebrationEffects(celebration), [celebration]);
   const [treeEl, setTreeEl] = useState<HTMLDivElement | null>(null);
   const [wrapEl, setWrapEl] = useState<HTMLDivElement | null>(null);
@@ -44,7 +46,7 @@ export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, n
   const pane = useRef<ZoomPaneHandle>(null);
 
   useScrollTo(treeEl, scrollTo, zoomed ? pane : null);
-  useStartAtBase(wrapEl, stacked && !mapOpen);
+  useStartAtBase(wrapEl, stacked && !mapOpen, embedded);
 
   const item = (s: Skill) => {
     const state = skillState(s, done);
@@ -285,13 +287,13 @@ function useScrollTo(tree: HTMLElement | null, request: ScrollRequest | null, zo
   }, [request, tree, zoom]);
 }
 
-function useStartAtBase(wrap: HTMLElement | null, stacked: boolean) {
+function useStartAtBase(wrap: HTMLElement | null, stacked: boolean, embedded: boolean) {
   useLayoutEffect(() => {
-    if (!wrap) return;
+    if (!wrap || embedded) return;
     for (const area of [wrap, wrap.closest<HTMLElement>(".train")]) {
       if (area) area.scrollTop = area.scrollHeight;
     }
-  }, [wrap, stacked]);
+  }, [wrap, stacked, embedded]);
 }
 
 function useWidth(el: HTMLElement | null): number | null {
@@ -330,7 +332,7 @@ interface ItemProps {
   onSelect: (id: string) => void;
 }
 
-function SkillItem({ skill, state, layout, color, selected, next, effect, tier, number, sub, onSelect }: ItemProps) {
+export function SkillItem({ skill, state, layout, color, selected, next, effect, tier, number, sub, onSelect }: ItemProps) {
   const classes = ["skill", layout, state, selected && "selected", next && "next", skill.big && "big", effect && `fx-${effect}`];
   return (
     <button
@@ -368,7 +370,7 @@ function PlayIcon() {
 
 type Effect = "done" | "unlock";
 
-function celebrationEffects(celebration: Celebration | null): Map<string, Effect> {
+export function celebrationEffects(celebration: Celebration | null): Map<string, Effect> {
   if (!celebration) return new Map();
   return new Map<string, Effect>([[celebration.skillId, "done"], ...celebration.unlocked.map((id): [string, Effect] => [id, "unlock"])]);
 }

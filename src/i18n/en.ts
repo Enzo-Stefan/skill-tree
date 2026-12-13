@@ -272,6 +272,16 @@ export const en = {
     albumEnds: "Start and final",
     change: (name: string) => `${name}. Change area`,
   },
+  chooser: {
+    areaTitle: "What do you want to train?",
+    partTitle: "Which part?",
+    continue: (skill: string) => `Continue: ${skill}`,
+    backToAreas: "Back to areas",
+    backToParts: "Back to parts",
+    seeAll: "See all",
+    more: "More",
+    allSkills: "All skills",
+  },
   treeSwitch: {
     label: "Skill tree",
     soon: "Coming soon",

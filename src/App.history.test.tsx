@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { t } from "./i18n";
 import { trees } from "./data";
 import App from "./App";
@@ -32,6 +32,13 @@ function startAt(url: string) {
 }
 
 const search = () => window.location.search;
+const chooser = () => within(document.querySelector<HTMLElement>(".chooser")!);
+
+/** From the first step into the first part, where the start skill is listed. */
+function openFirstPart() {
+  fireEvent.click(chooser().getByRole("button", { name: new RegExp(`^${tree.shortName ?? tree.title}`) }));
+  fireEvent.click(chooser().getByRole("button", { name: new RegExp(`^${tree.branches[0].name}`) }));
+}
 const onPage = () => document.querySelector(".skill-page");
 const back = () => screen.getByRole("button", { name: t.skillPage.back });
 
@@ -55,6 +62,7 @@ describe("skill page history", () => {
   it("(a) opens a page from the tree and closes back to the tree without ?skill=", async () => {
     startAt("/");
     render(<App />);
+    openFirstPart();
     fireEvent.click(screen.getAllByRole("button", { name: t.panel.openPage })[0]);
     expect(search()).toContain(`skill=${first.id}`);
     expect(window.history.state?.pageDepth).toBe(1);
@@ -68,6 +76,7 @@ describe("skill page history", () => {
   it("(b) follows a skill link (depth 2), then Back to the tree lands on the tree, not the first page", async () => {
     startAt("/");
     render(<App />);
+    openFirstPart();
     fireEvent.click(screen.getAllByRole("button", { name: t.panel.openPage })[0]);
     fireEvent.click(document.querySelector<HTMLButtonElement>(".skill-link")!);
     expect(window.history.state?.pageDepth).toBe(2);
