@@ -8,8 +8,12 @@ export const SHARE_HEIGHT = 1350;
 export const BG = "#0b0c0e";
 export const FG = "#f3f4f6";
 export const FG_2 = "#a7adb9";
-export const FG_FAINT = "rgba(255, 255, 255, 0.16)";
-export const GLOW = "rgba(255, 255, 255, 0.075)";
+export const FG_FAINT = "rgba(201, 209, 227, 0.16)";
+export const TIER_GOLD = "#f2c14e";
+export const TIER_SILVER = "#c9d1e3";
+export const TIER_BRONZE = "#b4783c";
+export const GLOW = "rgba(201, 209, 227, 0.07)";
+export const GLOW_CLEAR = "rgba(201, 209, 227, 0)";
 /** Same recipe as --branch-mix and --branch-grey in index.css: a branch colour is this much itself, the rest grey. */
 const BRANCH_MIX = 0.55;
 const BRANCH_GREY = [0x8c, 0x8c, 0x8c];
@@ -101,7 +105,7 @@ function drawMiniTree(ctx: CanvasRenderingContext2D, stats: ShareStats, top: num
     ctx.beginPath();
     ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
     if (n.done) {
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = FG;
       ctx.fill();
     } else {
       ctx.fillStyle = BG;
@@ -118,7 +122,7 @@ export function drawShareImage(ctx: CanvasRenderingContext2D, stats: ShareStats)
   ctx.fillRect(0, 0, SHARE_WIDTH, SHARE_HEIGHT);
   const glow = ctx.createRadialGradient(SHARE_WIDTH / 2, 0, 0, SHARE_WIDTH / 2, 0, SHARE_HEIGHT * 0.8);
   glow.addColorStop(0, GLOW);
-  glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+  glow.addColorStop(1, GLOW_CLEAR);
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, SHARE_WIDTH, SHARE_HEIGHT);
   ctx.textBaseline = "alphabetic";
@@ -128,7 +132,7 @@ export function drawShareImage(ctx: CanvasRenderingContext2D, stats: ShareStats)
   ctx.font = `600 34px ${BODY}`;
   ctx.fillText(stats.title, 90, 120);
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = FG;
   ctx.font = `700 112px ${BODY}`;
   ctx.fillText(stats.rank.toUpperCase(), 86, 240);
 

@@ -34,7 +34,7 @@ src/
 - Add a tree picker to the data layer (which tree is active, progress per tree).
 - Later: accounts and cloud saving, so progress follows you across devices.
 
-**Interface and launch (partner):** `src/components/`, `src/App.tsx`, `src/index.css`
+**Interface and launch (Enzo):** `src/components/`, `src/App.tsx`, `src/index.css`
 
 - Make the tree work well on phones (pinch to zoom, or a vertical layout).
 - Animations when a skill unlocks or the rank changes.

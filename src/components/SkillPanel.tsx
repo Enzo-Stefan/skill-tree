@@ -19,6 +19,7 @@ interface Props {
   skillId: string;
   onComplete: (id: string) => void;
   onUndo: (id: string) => void;
+  onShareCard?: (id: string) => void;
   onRetest?: (id: string) => void;
   playerLevelName: string | null;
   target: string | null;
@@ -42,6 +43,7 @@ export function SkillPanel({
   skillId,
   onComplete,
   onUndo,
+  onShareCard,
   onRetest,
   onClose,
   playerLevelName,
@@ -167,6 +169,11 @@ export function SkillPanel({
       )}
       {state === "available" && testOnly && <p className="hint">{t.panel.testRequired}</p>}
       {isSheet && startTest}
+      {state === "done" && skill.branch && onShareCard && (
+        <button className="btn" type="button" onClick={() => onShareCard(skill.id)}>
+          {t.panel.shareCard}
+        </button>
+      )}
       {state === "done" &&
         (dependents.length ? (
           <p className="hint">{t.panel.undoFirst(dependents.map((d) => d.name))}</p>

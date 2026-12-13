@@ -1,7 +1,7 @@
 import type { Tree } from "../types";
 import { MAX_RATING, type Ratings } from "../lib/ratings";
 import type { PlayerCard } from "../lib/ratingHistory";
-import { BG, BODY, FG, FG_2, FG_FAINT, GLOW, SHARE_HEIGHT, SHARE_WIDTH, mutedBranchColor } from "./shareImage";
+import { BG, BODY, FG, FG_2, FG_FAINT, GLOW, GLOW_CLEAR, SHARE_HEIGHT, SHARE_WIDTH, mutedBranchColor } from "./shareImage";
 import { t } from "../i18n";
 import { FINISH_SHARE_HUES, cardTier, type CardTierId } from "../data/cardTiers";
 
@@ -48,7 +48,7 @@ export function drawCardImage(ctx: CanvasRenderingContext2D, stats: CardShareSta
   ctx.fillRect(0, 0, SHARE_WIDTH, SHARE_HEIGHT);
   const glow = ctx.createRadialGradient(SHARE_WIDTH / 2, 0, 0, SHARE_WIDTH / 2, 0, SHARE_HEIGHT * 0.8);
   glow.addColorStop(0, GLOW);
-  glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+  glow.addColorStop(1, GLOW_CLEAR);
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, SHARE_WIDTH, SHARE_HEIGHT);
   ctx.textBaseline = "alphabetic";
@@ -69,7 +69,7 @@ export function drawCardImage(ctx: CanvasRenderingContext2D, stats: CardShareSta
   const finish = fitText(ctx, t.playerCard.finish(t.playerCard.finishes[stats.finish]).toUpperCase(), contentWidth - 44, 600, 30);
   ctx.fillText(finish, MARGIN + 44, 175);
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = FG;
   ctx.font = `700 300px ${BODY}`;
   ctx.fillText(String(stats.overall), 80, 420);
   ctx.fillStyle = FG_2;
