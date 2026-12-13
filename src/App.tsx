@@ -478,6 +478,7 @@ export default function App() {
         onOpenPage={beside ? openPage : undefined}
         onChallenge={challengeMate}
         hidden={beside && isPhone && (pickerOpen || testOpen || placementId !== null)}
+        passSecondary={beside && !isPhone && branchId !== null && done.size === 0}
       />
     );
   }

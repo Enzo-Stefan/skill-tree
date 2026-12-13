@@ -9,6 +9,7 @@ import { inUnlockOrder } from "./nextUp";
 import { skillStatus } from "./mastery";
 import { Dashboard } from "./Dashboard";
 import { SectionView } from "./SectionView";
+import { SkillPanel } from "./SkillPanel";
 import type { XpState } from "../lib/useXp";
 
 afterEach(cleanup);
@@ -96,5 +97,29 @@ describe("Train screen primary action", () => {
       </>,
     );
     expect(container.querySelectorAll(".btn.primary")).toHaveLength(expected);
+  });
+
+  it("keeps one filled button on desktop for a new player, with the side panel open", () => {
+    const first = inUnlockOrder(football.skills.filter((s) => s.branch === null)).find((s) => skillState(s, fresh) === "available")!;
+    const { container } = render(
+      <>
+        <SectionView tree={football} done={fresh} branchId={branch.id} selectedId={first.id} showStart onSelect={vi.fn()} />
+        <SkillPanel
+          tree={football}
+          done={fresh}
+          skillId={first.id}
+          onComplete={vi.fn()}
+          onUndo={vi.fn()}
+          playerLevelName={null}
+          target={null}
+          onChangeLevel={vi.fn()}
+          passSecondary
+        />
+      </>,
+    );
+    const primary = container.querySelectorAll(".btn.primary");
+    expect(primary).toHaveLength(1);
+    expect(primary[0].textContent).toBe(t.tree.startSkill);
+    expect(screen.getByRole("button", { name: t.panel.passed }).className).toBe("btn");
   });
 });
