@@ -738,60 +738,60 @@ export default function App() {
                   // The tree scrolls to its last request when it appears, which would jump past the top of More.
                   if (open) setScrollTo(null);
                 }}>
-          <div className="switcher">
-            <div className="area-row">
-              <button type="button" className="area-pill" aria-label={t.areas.change(treeName)} onClick={() => goTo("areas")}>
-                {treeName}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-              </button>
-              <StrengthPanel trees={treeChoices} onSwitch={switchToTree} />
-            </div>
-          </div>
-          <Dashboard
-            tree={tree}
-            xp={xp}
-            done={done}
-            plan={planState.plan}
-            ticks={planState.ticks}
-            sessions={sessions.sessions}
-            today={today}
-            challengeContext={{ practiceDays, sessions: sessions.sessions, passDays, theoryDays }}
-            rank={levelInfo(tree.levels, done.size).current.name}
-            suggested={suggested}
-            onOpenToday={() => goTo("plan")}
-            nudge={hasLevels && playerLevelId ? weekNudge(practiceDays, streakState.since, today) : null}
-            practice={
-              hasLevels &&
-              playerLevelId && (
-                <PracticeBar
-                  daysThisWeek={daysThisWeek(practiceDays, today)}
-                  days={practiceDays}
-                  today={today}
-                  streak={streak}
-                />
-              )
-            }
-            trainButton={hasLevels && playerLevelId && <TrainedButton trainedToday={trainedToday} onToggle={toggleTrainedToday} />}
-            onOpenSkill={showSkill}
-          />
+                  <div className="switcher">
+                    <div className="area-row">
+                      <button type="button" className="area-pill" aria-label={t.areas.change(treeName)} onClick={() => goTo("areas")}>
+                        {treeName}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                      </button>
+                      <StrengthPanel trees={treeChoices} onSwitch={switchToTree} />
+                    </div>
+                  </div>
+                  <Dashboard
+                    tree={tree}
+                    xp={xp}
+                    done={done}
+                    plan={planState.plan}
+                    ticks={planState.ticks}
+                    sessions={sessions.sessions}
+                    today={today}
+                    challengeContext={{ practiceDays, sessions: sessions.sessions, passDays, theoryDays }}
+                    rank={levelInfo(tree.levels, done.size).current.name}
+                    suggested={suggested}
+                    onOpenToday={() => goTo("plan")}
+                    nudge={hasLevels && playerLevelId ? weekNudge(practiceDays, streakState.since, today) : null}
+                    practice={
+                      hasLevels &&
+                      playerLevelId && (
+                        <PracticeBar
+                          daysThisWeek={daysThisWeek(practiceDays, today)}
+                          days={practiceDays}
+                          today={today}
+                          streak={streak}
+                        />
+                      )
+                    }
+                    trainButton={hasLevels && playerLevelId && <TrainedButton trainedToday={trainedToday} onToggle={toggleTrainedToday} />}
+                    onOpenSkill={showSkill}
+                  />
                   {/* Mounted only while open: the tree measures and scrolls itself when it appears. */}
                   {moreOpen && (
                     <>
                       <h2 className="card-label">{t.chooser.allSkills}</h2>
                       <div className="train-map">
-            <SkillTree
-              nextId={suggested?.id ?? null}
-              tree={tree}
-              done={done}
-              selectedId={selectedId}
-              onSelect={select}
-              branchId={branchId}
-              tiers={tiers}
-              phone={isPhone}
-              scrollTo={scrollTo}
-              celebration={celebration}
-              embedded
-            />
+                        <SkillTree
+                          nextId={suggested?.id ?? null}
+                          tree={tree}
+                          done={done}
+                          selectedId={selectedId}
+                          onSelect={select}
+                          branchId={branchId}
+                          tiers={tiers}
+                          phone={isPhone}
+                          scrollTo={scrollTo}
+                          celebration={celebration}
+                          embedded
+                        />
                       </div>
                     </>
                   )}
