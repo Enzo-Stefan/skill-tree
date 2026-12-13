@@ -315,6 +315,7 @@ export default function App() {
     navRef.current = entry;
     setNav(entry);
     setSheetOpen(false);
+    setMoreOpen(false);
   }
 
   /** Opens a part (or the list of parts, for null), with the steps before it behind it for Back. */
@@ -328,6 +329,7 @@ export default function App() {
       window.history.replaceState({ ...window.history.state, train: next }, "");
       navRef.current = next;
       setNav(next);
+      setMoreOpen(false);
     } else pushStep({ tree: tree.id, branch });
   }
 
@@ -400,9 +402,19 @@ export default function App() {
     setPageId(null);
   }
 
+  const switchRef = useRef(switchToTree);
+  useEffect(() => {
+    switchRef.current = switchToTree;
+  });
   useEffect(() => {
     const onPop = () => {
       const step = readTrainNav(window.history.state);
+      // Back onto a step of another area (after switching area from inside a part): go back to that area.
+      if (step && step.tree !== tree.id && trees.some((x) => x.id === step.tree)) {
+        setSwitching(step.tree);
+        void switchRef.current(step.tree);
+        return;
+      }
       if (step?.tree !== navRef.current?.tree || step?.branch !== navRef.current?.branch) {
         navRef.current = step;
         setNav(step);

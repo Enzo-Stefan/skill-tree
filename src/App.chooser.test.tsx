@@ -138,13 +138,15 @@ describe("Train chooser", () => {
     render(<App />);
     fireEvent.click(chooser().getByRole("button", { name: starts(weights.shortName ?? weights.title) }));
     const cards = [...document.querySelectorAll<HTMLButtonElement>(".chooser-card")];
-    expect(cards.every((c) => c.disabled)).toBe(true);
+    expect(cards.every((c) => c.getAttribute("aria-disabled") === "true")).toBe(true);
+    // Still focusable, so keyboard focus is not dropped while switching.
+    expect(cards.some((c) => c.disabled)).toBe(false);
     expect(cards.filter((c) => c.getAttribute("aria-busy") === "true")).toHaveLength(1);
     expect(window.history.state.train).toMatchObject({ tree: weights.id, branch: null });
     await waitFor(() => expect(store.get("skill-tree:active-tree")).toBe(weights.id));
     await goBack(() => window.history.back());
     expect(heading()).toBe(t.chooser.areaTitle);
-    expect([...document.querySelectorAll<HTMLButtonElement>(".chooser-card")].some((c) => c.disabled)).toBe(false);
+    expect([...document.querySelectorAll<HTMLButtonElement>(".chooser-card")].some((c) => c.getAttribute("aria-disabled") === "true")).toBe(false);
   });
 
   it("goes Back to the areas after the reload that switching area does", async () => {
@@ -155,7 +157,31 @@ describe("Train chooser", () => {
     expect(heading()).toBe(t.chooser.partTitle);
     await goBack(() => window.history.back());
     expect(heading()).toBe(t.chooser.areaTitle);
-    expect([...document.querySelectorAll<HTMLButtonElement>(".chooser-card")].some((c) => c.disabled)).toBe(false);
+    expect([...document.querySelectorAll<HTMLButtonElement>(".chooser-card")].some((c) => c.getAttribute("aria-disabled") === "true")).toBe(false);
+  });
+
+  it("closes More when a part is opened, so Back finds it closed", async () => {
+    render(<App />);
+    const more = () => document.querySelector<HTMLDetailsElement>(".train-more > details")!;
+    fireEvent.click(more().querySelector("summary")!);
+    await waitFor(() => expect(more().open).toBe(true));
+    openArea();
+    openPart();
+    await goBack(() => window.history.back());
+    await goBack(() => window.history.back());
+    expect(heading()).toBe(t.chooser.areaTitle);
+    expect(more().open).toBe(false);
+    expect(more().querySelector(".tree")).toBeNull();
+  });
+
+  it("goes back to the earlier area when Back lands on one of its steps after switching area", async () => {
+    // Football part, then Strength picked from inside it: the old entry belongs to Football, the app is on Strength.
+    window.history.replaceState({ train: { tree: football.id, branch: branch.id, pushed: true } }, "");
+    store.set("skill-tree:active-tree", weights.id);
+    window.history.pushState({ train: { tree: weights.id, branch: null, pushed: true } }, "");
+    render(<App />);
+    await goBack(() => window.history.back());
+    await waitFor(() => expect(store.get("skill-tree:active-tree")).toBe(football.id));
   });
 
   it("shows the level-up banner on Home only", () => {
