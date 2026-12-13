@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { football } from "../data/football";
@@ -72,5 +74,17 @@ describe("the line under the test clock", () => {
 
     act(() => vi.advanceTimersByTime(30_000));
     expect(bar().style.transform).toBe("scaleX(0.8)");
+  });
+});
+
+describe("the line under reduced motion", () => {
+  const css = readFileSync(resolve(process.cwd(), "src/timer.css"), "utf8");
+  const base = /^\.timer-line\[data-mode="drain"\]\[data-phase="running"\] \.timer-line-bar \{/m;
+
+  it("steps once a second, with a selector that wins over the smooth animation wherever the block sits", () => {
+    const reduced = /prefers-reduced-motion: reduce\) \{\s*(\.timer-line\[data-mode\]\[data-phase="running"\] \.timer-line-bar\.timer-line-bar) \{ animation-timing-function: steps\(var\(--timer-steps, 1\), end\);/.exec(css);
+    expect(reduced).not.toBeNull();
+    // The doubled class makes it more specific than the base rules, so moving the block cannot undo it.
+    expect(base.test(css)).toBe(true);
   });
 });
