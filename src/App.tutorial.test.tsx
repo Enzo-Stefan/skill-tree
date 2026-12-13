@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { t } from "./i18n";
 import { football } from "./data/football";
+import { weights } from "./data/weights";
 import { saveProgress } from "./lib/progress";
 import { TUTORIAL_KEY } from "./lib/tutorial";
 import App from "./App";
@@ -12,10 +13,39 @@ vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} discon
 window.scrollTo = () => {};
 
 // Accounts off unless a test turns them on to get the welcome dialog.
-const accounts = vi.hoisted(() => ({ configured: false }));
+const accounts = vi.hoisted(() => ({ configured: false, userId: null as string | null, rows: [] as Record<string, unknown>[] }));
 vi.mock("./auth/useAuth", () => ({
-  useAuth: () => ({ configured: accounts.configured, account: null, loading: false, signInWithGoogle: async () => null, signOut: async () => {}, deleteAccount: async () => null }),
+  useAuth: () => ({
+    configured: accounts.configured,
+    account: accounts.userId ? { id: accounts.userId, name: "Player", email: null, avatarUrl: null } : null,
+    loading: false,
+    signInWithGoogle: async () => null,
+    signOut: async () => {},
+    deleteAccount: async () => null,
+  }),
 }));
+vi.mock("./auth/client", () => {
+  const from = (table: string) => {
+    let treeId: string | null = null;
+    const rows = () => (table === "progress" ? accounts.rows.filter((r) => treeId === null || r.tree_id === treeId) : []);
+    const query: Record<string, unknown> = {
+      select: () => query,
+      eq: (column: string, value: string) => {
+        if (column === "tree_id") treeId = value;
+        return query;
+      },
+      order: () => query,
+      limit: () => query,
+      maybeSingle: async () => ({ data: rows()[0] ?? null, error: null }),
+      upsert: async () => ({ error: null }),
+      insert: async () => ({ error: null }),
+      then: (done: (value: unknown) => unknown, failed?: (reason: unknown) => unknown) => Promise.resolve({ data: rows(), error: null }).then(done, failed),
+    };
+    return query;
+  };
+  const client = { from, rpc: async () => ({ data: null, error: null }) };
+  return { accountsConfigured: true, mayHaveSession: () => false, loadSupabase: async () => client };
+});
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -34,6 +64,8 @@ beforeEach(() => {
   store.clear();
   phone = false;
   accounts.configured = false;
+  accounts.userId = null;
+  accounts.rows = [];
   window.history.replaceState(null, "", "/");
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: phone && query.includes("max-width: 700px"), media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
 });
@@ -41,10 +73,24 @@ afterEach(cleanup);
 
 const tour = () => document.querySelector<HTMLElement>(".tour-card");
 const title = () => tour()!.querySelector("h2")!.textContent;
+const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 function press(name: string) {
-  fireEvent.click(screen.getByRole("button", { name }));
+  click(name);
   // Focus stays in the card while it is open, whatever the screen behind does.
-  if (tour()) expect(tour()!.contains(document.activeElement)).toBe(true);
+  expect(tour()!.contains(document.activeElement)).toBe(true);
+}
+const settle = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 50))));
+function signIn(rows: Record<string, unknown>[]) {
+  accounts.configured = true;
+  accounts.userId = "u1";
+  accounts.rows = rows;
+}
+const row = (treeId: string, done: string[]) => ({ tree_id: treeId, done, player_level: null, player_step: 1, practice_days: [] });
+function reset() {
+  click(t.tabs.settings);
+  click(new RegExp(`^${t.settings.reset}`));
+  click(new RegExp(`^${t.header.resetConfirm}`));
+  fireEvent.click(document.querySelector('.tabbar [data-tab="train"]')!);
 }
 const steps = t.tour.steps;
 const saved = () => [...store].filter(([key]) => key !== TUTORIAL_KEY).sort();
@@ -73,7 +119,7 @@ describe("Tutorial", () => {
     press(t.tour.next);
     expect(title()).toBe(steps.tabs.title);
     expect(document.querySelectorAll('.tabbar [data-tab="progress"], .tabbar [data-tab="settings"]')).toHaveLength(2);
-    press(t.tour.done);
+    click(t.tour.done);
     expect(tour()).toBeNull();
     expect(document.querySelector(".chooser-title")!.textContent).toBe(t.chooser.areaTitle);
     expect(screen.queryByRole("dialog", { name: t.levelPicker.title })).toBeNull();
@@ -94,7 +140,7 @@ describe("Tutorial", () => {
   it("can be skipped with the button on a later step", () => {
     render(<App />);
     press(t.tour.next);
-    press(t.tour.skip);
+    click(t.tour.skip);
     expect(tour()).toBeNull();
     expect(document.querySelector(".chooser-title")!.textContent).toBe(t.chooser.areaTitle);
   });
@@ -103,7 +149,7 @@ describe("Tutorial", () => {
     saveProgress(football.id, new Set([football.skills[0].id]));
     render(<App />);
     expect(tour()).toBeNull();
-    press(t.tabs.settings);
+    click(t.tabs.settings);
     fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${t.settings.tutorial}`) }));
     expect(title()).toBe(steps.area.title);
   });
@@ -115,6 +161,61 @@ describe("Tutorial", () => {
     press(t.signIn.skip);
     expect(title()).toBe(steps.area.title);
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
+  });
+
+  it("is shown to a signed-in player whose account has nothing saved", async () => {
+    signIn([]);
+    render(<App />);
+    expect(tour()).toBeNull();
+    await waitFor(() => expect(tour()).not.toBeNull());
+  });
+
+  it.each([
+    ["the open area", football],
+    ["the other area", weights],
+  ])("stays off when the account has progress in %s", async (_, tree) => {
+    signIn([row(tree.id, [tree.skills[0].id])]);
+    render(<App />);
+    await settle();
+    expect(tour()).toBeNull();
+  });
+
+  it("does not come back after Reset for a player with progress", async () => {
+    signIn([row(football.id, [football.skills[0].id])]);
+    render(<App />);
+    await settle();
+    reset();
+    await settle();
+    expect(document.querySelector(".chooser-continue")).toBeNull();
+    expect(tour()).toBeNull();
+  });
+
+  it("does not come back after Reset once it was seen", () => {
+    render(<App />);
+    click(t.tour.skip);
+    reset();
+    expect(tour()).toBeNull();
+  });
+
+  it("keeps Tab inside the card", () => {
+    render(<App />);
+    const buttons = within(tour()!).getAllByRole("button");
+    buttons[buttons.length - 1].focus();
+    fireEvent.keyDown(window, { key: "Tab" });
+    expect(document.activeElement).toBe(buttons[0]);
+    fireEvent.keyDown(window, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(buttons[buttons.length - 1]);
+  });
+
+  it("closes with Escape while the phone sheet is open behind it", () => {
+    phone = true;
+    render(<App />);
+    press(t.tour.next);
+    press(t.tour.next);
+    expect(document.querySelector(".panel .drill")).not.toBeNull();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(tour()).toBeNull();
+    expect(document.querySelector(".chooser-title")!.textContent).toBe(t.chooser.areaTitle);
   });
 
   it("stays off a shared skill link", () => {

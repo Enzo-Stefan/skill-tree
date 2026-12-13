@@ -25,11 +25,11 @@
   color: var(--toast-fg);
 }
 .toast-card.leaving { opacity: 0; }
-.toast-message { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; text-wrap: pretty; }
+.toast-message { flex: 1; min-width: 0; font-weight: var(--fw-semibold); overflow-wrap: anywhere; text-wrap: pretty; }
 .toast-action,
 .toast-close { flex-shrink: 0; min-width: 44px; min-height: 44px; border-radius: var(--radius-pill); pointer-events: auto; }
 .toast-card.leaving button { pointer-events: none; }
-.toast-action { padding: 0 var(--space-4); border: 1px solid var(--btn-border); background: transparent; color: inherit; font-weight: 700; }
+.toast-action { padding: 0 var(--space-4); border: 1px solid var(--btn-border); background: transparent; color: inherit; font-weight: var(--fw-bold); }
 .toast-action:hover { border-color: var(--btn-border-hover); background: var(--hover); }
 .toast-close { display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: inherit; }
 .toast-close:hover { background: var(--hover); }

@@ -11,6 +11,9 @@ import { Tutorial } from "./components/Tutorial";
 import { TOUR_STEPS } from "./components/tour";
 import { saveTutorialSeen, tutorialDue } from "./lib/tutorial";
 import { readTrainNav, trainState, type TrainNav } from "./components/trainNav";
+import { PlayOfTheDay } from "./components/PlayOfTheDay";
+import { THEORY_TREE } from "./data/theory";
+import { clearAnswer, theoryDaysFromLedger } from "./lib/theory";
 import { passDaysFromLedger } from "./lib/challengeRewards";
 import { SkillPanel } from "./components/SkillPanel";
 import { SkillPage } from "./components/SkillPage";
@@ -42,6 +45,8 @@ import { usePlan } from "./components/usePlan";
 import { ProgressScreen } from "./components/ProgressScreen";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { useAuth } from "./auth/useAuth";
+import { loadSupabase } from "./auth/client";
+import { hasCloudProgress, type SavedProgress } from "./lib/cloud";
 import { SignInDialog } from "./components/SignInDialog";
 import { challengeResult, challengeText, shareChallenge } from "./lib/challenge";
 import { bestResult, resultDirection } from "./lib/results";
@@ -89,7 +94,6 @@ import { useLiftLog } from "./components/useLiftLog";
 import { useResults } from "./components/useResults";
 import { useSessions } from "./components/useSessions";
 import { undoPass, withoutSkill } from "./components/undoPass";
-import type { SavedProgress } from "./lib/cloud";
 import { useCloudSync } from "./lib/useCloudSync";
 import { useXp } from "./lib/useXp";
 import { completedMissionKeys } from "./lib/missions";
@@ -155,6 +159,11 @@ export default function App() {
     setLevelAsked(true);
     saveLevelAsked(tree.id);
   }
+  // Read by the popstate handler: Back dismissing the question counts as answering it.
+  const pickerOpenRef = useRef(pickerOpen);
+  useEffect(() => {
+    pickerOpenRef.current = pickerOpen;
+  }, [pickerOpen]);
   const pickerOpener = useRef<HTMLElement | null>(null);
   function openPicker() {
     pickerOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -317,6 +326,7 @@ export default function App() {
     navRef.current = entry;
     setNav(entry);
     setSheetOpen(false);
+    setMoreOpen(false);
   }
 
   /** Opens a part (or the list of parts, for null), with the steps before it behind it for Back. */
@@ -330,6 +340,7 @@ export default function App() {
       window.history.replaceState({ ...window.history.state, train: next }, "");
       navRef.current = next;
       setNav(next);
+      setMoreOpen(false);
     } else pushStep({ tree: tree.id, branch });
   }
 
@@ -382,14 +393,37 @@ export default function App() {
     : tourScreen === "areas" ? null
     : { tree: tree.id, branch: tourScreen === "parts" ? null : tree.branches[0].id };
 
+  const userId = auth.account?.id ?? null;
+  const hasPlayed = done.size > 0 || practiceDays.length > 0 || playerLevelId !== null;
+  useEffect(() => {
+    if (hasPlayed) setTourDue(false);
+  }, [hasPlayed]);
+  const [unusedAccount, setUnusedAccount] = useState<string | null>(null);
+  useEffect(() => {
+    if (!tourDue || !userId || cloud.status !== "ready") return;
+    let active = true;
+    loadSupabase()
+      .then(async (client) => {
+        if (!client) return;
+        const used = await hasCloudProgress(client, userId);
+        if (!active) return;
+        if (used) setTourDue(false);
+        else setUnusedAccount(userId);
+      })
+      .catch((e: unknown) => console.warn(e));
+    return () => {
+      active = false;
+    };
+  }, [tourDue, userId, cloud.status]);
+
   // First visit only: on the untouched first screen, once the welcome dialog is gone and
   // any account's progress has arrived.
+  const dialogOpen = welcomeOpen || moreOpen || pickerOpen || testOpen || placementId !== null || profileOpen || sharing !== null || sharingCard !== null;
   const tourReady =
-    tourDue && !auth.loading && !welcomeOpen && (!auth.account || cloud.status === "ready") &&
-    tab === "train" && !stepHere && pageId === null && !sheetOpen && !pickerOpen &&
-    done.size === 0 && practiceDays.length === 0 && playerLevelId === null;
+    tourDue && !auth.loading && !dialogOpen && (!userId || (cloud.status === "ready" && unusedAccount === userId)) &&
+    tab === "train" && !stepHere && pageId === null && !sheetOpen && !hasPlayed;
   useEffect(() => {
-    if (!tourReady || document.querySelector('[role="dialog"]')) return;
+    if (!tourReady) return;
     setTourDue(false);
     saveTutorialSeen();
     setTourStep(0);
@@ -433,15 +467,25 @@ export default function App() {
     setPageId(null);
   }
 
+  const switchRef = useRef(switchToTree);
+  useEffect(() => {
+    switchRef.current = switchToTree;
+  });
   useEffect(() => {
     const onPop = () => {
       const step = readTrainNav(window.history.state);
+      // Back onto a step of another area (after switching area from inside a part): go back to that area.
+      if (step && step.tree !== tree.id && trees.some((x) => x.id === step.tree)) {
+        setSwitching(step.tree);
+        void switchRef.current(step.tree);
+        return;
+      }
       if (step?.tree !== navRef.current?.tree || step?.branch !== navRef.current?.branch) {
         navRef.current = step;
         setNav(step);
         setSwitching(null);
         setSheetOpen(false);
-        setPickerOpen(false);
+        if (pickerOpenRef.current) answeredLevel();
       }
       if (closingToTree.current) {
         closingToTree.current = false;
@@ -621,6 +665,7 @@ export default function App() {
     results.clear();
     sessions.clear();
     xp.reset();
+    clearAnswer(tree.id);
     planState.clearTicks();
     setTestOpen(false);
     setSelectedId(tree.skills[0].id);
@@ -648,6 +693,7 @@ export default function App() {
   const tiers = useMemo(() => new Map(Object.entries(xp.mastery)), [xp.mastery]);
   const suggested = nextSkill(tree, done);
   const passDays = useMemo(() => passDaysFromLedger(xp.events), [xp.events]);
+  const theoryDays = useMemo(() => theoryDaysFromLedger(xp.events), [xp.events]);
 
   function trainScrollers(): HTMLElement[] {
     const train = trainRef.current;
@@ -725,7 +771,7 @@ export default function App() {
             playerLevelName={playerRungName}
             onChangeLevel={hasLevels ? openPicker : undefined}
           />
-          {nextUp && <LevelUpBanner onYes={() => setTestOpen(true)} onLater={askLater} />}
+          {nextUp && !stepHere && <LevelUpBanner onYes={() => setTestOpen(true)} onLater={askLater} />}
           <main data-sheet-closing={sheetExit.closing || undefined}>
             <div className="train-col">
               <TrainChooser
@@ -742,6 +788,11 @@ export default function App() {
                 onBack={stepBack}
                 onOpenSkill={select}
               />
+              {!view && tree.id === THEORY_TREE && (
+                <div className="train-play">
+                  <PlayOfTheDay treeId={tree.id} day={today} level={playerLevelId} position={playerCard.position} events={xp.events} onAnswer={xp.recordPlay} />
+                </div>
+              )}
               {!view && (
               <div className="train-more">
                 <Disclosure title={t.chooser.more} group open={moreOpen} onToggle={(open) => {
@@ -766,7 +817,7 @@ export default function App() {
             ticks={planState.ticks}
             sessions={sessions.sessions}
             today={today}
-            challengeContext={{ practiceDays, sessions: sessions.sessions, passDays }}
+            challengeContext={{ practiceDays, sessions: sessions.sessions, passDays, theoryDays }}
             rank={levelInfo(tree.levels, done.size).current.name}
             suggested={suggested}
             onOpenToday={() => goTo("plan")}

@@ -101,8 +101,8 @@ export function TrainChooser({ tree, trees, done, tiers, nav, suggested, celebra
                   type="button"
                   className="card chooser-card area"
                   aria-busy={switching === a.id}
-                  disabled={switching !== null}
-                  onClick={() => onPickArea(a.id)}
+                  aria-disabled={switching !== null || undefined}
+                  onClick={() => switching === null && onPickArea(a.id)}
                 >
                   <span className="chooser-name">{a.shortName}</span>
                   <span className="chooser-count">{t.tree.branchCount(a.done, a.total)}</span>
@@ -143,15 +143,17 @@ export function TrainChooser({ tree, trees, done, tiers, nav, suggested, celebra
   // The shared start skill blocks every part until it is passed, so each part shows it until then.
   const skills = inUnlockOrder(tree.skills.filter((s) => s.branch === branch.id || (s.branch === null && s.requires.length === 0)));
   const open = skills.filter((s) => (s.branch === null ? !done.has(s.id) : skillState(s, done) !== "locked"));
-  const shown = seeAll ? skills : [...open.filter((s) => !done.has(s.id)), ...open.filter((s) => done.has(s.id))];
+  // "See all" only adds to the end, so what was already on screen stays where it is.
+  const first = [...open.filter((s) => !done.has(s.id)), ...open.filter((s) => done.has(s.id))];
+  const shown = seeAll ? [...first, ...skills.filter((s) => !first.includes(s))] : first;
   return (
     <section className="chooser" aria-label={branch.name}>
       {back(t.chooser.backToParts)}
       {title(branch.name)}
       <ol className="skill-list">{shown.map(row)}</ol>
       {(seeAll || open.length < skills.length) && (
-        <button type="button" className="btn" aria-pressed={seeAll} onClick={() => setAllFor(seeAll ? null : step)}>
-          {t.chooser.seeAll}
+        <button type="button" className="btn" onClick={() => setAllFor(seeAll ? null : step)}>
+          {seeAll ? t.chooser.showFewer : t.chooser.seeAll}
         </button>
       )}
     </section>

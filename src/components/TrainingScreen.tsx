@@ -9,6 +9,7 @@ import { language, t } from "../i18n";
 import { duration, exerciseLine } from "./exerciseAmount";
 import type { PlanState } from "./usePlan";
 import { useRestTimer } from "./useRestTimer";
+import { TimerLine } from "./TimerLine";
 
 interface Props {
   tree: Tree;
@@ -152,12 +153,15 @@ function TodayView({ day, skills, levelId, state, finished, onFinish }: { day: P
       <div className="rest-bar" data-running={rest.left !== null}>
         {rest.left !== null && (
           <>
-            <span className="rest-time" aria-hidden="true">
-              {t.training.restRunning(rest.left)}
+            <span className="rest-clock" aria-hidden="true">
+              <span className="rest-label">{t.training.restLabel}</span>
+              <span className="rest-time">{rest.left}</span>
+              <span className="rest-label">{t.training.restUnit}</span>
             </span>
             <button className="btn" type="button" onClick={rest.skip}>
               {t.training.skipRest}
             </button>
+            <TimerLine mode="drain" phase="running" seconds={rest.total} over={false} startedAt={rest.startedAt} />
           </>
         )}
         <span className="sr-only" role="status">

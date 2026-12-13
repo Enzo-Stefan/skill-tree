@@ -157,6 +157,30 @@ describe("clearPlayerLevel", () => {
   });
 });
 
+describe("level asked", () => {
+  it("is kept per tree until the level is cleared", async () => {
+    const { clearPlayerLevel, loadLevelAsked, saveLevelAsked } = await import("./progress");
+    const store = new Map<string, string>();
+    const real = globalThis.localStorage;
+    globalThis.localStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    } as Storage;
+    try {
+      expect(loadLevelAsked("a")).toBe(false);
+      saveLevelAsked("a");
+      saveLevelAsked("b");
+      expect(loadLevelAsked("a")).toBe(true);
+      clearPlayerLevel("a");
+      expect(loadLevelAsked("a")).toBe(false);
+      expect(loadLevelAsked("b")).toBe(true);
+    } finally {
+      globalThis.localStorage = real;
+    }
+  });
+});
+
 describe("test targets", () => {
   it("lists each skill with a target at that level and step", async () => {
     const { testTargets } = await import("./progress");

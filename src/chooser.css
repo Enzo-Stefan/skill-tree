@@ -1,6 +1,6 @@
 /* The Train screen's chooser: area, part, then that part's skills. */
 .train-col { flex: 1; min-width: 0; overflow: auto; padding-bottom: var(--space-6); }
-.chooser, .train-more { width: 100%; max-width: 36rem; margin: 0 auto; box-sizing: border-box; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+.chooser, .train-play, .train-more { width: 100%; max-width: 36rem; margin: 0 auto; box-sizing: border-box; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
 .chooser { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-4); }
 .chooser-title { margin: 0; font-size: var(--fs-24); letter-spacing: var(--tracking-tight); overflow-wrap: anywhere; }
 .chooser-title:focus { outline: none; }
@@ -12,7 +12,9 @@
 .chooser-count { font-size: var(--fs-14); color: var(--text-2); }
 .chooser-back { align-self: flex-start; min-height: 44px; }
 .chooser-continue { min-height: 64px; border-radius: var(--radius-card); font-size: var(--fs-17); font-weight: 700; white-space: normal; }
+.train-play { margin-top: var(--space-6); }
 .train-more { margin-top: var(--space-6); }
+.train-play + .train-more { margin-top: var(--space-3); }
 .train-more .switcher { position: static; }
 .train-more .dash { margin-inline: 0; }
 .train-more .tree-wrap { padding-inline: 0; }

@@ -19,6 +19,8 @@ interface Box {
   card: "top" | "bottom" | "left" | "right";
 }
 
+const SETTLE_MS = 350;
+
 /** The area around every element matching the selector, cut to the screen. */
 function boxAround(selector: string): Box | null {
   const rects = [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
@@ -56,6 +58,7 @@ export function Tutorial({ step, onStep, onClose }: Props) {
   // so follow the target frame by frame.
   useEffect(() => {
     let frame = 0;
+    let until = 0;
     let seen = "";
     let scrolled = false;
     const scroll = () => {
@@ -71,15 +74,27 @@ export function Tutorial({ step, onStep, onClose }: Props) {
         seen = key;
         setBox(found);
       }
-      frame = requestAnimationFrame(follow);
+      frame = performance.now() < until ? requestAnimationFrame(follow) : 0;
     };
-    follow();
+    const watch = () => {
+      until = performance.now() + SETTLE_MS;
+      if (!frame) follow();
+    };
+    const moves = ["transitionend", "animationend"];
+    moves.forEach((type) => document.addEventListener(type, watch));
+    window.addEventListener("resize", watch);
+    watch();
     // Again once the sheet has settled.
-    const settled = window.setTimeout(scroll, 350);
+    const settled = window.setTimeout(() => {
+      scroll();
+      watch();
+    }, SETTLE_MS);
     next.current?.focus({ preventScroll: true });
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(settled);
+      moves.forEach((type) => document.removeEventListener(type, watch));
+      window.removeEventListener("resize", watch);
     };
   }, [step, target]);
 
