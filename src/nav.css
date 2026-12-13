@@ -37,6 +37,7 @@
   transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 .tabbar-item svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--text-2); }
+.tabbar-new { display: inline-block; flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-ink); }
 .tabbar-item:hover:not([aria-current]) { background: var(--hover); }
 .tabbar-item[aria-current="page"] { background: color-mix(in srgb, var(--accent-ink) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-ink) 40%, transparent); color: var(--accent-ink); font-weight: 600; }
 .tabbar-item[aria-current="page"] svg { color: var(--accent-ink); }
@@ -182,7 +183,7 @@
     position: absolute; left: 0; right: 0; bottom: 0; z-index: 8;
     width: auto;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--tab-count, 5), minmax(0, 1fr));
     gap: 0;
     /* iOS-style floating glass pill: inset from the edges and clear of the home indicator. */
     margin: 0 max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));

@@ -19,9 +19,11 @@ interface Props {
   leaderboard?: LeaderboardProfileState;
   onMessage?: (text: string) => void;
   onEditProfile?: () => void;
+  showAll?: boolean;
+  onShowAll?: (on: boolean) => void;
 }
 
-export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel, onCopy, onReset, onLanguage, onDeleted, leaderboard, onMessage, onEditProfile }: Props) {
+export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel, onCopy, onReset, onLanguage, onDeleted, leaderboard, onMessage, onEditProfile, showAll = false, onShowAll }: Props) {
   const [signInOpen, setSignInOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const { account } = auth;
@@ -89,6 +91,12 @@ export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel,
         <Row label={t.header.copy} onClick={onCopy} />
         <ResetRow treeName={treeName} onReset={onReset} />
       </Group>
+
+      {onShowAll && (
+        <Group title={t.settings.features}>
+          <Row label={t.settings.showAll} sub={t.settings.showAllSub} checked={showAll} onClick={() => onShowAll(!showAll)} />
+        </Group>
+      )}
 
       <ThemeGroup onMessage={onMessage} />
 

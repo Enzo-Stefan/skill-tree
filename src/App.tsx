@@ -31,7 +31,9 @@ import { TREE_PANEL_ID } from "./components/treeView";
 import { AreasScreen } from "./components/AreasScreen";
 import { StrengthPanel } from "./components/StrengthPanel";
 import { TabBar } from "./components/TabBar";
-import { TABS, type Tab } from "./components/tabs";
+import { visibleTabs, type Tab } from "./components/tabs";
+import { stageTab } from "./components/tabs";
+import { effectiveStage, loadShowAll, loadStageHigh, saveShowAll, saveStageHigh, stageFor, type Stage } from "./lib/stage";
 import { TrainingScreen } from "./components/TrainingScreen";
 import { usePlan } from "./components/usePlan";
 import { ProgressScreen } from "./components/ProgressScreen";
@@ -166,6 +168,23 @@ export default function App() {
   );
   const leaderboard = useLeaderboardProfile(auth.account?.id ?? null);
   const hasLeaderboard = tree.id === LEADERBOARD_TREE;
+  const [showAll, setShowAll] = useState(loadShowAll);
+  const computedStage = stageFor(done.size, playerLevelId !== null);
+  const [stageHigh, setStageHigh] = useState<Stage>(() => Math.max(loadStageHigh(), computedStage) as Stage);
+  const stage = effectiveStage(computedStage, stageHigh, showAll);
+  const tabs = visibleTabs(stage);
+  const [freshTabs, setFreshTabs] = useState<Tab[]>([]);
+  useEffect(() => {
+    if (computedStage <= stageHigh) return;
+    setStageHigh(computedStage);
+    saveStageHigh(computedStage);
+    const unlocked = stageTab(computedStage);
+    setFreshTabs((prev) => (prev.includes(unlocked) ? prev : [...prev, unlocked]));
+  }, [computedStage]); // eslint-disable-line react-hooks/exhaustive-deps
+  function chooseShowAll(on: boolean) {
+    setShowAll(on);
+    saveShowAll(on);
+  }
   const [boardOpen, setBoardOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   useEffect(() => {
@@ -523,9 +542,11 @@ export default function App() {
   const treeName = tree.shortName ?? tree.title;
 
   function goTo(next: Tab) {
+    if (!tabs.includes(next)) return;
+    setFreshTabs((prev) => prev.filter((x) => x !== next));
     if (next !== tab) {
       const content = document.querySelector<HTMLElement>(".content");
-      content?.setAttribute("data-dir", TABS.indexOf(next) > TABS.indexOf(tab) ? "next" : "back");
+      content?.setAttribute("data-dir", tabs.indexOf(next) > tabs.indexOf(tab) ? "next" : "back");
       if (!isPhone) leaveScreen(content);
     }
     if (tab === "train") trainScroll.current = trainScrollers().map((e) => e.scrollTop);
@@ -573,6 +594,8 @@ export default function App() {
     <div className="app">
       <TabBar
         active={tab}
+        tabs={tabs}
+        fresh={freshTabs}
         onChange={goTo}
         rank={levelInfo(tree.levels, done.size).current.name}
         summary={[t.header.skillsCount(done.size, tree.skills.length), ...(playerRungName ? [playerRungName] : [])]}
@@ -754,6 +777,7 @@ export default function App() {
             onShare={() => setSharing(shareStats(tree, done, playerRungName, streak, window.location.host))}
             onPickLevel={hasLevels ? () => setPickerOpen(true) : undefined}
             onOpenLeaderboard={hasLeaderboard ? () => setBoardOpen(true) : undefined}
+            stage={stage}
           />
         )}
         {tab === "settings" && (
@@ -769,6 +793,8 @@ export default function App() {
             leaderboard={hasLeaderboard ? leaderboard : undefined}
             onEditProfile={() => setProfileOpen(true)}
             onMessage={showToast}
+            showAll={showAll}
+            onShowAll={chooseShowAll}
           />
         )}
       </div>

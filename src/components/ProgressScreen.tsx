@@ -11,6 +11,7 @@ import { PersonalBests } from "./PersonalBests";
 import { WeekDots } from "./WeekDots";
 import { Disclosure } from "./Disclosure";
 import { CareerView } from "./CareerView";
+import { MAX_STAGE, can } from "../lib/stage";
 import type { SessionEntry } from "../lib/sessions";
 import type { TestResult } from "../lib/results";
 import { PlayerCard } from "./PlayerCard";
@@ -43,10 +44,11 @@ interface Props {
   onCardChange?: (next: Card) => void;
   /** Opens the share picture of the player card. */
   onShareCard?: () => void;
+  stage?: number;
 }
 
 export function ProgressScreen(props: Props) {
-  const { tree, done, playerLevelName, playerStep, levelTestAhead, practiceDays, today, daysThisWeek, weekCanCount, streakWeeks, liftLog, onShare, onPickLevel, onOpenLeaderboard, xp, ratings, ratingHistory, hasProgress, card, onCardChange, onShareCard, sessions = [], results = [], playerLevelId = null } = props;
+  const { tree, done, playerLevelName, playerStep, levelTestAhead, practiceDays, today, daysThisWeek, weekCanCount, streakWeeks, liftLog, onShare, onPickLevel, onOpenLeaderboard, xp, ratings, ratingHistory, hasProgress, card, onCardChange, onShareCard, sessions = [], results = [], playerLevelId = null, stage = MAX_STAGE } = props;
   const [view, setView] = useState<"overview" | "career">("overview");
   const daysLeft = Math.max(0, PRACTICE_DAYS_PER_WEEK - daysThisWeek);
 
@@ -170,13 +172,13 @@ export function ProgressScreen(props: Props) {
             </section>
           </Disclosure>
 
-          {ratings && (
+          {ratings && can(stage, "playerCard") && (
             <Disclosure title={t.playerCard.title} figure={hasProgress ? `${t.playerCard.overall} ${ratings.overall}` : undefined}>
               <PlayerCard tree={tree} ratings={ratings} history={ratingHistory ?? []} hasProgress={hasProgress} rank={levelInfo(tree.levels, done.size).current.name} card={card} onCardChange={onCardChange} onShareCard={onShareCard} earned={xp?.earned} />
             </Disclosure>
           )}
 
-          {onOpenLeaderboard && (
+          {onOpenLeaderboard && can(stage, "leaderboard") && (
             <Disclosure title={t.leaderboard.title}>
               <section className="card" aria-labelledby="progress-board">
                 <h2 className="card-label" id="progress-board">
@@ -213,7 +215,7 @@ export function ProgressScreen(props: Props) {
             </section>
           </Disclosure>
 
-          {tree.skills.some((skill) => skill.logWeight) && (
+          {can(stage, "personalBests") && tree.skills.some((skill) => skill.logWeight) && (
             <Disclosure title={t.lifts.bestsTitle}>
               <PersonalBests tree={tree} log={liftLog} />
             </Disclosure>

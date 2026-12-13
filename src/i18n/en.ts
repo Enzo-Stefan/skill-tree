@@ -46,6 +46,7 @@ export const en = {
     plan: "Training",
     progress: "Progress",
     settings: "Settings",
+    new: "New",
   },
   training: {
     today: "Today",
@@ -242,6 +243,9 @@ export const en = {
     themeNotSaved: "This browser couldn't save your choice, so it lasts until you reload.",
     language: "Language",
     phoneLanguage: "Same as your phone",
+    features: "Features",
+    showAll: "Show every feature",
+    showAllSub: "Otherwise new ones appear as you pass skills",
     about: "About",
     privacy: "Privacy policy",
     privacySub: "What we save and how to delete it",
