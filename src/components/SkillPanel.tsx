@@ -176,11 +176,6 @@ export function SkillPanel({
       )}
       {state === "available" && testOnly && <p className="hint">{t.panel.testRequired}</p>}
       {isSheet && startTest}
-      {nextTier && nextTierLevel && (
-        <p className="hint">
-          {levelStep >= nextTier.step ? t.panel.tierNow[nextTier.tier] : t.panel.tierLater[nextTier.tier](nextTierLevel)}
-        </p>
-      )}
       {state === "done" && skill.branch && onShareCard && (
         <button className="btn" type="button" onClick={() => onShareCard(skill.id)}>
           {t.panel.shareCard}
@@ -195,6 +190,11 @@ export function SkillPanel({
           </button>
         ))}
       {isSheet && runnable && <p className="hint panel-actions-hint">{t.testMode.openHint}</p>}
+      {nextTier && nextTierLevel && (
+        <p className="hint panel-actions-hint">
+          {levelStep >= nextTier.step ? t.panel.tierNow[nextTier.tier] : t.panel.tierLater[nextTier.tier](nextTierLevel)}
+        </p>
+      )}
     </>
   );
   const rest = (

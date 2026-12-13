@@ -40,7 +40,10 @@ describe("the next tier line", () => {
 
   it("asks for another pass once the level is reached", () => {
     panel(football, { tier: "gold", step: 9 }, 9);
-    expect(screen.getByText(en.panel.tierNow.gold)).toBeTruthy();
+    const line = screen.getByText(en.panel.tierNow.gold);
+    // Its own line after the buttons, not squeezed in among them.
+    expect(line.classList.contains("panel-actions-hint")).toBe(true);
+    expect(line.parentElement!.lastElementChild).toBe(line);
   });
 
   it("is left out when there is no next tier", () => {
