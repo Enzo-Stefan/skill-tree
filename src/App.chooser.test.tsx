@@ -64,6 +64,14 @@ describe("Train chooser", () => {
     expect(document.querySelector(".tree")).toBeNull();
   });
 
+  it("shows Play of the day on the first step without opening More, and not inside a part list", () => {
+    render(<App />);
+    const play = () => screen.queryByText(t.theory.title, { selector: ".more-title" });
+    expect(play()!.closest(".train-more")).toBeNull();
+    openArea();
+    expect(play()).toBeNull();
+  });
+
   it("goes area, part, skills; asks the level once; shows locked skills only behind See all", async () => {
     render(<App />);
     openArea();

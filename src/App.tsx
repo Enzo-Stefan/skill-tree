@@ -726,6 +726,11 @@ export default function App() {
                 onBack={stepBack}
                 onOpenSkill={select}
               />
+              {!stepHere && tree.id === THEORY_TREE && (
+                <div className="train-play">
+                  <PlayOfTheDay treeId={tree.id} day={today} level={playerLevelId} position={playerCard.position} events={xp.events} onAnswer={xp.recordPlay} />
+                </div>
+              )}
               {!stepHere && (
               <div className="train-more">
                 <Disclosure title={t.chooser.more} group open={moreOpen} onToggle={(open) => {
@@ -755,11 +760,6 @@ export default function App() {
             suggested={suggested}
             onOpenToday={() => goTo("plan")}
             nudge={hasLevels && playerLevelId ? weekNudge(practiceDays, streakState.since, today) : null}
-            play={
-              tree.id === THEORY_TREE && (
-                <PlayOfTheDay treeId={tree.id} day={today} level={playerLevelId} position={playerCard.position} events={xp.events} onAnswer={xp.recordPlay} />
-              )
-            }
             practice={
               hasLevels &&
               playerLevelId && (

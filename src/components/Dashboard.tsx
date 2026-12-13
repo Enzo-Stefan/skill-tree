@@ -25,14 +25,13 @@ interface Props {
   onOpenSkill: (skill: Skill) => void;
   onOpenToday: () => void;
   practice?: ReactNode;
-  play?: ReactNode;
   trainButton?: ReactNode;
   nudge?: number | null;
 }
 
 const pct = (n: number, of: number) => (of > 0 ? (n / of) * 100 : 0);
 
-export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challengeContext, rank, suggested, onOpenSkill, onOpenToday, practice, play, trainButton, nudge = null }: Props) {
+export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challengeContext, rank, suggested, onOpenSkill, onOpenToday, practice, trainButton, nudge = null }: Props) {
   const names = new Map(tree.skills.map((s) => [s.id, s.name]));
   const target = continueTarget(tree, plan, ticks, done, today);
   const sessionsToday = daySessions(tree, plan, ticks, today);
@@ -85,8 +84,6 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challe
       </div>
 
       {trainButton}
-
-      {play}
 
       <Disclosure title={t.dashboard.progress} group>
         {suggested && target?.kind === "session" && <NextUpCard tree={tree} skill={suggested} done={done} onOpen={onOpenSkill} />}
