@@ -58,4 +58,19 @@ describe("the line under the test clock", () => {
     expect(line().dataset.over).toBe("true");
     expect(bar().style.transform).toBe("scaleX(1)");
   });
+
+  it("freezes at the recorded time when a stopwatch is stopped under its limit", () => {
+    vi.useFakeTimers();
+    const skill = weights.skills.find((s) => s.id === "cr1")!;
+    render(<TestMode skill={skill} check={{ kind: "time", under: 10 }} limit={10} canPass onPassed={() => {}} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: t.testMode.start }));
+    act(() => vi.advanceTimersByTime(8_000));
+    fireEvent.click(screen.getByRole("button", { name: t.testMode.stop }));
+    expect(line().dataset.phase).toBe("frozen");
+    expect(line().hasAttribute("data-over")).toBe(false);
+    expect(bar().style.transform).toBe("scaleX(0.8)");
+
+    act(() => vi.advanceTimersByTime(30_000));
+    expect(bar().style.transform).toBe("scaleX(0.8)");
+  });
 });
