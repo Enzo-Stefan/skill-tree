@@ -181,6 +181,32 @@ describe("level asked", () => {
   });
 });
 
+describe("level asked for existing players", () => {
+  it("defaults to asked when progress or a level is already saved", async () => {
+    const { loadLevelAsked } = await import("./progress");
+    const store = new Map<string, string>();
+    const real = globalThis.localStorage;
+    globalThis.localStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    } as Storage;
+    try {
+      expect(loadLevelAsked("a")).toBe(false);
+      store.set("skill-tree:a", "[]");
+      expect(loadLevelAsked("a")).toBe(false);
+      store.set("skill-tree:a", '["x"]');
+      expect(loadLevelAsked("a")).toBe(true);
+      store.set("skill-tree:b:player-level", "l1");
+      expect(loadLevelAsked("b")).toBe(true);
+      store.set("skill-tree:a:level-asked", "0");
+      expect(loadLevelAsked("a")).toBe(false);
+    } finally {
+      globalThis.localStorage = real;
+    }
+  });
+});
+
 describe("test targets", () => {
   it("lists each skill with a target at that level and step", async () => {
     const { testTargets } = await import("./progress");
