@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import { THEORY_QUESTIONS, type TheoryQuestion } from "../data/theory";
 import { CHALLENGES } from "../data/challenges";
 import { THEORY_CAP, XP_AMOUNTS } from "../data/xp";
-import { challengeDone, challengeProgress, dailyPool } from "./challenges";
+import { challengeDone, challengeProgress, dailyPool, THEORY_DAILY_FROM } from "./challenges";
 import { applyChallengeRewards } from "./challengeRewards";
 import { xpPerWeek } from "./career";
-import { applyPlay, cleanAnswer, loadAnswer, optionOrder, pickPlay, playWords, saveAnswer, theoryDaysFromLedger } from "./theory";
+import { applyPlay, cleanAnswer, loadAnswer, optionOrder, pickPlay, playWords, playXp, saveAnswer, theoryDaysFromLedger } from "./theory";
 import { amountFor, mergeEvents, resetLedger, revoke, theoryKey, totalXp } from "./xp";
 
 const NOW = "2026-12-06T10:00:00.000Z";
@@ -132,6 +132,15 @@ describe("theory XP key", () => {
     expect(theoryDaysFromLedger(revoke(events, theoryKey(DAY), NOW))).toEqual([]);
   });
 
+  it("pays the new answer's amount when a day is played again after a reset", () => {
+    const missed = applyPlay([], DAY, "miss", NOW);
+    expect(totalXp(missed)).toBe(playXp("miss"));
+    const reset = resetLedger(missed, DAY, "2026-12-06T12:00:00.000Z");
+    const replayed = applyPlay(reset, DAY, "creative", "2026-12-06T13:00:00.000Z");
+    expect(replayed.find((e) => e.key === theoryKey(DAY))).toMatchObject({ active: true, xp: playXp("creative") });
+    expect(totalXp(replayed)).toBe(playXp("creative"));
+  });
+
   it("counts toward the week of its day in the career XP", () => {
     const events = applyPlay([], DAY, "best", NOW);
     const weeks = xpPerWeek(events, DAY, 1);
@@ -152,10 +161,11 @@ describe("theoryDay challenge", () => {
   });
 
   it("is only given on the football tree, from its start day so the rotation does not change on deploy day", () => {
-    expect(dailyPool("football", "2026-12-12")).toContain(challenge);
-    expect(dailyPool("football", "2026-12-11")).not.toContain(challenge);
-    expect(dailyPool("weights", "2026-12-12")).not.toContain(challenge);
-    expect(dailyPool(undefined, "2026-12-12")).not.toContain(challenge);
+    const before = new Date(Date.parse(`${THEORY_DAILY_FROM}T00:00:00Z`) - 864e5).toISOString().slice(0, 10);
+    expect(dailyPool("football", THEORY_DAILY_FROM)).toContain(challenge);
+    expect(dailyPool("football", before)).not.toContain(challenge);
+    expect(dailyPool("weights", THEORY_DAILY_FROM)).not.toContain(challenge);
+    expect(dailyPool(undefined, THEORY_DAILY_FROM)).not.toContain(challenge);
   });
 
   it("pays the daily challenge once the play is in the ledger", () => {

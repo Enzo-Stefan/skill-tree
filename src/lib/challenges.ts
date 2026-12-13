@@ -31,7 +31,7 @@ const daily = CHALLENGES.filter((c) => c.period === "daily");
  * "Read the play" joins the daily rotation only from this day on. Changing the pool changes which daily `pick` returns,
  * so adding it on a fixed future day (not on deploy day) means nobody sees today's daily switch under them.
  */
-export const THEORY_DAILY_FROM: DayKey = "2026-12-12";
+export const THEORY_DAILY_FROM: DayKey = "2026-12-21";
 export const dailyPool = (treeId?: string, day?: DayKey): Challenge[] =>
   daily.filter((c) => c.goal.kind !== "theoryDay" || (treeId === THEORY_TREE && day !== undefined && day >= THEORY_DAILY_FROM));
 const weekly = CHALLENGES.filter((c) => c.period === "weekly");

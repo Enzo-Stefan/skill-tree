@@ -32,7 +32,12 @@ export const playXp = (tier: TheoryTier): number => XP_AMOUNTS.theory[tier];
 export function applyPlay(events: XpEvent[], day: string, tier: TheoryTier, now: string): XpEvent[] {
   const key = theoryKey(day);
   const cap = amountFor(key);
-  return cap === null ? events : award(events, key, Math.min(playXp(tier), cap), now);
+  if (cap === null) return events;
+  const amount = Math.min(playXp(tier), cap);
+  // A reset switches the day's event off but keeps its amount; award() would switch it back on with the old one.
+  const earlier = events.find((e) => e.key === key);
+  const base = earlier && !earlier.active && earlier.xp !== amount ? events.map((e) => (e === earlier ? { ...e, xp: amount } : e)) : events;
+  return award(base, key, amount, now);
 }
 
 export function theoryDaysFromLedger(events: XpEvent[]): string[] {
