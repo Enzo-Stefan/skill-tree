@@ -4,6 +4,7 @@ import type { TreeSummary } from "../lib/activeTree";
 import { BranchTabs } from "./BranchTabs";
 import { TreeSwitch } from "./TreeSwitch";
 import { AlbumPage } from "./AlbumPage";
+import { Disclosure } from "./Disclosure";
 import { t } from "../i18n";
 
 interface Props {
@@ -29,8 +30,9 @@ export function AreasScreen({ tree, done, tiers, trees, branchId, onSwitchTree, 
       <TreeSwitch trees={trees} onSwitch={onSwitchTree} />
       <h2 className="areas-sub">{t.areas.branches(tree.shortName ?? tree.title)}</h2>
       <BranchTabs tree={tree} done={done} activeId={branchId} onChange={onPickBranch} />
-      <h2 className="areas-sub">{t.areas.album}</h2>
-      <AlbumPage tree={tree} done={done} tiers={tiers} onOpenSkill={onOpenSkill} onSharePage={onSharePage} />
+      <Disclosure title={t.areas.album}>
+        <AlbumPage tree={tree} done={done} tiers={tiers} onOpenSkill={onOpenSkill} onSharePage={onSharePage} />
+      </Disclosure>
     </section>
   );
 }

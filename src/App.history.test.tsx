@@ -33,6 +33,8 @@ function startAt(url: string) {
 
 const search = () => window.location.search;
 const onPage = () => document.querySelector(".skill-page");
+/** The app opens on "what do you want to train?"; the skill tree is on the Skills tab. */
+const openSkills = () => fireEvent.click(screen.getByRole("button", { name: t.tabs.train }));
 const back = () => screen.getByRole("button", { name: t.skillPage.back });
 
 /** Waits for a history.go() to land: it is async in jsdom and fires popstate. */
@@ -55,6 +57,7 @@ describe("skill page history", () => {
   it("(a) opens a page from the tree and closes back to the tree without ?skill=", async () => {
     startAt("/");
     render(<App />);
+    openSkills();
     fireEvent.click(screen.getAllByRole("button", { name: t.panel.openPage })[0]);
     expect(search()).toContain(`skill=${first.id}`);
     expect(window.history.state?.pageDepth).toBe(1);
@@ -68,6 +71,7 @@ describe("skill page history", () => {
   it("(b) follows a skill link (depth 2), then Back to the tree lands on the tree, not the first page", async () => {
     startAt("/");
     render(<App />);
+    openSkills();
     fireEvent.click(screen.getAllByRole("button", { name: t.panel.openPage })[0]);
     fireEvent.click(document.querySelector<HTMLButtonElement>(".skill-link")!);
     expect(window.history.state?.pageDepth).toBe(2);

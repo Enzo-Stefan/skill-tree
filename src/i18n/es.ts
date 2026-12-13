@@ -39,8 +39,8 @@ export const es: Strings = {
   tabs: {
     label: "Principal",
     brand: APP_NAME,
-    train: "Entrenar",
-    areas: "Áreas",
+    areas: "Entrenar",
+    train: "Habilidades",
     plan: "Plan",
     progress: "Progreso",
     settings: "Ajustes",
@@ -262,9 +262,9 @@ export const es: Strings = {
     privacy: "Privacidad",
   },
   areas: {
-    title: "Áreas",
-    hint: "Elige qué entrenar. Al elegir, se abren sus habilidades.",
-    branches: (name: string) => `Ramas de ${name}`,
+    title: "¿Qué quieres entrenar?",
+    hint: "Elige un área y luego la parte que quieres trabajar.",
+    branches: (name: string) => `${name}: ¿qué parte?`,
     album: "Álbum",
     sharePage: "Compartir página",
     sharePageNamed: (branch: string) => `Compartir página: ${branch}`,

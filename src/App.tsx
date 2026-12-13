@@ -114,7 +114,8 @@ export default function App() {
   const [done, setDone] = useState<Set<string>>(() => loadProgress(tree));
   const [selectedId, setSelectedId] = useState(link?.skillId ?? tree.skills[0].id);
   // Not in the URL: Google sign-in comes back with its tokens in the address's # part.
-  const [tab, setTab] = useState<Tab>("train");
+  // Opens on "what do you want to train?". A link to a skill opens the skill itself.
+  const [tab, setTab] = useState<Tab>(link ? "train" : "areas");
   const { celebration, celebrate, dismiss: dismissCelebration } = useCelebration(done);
   const [toast, setToast] = useState<Toast | null>(null);
   const toastCount = useRef(0);
@@ -137,7 +138,8 @@ export default function App() {
   const sheetExit = useExitTransition(sheetOpen);
   const [playerLevelId, setPlayerLevelId] = useState<string | null>(() => loadPlayerLevel(tree));
   const hasLevels = (tree.playerLevels?.length ?? 0) > 0;
-  const [pickerOpen, setPickerOpen] = useState(() => hasLevels && loadPlayerLevel(tree) === null);
+  // Not asked up front: a skill with a target offers "pick your level" when it needs one.
+  const [pickerOpen, setPickerOpen] = useState(false);
   const pickerOpener = useRef<HTMLElement | null>(null);
   function openPicker() {
     pickerOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
