@@ -4,7 +4,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { t } from "./i18n";
 import { football } from "./data/football";
 import { weights } from "./data/weights";
-import { loadPlayerLevel, saveProgress } from "./lib/progress";
+import { loadLevelAsked, loadPlayerLevel, savePlayerLevel, saveProgress } from "./lib/progress";
+import { dayKey, savePracticeDays, saveStreakState, weekOf } from "./lib/streak";
 import App from "./App";
 
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
@@ -78,6 +79,8 @@ describe("Train chooser", () => {
 
     fireEvent.click(chooser().getByRole("button", { name: t.chooser.seeAll }));
     expect(listed()).toHaveLength(inBranch.length + 1);
+    fireEvent.click(chooser().getByRole("button", { name: t.chooser.showFewer }));
+    expect(listed()).toEqual([start.id]);
 
     await goBack(() => fireEvent.click(chooser().getByRole("button", { name: t.chooser.backToParts })));
     expect(heading()).toBe(t.chooser.partTitle);
@@ -102,6 +105,74 @@ describe("Train chooser", () => {
     // The step is kept in the history entry, so a reload lands on it.
     expect(heading()).toBe(branch.name);
     expect(picker()).toBeNull();
+  });
+
+  it("counts Back on the level question as answered", async () => {
+    render(<App />);
+    openArea();
+    openPart();
+    expect(picker()).not.toBeNull();
+    await goBack(() => window.history.back());
+    expect(picker()).toBeNull();
+    expect(loadLevelAsked(football.id)).toBe(true);
+    openPart();
+    expect(picker()).toBeNull();
+  });
+
+  it("asks the level again after Reset", () => {
+    render(<App />);
+    openArea();
+    openPart();
+    fireEvent.click(screen.getByRole("button", { name: t.app.skipForNow }));
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.settings }));
+    fireEvent.click(screen.getByRole("button", { name: starts(t.settings.reset) }));
+    fireEvent.click(screen.getByRole("button", { name: starts(t.header.resetConfirm) }));
+    expect(loadLevelAsked(football.id)).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.train }));
+    openArea();
+    openPart();
+    expect(picker()).not.toBeNull();
+  });
+
+  it("disables the areas while switching, and Back returns to them", async () => {
+    render(<App />);
+    fireEvent.click(chooser().getByRole("button", { name: starts(weights.shortName ?? weights.title) }));
+    const cards = [...document.querySelectorAll<HTMLButtonElement>(".chooser-card")];
+    expect(cards.every((c) => c.disabled)).toBe(true);
+    expect(cards.filter((c) => c.getAttribute("aria-busy") === "true")).toHaveLength(1);
+    expect(window.history.state.train).toMatchObject({ tree: weights.id, branch: null });
+    await waitFor(() => expect(store.get("skill-tree:active-tree")).toBe(weights.id));
+    await goBack(() => window.history.back());
+    expect(heading()).toBe(t.chooser.areaTitle);
+    expect([...document.querySelectorAll<HTMLButtonElement>(".chooser-card")].some((c) => c.disabled)).toBe(false);
+  });
+
+  it("goes Back to the areas after the reload that switching area does", async () => {
+    // The entries left by picking Strength from Football: the area step, then the pushed Strength step.
+    store.set("skill-tree:active-tree", weights.id);
+    window.history.pushState({ train: { tree: weights.id, branch: null, pushed: true } }, "");
+    render(<App />);
+    expect(heading()).toBe(t.chooser.partTitle);
+    await goBack(() => window.history.back());
+    expect(heading()).toBe(t.chooser.areaTitle);
+    expect([...document.querySelectorAll<HTMLButtonElement>(".chooser-card")].some((c) => c.disabled)).toBe(false);
+  });
+
+  it("shows the level-up banner on Home only", () => {
+    // Pinned to a Wednesday: the practice days below must group into whole weeks.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 9, 12));
+    savePlayerLevel(football.id, football.playerLevels![0].id);
+    const past = [7, 14, 21, 28, 35, 42, 49, 56].flatMap((ago) =>
+      [0, 1, 2].map((n) => dayKey(new Date(Date.now() - (ago + n) * 86_400_000))),
+    );
+    savePracticeDays(football.id, past);
+    saveStreakState(football.id, { since: weekOf([...past].sort()[0]), askedWeek: null });
+    render(<App />);
+    expect(document.querySelector(".levelup")).not.toBeNull();
+    openArea();
+    expect(document.querySelector(".levelup")).toBeNull();
+    vi.useRealTimers();
   });
 
   it("opens the skill panel from a skill, and Back on a phone closes it before leaving the part", async () => {

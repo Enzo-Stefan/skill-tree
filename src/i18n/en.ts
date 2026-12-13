@@ -279,6 +279,7 @@ export const en = {
     backToAreas: "Back to areas",
     backToParts: "Back to parts",
     seeAll: "See all",
+    showFewer: "Show fewer",
     more: "More",
     allSkills: "All skills",
   },

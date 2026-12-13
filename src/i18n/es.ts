@@ -278,6 +278,7 @@ export const es: Strings = {
     backToAreas: "Volver a las áreas",
     backToParts: "Volver a las partes",
     seeAll: "Ver todo",
+    showFewer: "Ver menos",
     more: "Más",
     allSkills: "Todas las habilidades",
   },

@@ -148,6 +148,11 @@ export default function App() {
     setLevelAsked(true);
     saveLevelAsked(tree.id);
   }
+  // Read by the popstate handler: Back dismissing the question counts as answering it.
+  const pickerOpenRef = useRef(pickerOpen);
+  useEffect(() => {
+    pickerOpenRef.current = pickerOpen;
+  }, [pickerOpen]);
   const pickerOpener = useRef<HTMLElement | null>(null);
   function openPicker() {
     pickerOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -403,7 +408,7 @@ export default function App() {
         setNav(step);
         setSwitching(null);
         setSheetOpen(false);
-        setPickerOpen(false);
+        if (pickerOpenRef.current) answeredLevel();
       }
       if (closingToTree.current) {
         closingToTree.current = false;
@@ -687,7 +692,7 @@ export default function App() {
             playerLevelName={playerRungName}
             onChangeLevel={hasLevels ? openPicker : undefined}
           />
-          {nextUp && <LevelUpBanner onYes={() => setTestOpen(true)} onLater={askLater} />}
+          {nextUp && !stepHere && <LevelUpBanner onYes={() => setTestOpen(true)} onLater={askLater} />}
           <main data-sheet-closing={sheetExit.closing || undefined}>
             <div className="train-col">
               <TrainChooser
