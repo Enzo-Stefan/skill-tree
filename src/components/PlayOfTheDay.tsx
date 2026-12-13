@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { THEORY_QUESTIONS, type TheoryTier } from "../data/theory";
 import { THEORY_CAP } from "../data/xp";
 import { language, t } from "../i18n";
-import { activePlay, loadAnswer, optionOrder, pickPlay, playWords, playXp, saveAnswer, type PlayAnswer } from "../lib/theory";
+import { activePlay, loadAnswer, loadShown, optionOrder, pickPlay, playWords, playXp, saveAnswer, saveShown, type PlayAnswer } from "../lib/theory";
 import type { XpEvent } from "../lib/xp";
 import { Disclosure } from "./Disclosure";
 
@@ -24,7 +24,17 @@ export function PlayOfTheDay({ treeId, day, level, position, events, onAnswer }:
 
   const ledger = activePlay(events, day);
   const answer = ledger && saved?.day === day ? saved : null;
-  const question = (answer && THEORY_QUESTIONS.find((q) => q.id === answer.qid)) || pickPlay(day, level, position);
+  // The day's question is fixed the first time it is shown, so changing position or level cannot swap it.
+  const [shown, setShown] = useState(() => loadShown(treeId));
+  const fixed = shown?.day === day ? THEORY_QUESTIONS.find((q) => q.id === shown.qid) : undefined;
+  const question = (answer && THEORY_QUESTIONS.find((q) => q.id === answer.qid)) || fixed || pickPlay(day, level, position);
+  const questionId = question?.id;
+  useEffect(() => {
+    if (!questionId || shown?.day === day) return;
+    const next = { day, qid: questionId };
+    saveShown(treeId, next);
+    setShown(next);
+  }, [day, questionId, shown, treeId]);
 
   const asked = `${day}:${question?.id}`;
   if (choiceFor !== asked) {
@@ -97,8 +107,8 @@ export function PlayOfTheDay({ treeId, day, level, position, events, onAnswer }:
             <fieldset className="theory-choices">
               <legend className="theory-scenario">
                 {words.scenario}
+                <span className="card-label">{t.theory.choose}</span>
               </legend>
-              <span className="card-label">{t.theory.choose}</span>
               {sorted.map((o) => (
                 <label key={o.id} className={`theory-choice${choice === o.id ? " on" : ""}`}>
                   <input type="radio" name={`theory-${day}`} value={o.id} checked={choice === o.id} onChange={() => setChoice(o.id)} />
