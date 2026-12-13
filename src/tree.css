@@ -1,4 +1,4 @@
-.tree-wrap { flex: 1; min-width: 0; overflow: auto; padding: 20px 24px 32px; }
+.tree-wrap { flex: 1; min-width: 0; overflow: auto; padding: 20px var(--space-6) 32px; }
 .tree { position: relative; max-width: 1100px; margin: 0 auto; }
 .tree-end { display: flex; justify-content: center; position: relative; z-index: 1; }
 
@@ -8,23 +8,23 @@
   grid-template-columns: subgrid;
   grid-template-rows: subgrid;
   margin: 0 3px;
-  padding: 12px 0 8px;
+  padding: var(--space-3) 0 var(--space-2);
 }
 .branch-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 12px 6px 8px;
+  padding: var(--space-3) 6px var(--space-2);
   border-radius: var(--radius-card);
   background: var(--glass-faint);
   border: 1px solid var(--glass-border);
 }
 .branch-col.focused { border-color: var(--c-ink); background: color-mix(in srgb, var(--c-ink) 12%, transparent); }
-.branch-head { grid-column: 1 / -1; grid-row: 1; padding: 0 4px; text-align: center; }
+.branch-head { grid-column: 1 / -1; grid-row: 1; padding: 0 var(--space-1); text-align: center; }
 .branch-head h3 { margin: 0; font-size: var(--fs-15); font-weight: var(--fw-bold); }
 .branch-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--c-ink); }
 .branch-head h3 .branch-dot { margin-right: 6px; vertical-align: 0.1em; }
-.branch-count { margin: 0 0 8px; font-size: var(--fs-13); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.branch-count { margin: 0 0 var(--space-2); font-size: var(--fs-13); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .tree.wide .branch-grid {
   grid-column: 1 / -1;
   grid-row: 2 / -1;
@@ -66,7 +66,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 0 4px;
+  padding: 6px 0 var(--space-1);
   border-radius: var(--radius-sm);
   border: 1.5px solid var(--glass-border-strong);
   background: var(--glass);
@@ -99,7 +99,7 @@
 .foil::before {
   inset: -4px;
   border-radius: calc(var(--radius-sm) + 4px);
-  padding: 4px;
+  padding: var(--space-1);
   background: conic-gradient(from 180deg, var(--brand-edge) calc(var(--foil, 0) * 360deg), transparent 0);
 }
 .foil::after {
@@ -147,7 +147,7 @@
 .skill-name { font-size: var(--fs-14); font-weight: var(--fw-semibold); line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
 .skill-sub { font-size: var(--fs-14); color: var(--text-2); }
 .skill-badge {
-  padding: 2px 8px;
+  padding: 2px var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--btn-primary-bg);
   color: var(--btn-primary-fg);
@@ -158,19 +158,19 @@
   white-space: nowrap;
 }
 
-.skill.card { width: 100%; min-height: 2.75rem; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: 8px 0; text-align: center; }
+.skill.card { width: 100%; min-height: 2.75rem; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; text-align: center; }
 .skill.card .skill-name {
   font-size: clamp(0.6rem, 1.1cqw, 0.8125rem);
   hyphens: auto;
   text-shadow: 0 0 3px var(--grass), 0 0 3px var(--grass), 0 0 6px var(--grass);
 }
-.tree-end .skill.card { width: auto; min-width: 10rem; padding: 8px 16px; }
+.tree-end .skill.card { width: auto; min-width: 10rem; padding: var(--space-2) var(--space-4); }
 .skill.card .skill-badge { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 1px 7px; font-size: var(--fs-11); }
 
-.tree.stacked { display: flex; flex-direction: column; gap: 14px; max-width: 36rem; padding: 12px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left)); }
+.tree.stacked { display: flex; flex-direction: column; gap: 14px; max-width: 36rem; padding: var(--space-3) max(16px, env(safe-area-inset-right)) var(--space-6) max(16px, env(safe-area-inset-left)); }
 .tree.stacked .tree-end { display: block; }
-.tree.stacked .branch-col { padding: 12px 6px 8px; }
-.tree.stacked .branch-head { padding: 0 8px; text-align: left; }
+.tree.stacked .branch-col { padding: var(--space-3) 6px var(--space-2); }
+.tree.stacked .branch-head { padding: 0 var(--space-2); text-align: left; }
 .tree.stacked .skill-list { width: 100%; padding: 0; }
 .skill-list .skill-li + .skill-li { margin-top: 14px; }
 .skill-li.has-rail::after {
@@ -200,7 +200,7 @@
   align-items: center;
   gap: 14px;
   margin: 14px max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
-  padding: 14px 16px;
+  padding: 14px var(--space-4);
   border-radius: var(--radius-card);
   color: var(--fg);
   text-align: left;
@@ -221,7 +221,7 @@
   .train main { flex: none; }
   .train .tree-wrap { overflow: visible; padding: 0; }
   .train .switcher { position: sticky; top: 0; z-index: 2; }
-  .next-up { margin: 12px max(16px, env(safe-area-inset-right)) 4px max(16px, env(safe-area-inset-left)); }
+  .next-up { margin: var(--space-3) max(16px, env(safe-area-inset-right)) var(--space-1) max(16px, env(safe-area-inset-left)); }
 }
 
 .tree-wrap.zoomed { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
@@ -240,7 +240,7 @@
   right: 72px;
   bottom: 12px;
   margin: 0;
-  padding: 8px 12px;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   background: var(--glass-solid);
   border: 1px solid var(--glass-border-strong);
@@ -275,7 +275,7 @@
 .view-toggle {
   display: flex;
   width: max-content;
-  margin: 12px auto 0;
+  margin: var(--space-3) auto 0;
   padding: 3px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--glass-border-strong);
@@ -284,7 +284,7 @@
 .view-toggle button {
   min-width: 5rem;
   min-height: 2.75rem;
-  padding: 0 16px;
+  padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
   font-size: var(--fs-15);
   font-weight: var(--fw-semibold);
@@ -300,7 +300,7 @@
 .skill-page-head { display: flex; flex-direction: column; gap: var(--space-2); }
 .skill-page-head h1:focus { outline: none; }
 .skill-block h2 { margin: 0; font-size: var(--fs-16); }
-.skill-block h3 { margin: 8px 0 0; font-size: var(--fs-14); color: var(--text-2); }
+.skill-block h3 { margin: var(--space-2) 0 0; font-size: var(--fs-14); color: var(--text-2); }
 .skill-links, .history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .history-list li { font-size: var(--fs-15); }
 .reward-xp { margin: 0; font-size: var(--fs-18); font-weight: var(--fw-bold); }
@@ -311,7 +311,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: 8px 14px;
+  padding: var(--space-2) 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--glass-border-strong);
   background: var(--glass-faint);
@@ -332,6 +332,6 @@
 .album-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: 0 0 var(--space-3); font-size: var(--fs-15); }
 .album-count { font-size: var(--fs-13); font-weight: var(--fw-medium); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .album-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: var(--space-3); }
-.album-grid .skill.card { padding: 4px 0; }
+.album-grid .skill.card { padding: var(--space-1) 0; }
 .album-grid .skill.card .skill-name { font-size: var(--fs-12); }
 .album-share { margin-top: var(--space-3); }
