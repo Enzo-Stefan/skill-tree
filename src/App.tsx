@@ -7,6 +7,9 @@ import { branchFocusSkill, revealTarget } from "./components/treeView";
 import { Dashboard } from "./components/Dashboard";
 import { Disclosure } from "./components/Disclosure";
 import { TrainChooser } from "./components/TrainChooser";
+import { Tutorial } from "./components/Tutorial";
+import { TOUR_STEPS } from "./components/tour";
+import { saveTutorialSeen, tutorialDue } from "./lib/tutorial";
 import { readTrainNav, trainState, type TrainNav } from "./components/trainNav";
 import { passDaysFromLedger } from "./lib/challengeRewards";
 import { SkillPanel } from "./components/SkillPanel";
@@ -137,8 +140,12 @@ export default function App() {
   const [scrollTo, setScrollTo] = useState<ScrollRequest | null>(link ? { id: link.skillId } : null);
   const [pageId, setPageId] = useState<string | null>(link?.skillId ?? null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  // The tutorial only changes what is drawn: the real chooser step and sheet stay as they were.
+  const [tourStep, setTourStep] = useState<number | null>(null);
+  const [tourDue, setTourDue] = useState(() => !link && tutorialDue(trees));
+  const tourScreen = tourStep === null ? null : TOUR_STEPS[tourStep].screen;
   // Stays mounted briefly after closing so the sheet can slide away.
-  const sheetExit = useExitTransition(sheetOpen);
+  const sheetExit = useExitTransition(sheetOpen || tourScreen === "skill");
   const [playerLevelId, setPlayerLevelId] = useState<string | null>(() => loadPlayerLevel(tree));
   const hasLevels = (tree.playerLevels?.length ?? 0) > 0;
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -367,6 +374,37 @@ export default function App() {
   useEffect(() => {
     if (askLevel) setPickerOpen(true);
   }, [askLevel]);
+
+  // The tutorial's skill is the one every part starts with.
+  const tourSkill = tourScreen === "skill" ? tree.skills.find((s) => s.branch === null && s.requires.length === 0)?.id : undefined;
+  const view: TrainNav | null =
+    tourScreen === null ? stepHere
+    : tourScreen === "areas" ? null
+    : { tree: tree.id, branch: tourScreen === "parts" ? null : tree.branches[0].id };
+
+  // First visit only: on the untouched first screen, once the welcome dialog is gone and
+  // any account's progress has arrived.
+  const tourReady =
+    tourDue && !auth.loading && !welcomeOpen && (!auth.account || cloud.status === "ready") &&
+    tab === "train" && !stepHere && pageId === null && !sheetOpen && !pickerOpen &&
+    done.size === 0 && practiceDays.length === 0 && playerLevelId === null;
+  useEffect(() => {
+    if (!tourReady || document.querySelector('[role="dialog"]')) return;
+    setTourDue(false);
+    saveTutorialSeen();
+    setTourStep(0);
+  }, [tourReady]);
+
+  function replayTour() {
+    goTo("train");
+    setTourStep(0);
+  }
+
+  function endTour() {
+    setTourStep(null);
+    // After the chooser has gone back to where it was.
+    window.setTimeout(() => document.querySelector<HTMLElement>(".chooser-title")?.focus({ preventScroll: true }));
+  }
 
   const pageInHistory = useRef(false);
   const closingToTree = useRef(false);
@@ -642,7 +680,7 @@ export default function App() {
   }
 
   function panel(beside: boolean) {
-    const id = beside ? selectedId : pageId!;
+    const id = beside ? (tourSkill ?? selectedId) : pageId!;
     const skill = tree.skills.find((s) => s.id === id)!;
     return (
       <SkillPanel
@@ -695,7 +733,7 @@ export default function App() {
                 trees={treeChoices}
                 done={done}
                 tiers={tiers}
-                nav={stepHere}
+                nav={view}
                 suggested={suggested}
                 celebration={celebration}
                 switching={switching}
@@ -704,7 +742,7 @@ export default function App() {
                 onBack={stepBack}
                 onOpenSkill={select}
               />
-              {!stepHere && (
+              {!view && (
               <div className="train-more">
                 <Disclosure title={t.chooser.more} group open={moreOpen} onToggle={(open) => {
                   setMoreOpen(open);
@@ -776,7 +814,7 @@ export default function App() {
             {tab === "train" && isPhone && sheetExit.mounted && !(pickerOpen || testOpen || placementId !== null) && (
               <div className="sheet-backdrop" aria-hidden="true" onClick={() => closeSheet()} />
             )}
-            {tab === "train" && (isPhone ? sheetExit.mounted : sheetOpen || !!stepHere?.branch) && panel(true)}
+            {tab === "train" && (isPhone ? sheetExit.mounted : sheetOpen || !!view?.branch) && panel(true)}
           </main>
         </div>
         {tab === "train" && pageId && (
@@ -907,6 +945,7 @@ export default function App() {
             leaderboard={hasLeaderboard ? leaderboard : undefined}
             onEditProfile={() => setProfileOpen(true)}
             onMessage={showToast}
+            onReplayTutorial={replayTour}
           />
         )}
       </div>
@@ -980,6 +1019,7 @@ export default function App() {
           }}
         />
       )}
+      {tourStep !== null && !welcomeOpen && !pickerOpen && <Tutorial step={tourStep} onStep={setTourStep} onClose={endTour} />}
       {celebration && <CelebrationBurst key={celebration.n} celebration={celebration} />}
       {sharing && <ShareDialog stats={sharing} onClose={() => setSharing(null)} />}
       {sharingCard && (

@@ -21,6 +21,7 @@ export function TabBar({ active, onChange, rank, summary }: Props) {
           key={tab}
           type="button"
           className="tabbar-item"
+          data-tab={tab}
           aria-current={tab === active ? "page" : undefined}
           onClick={() => onChange(tab)}
         >

@@ -116,7 +116,7 @@ export function SkillPanel({
     </>
   );
   const drill = (
-    <div className="block">
+    <div className="block drill">
       <h3>{t.panel.drill}</h3>
       <p>{skill.drill}</p>
       {skill.video && <SkillVideo key={skill.id} link={skill.video} title={skill.name} />}
