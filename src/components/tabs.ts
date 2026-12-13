@@ -1,4 +1,4 @@
-import { can, type Feature } from "../lib/stage";
+import { can, FEATURE_STAGE, type Feature } from "../lib/stage";
 
 export type Tab = "train" | "areas" | "plan" | "progress" | "settings";
 
@@ -15,4 +15,9 @@ export function visibleTabs(stage: number): Tab[] {
     const feature = GATED[tab];
     return !feature || can(stage, feature);
   });
+}
+
+export function stageForTab(tab: Tab): number {
+  const feature = GATED[tab];
+  return feature ? FEATURE_STAGE[feature] : 0;
 }

@@ -51,7 +51,8 @@ describe("can", () => {
   it("gates the card, leaderboard and bests", () => {
     expect(can(2, "playerCard")).toBe(false);
     expect(can(3, "playerCard")).toBe(true);
-    expect(can(3, "leaderboard")).toBe(false);
+    expect(can(2, "leaderboard")).toBe(false);
+    expect(can(3, "leaderboard")).toBe(true);
     expect(can(4, "personalBests")).toBe(true);
   });
 });
@@ -61,7 +62,7 @@ describe("storage", () => {
     expect(loadStageHigh()).toBe(0);
     saveStageHigh(3);
     expect(loadStageHigh()).toBe(3);
-    localStorage.setItem("skill-tree:stage-high", "9");
+    localStorage.setItem("skill-tree:stage-high:guest", "9");
     expect(loadStageHigh()).toBe(0);
   });
 
@@ -71,5 +72,21 @@ describe("storage", () => {
     expect(loadShowAll()).toBe(true);
     saveShowAll(false);
     expect(loadShowAll()).toBe(false);
+  });
+});
+
+describe("activity and accounts", () => {
+  it("gives every tab to a player with existing activity", () => {
+    expect(stageFor(0, false, true)).toBe(4);
+  });
+
+  it("keeps the stage per account", () => {
+    saveStageHigh(3, "a");
+    expect(loadStageHigh("a")).toBe(3);
+    expect(loadStageHigh("b")).toBe(0);
+    expect(loadStageHigh()).toBe(0);
+    saveShowAll(true, "a");
+    expect(loadShowAll("a")).toBe(true);
+    expect(loadShowAll("b")).toBe(false);
   });
 });

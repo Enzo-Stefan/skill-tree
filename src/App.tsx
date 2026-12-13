@@ -32,7 +32,7 @@ import { AreasScreen } from "./components/AreasScreen";
 import { StrengthPanel } from "./components/StrengthPanel";
 import { TabBar } from "./components/TabBar";
 import { visibleTabs, type Tab } from "./components/tabs";
-import { stageTab } from "./components/tabs";
+import { stageForTab } from "./components/tabs";
 import { effectiveStage, loadShowAll, loadStageHigh, saveShowAll, saveStageHigh, stageFor, type Stage } from "./lib/stage";
 import { TrainingScreen } from "./components/TrainingScreen";
 import { usePlan } from "./components/usePlan";
@@ -168,22 +168,45 @@ export default function App() {
   );
   const leaderboard = useLeaderboardProfile(auth.account?.id ?? null);
   const hasLeaderboard = tree.id === LEADERBOARD_TREE;
-  const [showAll, setShowAll] = useState(loadShowAll);
-  const computedStage = stageFor(done.size, playerLevelId !== null);
-  const [stageHigh, setStageHigh] = useState<Stage>(() => Math.max(loadStageHigh(), computedStage) as Stage);
+  const accountId = auth.account?.id ?? null;
+  const [showAll, setShowAll] = useState(() => loadShowAll(accountId));
+  const hasActivity =
+    planState.added.length > 0 ||
+    practiceDays.length > 0 ||
+    streakState.since !== null ||
+    sessions.sessions.length > 0 ||
+    lifts.log.length > 0 ||
+    results.results.length > 0;
+  const computedStage = stageFor(done.size, playerLevelId !== null, hasActivity);
+  const [stageHigh, setStageHigh] = useState<Stage>(() => loadStageHigh(accountId));
   const stage = effectiveStage(computedStage, stageHigh, showAll);
   const tabs = visibleTabs(stage);
   const [freshTabs, setFreshTabs] = useState<Tab[]>([]);
+  const stageAccount = useRef<string | null | undefined>(undefined);
   useEffect(() => {
-    if (computedStage <= stageHigh) return;
-    setStageHigh(computedStage);
-    saveStageHigh(computedStage);
-    const unlocked = stageTab(computedStage);
-    setFreshTabs((prev) => (prev.includes(unlocked) ? prev : [...prev, unlocked]));
-  }, [computedStage]); // eslint-disable-line react-hooks/exhaustive-deps
+    const first = stageAccount.current !== accountId;
+    stageAccount.current = accountId;
+    const stored = loadStageHigh(accountId);
+    if (first) setShowAll(loadShowAll(accountId));
+    const next = Math.max(stored, computedStage) as Stage;
+    setStageHigh(next);
+    if (next <= stored) return;
+    saveStageHigh(next, accountId);
+    if (first) return;
+    const before = visibleTabs(stored);
+    const added = visibleTabs(next).filter((x) => !before.includes(x));
+    setFreshTabs((prev) => [...prev, ...added.filter((x) => !prev.includes(x))]);
+  }, [computedStage, accountId]);
   function chooseShowAll(on: boolean) {
     setShowAll(on);
-    saveShowAll(on);
+    saveShowAll(on, accountId);
+  }
+  function reveal(tab: Tab) {
+    const need = stageForTab(tab) as Stage;
+    if (stage >= need) return;
+    const next = Math.max(stageHigh, need) as Stage;
+    setStageHigh(next);
+    saveStageHigh(next, accountId);
   }
   const [boardOpen, setBoardOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -542,11 +565,13 @@ export default function App() {
   const treeName = tree.shortName ?? tree.title;
 
   function goTo(next: Tab) {
-    if (!tabs.includes(next)) return;
+    const list = tabs.includes(next) ? tabs : visibleTabs(Math.max(stage, stageForTab(next)));
+    if (!list.includes(next)) return;
+    reveal(next);
     setFreshTabs((prev) => prev.filter((x) => x !== next));
     if (next !== tab) {
       const content = document.querySelector<HTMLElement>(".content");
-      content?.setAttribute("data-dir", tabs.indexOf(next) > tabs.indexOf(tab) ? "next" : "back");
+      content?.setAttribute("data-dir", list.indexOf(next) > list.indexOf(tab) ? "next" : "back");
       if (!isPhone) leaveScreen(content);
     }
     if (tab === "train") trainScroll.current = trainScrollers().map((e) => e.scrollTop);
@@ -581,7 +606,10 @@ export default function App() {
         results={results}
         levelId={playerLevelId}
         planAdded={planState.added.includes(id)}
-        onTogglePlan={() => planState.toggleAdded(id)}
+        onTogglePlan={() => {
+          if (!planState.added.includes(id)) reveal("plan");
+          planState.toggleAdded(id);
+        }}
         onCopyLink={copySkillLink}
         onOpenPage={beside ? openPage : undefined}
         onChallenge={challengeMate}
