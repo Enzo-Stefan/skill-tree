@@ -4,7 +4,6 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { TheoryTier } from "../data/theory";
 import { t } from "../i18n";
-import { THEORY_QUESTIONS } from "../data/theory";
 import { applyPlay, pickPlay, saveAnswer } from "../lib/theory";
 import type { XpEvent } from "../lib/xp";
 import { PlayOfTheDay } from "./PlayOfTheDay";
