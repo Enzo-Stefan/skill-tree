@@ -73,6 +73,7 @@ export const en = {
     rest: (duration: string) => `Rest ${duration}`,
     startRest: (duration: string) => `Start ${duration} rest`,
     restLabel: "Rest",
+    restUnit: "s",
     restOver: "Rest over. Next set.",
     skipRest: "Skip rest",
     finish: "Finish session",

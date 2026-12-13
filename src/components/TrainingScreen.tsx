@@ -156,12 +156,12 @@ function TodayView({ day, skills, levelId, state, finished, onFinish }: { day: P
             <span className="rest-clock" aria-hidden="true">
               <span className="rest-label">{t.training.restLabel}</span>
               <span className="rest-time">{rest.left}</span>
-              <span className="rest-label">s</span>
+              <span className="rest-label">{t.training.restUnit}</span>
             </span>
             <button className="btn" type="button" onClick={rest.skip}>
               {t.training.skipRest}
             </button>
-            <TimerLine mode="drain" phase="running" progress={rest.left / rest.total} seconds={rest.total} over={false} startedAt={rest.startedAt} />
+            <TimerLine mode="drain" phase="running" seconds={rest.total} over={false} startedAt={rest.startedAt} />
           </>
         )}
         <span className="sr-only" role="status">

@@ -564,7 +564,7 @@ a.btn { color: inherit; text-decoration: none; display: inline-flex; align-items
 }
 
 .test-overlay { z-index: 40; }
-.dialog.test-mode { width: min(460px, 100%); max-height: 100%; overflow-y: auto; gap: var(--space-4); }
+.dialog.test-mode { width: min(460px, 100%); max-height: 100%; overflow-y: auto; gap: var(--space-4); background: var(--glass-solid-raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .test-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
 .test-head h2 { font-size: var(--fs-24); }
 .dialog .test-goal { color: var(--chalk); font-weight: 600; }

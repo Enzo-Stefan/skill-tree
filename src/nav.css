@@ -300,7 +300,7 @@
 .routine-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .routine-list li { display: flex; flex-direction: column; gap: 2px; border-left: 2px solid var(--chalk-faint); padding-left: 12px; }
 .rest-bar { position: sticky; bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-.rest-bar[data-running="true"] { padding: 12px 16px; border-radius: var(--radius-card); border: 1px solid var(--glass-border-strong); box-shadow: var(--glass-edge), var(--shadow-raised); background: var(--glass-raised); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.rest-bar[data-running="true"] { padding: 12px 16px; border-radius: var(--radius-card); border: 1px solid var(--glass-border-strong); box-shadow: var(--glass-edge), var(--shadow-raised); background: var(--glass-solid-raised); }
 .rest-clock { display: flex; align-items: baseline; gap: 6px; }
 .rest-time { font-variant-numeric: tabular-nums; font-weight: 700; font-size: var(--fs-64); line-height: 1; letter-spacing: -0.04em; }
 .rest-label { color: var(--fg-2); font-weight: 600; font-size: var(--fs-16); }

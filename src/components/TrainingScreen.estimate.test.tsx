@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { football } from "../data/football";
 import { exerciseDifficulty, exerciseMinutes, sessionEstimate } from "../lib/missions";
 import { t } from "../i18n";
+import { duration } from "./exerciseAmount";
 import { TrainingScreen } from "./TrainingScreen";
 import { usePlan } from "./usePlan";
 
@@ -58,5 +59,23 @@ describe("estimated time and difficulty on the Training screen (#126 item 2)", (
     expect(line.dataset.phase).toBe("running");
     fireEvent.click(screen.getByRole("button", { name: t.training.skipRest }));
     expect(document.querySelector(".timer-line")).toBeNull();
+  });
+
+  it("times the rest line to the exercise's rest and keeps the same bar between ticks", () => {
+    vi.useFakeTimers();
+    setup();
+    const button = document.querySelector<HTMLButtonElement>(".rest-btn")!;
+    fireEvent.click(button);
+    const bar = document.querySelector<HTMLElement>(".timer-line-bar")!;
+    const total = Number.parseFloat(bar.style.animationDuration);
+    expect(button.textContent).toBe(t.training.startRest(duration(total)));
+    expect(bar.style.animationDelay).toBe("0s");
+    act(() => vi.advanceTimersByTime(3_000));
+    expect(document.querySelector(".rest-time")!.textContent).toBe(String(total - 3));
+    expect(document.querySelector(".timer-line-bar")).toBe(bar);
+    expect(bar.style.animationDelay).toBe("0s");
+    act(() => vi.advanceTimersByTime(total * 1000));
+    expect(document.querySelector(".timer-line")).toBeNull();
+    vi.useRealTimers();
   });
 });
