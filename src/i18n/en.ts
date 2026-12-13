@@ -251,6 +251,8 @@ export const en = {
     videos: "Videos",
     videosSub: "From creators on YouTube. Each video belongs to its channel, which the player shows.",
     version: "Version",
+    replayTutorial: "Replay the tutorial",
+    replayTutorialSub: "A 30 second tour of the app",
   },
   header: {
     skillsCount: (done: number, total: number) => `${done} of ${total} skills`,
@@ -271,6 +273,22 @@ export const en = {
     sharePageNamed: (branch: string) => `Share page: ${branch}`,
     albumEnds: "Start and final",
     change: (name: string) => `${name}. Change area`,
+  },
+  tutorial: {
+    label: "Welcome tour",
+    skip: "Skip",
+    close: "Close",
+    back: "Back",
+    next: "Continue",
+    start: "Start training",
+    progress: (n: number, total: number) => `Step ${n} of ${total}`,
+    steps: [
+      { title: "Learn football like a game", body: "Short drills, real tests and a skill tree that grows as you do." },
+      { title: "Pick what to train", body: "Choose an area, then a part of it. Your next skill is always waiting at the top." },
+      { title: "Open a skill", body: "Watch the video and read the drill. Practise until it feels easy." },
+      { title: "Pass the test", body: "Take the test when you're ready. Pass it and the next skill unlocks." },
+      { title: "See how far you've come", body: "Progress shows your streak and rank. Settings has your level, language and account." },
+    ],
   },
   chooser: {
     areaTitle: "What do you want to train?",

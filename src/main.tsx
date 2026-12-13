@@ -8,6 +8,7 @@ import './tree.css'
 import './motion.css'
 import './skeleton.css'
 import './touch.css'
+import './tutorial.css'
 import App from './App.tsx'
 import { startTheme } from './lib/theme.ts'
 

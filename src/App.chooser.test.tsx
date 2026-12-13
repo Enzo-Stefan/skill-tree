@@ -26,6 +26,7 @@ vi.stubGlobal("localStorage", {
 let phone = false;
 beforeEach(() => {
   store.clear();
+  store.set("skill-tree:tutorial-seen", "1");
   phone = false;
   window.history.replaceState(null, "", "/");
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: phone && query.includes("max-width: 700px"), media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));

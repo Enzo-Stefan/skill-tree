@@ -250,6 +250,8 @@ export const es: Strings = {
     videos: "Vídeos",
     videosSub: "De creadores en YouTube. Cada vídeo pertenece a su canal, que aparece en el reproductor.",
     version: "Versión",
+    replayTutorial: "Ver el tutorial otra vez",
+    replayTutorialSub: "Un recorrido de 30 segundos por la app",
   },
   header: {
     skillsCount: (done: number, total: number) => `${done} de ${total} habilidades`,
@@ -270,6 +272,22 @@ export const es: Strings = {
     sharePageNamed: (branch: string) => `Compartir página: ${branch}`,
     albumEnds: "Inicio y final",
     change: (name: string) => `${name}. Cambiar de área`,
+  },
+  tutorial: {
+    label: "Recorrido de bienvenida",
+    skip: "Saltar",
+    close: "Cerrar",
+    back: "Atrás",
+    next: "Continuar",
+    start: "Empezar a entrenar",
+    progress: (n: number, total: number) => `Paso ${n} de ${total}`,
+    steps: [
+      { title: "Aprende fútbol como un juego", body: "Ejercicios cortos, pruebas reales y un árbol de habilidades que crece contigo." },
+      { title: "Elige qué entrenar", body: "Elige una zona y luego una parte. Tu próxima habilidad siempre está arriba." },
+      { title: "Abre una habilidad", body: "Mira el vídeo y lee el ejercicio. Practica hasta que te salga fácil." },
+      { title: "Supera la prueba", body: "Haz la prueba cuando estés listo. Si la superas, se desbloquea la siguiente habilidad." },
+      { title: "Mira cuánto has avanzado", body: "Progreso muestra tu racha y tu rango. En Ajustes tienes tu nivel, el idioma y tu cuenta." },
+    ],
   },
   chooser: {
     areaTitle: "¿Qué quieres entrenar?",

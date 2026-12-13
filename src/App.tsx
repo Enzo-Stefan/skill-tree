@@ -98,6 +98,8 @@ import { LeaderboardScreen } from "./components/LeaderboardScreen";
 import { LeaderboardProfileDialog } from "./components/LeaderboardProfileDialog";
 import { useLeaderboardProfile } from "./lib/useLeaderboardProfile";
 import { LEADERBOARD_TREE } from "./lib/leaderboardApi";
+import { loadTutorialSeen, saveTutorialSeen } from "./lib/tutorial";
+import { Tutorial } from "./components/Tutorial";
 import { chooseLanguage, language, t, type Language } from "./i18n";
 
 const trees = treesIn(language);
@@ -112,6 +114,11 @@ export default function App() {
     if (!auth.loading && auth.account) setWelcomeHidden(true);
   }, [auth.loading, auth.account]);
   const welcomeOpen = auth.configured && !auth.loading && !auth.account && !welcomeSkipped && !welcomeHidden;
+  const [tutorialOpen, setTutorialOpen] = useState(() => !loadTutorialSeen() && loadProgress(tree).size === 0);
+  const closeTutorial = () => {
+    saveTutorialSeen();
+    setTutorialOpen(false);
+  };
   const lifts = useLiftLog(tree);
   const results = useResults(tree);
   const sessions = useSessions(tree);
@@ -907,6 +914,7 @@ export default function App() {
             leaderboard={hasLeaderboard ? leaderboard : undefined}
             onEditProfile={() => setProfileOpen(true)}
             onMessage={showToast}
+            onReplayTutorial={() => setTutorialOpen(true)}
           />
         )}
       </div>
@@ -921,7 +929,8 @@ export default function App() {
           }}
         />
       )}
-      {pickerOpen && !welcomeOpen && !auth.loading && tree.playerLevels && (
+      {tutorialOpen && !welcomeOpen && !auth.loading && <Tutorial onDone={closeTutorial} />}
+      {pickerOpen && !welcomeOpen && !tutorialOpen && !auth.loading && tree.playerLevels && (
         <LevelPicker
           levels={tree.playerLevels}
           currentId={playerLevelId}
