@@ -4,7 +4,7 @@ import { trees } from "../data";
 import { STEPS_PER_LEVEL } from "./progress";
 import { XP_AMOUNTS } from "../data/xp";
 import { amountFor, isEventKey, mergeEvents, totalXp, type XpEvent } from "./xp";
-import { LEGACY_STEP, MAX_STEP, masteryOf, nextTier, recordPass, recordRetest, stepAtKey, tiersOf } from "./mastery";
+import { LEGACY_STEP, MAX_STEP, atTopStep, masteryOf, nextTier, recordPass, recordRetest, stepAtKey, tiersOf } from "./mastery";
 import { reconcile } from "./xpSync";
 import { computeRatings } from "./ratings";
 
@@ -210,6 +210,14 @@ describe("the next tier", () => {
     expect(nextTier(undefined)).toBeNull();
     expect(nextTier({ tier: "gold", steps: { gold: 3 } })).toBeNull();
     expect(nextTier({ tier: "bronze", steps: { bronze: 16 } })).toBeNull();
+  });
+
+  it("flags only a tier below gold held at the top step", () => {
+    expect(atTopStep({ tier: "bronze", steps: { bronze: 16 } })).toBe(true);
+    expect(atTopStep({ tier: "silver", steps: { silver: 16 } })).toBe(true);
+    expect(atTopStep({ tier: "bronze", steps: { bronze: 15 } })).toBe(false);
+    expect(atTopStep({ tier: "gold", steps: { gold: 16 } })).toBe(false);
+    expect(atTopStep(undefined)).toBe(false);
   });
 
   it("matches what a retest accepts", () => {

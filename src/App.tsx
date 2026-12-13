@@ -88,7 +88,7 @@ import { useXp } from "./lib/useXp";
 import { completedMissionKeys } from "./lib/missions";
 import { useRatings } from "./lib/useRatings";
 import { levelStepOf } from "./lib/ratings";
-import { masteryOf, nextTier } from "./lib/mastery";
+import { atTopStep, masteryOf, nextTier } from "./lib/mastery";
 import { useCard } from "./lib/useCard";
 import { cardShareStats, renderCardImage } from "./components/cardShareImage";
 import { LeaderboardScreen } from "./components/LeaderboardScreen";
@@ -554,6 +554,7 @@ export default function App() {
         onShareCard={shareSticker}
         onRetest={retest}
         nextTier={nextTier(mastery[id])}
+        atTopStep={atTopStep(mastery[id])}
         levelStep={levelStepOf(tree, playerLevelId, playerStep)}
         onClose={beside && isPhone ? () => closeSheet() : undefined}
         playerLevelName={playerRungName}

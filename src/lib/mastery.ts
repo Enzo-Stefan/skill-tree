@@ -57,6 +57,11 @@ export interface NextTier {
   step: number;
 }
 
+export function atTopStep(info: SkillMastery | undefined): boolean {
+  if (!info?.tier || info.tier === "gold") return false;
+  return (info.steps[info.tier] ?? LEGACY_STEP) >= MAX_STEP;
+}
+
 export function nextTier(info: SkillMastery | undefined): NextTier | null {
   if (!info?.tier || info.tier === "gold") return null;
   const heldAt = info.steps[info.tier] ?? LEGACY_STEP;

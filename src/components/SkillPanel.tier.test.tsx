@@ -12,9 +12,9 @@ import { isRunnable } from "./testRun";
 
 afterEach(cleanup);
 
-const ANY_LINE = /to reach (silver|gold)\.|unlocks at/;
+const ANY_LINE = /to reach (silver|gold)\.|unlocks at|can't go further/;
 
-function panel(tree: Tree, nextTier: NextTier | null, levelStep: number, passed = true, onRetest: (() => void) | null = vi.fn()) {
+function panel(tree: Tree, nextTier: NextTier | null, levelStep: number, passed = true, onRetest: (() => void) | null = vi.fn(), atTopStep = false) {
   const skill = tree.skills.find((s) => isRunnable(s.check))!;
   render(
     <SkillPanel
@@ -26,6 +26,7 @@ function panel(tree: Tree, nextTier: NextTier | null, levelStep: number, passed 
       onUndo={vi.fn()}
       nextTier={nextTier}
       levelStep={levelStep}
+      atTopStep={atTopStep}
       playerLevelName={null}
       target={null}
       onChangeLevel={vi.fn()}
@@ -50,6 +51,11 @@ describe("the next tier line", () => {
     expect(screen.queryByText(ANY_LINE)).toBeNull();
   });
 
+  it("says a skill held at the top step cannot go further", () => {
+    panel(football, null, 16, true, vi.fn(), true);
+    expect(screen.getByText(en.panel.tierTop)).toBeTruthy();
+  });
+
   it("is left out on a skill not passed", () => {
     panel(football, { tier: "silver", step: 5 }, 9, false);
     expect(screen.queryByText(ANY_LINE)).toBeNull();
@@ -67,6 +73,7 @@ describe("the next tier line", () => {
   });
 
   it("has Spanish text for both tiers", () => {
+    expect(es.panel.tierTop).not.toBe(en.panel.tierTop);
     for (const tier of ["silver", "gold"] as const) {
       expect(es.panel.tierNow[tier]).not.toBe(en.panel.tierNow[tier]);
       expect(es.panel.tierLater[tier]("Intermedio 1")).toContain("Intermedio 1");

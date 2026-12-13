@@ -25,6 +25,7 @@ interface Props {
   onRetest?: (id: string) => void;
   nextTier?: NextTier | null;
   levelStep?: number;
+  atTopStep?: boolean;
   playerLevelName: string | null;
   target: string | null;
   onChangeLevel: () => void;
@@ -51,6 +52,7 @@ export function SkillPanel({
   onRetest,
   nextTier = null,
   levelStep = 0,
+  atTopStep = false,
   onClose,
   playerLevelName,
   target,
@@ -106,6 +108,7 @@ export function SkillPanel({
   const runnable = isRunnable(skill.check) && state !== "locked";
   const testOnly = needsTest(skill) && isRunnable(skill.check);
   const nextTierLevel = state === "done" && onRetest && isRunnable(skill.check) && nextTier ? levelStepName(tree, nextTier.step) : null;
+  const heldAtTop = state === "done" && onRetest && isRunnable(skill.check) && atTopStep;
   const touch = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
 
   const headline = (
@@ -195,6 +198,7 @@ export function SkillPanel({
           {levelStep >= nextTier.step ? t.panel.tierNow[nextTier.tier] : t.panel.tierLater[nextTier.tier](nextTierLevel)}
         </p>
       )}
+      {heldAtTop && <p className="hint panel-actions-hint">{t.panel.tierTop}</p>}
     </>
   );
   const rest = (

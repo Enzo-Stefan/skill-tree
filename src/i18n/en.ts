@@ -365,6 +365,7 @@ export const en = {
     shareCard: "Share card",
     tierNow: { silver: "Pass the test again to reach silver.", gold: "Pass the test again to reach gold." },
     tierLater: { silver: (level: string) => `Silver unlocks at ${level}.`, gold: (level: string) => `Gold unlocks at ${level}.` },
+    tierTop: "Passed at the top step, so this skill can't go further.",
   },
   testMode: {
     open: "Start test",
