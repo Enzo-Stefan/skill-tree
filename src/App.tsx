@@ -88,6 +88,8 @@ import { undoPass, withoutSkill } from "./components/undoPass";
 import type { SavedProgress } from "./lib/cloud";
 import { useCloudSync } from "./lib/useCloudSync";
 import { useXp } from "./lib/useXp";
+import { useOwnAchievements } from "./lib/useOwnAchievements";
+import { withOwnXp } from "./lib/ownAchievements";
 import { completedMissionKeys } from "./lib/missions";
 import { useRatings } from "./lib/useRatings";
 import { levelStepOf } from "./lib/ratings";
@@ -486,6 +488,7 @@ export default function App() {
     results.clear();
     sessions.clear();
     xp.reset();
+    own.clear();
     clearAnswer(tree.id);
     planState.clearTicks();
     setTestOpen(false);
@@ -508,6 +511,8 @@ export default function App() {
     levelIndex: (tree.playerLevels ?? []).findIndex((l) => l.id === playerLevelId),
     results: results.results.length,
   });
+  const own = useOwnAchievements(tree.id, auth.account?.id ?? null, cloud.status);
+  const shownXp = useMemo(() => withOwnXp(xp, own.items), [xp, own.items]);
   const { ratings, history: ratingHistory } = useRatings(tree, auth.account?.id ?? null, cloud.status, done, playerLevelId, playerStep, today, xp.mastery);
   const tiers = useMemo(() => new Map(Object.entries(xp.mastery)), [xp.mastery]);
   const suggested = nextSkill(tree, done);
@@ -729,7 +734,8 @@ export default function App() {
         {tab === "progress" && !(boardOpen && hasLeaderboard) && (
           <ProgressScreen
             tree={tree}
-            xp={xp}
+            xp={shownXp}
+            own={own}
             ratings={hasLevels ? ratings : undefined}
             ratingHistory={ratingHistory}
             sessions={sessions.sessions}

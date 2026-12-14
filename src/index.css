@@ -671,3 +671,12 @@ a.btn { color: inherit; text-decoration: none; display: inline-flex; align-items
 .career-ranks li { display: flex; justify-content: space-between; gap: 12px; min-height: 44px; align-items: center; border-bottom: 1px solid var(--glass-border-strong); }
 .career-rank-name { font-weight: var(--fw-semibold); }
 .career-rank-day { color: var(--text-2); font-size: var(--fs-14); }
+.own-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 10px; }
+.own-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--glass-border-strong); }
+.own-text { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.own-title { font-weight: var(--fw-semibold); }
+.own-description, .own-xp { font-size: var(--fs-14); color: var(--text-2); }
+.own-delete, .own-add { min-height: 44px; min-width: 44px; }
+.own-delete { flex: none; }
+.own-add:disabled { cursor: default; }
+.own-form { display: grid; gap: 10px; margin-top: 8px; }

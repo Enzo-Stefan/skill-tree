@@ -22,3 +22,6 @@ export const XP_AMOUNTS = {
 export const THEORY_CAP = Math.max(...Object.values(XP_AMOUNTS.theory));
 
 export const XP_LEVEL_STEP = 100;
+
+export const OWN_XP = 50;
+export const OWN_XP_ENTRIES = 10;
