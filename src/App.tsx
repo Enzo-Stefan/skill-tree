@@ -159,6 +159,10 @@ export default function App() {
     setLevelAsked(true);
     saveLevelAsked(tree.id);
   }
+  const answeredLevelRef = useRef(answeredLevel);
+  useEffect(() => {
+    answeredLevelRef.current = answeredLevel;
+  });
   // Read by the popstate handler: Back dismissing the question counts as answering it.
   const pickerOpenRef = useRef(pickerOpen);
   useEffect(() => {
@@ -306,7 +310,8 @@ export default function App() {
   const [nav, setNav] = useState<TrainNav | null>(() => {
     if (!link) return readTrainNav(window.history.state);
     const branch = tree.skills.find((s) => s.id === link.skillId)?.branch ?? null;
-    return { tree: tree.id, branch, pushed: readTrainNav(window.history.state)?.pushed };
+    const { pushed, depth } = readTrainNav(window.history.state) ?? {};
+    return { tree: tree.id, branch, pushed, depth };
   });
   // The entry carries its own step, so it survives the reload that switching area does.
   const navRef = useRef(nav);
@@ -321,7 +326,7 @@ export default function App() {
   const stepHere = nav?.tree === tree.id ? nav : null;
 
   function pushStep(next: TrainNav) {
-    const entry = { ...next, pushed: true };
+    const entry = { ...next, pushed: true, depth: (readTrainNav(window.history.state)?.depth ?? 0) + 1 };
     window.history.pushState(trainState(window.history.state, entry), "");
     navRef.current = entry;
     setNav(entry);
@@ -471,8 +476,15 @@ export default function App() {
   useEffect(() => {
     switchRef.current = switchToTree;
   });
+  const goingHome = useRef(false);
   useEffect(() => {
     const onPop = () => {
+      if (goingHome.current) {
+        goingHome.current = false;
+        window.history.replaceState(trainState(window.history.state, null), "", withoutSkillParam(window.location.href));
+        setPageId(null);
+        return;
+      }
       const step = readTrainNav(window.history.state);
       // Back onto a step of another area (after switching area from inside a part): go back to that area.
       if (step && step.tree !== tree.id && trees.some((x) => x.id === step.tree)) {
@@ -485,7 +497,7 @@ export default function App() {
         setNav(step);
         setSwitching(null);
         setSheetOpen(false);
-        if (pickerOpenRef.current) answeredLevel();
+        if (pickerOpenRef.current) answeredLevelRef.current();
       }
       if (closingToTree.current) {
         closingToTree.current = false;
@@ -906,7 +918,14 @@ export default function App() {
               }
               // "All": back to the first step, with the whole tree open under More.
               chooseBranch(null);
-              window.history.replaceState(trainState(window.history.state, null), "");
+              const steps = readTrainNav(window.history.state)?.depth ?? 0;
+              if (steps > 0) {
+                const pages = pageInHistory.current ? (window.history.state?.pageDepth ?? 0) : 0;
+                pageInHistory.current = false;
+                goingHome.current = true;
+                window.history.go(-(steps + pages));
+              } else window.history.replaceState(trainState(window.history.state, null), "");
+              navRef.current = null;
               setNav(null);
               setMoreOpen(true);
             }}

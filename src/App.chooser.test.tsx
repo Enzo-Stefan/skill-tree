@@ -105,6 +105,31 @@ describe("Train chooser", () => {
     expect(heading()).toBe(t.chooser.areaTitle);
   });
 
+  it("has no See all in a part with nothing locked", () => {
+    saveProgress(football.id, new Set([start, ...inBranch].map((s) => s.id)));
+    render(<App />);
+    openArea();
+    openPart();
+    expect(listed()).toHaveLength(inBranch.length);
+    expect(chooser().queryByRole("button", { name: t.chooser.seeAll })).toBeNull();
+  });
+
+  it.each([1, 2])("leaves the chooser steps behind after Areas then All (%i deep)", async (deep) => {
+    window.history.pushState(null, "", "/");
+    const go = vi.spyOn(window.history, "go");
+    render(<App />);
+    openArea();
+    if (deep === 2) openPart();
+    if (deep === 2) fireEvent.click(screen.getByRole("button", { name: t.app.skipForNow }));
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.areas }));
+    await goBack(() => fireEvent.click(screen.getByRole("tab", { name: starts(t.branchTabs.all) })));
+    expect(go).toHaveBeenCalledWith(-deep);
+    expect(window.history.state.train).toBeNull();
+    expect(heading()).toBe(t.chooser.areaTitle);
+    expect(document.querySelector<HTMLDetailsElement>(".train-more > details")!.open).toBe(true);
+    go.mockRestore();
+  });
+
   it("does not ask again after a reload once skipped", () => {
     const first = render(<App />);
     openArea();
