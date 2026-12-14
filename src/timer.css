@@ -17,4 +17,5 @@
   .timer-line[data-mode][data-phase="running"] .timer-line-bar { animation: none; }
   .timer-line[data-mode="drain"][data-phase="running"] .timer-line-bar { transform: scaleX(1); }
   .timer-line[data-mode="fill"][data-phase="running"] .timer-line-bar { transform: scaleX(0); }
+  .timer-line[data-mode="fill"][data-phase="running"][data-over] .timer-line-bar { transform: scaleX(1); }
 }

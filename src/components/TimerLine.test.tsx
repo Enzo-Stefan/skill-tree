@@ -105,4 +105,8 @@ describe("timer.css reduced motion", () => {
     expect(block).toMatch(/\[data-mode="fill"\]\[data-phase="running"\] \.timer-line-bar \{ transform: scaleX\(0\); \}/);
     expect(block).not.toContain("steps(");
   });
+
+  it("shows a full red bar once a timed run passes its limit", () => {
+    expect(block).toMatch(/\[data-mode="fill"\]\[data-phase="running"\]\[data-over\] \.timer-line-bar \{ transform: scaleX\(1\); \}/);
+  });
 });
