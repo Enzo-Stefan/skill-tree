@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHALLENGES } from "../challenges";
 import { SEASONS } from "../seasons";
-import { quantities } from "../translations.test";
+import { quantities } from "../../i18n/numbers";
 import { challengeWords, seasonTitle } from "../../lib/challengeText";
 import { challengesEs, seasonTitlesEs } from "./challenges";
 
