@@ -48,6 +48,12 @@ describe("XP per week", () => {
     expect(weeks.map((w) => w.xp)).toEqual([0, 100, 40]);
     expect(weeks.some((w) => w.undated)).toBe(false);
   });
+  it("places a play-of-the-day award, with or without its suffix, in the week of its own day", () => {
+    const plays = [ev("theory:2026-11-03", noon("2026-11-26"), 25), ev("theory:2026-11-10:1", noon("2026-11-26"), 12)];
+    const weeks = xpPerWeek(plays, "2026-11-12", 3);
+    expect(weeks.map((w) => w.xp)).toEqual([0, 25, 12]);
+    expect(weeks.some((w) => w.undated)).toBe(false);
+  });
   it("counts earned missions only", () => expect(missionsCompleted(events)).toBe(1));
   it("places a day-keyed event in the week of its own day, not the week its entry last changed", () => {
     const backfill = [ev("session:2026-11-03", noon("2026-11-26"), 40)];
