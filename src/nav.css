@@ -446,6 +446,7 @@
 .theory { display: flex; flex-direction: column; gap: var(--space-3); }
 .theory-choices { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
 .theory-scenario { margin: 0; padding: 0; font-size: var(--fs-16); font-weight: var(--fw-semibold); }
+.theory-scenario .card-label { display: block; margin-top: var(--space-2); }
 .theory-choice { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding: var(--space-2) var(--space-3); border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: var(--glass); cursor: pointer; }
 .theory-choice:hover { border-color: var(--btn-border-hover); background: var(--glass-strong); }
 .theory-choice.on { border-color: var(--fg); background: var(--glass-strong); }
