@@ -13,8 +13,9 @@ vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect()
 vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
 
 describe("App Strength handle", () => {
-  it("shows the Strength handle next to the area pill in the Train header and opens the panel", () => {
+  it("shows the Strength handle next to the area pill under More and opens the panel", () => {
     render(<App />);
+    fireEvent.click(document.querySelector(".train-more summary")!);
     const handle = screen.getByRole("button", { name: t.strengthPanel.handleLabel });
     const row = handle.closest(".area-row");
     expect(row).not.toBeNull();

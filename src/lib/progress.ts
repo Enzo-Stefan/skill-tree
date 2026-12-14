@@ -83,6 +83,33 @@ export function savePlayerLevel(treeId: string, levelId: string): void {
 }
 
 const playerStepKey = (treeId: string) => `skill-tree:${treeId}:player-step`;
+const levelAskedKey = (treeId: string) => `skill-tree:${treeId}:level-asked`;
+
+function hasSavedState(treeId: string): boolean {
+  if (localStorage.getItem(playerLevelKey(treeId)) !== null) return true;
+  if (localStorage.getItem(playerStepKey(treeId)) !== null) return true;
+  const raw: unknown = JSON.parse(localStorage.getItem(storageKey(treeId)) ?? "[]");
+  return Array.isArray(raw) && raw.length > 0;
+}
+
+/** Whether the level question has been answered or skipped, so it is only asked once. */
+export function loadLevelAsked(treeId: string): boolean {
+  try {
+    const stored = localStorage.getItem(levelAskedKey(treeId));
+    if (stored !== null) return stored === "1";
+    return hasSavedState(treeId);
+  } catch {
+    return false;
+  }
+}
+
+export function saveLevelAsked(treeId: string): void {
+  try {
+    localStorage.setItem(levelAskedKey(treeId), "1");
+  } catch {
+    // Storage can be blocked. Then it is asked again next visit.
+  }
+}
 
 export function loadPlayerStep(treeId: string): number {
   try {
@@ -104,6 +131,7 @@ export function clearPlayerLevel(treeId: string): void {
   try {
     localStorage.removeItem(playerLevelKey(treeId));
     localStorage.removeItem(playerStepKey(treeId));
+    localStorage.removeItem(levelAskedKey(treeId));
   } catch {
     // Storage can be blocked. The app still forgets the level for this visit.
   }
