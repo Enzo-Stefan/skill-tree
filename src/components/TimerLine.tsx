@@ -18,7 +18,7 @@ export function TimerLine({ mode, phase, progress = 1, seconds, over, startedAt 
           mode === "slide"
             ? undefined
             : animated
-              ? ({ animationDuration: `${seconds}s`, animationDelay: `${delay}s`, "--timer-steps": Math.ceil(seconds) } as React.CSSProperties)
+              ? ({ animationDuration: `${seconds}s`, animationDelay: `${delay}s` } as React.CSSProperties)
               : { transform: `scaleX(${progress})` }
         }
       />
