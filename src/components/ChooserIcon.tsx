@@ -16,6 +16,7 @@ const PATHS: Record<string, string> = {
 const line = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
 export function ChooserIcon({ id }: { id: string }) {
+  if (import.meta.env.DEV && !PATHS[id]) console.warn(`ChooserIcon: no icon path for "${id}", using the fallback`);
   return (
     <svg {...line} strokeWidth={1.75}>
       <path d={PATHS[id] ?? PATHS.sh} />
