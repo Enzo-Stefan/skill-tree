@@ -607,7 +607,7 @@ export default function App() {
           {nextUp && <LevelUpBanner onYes={() => setTestOpen(true)} onLater={askLater} />}
           <Dashboard
             tree={tree}
-            xp={xp}
+            xp={shownXp}
             done={done}
             plan={planState.plan}
             ticks={planState.ticks}
