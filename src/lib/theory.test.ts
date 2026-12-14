@@ -89,10 +89,10 @@ describe("optionOrder", () => {
 });
 
 describe("scoring", () => {
-  it("pays best 25, creative 20, good 12 and a miss 5", () => {
-    expect(XP_AMOUNTS.theory).toEqual({ best: 25, creative: 20, good: 12, miss: 5 });
-    expect(THEORY_CAP).toBe(25);
-    for (const [tier, xp] of [["best", 25], ["creative", 20], ["good", 12], ["miss", 5]] as const) {
+  it("pays best 20, creative 30, good 12 and a miss 5", () => {
+    expect(XP_AMOUNTS.theory).toEqual({ best: 20, creative: 30, good: 12, miss: 5 });
+    expect(THEORY_CAP).toBe(30);
+    for (const [tier, xp] of [["best", 20], ["creative", 30], ["good", 12], ["miss", 5]] as const) {
       expect(totalXp(applyPlay([], DAY, tier, NOW))).toBe(xp);
     }
   });
@@ -113,7 +113,7 @@ describe("theory XP key", () => {
 
   it("pays again on another day", () => {
     const two = applyPlay(applyPlay([], DAY, "best", NOW), "2026-12-07", "best", NOW);
-    expect(totalXp(two)).toBe(50);
+    expect(totalXp(two)).toBe(40);
   });
 
   it("pays once when two devices answer the same day and merge", () => {
@@ -154,7 +154,7 @@ describe("theory XP key", () => {
   it("counts toward the week of its day in the career XP", () => {
     const events = applyPlay([], DAY, "best", NOW);
     const weeks = xpPerWeek(events, DAY, 1);
-    expect(weeks.reduce((sum, w) => sum + w.xp, 0)).toBe(25);
+    expect(weeks.reduce((sum, w) => sum + w.xp, 0)).toBe(20);
     expect(weeks.every((w) => !w.undated)).toBe(true);
   });
 });

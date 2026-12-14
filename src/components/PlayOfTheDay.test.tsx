@@ -42,7 +42,7 @@ describe("PlayOfTheDay", () => {
     const details = container.querySelector("details")!;
     expect(details.open).toBe(false);
     expect(within(details.querySelector("summary")!).getByText(t.theory.title)).toBeTruthy();
-    expect(within(details.querySelector("summary")!).getByText(t.theory.figureOpen(25))).toBeTruthy();
+    expect(within(details.querySelector("summary")!).getByText(t.theory.figureOpen(30))).toBeTruthy();
   });
 
   it("offers the options as a labelled group of radios, with the answer locked until one is chosen", () => {
@@ -64,7 +64,7 @@ describe("PlayOfTheDay", () => {
     fireEvent.click(screen.getByLabelText(best.text));
     fireEvent.submit(details.querySelector("form")!);
     expect(screen.getByRole("heading", { level: 3 }).textContent).toContain(t.theory.tiers.best);
-    expect(screen.getByRole("heading", { level: 3 }).textContent).toContain(t.theory.earned(25));
+    expect(screen.getByRole("heading", { level: 3 }).textContent).toContain(t.theory.earned(20));
     for (const o of question.options) {
       expect(screen.getByText(o.text)).toBeTruthy();
       expect(screen.getByText(o.why)).toBeTruthy();
@@ -85,7 +85,7 @@ describe("PlayOfTheDay", () => {
     saveAnswer("football", { day: DAY, qid: question.id, optionId: question.options.find((o) => o.tier === "miss")!.id });
     const { container } = render(<Harness start={applyPlay([], DAY, "best", NOW)} />);
     open(container);
-    expect(screen.getByText(t.theory.doneElsewhere(25))).toBeTruthy();
+    expect(screen.getByText(t.theory.doneElsewhere(20))).toBeTruthy();
     expect(screen.queryByRole("heading", { level: 3 })).toBeNull();
   });
 
@@ -127,7 +127,7 @@ describe("PlayOfTheDay", () => {
     const { container } = render(<Harness start={applyPlay([], DAY, "creative", NOW)} />);
     const details = open(container);
     expect(within(details.querySelector("summary")!).getByText(t.theory.figureDone)).toBeTruthy();
-    expect(screen.getByText(t.theory.doneElsewhere(20))).toBeTruthy();
+    expect(screen.getByText(t.theory.doneElsewhere(30))).toBeTruthy();
     expect(screen.queryByText(best.why)).toBeNull();
     expect(screen.queryAllByRole("radio")).toHaveLength(0);
   });
