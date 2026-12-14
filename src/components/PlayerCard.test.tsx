@@ -94,15 +94,15 @@ describe("PlayerCard pickers", () => {
 
   it("shows the pickers even before the first skill, with the chosen ones marked", () => {
     render(<PlayerCard tree={tree} ratings={r} history={[]} card={{ position: "MID", foot: null }} onCardChange={() => undefined} hasProgress={false} />);
-    expect(screen.getByRole("radio", { name: "MID" }).getAttribute("aria-checked")).toBe("true");
-    expect(screen.getByRole("radio", { name: "GK" }).getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByRole("radio", { name: new RegExp(`\\(MID\\)$`) }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("radio", { name: new RegExp(`\\(GK\\)$`) }).getAttribute("aria-checked")).toBe("false");
     expect(screen.getByRole("radio", { name: "Left" }).getAttribute("aria-checked")).toBe("false");
   });
 
   it("picks a value, and pressing the chosen one again keeps it", () => {
     const onChange = vi.fn();
     render(<PlayerCard tree={tree} ratings={r} history={[]} card={{ position: null, foot: "left" }} onCardChange={onChange} hasProgress />);
-    fireEvent.click(screen.getByRole("radio", { name: "CDM" }));
+    fireEvent.click(screen.getByRole("radio", { name: new RegExp(`\\(CDM\\)$`) }));
     expect(onChange).toHaveBeenLastCalledWith({ position: "CDM", foot: "left" });
     fireEvent.click(screen.getByRole("radio", { name: "Left" }));
     expect(onChange).toHaveBeenLastCalledWith({ position: null, foot: "left" });
@@ -131,23 +131,23 @@ describe("PlayerCard pickers", () => {
 
   it("makes only the chosen button (or the first) a tab stop", () => {
     const { rerender } = render(<PlayerCard tree={tree} ratings={r} history={[]} card={{ position: null, foot: null }} onCardChange={() => undefined} hasProgress />);
-    expect(screen.getByRole("radio", { name: "GK" }).tabIndex).toBe(0);
-    expect(screen.getByRole("radio", { name: "RB" }).tabIndex).toBe(-1);
+    expect(screen.getByRole("radio", { name: new RegExp(`\\(GK\\)$`) }).tabIndex).toBe(0);
+    expect(screen.getByRole("radio", { name: new RegExp(`\\(RB\\)$`) }).tabIndex).toBe(-1);
     rerender(<PlayerCard tree={tree} ratings={r} history={[]} card={{ position: "MID", foot: null }} onCardChange={() => undefined} hasProgress />);
-    expect(screen.getByRole("radio", { name: "GK" }).tabIndex).toBe(-1);
-    expect(screen.getByRole("radio", { name: "MID" }).tabIndex).toBe(0);
+    expect(screen.getByRole("radio", { name: new RegExp(`\\(GK\\)$`) }).tabIndex).toBe(-1);
+    expect(screen.getByRole("radio", { name: new RegExp(`\\(MID\\)$`) }).tabIndex).toBe(0);
   });
 
   it("moves and chooses with the arrow keys, wrapping around, and ignores Backspace and Delete", () => {
     const onChange = vi.fn();
     render(<PlayerCard tree={tree} ratings={r} history={[]} card={{ position: "FWD", foot: "left" }} onCardChange={onChange} hasProgress />);
-    fireEvent.keyDown(screen.getByRole("radio", { name: "FWD" }), { key: "ArrowRight" });
+    fireEvent.keyDown(screen.getByRole("radio", { name: new RegExp(`\\(FWD\\)$`) }), { key: "ArrowRight" });
     expect(onChange).toHaveBeenLastCalledWith({ position: "GK", foot: "left" });
-    fireEvent.keyDown(screen.getByRole("radio", { name: "FWD" }), { key: "ArrowLeft" });
+    fireEvent.keyDown(screen.getByRole("radio", { name: new RegExp(`\\(FWD\\)$`) }), { key: "ArrowLeft" });
     expect(onChange).toHaveBeenLastCalledWith({ position: "ST", foot: "left" });
     onChange.mockClear();
     fireEvent.keyDown(screen.getByRole("radio", { name: "Left" }), { key: "Backspace" });
-    fireEvent.keyDown(screen.getByRole("radio", { name: "FWD" }), { key: "Delete" });
+    fireEvent.keyDown(screen.getByRole("radio", { name: new RegExp(`\\(FWD\\)$`) }), { key: "Delete" });
     expect(onChange).not.toHaveBeenCalled();
   });
 
@@ -158,7 +158,7 @@ describe("PlayerCard pickers", () => {
     expect(names()).toEqual(all);
     rerender(<PlayerCard tree={tree} ratings={r} history={[]} card={{ position: "DEF", foot: null }} onCardChange={() => undefined} hasProgress />);
     expect(names()).toEqual(["DEF", ...all]);
-    const old = screen.getByRole("radio", { name: "DEF" });
+    const old = screen.getByRole("radio", { name: new RegExp(`\\(DEF\\)$`) });
     expect(old.getAttribute("aria-checked")).toBe("true");
     expect(old.tabIndex).toBe(0);
   });
