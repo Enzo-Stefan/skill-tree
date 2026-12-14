@@ -11,6 +11,14 @@ vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, 
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
 
+vi.mock("./components/TestMode", () => ({
+  TestMode: ({ onPassed }: { onPassed: () => void }) => (
+    <button type="button" onClick={onPassed}>
+      mock-pass
+    </button>
+  ),
+}));
+
 const tree = () => activeTree(treesIn(language));
 
 beforeEach(() => localStorage.clear());
@@ -48,6 +56,18 @@ describe("App progressive tabs", () => {
     expect(screen.queryByRole("button", { name: t.tabs.plan })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: new RegExp(t.training.addToPlan) }));
     expect(screen.getByRole("button", { name: t.tabs.plan })).not.toBeNull();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("keeps a new player's first pass from counting as past activity", () => {
+    const first = tree().skills.find((s) => s.requires.length === 0)!;
+    window.history.replaceState(null, "", skillUrl(window.location.href, first.id, tree().id));
+    render(<App />);
+    fireEvent.click(screen.getAllByRole("button", { name: t.testMode.open })[0]);
+    fireEvent.click(screen.getByText("mock-pass"));
+    expect(localStorage.getItem(`skill-tree:${tree().id}:practice-days`)).not.toBeNull();
+    expect(screen.queryByRole("button", { name: t.tabs.plan })).toBeNull();
+    expect(Number(localStorage.getItem("skill-tree:stage-high:guest") ?? 0)).toBeLessThan(4);
     window.history.replaceState(null, "", "/");
   });
 });

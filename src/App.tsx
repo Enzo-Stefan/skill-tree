@@ -170,14 +170,17 @@ export default function App() {
   const hasLeaderboard = tree.id === LEADERBOARD_TREE;
   const accountId = auth.account?.id ?? null;
   const [showAll, setShowAll] = useState(() => loadShowAll(accountId));
-  const hasActivity =
-    planState.added.length > 0 ||
-    practiceDays.length > 0 ||
-    streakState.since !== null ||
-    sessions.sessions.length > 0 ||
-    lifts.log.length > 0 ||
-    results.results.length > 0;
-  const computedStage = stageFor(done.size, playerLevelId !== null, hasActivity);
+  // Looked at once, on first render, so a new player's first pass or first plan entry cannot count as past activity.
+  const [hadActivity] = useState(
+    () =>
+      planState.added.length > 0 ||
+      practiceDays.length > 0 ||
+      streakState.since !== null ||
+      sessions.sessions.length > 0 ||
+      lifts.log.length > 0 ||
+      results.results.length > 0,
+  );
+  const computedStage = stageFor(done.size, playerLevelId !== null, hadActivity);
   const [stageHigh, setStageHigh] = useState<Stage>(() => loadStageHigh(accountId));
   const stage = effectiveStage(computedStage, stageHigh, showAll);
   const tabs = visibleTabs(stage);
