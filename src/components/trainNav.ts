@@ -5,6 +5,7 @@ export interface TrainNav {
   branch: string | null;
   /** This entry was pushed on top of the previous step, so Back can simply go back. */
   pushed?: boolean;
+  depth?: number;
 }
 
 export function readTrainNav(state: unknown): TrainNav | null {

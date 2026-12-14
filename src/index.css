@@ -1,4 +1,4 @@
-.skill, .skill-li, .branch-tab, .chip, .branch-col, .next-up, .branch-bar, .edge {
+.skill, .skill-li, .branch-tab, .chip, .branch-col, .next-up, .branch-bar, .edge, .chooser-card {
   --c-ink: color-mix(in oklab, var(--c) var(--branch-mix), var(--branch-grey));
 }
 * { box-sizing: border-box; }
