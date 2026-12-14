@@ -287,6 +287,17 @@ export const es: Strings = {
     albumEnds: "Inicio y final",
     change: (name: string) => `${name}. Cambiar de área`,
   },
+  chooser: {
+    areaTitle: "¿Qué quieres entrenar?",
+    partTitle: "¿Qué parte?",
+    continue: (skill: string) => `Continuar: ${skill}`,
+    backToAreas: "Volver a las áreas",
+    backToParts: "Volver a las partes",
+    seeAll: "Ver todo",
+    showFewer: "Ver menos",
+    more: "Más",
+    allSkills: "Todas las habilidades",
+  },
   treeSwitch: {
     label: "Árbol de habilidades",
     soon: "Próximamente",

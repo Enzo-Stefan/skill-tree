@@ -5,6 +5,9 @@ import { Header } from "./components/Header";
 import { SkillTree, type ScrollRequest } from "./components/SkillTree";
 import { branchFocusSkill, revealTarget } from "./components/treeView";
 import { Dashboard } from "./components/Dashboard";
+import { Disclosure } from "./components/Disclosure";
+import { TrainChooser } from "./components/TrainChooser";
+import { readTrainNav, trainState, type TrainNav } from "./components/trainNav";
 import { PlayOfTheDay } from "./components/PlayOfTheDay";
 import { THEORY_TREE } from "./data/theory";
 import { clearAnswer, theoryDaysFromLedger } from "./lib/theory";
@@ -30,7 +33,6 @@ import { ShareDialog, type ShareCustom } from "./components/ShareDialog";
 import { shareStats, type ShareStats } from "./components/shareImage";
 import { albumPageStats, renderAlbumPageImage, renderStickerCardImage, stickerCardStats } from "./components/albumShareImage";
 import { slideDirection, slideIn } from "./lib/areaSlide";
-import { TREE_PANEL_ID } from "./components/treeView";
 import { AreasScreen } from "./components/AreasScreen";
 import { StrengthPanel } from "./components/StrengthPanel";
 import { TabBar } from "./components/TabBar";
@@ -50,12 +52,14 @@ import {
   levelInfo,
   loadPlayerLevel,
   loadPlayerStep,
+  loadLevelAsked,
   loadProgress,
   newlyUnlocked,
   nextRung,
   nextSkill,
   progressSummary,
   rungName,
+  saveLevelAsked,
   savePlayerLevel,
   savePlayerStep,
   saveProgress,
@@ -131,7 +135,7 @@ export default function App() {
   );
   const [slide, setSlide] = useState<{ dir: -1 | 0 | 1; n: number }>({ dir: 0, n: 0 });
   useEffect(() => {
-    if (slide.n > 0) slideIn(document.getElementById(TREE_PANEL_ID), slide.dir);
+    if (slide.n > 0) slideIn(document.querySelector<HTMLElement>(".chooser"), slide.dir);
   }, [slide]);
   const [scrollTo, setScrollTo] = useState<ScrollRequest | null>(link ? { id: link.skillId } : null);
   const [pageId, setPageId] = useState<string | null>(link?.skillId ?? null);
@@ -140,7 +144,18 @@ export default function App() {
   const sheetExit = useExitTransition(sheetOpen);
   const [playerLevelId, setPlayerLevelId] = useState<string | null>(() => loadPlayerLevel(tree));
   const hasLevels = (tree.playerLevels?.length ?? 0) > 0;
-  const [pickerOpen, setPickerOpen] = useState(() => hasLevels && loadPlayerLevel(tree) === null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [levelAsked, setLevelAsked] = useState(() => loadLevelAsked(tree.id));
+  function answeredLevel() {
+    setPickerOpen(false);
+    setLevelAsked(true);
+    saveLevelAsked(tree.id);
+  }
+  // Read by the popstate handler: Back dismissing the question counts as answering it.
+  const pickerOpenRef = useRef(pickerOpen);
+  useEffect(() => {
+    pickerOpenRef.current = pickerOpen;
+  }, [pickerOpen]);
   const pickerOpener = useRef<HTMLElement | null>(null);
   function openPicker() {
     pickerOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -260,7 +275,7 @@ export default function App() {
   }
 
   function pickLevel(id: string) {
-    setPickerOpen(false);
+    answeredLevel();
     if (needsPlacementTest(tree, playerLevelId, id)) {
       setPlacementId(id);
       return;
@@ -278,6 +293,90 @@ export default function App() {
   useEffect(() => {
     if (link) saveActiveTree(link.tree.id);
   }, [link]);
+
+  // A skill link starts on its part, so closing the page lands there.
+  const [nav, setNav] = useState<TrainNav | null>(() => {
+    if (!link) return readTrainNav(window.history.state);
+    const branch = tree.skills.find((s) => s.id === link.skillId)?.branch ?? null;
+    return { tree: tree.id, branch, pushed: readTrainNav(window.history.state)?.pushed };
+  });
+  // The entry carries its own step, so it survives the reload that switching area does.
+  const navRef = useRef(nav);
+  useEffect(() => {
+    navRef.current = nav;
+  }, [nav]);
+  useEffect(() => {
+    if (link) window.history.replaceState({ ...window.history.state, train: navRef.current }, "");
+  }, [link]);
+  const [switching, setSwitching] = useState<string | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const stepHere = nav?.tree === tree.id ? nav : null;
+
+  function pushStep(next: TrainNav) {
+    const entry = { ...next, pushed: true };
+    window.history.pushState(trainState(window.history.state, entry), "");
+    navRef.current = entry;
+    setNav(entry);
+    setSheetOpen(false);
+    setMoreOpen(false);
+  }
+
+  /** Opens a part (or the list of parts, for null), with the steps before it behind it for Back. */
+  function openStep(branch: string | null) {
+    const from = navRef.current?.tree === tree.id ? navRef.current : null;
+    if (from && from.branch === branch) return;
+    if (branch === null || !from) pushStep({ tree: tree.id, branch: null });
+    if (branch === null) return;
+    if (from?.branch) {
+      const next = { ...from, branch };
+      window.history.replaceState({ ...window.history.state, train: next }, "");
+      navRef.current = next;
+      setNav(next);
+      setMoreOpen(false);
+    } else pushStep({ tree: tree.id, branch });
+  }
+
+  function openPart(id: string) {
+    chooseBranch(id);
+    // Beside the list (desktop) show what is next: the shared start skill until it is passed.
+    const start = tree.skills.find((s) => s.branch === null && s.requires.length === 0 && !done.has(s.id));
+    setSelectedId((start ?? branchFocusSkill(tree, id, done))?.id ?? selectedId);
+    openStep(id);
+  }
+
+  function showSkill(skill: { id: string; branch: string | null }) {
+    if (skill.branch) openPart(skill.branch);
+    else openStep(null);
+    select(skill.id);
+  }
+
+  function stepBack() {
+    // Only step back over an entry that was pushed: behind a skill link there may be another site.
+    if (readTrainNav(window.history.state)?.pushed) {
+      window.history.back();
+      return;
+    }
+    const next = nav?.branch ? { tree: tree.id, branch: null } : null;
+    window.history.replaceState(trainState(window.history.state, next), "");
+    setNav(next);
+    setSheetOpen(false);
+  }
+
+  function pickArea(id: string) {
+    if (id === tree.id) {
+      openStep(null);
+      return;
+    }
+    setSwitching(id);
+    pushStep({ tree: id, branch: null });
+    void switchToTree(id);
+  }
+
+  // The level is asked the first time a part is opened, not before anything is shown.
+  const askLevel = tab === "train" && !!stepHere?.branch && pageId === null && hasLevels && playerLevelId === null && !levelAsked;
+  useEffect(() => {
+    if (askLevel) setPickerOpen(true);
+  }, [askLevel]);
 
   const pageInHistory = useRef(false);
   const closingToTree = useRef(false);
@@ -306,8 +405,26 @@ export default function App() {
     setPageId(null);
   }
 
+  const switchRef = useRef(switchToTree);
+  useEffect(() => {
+    switchRef.current = switchToTree;
+  });
   useEffect(() => {
     const onPop = () => {
+      const step = readTrainNav(window.history.state);
+      // Back onto a step of another area (after switching area from inside a part): go back to that area.
+      if (step && step.tree !== tree.id && trees.some((x) => x.id === step.tree)) {
+        setSwitching(step.tree);
+        void switchRef.current(step.tree);
+        return;
+      }
+      if (step?.tree !== navRef.current?.tree || step?.branch !== navRef.current?.branch) {
+        navRef.current = step;
+        setNav(step);
+        setSwitching(null);
+        setSheetOpen(false);
+        if (pickerOpenRef.current) answeredLevel();
+      }
       if (closingToTree.current) {
         closingToTree.current = false;
         window.history.replaceState(window.history.state, "", withoutSkillParam(window.location.href));
@@ -493,7 +610,9 @@ export default function App() {
     setBranchId(null);
     saveActiveBranch(tree.id, null);
     setSheetOpen(false);
-    setPickerOpen(hasLevels);
+    setLevelAsked(false);
+    window.history.replaceState(trainState(window.history.state, null), "");
+    setNav(null);
     showToast(t.app.resetDone);
   }
 
@@ -517,7 +636,7 @@ export default function App() {
   function trainScrollers(): HTMLElement[] {
     const train = trainRef.current;
     const tree = train?.querySelector<HTMLElement>(".tree-wrap");
-    return [train, tree].filter((e): e is HTMLElement => !!e);
+    return [train, train?.querySelector<HTMLElement>(".train-col"), tree].filter((e): e is HTMLElement => !!e);
   }
 
   useEffect(() => {
@@ -590,70 +709,101 @@ export default function App() {
             playerLevelName={playerRungName}
             onChangeLevel={hasLevels ? openPicker : undefined}
           />
-          <div className="switcher">
-            <div className="area-row">
-              <button type="button" className="area-pill" aria-label={t.areas.change(treeName)} onClick={() => goTo("areas")}>
-                {treeName}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-              </button>
-              <StrengthPanel trees={treeChoices} onSwitch={switchToTree} />
-            </div>
-          </div>
-          {nextUp && <LevelUpBanner onYes={() => setTestOpen(true)} onLater={askLater} />}
-          <Dashboard
-            tree={tree}
-            xp={xp}
-            done={done}
-            plan={planState.plan}
-            ticks={planState.ticks}
-            sessions={sessions.sessions}
-            today={today}
-            challengeContext={{ practiceDays, sessions: sessions.sessions, passDays, theoryDays }}
-            rank={levelInfo(tree.levels, done.size).current.name}
-            suggested={suggested}
-            onOpenToday={() => goTo("plan")}
-            nudge={hasLevels && playerLevelId ? weekNudge(practiceDays, streakState.since, today) : null}
-            play={
-              tree.id === THEORY_TREE && (
-                <PlayOfTheDay treeId={tree.id} day={today} level={playerLevelId} position={playerCard.position} events={xp.events} onAnswer={xp.recordPlay} />
-              )
-            }
-            practice={
-              hasLevels &&
-              playerLevelId && (
-                <PracticeBar
-                  daysThisWeek={daysThisWeek(practiceDays, today)}
-                  days={practiceDays}
-                  today={today}
-                  streak={streak}
-                />
-              )
-            }
-            trainButton={hasLevels && playerLevelId && <TrainedButton trainedToday={trainedToday} onToggle={toggleTrainedToday} />}
-            onOpenSkill={(s) => {
-              if (s.branch) chooseBranch(s.branch);
-              else setScrollTo({ id: s.id });
-              select(s.id);
-            }}
-          />
+          {nextUp && !stepHere && <LevelUpBanner onYes={() => setTestOpen(true)} onLater={askLater} />}
           <main data-sheet-closing={sheetExit.closing || undefined}>
-            <SkillTree
-              nextId={suggested?.id ?? null}
-              tree={tree}
-              done={done}
-              selectedId={selectedId}
-              onSelect={select}
-              branchId={branchId}
-              tiers={tiers}
-              phone={isPhone}
-              scrollTo={scrollTo}
-              celebration={celebration}
-            />
+            <div className="train-col">
+              <TrainChooser
+                tree={tree}
+                trees={treeChoices}
+                done={done}
+                tiers={tiers}
+                nav={stepHere}
+                suggested={suggested}
+                celebration={celebration}
+                switching={switching}
+                onPickArea={pickArea}
+                onPickPart={openPart}
+                onBack={stepBack}
+                onOpenSkill={select}
+              />
+              {!stepHere && tree.id === THEORY_TREE && (
+                <div className="train-play">
+                  <PlayOfTheDay treeId={tree.id} day={today} level={playerLevelId} position={playerCard.position} events={xp.events} onAnswer={xp.recordPlay} />
+                </div>
+              )}
+              {!stepHere && (
+              <div className="train-more">
+                <Disclosure title={t.chooser.more} group open={moreOpen} onToggle={(open) => {
+                  setMoreOpen(open);
+                  // The tree scrolls to its last request when it appears, which would jump past the top of More.
+                  if (open) setScrollTo(null);
+                }}>
+                  <div className="switcher">
+                    <div className="area-row">
+                      <button type="button" className="area-pill" aria-label={t.areas.change(treeName)} onClick={() => goTo("areas")}>
+                        {treeName}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                      </button>
+                      <StrengthPanel trees={treeChoices} onSwitch={switchToTree} />
+                    </div>
+                  </div>
+                  <Dashboard
+                    tree={tree}
+                    xp={xp}
+                    done={done}
+                    plan={planState.plan}
+                    ticks={planState.ticks}
+                    sessions={sessions.sessions}
+                    today={today}
+                    challengeContext={{ practiceDays, sessions: sessions.sessions, passDays, theoryDays }}
+                    rank={levelInfo(tree.levels, done.size).current.name}
+                    suggested={suggested}
+                    onOpenToday={() => goTo("plan")}
+                    nudge={hasLevels && playerLevelId ? weekNudge(practiceDays, streakState.since, today) : null}
+                    practice={
+                      hasLevels &&
+                      playerLevelId && (
+                        <PracticeBar
+                          daysThisWeek={daysThisWeek(practiceDays, today)}
+                          days={practiceDays}
+                          today={today}
+                          streak={streak}
+                        />
+                      )
+                    }
+                    trainButton={hasLevels && playerLevelId && <TrainedButton trainedToday={trainedToday} onToggle={toggleTrainedToday} />}
+                    onOpenSkill={showSkill}
+                  />
+                  {/* Mounted only while open: the tree measures and scrolls itself when it appears. */}
+                  {moreOpen && (
+                    <>
+                      <h2 className="card-label">{t.chooser.allSkills}</h2>
+                      <div className="train-map">
+                        <SkillTree
+                          nextId={suggested?.id ?? null}
+                          tree={tree}
+                          done={done}
+                          selectedId={selectedId}
+                          onSelect={select}
+                          branchId={branchId}
+                          tiers={tiers}
+                          phone={isPhone}
+                          scrollTo={scrollTo}
+                          celebration={celebration}
+                          embedded
+                        />
+                      </div>
+                    </>
+                  )}
+                </Disclosure>
+              </div>
+              )}
+            </div>
             {/* Not kept while Train is hidden, so a playing video stops. */}
             {tab === "train" && isPhone && sheetExit.mounted && !(pickerOpen || testOpen || placementId !== null) && (
               <div className="sheet-backdrop" aria-hidden="true" onClick={() => closeSheet()} />
             )}
-            {tab === "train" && (!isPhone || sheetExit.mounted) && panel(true)}
+            {tab === "train" && (isPhone ? sheetExit.mounted : sheetOpen || !!stepHere?.branch) && panel(true)}
           </main>
         </div>
         {tab === "train" && pageId && (
@@ -684,11 +834,19 @@ export default function App() {
               openPage(id);
             }}
             onPickBranch={(id) => {
-              // Forget Train's saved scroll: restoring it runs after SkillTree's scroll to the branch and would undo it.
+              // Forget Train's saved scroll: the part opens at its top.
               trainScroll.current = [];
               setSlide({ dir: slideDirection(tree, branchId, id), n: slide.n + 1 });
               goTo("train");
-              chooseBranch(id);
+              if (id) {
+                openPart(id);
+                return;
+              }
+              // "All": back to the first step, with the whole tree open under More.
+              chooseBranch(null);
+              window.history.replaceState(trainState(window.history.state, null), "");
+              setNav(null);
+              setMoreOpen(true);
             }}
           />
         )}
@@ -705,10 +863,7 @@ export default function App() {
             onOpenProgress={() => goTo("progress")}
             onPickSkill={() => {
               goTo("train");
-              if (!suggested) return;
-              if (suggested.branch) chooseBranch(suggested.branch);
-              else setScrollTo({ id: suggested.id });
-              select(suggested.id);
+              if (suggested) showSkill(suggested);
             }}
           />
         )}
@@ -799,7 +954,7 @@ export default function App() {
           currentId={playerLevelId}
           onPick={pickLevel}
           canPick={(id) => canPickLevel(tree, playerLevelId, id)}
-          onClose={() => setPickerOpen(false)}
+          onClose={answeredLevel}
           closeLabel={playerLevelId ? t.app.cancel : t.app.skipForNow}
           opener={pickerOpener.current}
         />
