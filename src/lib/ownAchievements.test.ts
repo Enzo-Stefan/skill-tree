@@ -5,14 +5,20 @@ import type { XpState } from "./useXp";
 
 const NOW = "2026-12-14T10:00:00.000Z";
 const id = (n: number) => `entry-${String(n).padStart(4, "0")}`;
-const many = (count: number, from = 0) => Array.from({ length: count }, (_, i) => i + from).reduce<OwnAchievement[]>((items, n) => addOwn(items, `T${n}`, "", id(n), NOW), []);
+const many = (count: number, from = 0) => Array.from({ length: count }, (_, i) => i + from).reduce<OwnAchievement[]>((items, n) => addOwn(items, `T${n}`, "D", id(n), NOW), []);
 
 describe("own achievements", () => {
-  it("needs a title and clips both fields", () => {
+  it("needs a title and a description and clips both fields", () => {
+    expect(addOwn([], "T", "  \n ", id(1), NOW)).toEqual([]);
     expect(addOwn([], "   ", "d", id(1), NOW)).toEqual([]);
     const [item] = addOwn([], "a".repeat(90), "b".repeat(300), id(1), NOW);
     expect(item!.title).toHaveLength(60);
     expect(item!.description).toHaveLength(200);
+  });
+
+  it("keeps a saved entry that has no description", () => {
+    const old = { id: id(1), title: "Old", description: "", createdAt: NOW, deleted: false };
+    expect(mergeOwn([old], [])).toEqual([old]);
   });
 
   it("pays 50 XP for at most 10 entries", () => {
@@ -24,7 +30,7 @@ describe("own achievements", () => {
     let items = many(10);
     for (let i = 100; i < 130; i++) {
       items = removeOwn(items, liveOwn(items)[0]!.id);
-      items = addOwn(items, "again", "", id(i), NOW);
+      items = addOwn(items, "again", "D", id(i), NOW);
       expect(ownXp(items)).toBe(500);
     }
     expect(new Set(ownXpEvents(items).map((e) => e.key)).size).toBe(10);

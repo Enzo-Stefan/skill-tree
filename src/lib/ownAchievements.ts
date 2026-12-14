@@ -57,7 +57,7 @@ export const sameOwn = (a: OwnAchievement[], b: OwnAchievement[]) =>
   a.length === b.length && a.every((x, i) => x.id === b[i]!.id && x.deleted === b[i]!.deleted);
 
 export function addOwn(items: OwnAchievement[], title: string, description: string, id: string, now: string): OwnAchievement[] {
-  if (!clip(title, OWN_TITLE_MAX) || liveOwn(items).length >= OWN_LIVE_MAX) return items;
+  if (!clip(title, OWN_TITLE_MAX) || !clip(description, OWN_DESCRIPTION_MAX) || liveOwn(items).length >= OWN_LIVE_MAX) return items;
   return cleanOwn([...items, { id, title, description, createdAt: now, deleted: false }]);
 }
 

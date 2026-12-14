@@ -9,14 +9,16 @@ export function OwnAchievements({ own }: { own: OwnAchievementsState }) {
   const [description, setDescription] = useState("");
   const [confirming, setConfirming] = useState<string | null>(null);
   const [missing, setMissing] = useState(false);
+  const [undescribed, setUndescribed] = useState(false);
   const full = own.items.length >= OWN_LIVE_MAX;
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (!title.trim()) {
-      setMissing(true);
-      return;
-    }
+    const noTitle = !title.trim();
+    const noDescription = !description.trim();
+    setMissing(noTitle);
+    setUndescribed(noDescription);
+    if (noTitle || noDescription) return;
     own.add(title, description);
     setTitle("");
     setDescription("");
@@ -77,9 +79,25 @@ export function OwnAchievements({ own }: { own: OwnAchievementsState }) {
         )}
         <label className="field">
           <span>{t.ownAchievements.descriptionField}</span>
-          <textarea rows={3} value={description} maxLength={OWN_DESCRIPTION_MAX} onChange={(e) => setDescription(e.target.value)} />
+          <textarea
+            rows={3}
+            value={description}
+            required
+            maxLength={OWN_DESCRIPTION_MAX}
+            aria-invalid={undescribed}
+            aria-describedby={undescribed ? "own-undescribed" : undefined}
+            onChange={(e) => {
+              setDescription(e.target.value);
+              setUndescribed(false);
+            }}
+          />
           <small>{t.ownAchievements.count(description.length, OWN_DESCRIPTION_MAX)}</small>
         </label>
+        {undescribed && (
+          <p className="card-note" id="own-undescribed" role="alert">
+            {t.ownAchievements.descriptionRequired}
+          </p>
+        )}
         <button type="submit" className="btn primary own-add" disabled={full}>
           {t.ownAchievements.add}
         </button>

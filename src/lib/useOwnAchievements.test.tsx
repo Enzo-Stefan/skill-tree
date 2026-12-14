@@ -26,7 +26,7 @@ describe("useOwnAchievements", () => {
     answer = { data: null, error: { message: "relation does not exist" } };
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { result, unmount } = renderHook(() => useOwnAchievements("football", "a", "ready"));
-    act(() => result.current.add("First cup", ""));
+    act(() => result.current.add("First cup", "Details"));
     await settle();
     expect(result.current.items.map((i) => i.title)).toEqual(["First cup"]);
     expect(warn).toHaveBeenCalled();
@@ -38,7 +38,7 @@ describe("useOwnAchievements", () => {
   it("merges the account's entries and uploads its own", async () => {
     answer = { data: [{ id: "account-0001", title: "From phone", description: "", created_at: "2026-12-01T10:00:00+00:00", deleted: false }], error: null };
     const { result } = renderHook(() => useOwnAchievements("football", "a", "ready"));
-    act(() => result.current.add("From laptop", ""));
+    act(() => result.current.add("From laptop", "Details"));
     await settle();
     await settle();
     expect(result.current.items.map((i) => i.title)).toEqual(["From phone", "From laptop"]);
