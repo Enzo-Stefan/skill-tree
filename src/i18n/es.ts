@@ -299,8 +299,9 @@ export const es: Strings = {
       area: { title: "Elige un área", body: "Empieza por elegir qué quieres entrenar." },
       part: { title: "Elige una parte", body: "Cada área tiene partes. Elige una para ver sus habilidades." },
       skill: { title: "Abre una habilidad", body: "Toca una habilidad para abrirla. El ejercicio es cómo la practicas." },
-      test: { title: "Haz la prueba", body: "Cuando estés listo, haz la prueba. Pásala para desbloquear la siguiente habilidad." },
+      test: { title: "Haz la prueba", body: "Cuando quieras, haz la prueba. Pásala para desbloquear la siguiente habilidad." },
       tabs: { title: "Progreso y ajustes", body: "En Progreso ves cuánto has avanzado. En Ajustes cambias cosas o repites este recorrido." },
+      settings: { title: "Ajustes", body: "En Ajustes cambias cosas o repites este recorrido." },
     },
   },
   chooser: {

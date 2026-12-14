@@ -98,7 +98,8 @@ export function Tutorial({ step, onStep, onClose }: Props) {
     };
   }, [step, target]);
 
-  const text = t.tour.steps[id];
+  const noProgressTab = id === "tabs" && !document.querySelector('.tabbar [data-tab="progress"]');
+  const text = t.tour.steps[noProgressTab ? "settings" : id];
   return (
     // "overlay" also tells the skill sheet that Escape belongs to the dialog on top of it.
     <div className="overlay tour" data-dim={!box || undefined}>

@@ -426,7 +426,7 @@ export default function App() {
   const dialogOpen = welcomeOpen || moreOpen || pickerOpen || testOpen || placementId !== null || profileOpen || sharing !== null || sharingCard !== null;
   const tourReady =
     tourDue && !auth.loading && !dialogOpen && (!userId || (cloud.status === "ready" && unusedAccount === userId)) &&
-    tab === "train" && !stepHere && pageId === null && !sheetOpen && !hasPlayed;
+    tab === "train" && !nav && pageId === null && !sheetOpen && !hasPlayed;
   useEffect(() => {
     if (!tourReady) return;
     setTourDue(false);

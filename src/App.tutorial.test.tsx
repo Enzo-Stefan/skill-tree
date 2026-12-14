@@ -170,6 +170,17 @@ describe("Tutorial", () => {
     await waitFor(() => expect(tour()).not.toBeNull());
   });
 
+  it("does not start while another area is loading", async () => {
+    signIn([]);
+    render(<App />);
+    fireEvent.click(document.querySelectorAll<HTMLElement>(".chooser-card")[1]);
+    expect(window.history.state.train).toMatchObject({ tree: weights.id });
+    await settle();
+    await settle();
+    expect(tour()).toBeNull();
+    expect(store.has(TUTORIAL_KEY)).toBe(false);
+  });
+
   it.each([
     ["the open area", football],
     ["the other area", weights],
