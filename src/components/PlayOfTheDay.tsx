@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { THEORY_QUESTIONS, type TheoryTier } from "../data/theory";
 import { THEORY_CAP } from "../data/xp";
 import { language, t } from "../i18n";
-import { activePlay, loadAnswer, loadShown, optionOrder, pickPlay, playWords, playXp, saveAnswer, saveShown, type PlayAnswer } from "../lib/theory";
+import { activePlay, clearShown, loadAnswer, loadShown, optionOrder, pickPlay, playWords, playXp, saveAnswer, saveShown, type PlayAnswer } from "../lib/theory";
 import type { XpEvent } from "../lib/xp";
 import { Disclosure } from "./Disclosure";
 
@@ -25,15 +25,23 @@ export function PlayOfTheDay({ treeId, day, level, position, events, onAnswer }:
   const ledger = activePlay(events, day);
   const answer = ledger && saved?.day === day ? saved : null;
   const [shown, setShown] = useState(() => loadShown(treeId));
-  const fixed = shown?.day === day ? THEORY_QUESTIONS.find((q) => q.id === shown.qid) : undefined;
+  const fixed = level !== null && shown?.day === day ? THEORY_QUESTIONS.find((q) => q.id === shown.qid) : undefined;
   const question = (answer && THEORY_QUESTIONS.find((q) => q.id === answer.qid)) || fixed || pickPlay(day, level, position);
   const questionId = question?.id;
   useEffect(() => {
+    // No level yet (first visit, or after a reset): do not lock a question the player did not choose.
+    if (level === null) {
+      if (shown) {
+        clearShown(treeId);
+        setShown(null);
+      }
+      return;
+    }
     if (!questionId || shown?.day === day) return;
     const next = { day, qid: questionId };
     saveShown(treeId, next);
     setShown(next);
-  }, [day, questionId, shown, treeId]);
+  }, [day, level, questionId, shown, treeId]);
 
   const asked = `${day}:${question?.id}`;
   if (choiceFor !== asked) {

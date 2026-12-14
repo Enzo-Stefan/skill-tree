@@ -11,7 +11,7 @@ import { PlayOfTheDay } from "./PlayOfTheDay";
 const DAY = "2026-12-06";
 const NOW = "2026-12-06T10:00:00.000Z";
 
-function Harness({ position = null, start = [], day = DAY, level = "beginner" }: { position?: string | null; start?: XpEvent[]; day?: string; level?: string }) {
+function Harness({ position = null, start = [], day = DAY, level = "beginner" }: { position?: string | null; start?: XpEvent[]; day?: string; level?: string | null }) {
   const [events, setEvents] = useState(start);
   return (
     <PlayOfTheDay
@@ -187,6 +187,25 @@ describe("PlayOfTheDay", () => {
     const b = render(<Harness level="intermediate" />);
     open(b.container);
     expect(scenario()).toContain(first.scenario);
+  });
+
+  it("does not lock a question before the player has a level", () => {
+    const expert = pickPlay(DAY, "expert", null)!;
+    const scenario = () => document.querySelector(".theory-scenario")!.textContent;
+    const a = render(<Harness level={null} />);
+    a.rerender(<Harness level="expert" />);
+    open(a.container);
+    expect(scenario()).toContain(expert.scenario);
+  });
+
+  it("forgets the locked question when the level is reset", () => {
+    const beginner = pickPlay(DAY, "beginner", null)!;
+    const scenario = () => document.querySelector(".theory-scenario")!.textContent;
+    const a = render(<Harness level="expert" />);
+    a.rerender(<Harness level={null} />);
+    a.rerender(<Harness level="beginner" />);
+    open(a.container);
+    expect(scenario()).toContain(beginner.scenario);
   });
 
   it("starts a new day with that day's own question", () => {

@@ -123,6 +123,16 @@ export function saveShown(treeId: string, shown: PlayShown): void {
   try {
     localStorage.setItem(shownKey(treeId), JSON.stringify(shown));
   } catch {
+    // Storage can be unavailable (private mode); the day's question is then just not remembered.
+    return;
+  }
+}
+
+export function clearShown(treeId: string): void {
+  try {
+    localStorage.removeItem(shownKey(treeId));
+  } catch {
+    // Nothing to clear if storage is unavailable.
     return;
   }
 }
