@@ -184,7 +184,7 @@ export const en = {
     how: "Worked out on this device from the skills you passed and your level.",
     position: "Position",
     foot: "Preferred foot",
-    positions: { GK: "GK", DEF: "DEF", MID: "MID", FWD: "FWD" },
+    positions: { GK: "GK", DEF: "DEF", MID: "MID", FWD: "FWD", RB: "RB", LB: "LB", CB: "CB", RWB: "RWB", LWB: "LWB", CDM: "CDM", CM: "CM", CAM: "CAM", RM: "RM", LM: "LM", RW: "RW", LW: "LW", CF: "CF", ST: "ST" },
     feet: { left: "Left", right: "Right", both: "Both" },
     private: "Only you can see this. It is saved to your account when you are signed in.",
     notSaved: "Couldn't save your position and foot to your account. They are still saved on this device.",

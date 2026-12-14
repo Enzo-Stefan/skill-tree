@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Tree } from "../types";
 import { PlayerCard } from "./PlayerCard";
@@ -102,8 +102,8 @@ describe("PlayerCard pickers", () => {
   it("picks a value, and pressing the chosen one again keeps it", () => {
     const onChange = vi.fn();
     render(<PlayerCard tree={tree} ratings={r} history={[]} card={{ position: null, foot: "left" }} onCardChange={onChange} hasProgress />);
-    fireEvent.click(screen.getByRole("radio", { name: "FWD" }));
-    expect(onChange).toHaveBeenLastCalledWith({ position: "FWD", foot: "left" });
+    fireEvent.click(screen.getByRole("radio", { name: "CDM" }));
+    expect(onChange).toHaveBeenLastCalledWith({ position: "CDM", foot: "left" });
     fireEvent.click(screen.getByRole("radio", { name: "Left" }));
     expect(onChange).toHaveBeenLastCalledWith({ position: null, foot: "left" });
   });
@@ -132,7 +132,7 @@ describe("PlayerCard pickers", () => {
   it("makes only the chosen button (or the first) a tab stop", () => {
     const { rerender } = render(<PlayerCard tree={tree} ratings={r} history={[]} card={{ position: null, foot: null }} onCardChange={() => undefined} hasProgress />);
     expect(screen.getByRole("radio", { name: "GK" }).tabIndex).toBe(0);
-    expect(screen.getByRole("radio", { name: "DEF" }).tabIndex).toBe(-1);
+    expect(screen.getByRole("radio", { name: "RB" }).tabIndex).toBe(-1);
     rerender(<PlayerCard tree={tree} ratings={r} history={[]} card={{ position: "MID", foot: null }} onCardChange={() => undefined} hasProgress />);
     expect(screen.getByRole("radio", { name: "GK" }).tabIndex).toBe(-1);
     expect(screen.getByRole("radio", { name: "MID" }).tabIndex).toBe(0);
@@ -144,11 +144,23 @@ describe("PlayerCard pickers", () => {
     fireEvent.keyDown(screen.getByRole("radio", { name: "FWD" }), { key: "ArrowRight" });
     expect(onChange).toHaveBeenLastCalledWith({ position: "GK", foot: "left" });
     fireEvent.keyDown(screen.getByRole("radio", { name: "FWD" }), { key: "ArrowLeft" });
-    expect(onChange).toHaveBeenLastCalledWith({ position: "MID", foot: "left" });
+    expect(onChange).toHaveBeenLastCalledWith({ position: "ST", foot: "left" });
     onChange.mockClear();
     fireEvent.keyDown(screen.getByRole("radio", { name: "Left" }), { key: "Backspace" });
     fireEvent.keyDown(screen.getByRole("radio", { name: "FWD" }), { key: "Delete" });
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("offers the full set, and keeps a position saved before it selected and reachable", () => {
+    const { rerender } = render(<PlayerCard tree={tree} ratings={r} history={[]} card={{ position: null, foot: null }} onCardChange={() => undefined} hasProgress />);
+    const names = () => within(screen.getByRole("radiogroup", { name: "Position" })).getAllByRole("radio").map((b) => b.textContent);
+    const all = ["GK", "RB", "LB", "CB", "RWB", "LWB", "CDM", "CM", "CAM", "RM", "LM", "RW", "LW", "CF", "ST"];
+    expect(names()).toEqual(all);
+    rerender(<PlayerCard tree={tree} ratings={r} history={[]} card={{ position: "DEF", foot: null }} onCardChange={() => undefined} hasProgress />);
+    expect(names()).toEqual(["DEF", ...all]);
+    const old = screen.getByRole("radio", { name: "DEF" });
+    expect(old.getAttribute("aria-checked")).toBe("true");
+    expect(old.tabIndex).toBe(0);
   });
 
   it("hides the pickers when no card is given", () => {

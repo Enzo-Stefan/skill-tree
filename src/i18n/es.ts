@@ -182,7 +182,7 @@ export const es: Strings = {
     how: "Se calcula en este dispositivo con las habilidades que has pasado y tu nivel.",
     position: "Posición",
     foot: "Pie preferido",
-    positions: { GK: "POR", DEF: "DFC", MID: "MED", FWD: "DEL" },
+    positions: { GK: "POR", DEF: "Defensa", MID: "MED", FWD: "DEL", RB: "LD", LB: "LI", CB: "DFC", RWB: "CAD", LWB: "CAI", CDM: "MCD", CM: "MC", CAM: "MCO", RM: "MD", LM: "MI", RW: "ED", LW: "EI", CF: "SD", ST: "DC" },
     feet: { left: "Izquierdo", right: "Derecho", both: "Ambos" },
     private: "Solo tú puedes verlo. Se guarda en tu cuenta cuando has iniciado sesión.",
     notSaved: "No se pudieron guardar tu posición y tu pie en tu cuenta. Siguen guardados en este dispositivo.",

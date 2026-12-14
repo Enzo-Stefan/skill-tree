@@ -66,6 +66,14 @@ describe("pickPlay", () => {
     expect([...gk].sort()).toEqual(["a-any", "b-gk"]);
   });
 
+  it("gives each specific position the questions of its group", () => {
+    const pool = (["GK", "DEF", "MID", "FWD"] as const).map((p) => q(p, "beginner", p));
+    const groups = { GK: ["GK"], DEF: ["DEF", "RB", "LB", "CB", "RWB", "LWB"], MID: ["MID", "CDM", "CM", "CAM", "RM", "LM"], FWD: ["FWD", "RW", "LW", "CF", "ST"] };
+    for (const [group, positions] of Object.entries(groups)) {
+      for (const position of positions) expect(pickPlay(DAY, "beginner", position, pool)?.id, position).toBe(group);
+    }
+  });
+
   it("falls back to beginner when a level has no question, and to nothing when the pool is empty", () => {
     const pool = [q("only", "beginner", "any")];
     expect(pickPlay(DAY, "expert", null, pool)?.id).toBe("only");
