@@ -54,12 +54,23 @@ describe("013 own achievements", () => {
     await expect(save([])).rejects.toThrow();
   });
 
-  it("caps live entries at 100 but still takes deletions after 500 rows", async () => {
+  it("caps live entries at 100 and does not count deleted ones", async () => {
     const live = Array.from({ length: 101 }, (_, i) => item(`entry-${String(i).padStart(4, "0")}`, "Cup"));
     expect(await save(live)).toBe(100);
     await save(live.slice(0, 100).map((i) => item(i.id, "", true)));
     const more = Array.from({ length: 150 }, (_, i) => item(`more-${String(i).padStart(4, "0")}`, "Cup"));
     expect(await save(more.slice(0, 100))).toBe(100);
     expect(await save([item("entry-0100", "Cup")])).toBe(0);
+  });
+
+  it("stops new rows at 5000 in total but still takes deletions", async () => {
+    await save([item("entry-0001", "Cup")]);
+    await db.query(
+      "insert into public.own_achievements select $1, 'football', 'seed-' || lpad(g::text, 6, '0'), '', '', now(), true from generate_series(1, 4998) g",
+      [USER],
+    );
+    expect(await save([item("entry-0002", "Cup")])).toBe(1);
+    expect(await save([item("entry-0003", "Cup")])).toBe(0);
+    expect(await save([item("entry-0001", "", true)])).toBe(1);
   });
 });

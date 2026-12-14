@@ -4,6 +4,12 @@ import { OWN_DESCRIPTION_MAX, OWN_LIVE_MAX, OWN_TITLE_MAX } from "../lib/ownAchi
 import type { OwnAchievementsState } from "../lib/useOwnAchievements";
 import { t } from "../i18n";
 
+function limit(previous: string, next: string, max: number) {
+  const chars = Array.from(next);
+  if (chars.length <= max) return next;
+  return Array.from(previous).length >= max ? previous : chars.slice(0, max).join("");
+}
+
 export function OwnAchievements({ own }: { own: OwnAchievementsState }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -62,11 +68,10 @@ export function OwnAchievements({ own }: { own: OwnAchievementsState }) {
             type="text"
             value={title}
             required
-            maxLength={OWN_TITLE_MAX}
             aria-invalid={missing}
             aria-describedby={missing ? "own-missing" : undefined}
             onChange={(e) => {
-              setTitle(e.target.value);
+              setTitle(limit(title, e.target.value, OWN_TITLE_MAX));
               setMissing(false);
             }}
           />
@@ -83,11 +88,10 @@ export function OwnAchievements({ own }: { own: OwnAchievementsState }) {
             rows={3}
             value={description}
             required
-            maxLength={OWN_DESCRIPTION_MAX}
             aria-invalid={undescribed}
             aria-describedby={undescribed ? "own-undescribed" : undefined}
             onChange={(e) => {
-              setDescription(e.target.value);
+              setDescription(limit(description, e.target.value, OWN_DESCRIPTION_MAX));
               setUndescribed(false);
             }}
           />

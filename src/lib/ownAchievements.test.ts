@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { addOwn, claimOwn, liveOwn, mergeOwn, ownXp, ownXpEvents, removeAllOwn, removeOwn, withOwnXp, type OwnAchievement } from "./ownAchievements";
+import { addOwn, claimOwn, fetchOwn, liveOwn, mergeOwn, ownXp, ownXpEvents, removeAllOwn, removeOwn, withOwnXp, type OwnAchievement } from "./ownAchievements";
 import type { XpState } from "./useXp";
 
 const NOW = "2026-12-14T10:00:00.000Z";
@@ -54,6 +54,21 @@ describe("own achievements", () => {
     expect(shown.total).toBe(160);
     expect(shown.level.level).toBe(2);
     expect(shown.events).toBe(xp.events);
+  });
+
+  it("asks for live rows before deleted ones, so the row limit never drops a live entry", async () => {
+    const orders: unknown[] = [];
+    const query = {
+      select: () => query,
+      eq: () => query,
+      order: (column: string, options: unknown) => (orders.push([column, options]), query),
+      limit: async () => ({ data: [], error: null }),
+    };
+    await fetchOwn({ from: () => query } as unknown as Parameters<typeof fetchOwn>[0], "football");
+    expect(orders).toEqual([
+      ["deleted", { ascending: true }],
+      ["created_at", { ascending: false }],
+    ]);
   });
 
   it("does not hand one account's entries to another", () => {

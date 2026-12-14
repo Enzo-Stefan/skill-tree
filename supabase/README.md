@@ -65,7 +65,7 @@ A failed email does not fail the report. The webhook is asynchronous, so a mail 
 
 ## Own achievements (013)
 
-`own_achievements` holds the trophies and skills players add themselves in the Career view. Players read their own rows and write through `save_own_achievements()`; a deleted entry stays as an empty row so it is not restored by another device. Its XP (50 each, at most 10) is worked out in the app, is never written to `xp_events` and is not read by the leaderboard. Run `migrations/013_own_achievements.sql` to sync them across devices. Until then they are saved in the browser only.
+`own_achievements` holds the trophies and skills players add themselves in the Career view. Players read their own rows and write through `save_own_achievements()`, which keeps at most 100 live entries and 5000 rows in total (deleted ones included) per player and sport; a deleted entry stays as an empty row so it is not restored by another device. Its XP (50 each, at most 10) is worked out in the app, is never written to `xp_events` and is not read by the leaderboard. Run `migrations/013_own_achievements.sql` to sync them across devices. Until then they are saved in the browser only.
 
 ## Free plan
 

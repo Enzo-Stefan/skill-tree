@@ -18,6 +18,20 @@ describe("OwnAchievements", () => {
     expect(screen.getByText("Old cup")).toBeTruthy();
   });
 
+  it("limits both fields by characters, so an emoji counts once", () => {
+    render(<Harness />);
+    for (const [name, max] of [[/^Title/, 60], [/^Description/, 200]] as const) {
+      const field = screen.getByRole<HTMLInputElement>("textbox", { name });
+      fireEvent.change(field, { target: { value: "\u{1F3C6}".repeat(max + 5) } });
+      expect(field.value).toBe("\u{1F3C6}".repeat(max));
+      fireEvent.change(field, { target: { value: `a${field.value}` } });
+      expect(field.value).toBe("\u{1F3C6}".repeat(max));
+      expect(field.hasAttribute("maxlength")).toBe(false);
+    }
+    expect(screen.getByText(/60.*60/)).toBeTruthy();
+    expect(screen.getByText(/200.*200/)).toBeTruthy();
+  });
+
   it("asks for a title and a description, adds an entry and deletes it after a second tap", () => {
     render(<Harness />);
     fireEvent.click(screen.getByRole("button", { name: "Add achievement" }));

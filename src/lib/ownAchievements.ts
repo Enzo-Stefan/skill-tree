@@ -125,7 +125,7 @@ interface Row {
 }
 
 export async function fetchOwn(client: SupabaseClient, treeId: string): Promise<OwnAchievement[]> {
-  const { data, error } = await client.from("own_achievements").select("id, title, description, created_at, deleted").eq("tree_id", treeId).order("created_at", { ascending: false }).limit(STORED_MAX);
+  const { data, error } = await client.from("own_achievements").select("id, title, description, created_at, deleted").eq("tree_id", treeId).order("deleted", { ascending: true }).order("created_at", { ascending: false }).limit(STORED_MAX);
   if (error) throw new Error(error.message);
   return cleanOwn(((data ?? []) as Row[]).map((r) => ({ id: r.id, title: r.title, description: r.description, createdAt: r.created_at, deleted: r.deleted })));
 }
