@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { loadSupabase } from "../auth/client";
 import type { SyncStatus } from "./useCloudSync";
-import { addOwn, claimOwn, fetchOwn, liveOwn, loadOwn, mergeOwn, newOwnId, pushOwn, removeAllOwn, removeOwn, sameOwn, saveOwn, type OwnAchievement } from "./ownAchievements";
+import { addOwn, claimOwn, fetchOwn, liveOwn, loadOwn, mergeOwn, newOwnId, ownKey, pushOwn, removeAllOwn, removeOwn, sameOwn, saveOwn, type OwnAchievement } from "./ownAchievements";
 
 export interface OwnAchievementsState {
   items: OwnAchievement[];
@@ -16,6 +16,21 @@ export function useOwnAchievements(treeId: string, userId: string | null, status
   const { owner, items } = store;
 
   useEffect(() => saveOwn(treeId, store), [treeId, store]);
+
+  useEffect(() => {
+    // Another tab saved: merge its entries in rather than replacing ours.
+    const reload = (e: StorageEvent) => {
+      if (e.key !== null && e.key !== ownKey(treeId)) return;
+      setStore((current) => {
+        const saved = loadOwn(treeId);
+        if (saved.owner !== current.owner) return current;
+        const items = mergeOwn(current.items, saved.items);
+        return sameOwn(items, current.items) ? current : { owner: current.owner, items };
+      });
+    };
+    window.addEventListener("storage", reload);
+    return () => window.removeEventListener("storage", reload);
+  }, [treeId]);
 
   useEffect(() => {
     if (userId) setStore((current) => claimOwn(treeId, current, userId));

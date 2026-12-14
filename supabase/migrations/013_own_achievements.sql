@@ -49,9 +49,14 @@ begin
         continue;
       end if;
 
-      if (select count(*) from public.own_achievements x where x.user_id = auth.uid() and x.tree_id = p_tree_id) >= 500
-         and not exists (select 1 from public.own_achievements x where x.user_id = auth.uid() and x.tree_id = p_tree_id and x.id = e ->> 'id') then
-        continue;
+      if not exists (select 1 from public.own_achievements x where x.user_id = auth.uid() and x.tree_id = p_tree_id and x.id = e ->> 'id') then
+        -- Live entries are capped at 100. Deleted rows stay as markers, so their total is allowed to be much higher.
+        if not v_gone and (select count(*) from public.own_achievements x where x.user_id = auth.uid() and x.tree_id = p_tree_id and not x.deleted) >= 100 then
+          continue;
+        end if;
+        if (select count(*) from public.own_achievements x where x.user_id = auth.uid() and x.tree_id = p_tree_id) >= 5000 then
+          continue;
+        end if;
       end if;
 
       insert into public.own_achievements as x (user_id, tree_id, id, title, description, created_at, deleted)

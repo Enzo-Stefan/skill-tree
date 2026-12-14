@@ -53,4 +53,13 @@ describe("013 own achievements", () => {
     await db.query("select set_config('test.uid', '', false)");
     await expect(save([])).rejects.toThrow();
   });
+
+  it("caps live entries at 100 but still takes deletions after 500 rows", async () => {
+    const live = Array.from({ length: 101 }, (_, i) => item(`entry-${String(i).padStart(4, "0")}`, "Cup"));
+    expect(await save(live)).toBe(100);
+    await save(live.slice(0, 100).map((i) => item(i.id, "", true)));
+    const more = Array.from({ length: 150 }, (_, i) => item(`more-${String(i).padStart(4, "0")}`, "Cup"));
+    expect(await save(more.slice(0, 100))).toBe(100);
+    expect(await save([item("entry-0100", "Cup")])).toBe(0);
+  });
 });

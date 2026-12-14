@@ -101,8 +101,13 @@ function write(name: string, store: OwnStore): void {
   }
 }
 
+export const ownKey = key;
 export const loadOwn = (treeId: string) => read(key(treeId));
-export const saveOwn = (treeId: string, store: OwnStore) => write(key(treeId), store);
+// Merge with what another tab has saved since, so two open tabs never overwrite each other's entries.
+export function saveOwn(treeId: string, store: OwnStore): void {
+  const saved = read(key(treeId));
+  write(key(treeId), saved.owner === store.owner ? { owner: store.owner, items: mergeOwn(saved.items, store.items) } : store);
+}
 
 export function claimOwn(treeId: string, store: OwnStore, userId: string): OwnStore {
   if (store.owner === userId) return store;
@@ -120,7 +125,7 @@ interface Row {
 }
 
 export async function fetchOwn(client: SupabaseClient, treeId: string): Promise<OwnAchievement[]> {
-  const { data, error } = await client.from("own_achievements").select("id, title, description, created_at, deleted").eq("tree_id", treeId).limit(STORED_MAX);
+  const { data, error } = await client.from("own_achievements").select("id, title, description, created_at, deleted").eq("tree_id", treeId).order("created_at", { ascending: false }).limit(STORED_MAX);
   if (error) throw new Error(error.message);
   return cleanOwn(((data ?? []) as Row[]).map((r) => ({ id: r.id, title: r.title, description: r.description, createdAt: r.created_at, deleted: r.deleted })));
 }

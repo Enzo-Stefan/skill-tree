@@ -70,7 +70,7 @@ export function OwnAchievements({ own }: { own: OwnAchievementsState }) {
               setMissing(false);
             }}
           />
-          <small>{t.ownAchievements.count(title.length, OWN_TITLE_MAX)}</small>
+          <small>{t.ownAchievements.count(Array.from(title).length, OWN_TITLE_MAX)}</small>
         </label>
         {missing && (
           <p className="card-note" id="own-missing" role="alert">
@@ -91,7 +91,7 @@ export function OwnAchievements({ own }: { own: OwnAchievementsState }) {
               setUndescribed(false);
             }}
           />
-          <small>{t.ownAchievements.count(description.length, OWN_DESCRIPTION_MAX)}</small>
+          <small>{t.ownAchievements.count(Array.from(description).length, OWN_DESCRIPTION_MAX)}</small>
         </label>
         {undescribed && (
           <p className="card-note" id="own-undescribed" role="alert">
