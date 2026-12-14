@@ -14,5 +14,8 @@
   .timer-line[data-mode="slide"][data-phase="frozen"] .timer-line-bar { animation-play-state: paused; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .timer-line[data-mode][data-phase="running"] .timer-line-bar { animation-timing-function: steps(var(--timer-steps, 1), end); }
+  .timer-line[data-mode][data-phase="running"] .timer-line-bar { animation: none; }
+  .timer-line[data-mode="drain"][data-phase="running"] .timer-line-bar { transform: scaleX(1); }
+  .timer-line[data-mode="fill"][data-phase="running"] .timer-line-bar { transform: scaleX(0); }
+  .timer-line[data-mode="fill"][data-phase="running"][data-over] .timer-line-bar { transform: scaleX(1); }
 }

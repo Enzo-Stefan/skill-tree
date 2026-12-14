@@ -102,6 +102,41 @@ export function saveAnswer(treeId: string, answer: PlayAnswer): void {
   }
 }
 
+const shownKey = (treeId: string) => `skill-tree:${treeId}:play-shown`;
+
+export interface PlayShown {
+  day: string;
+  qid: string;
+}
+
+export function loadShown(treeId: string): PlayShown | null {
+  try {
+    const raw = JSON.parse(localStorage.getItem(shownKey(treeId)) ?? "null") as Partial<PlayShown> | null;
+    if (!raw || typeof raw.day !== "string" || !DAY.test(raw.day) || typeof raw.qid !== "string") return null;
+    return THEORY_QUESTIONS.some((q) => q.id === raw.qid) ? { day: raw.day, qid: raw.qid } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveShown(treeId: string, shown: PlayShown): void {
+  try {
+    localStorage.setItem(shownKey(treeId), JSON.stringify(shown));
+  } catch {
+    // Storage can be unavailable (private mode); the day's question is then just not remembered.
+    return;
+  }
+}
+
+export function clearShown(treeId: string): void {
+  try {
+    localStorage.removeItem(shownKey(treeId));
+  } catch {
+    // Nothing to clear if storage is unavailable.
+    return;
+  }
+}
+
 export function clearAnswer(treeId: string): void {
   try {
     localStorage.removeItem(answerKey(treeId));

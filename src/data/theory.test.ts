@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { THEORY_LEVELS, THEORY_POSITIONS, THEORY_QUESTIONS, THEORY_TIERS } from "./theory";
 import { theoryEs } from "./es/theory";
-import { quantities } from "./translations.test";
+import { quantities } from "../i18n/numbers";
 
 describe("play of the day questions", () => {
   it("has 3 position-neutral questions for each of the 4 levels", () => {

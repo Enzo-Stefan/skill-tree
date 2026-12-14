@@ -272,7 +272,7 @@ function Display({ state, now }: { state: RunState; now: number }) {
   if (check.kind === "hold") {
     return (
       <div className="test-display">
-        <span className="test-number">{formatClock(remaining(state, now) ?? 0, false)}</span>
+        <span className="test-number test-number-time">{formatClock(remaining(state, now) ?? 0, false)}</span>
       </div>
     );
   }
@@ -281,7 +281,7 @@ function Display({ state, now }: { state: RunState; now: number }) {
   return (
     <div className="test-display">
       {runs > 1 && <span className="test-sub">{t.testMode.run(Math.max(runNumber, 1), runs)}</span>}
-      <span className="test-number">{formatClock(shownTime(state, now), true, language)}</span>
+      <span className="test-number test-number-time">{formatClock(shownTime(state, now), true, language)}</span>
       {state.times.length > 0 && (
         <ol className="test-times" aria-label={t.testMode.times}>
           {state.times.map((time, i) => (
