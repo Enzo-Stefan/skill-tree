@@ -171,7 +171,7 @@ export function TrainChooser({ tree, trees, done, tiers, nav, suggested, celebra
         {title(branch.name)}
       </div>
       <ol className="skill-list">{shown.map(row)}</ol>
-      {(seeAll || open.length < skills.length) && (
+      {skills.some((s) => skillState(s, done) === "locked") && (
         <button type="button" className="btn" onClick={() => setAllFor(seeAll ? null : step)}>
           {seeAll ? t.chooser.showFewer : t.chooser.seeAll}
         </button>
