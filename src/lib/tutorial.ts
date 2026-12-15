@@ -8,7 +8,7 @@ export function saveTutorialSeen(): void {
   try {
     localStorage.setItem(TUTORIAL_KEY, "1");
   } catch {
-    // Storage can be blocked. Then the tutorial is shown again next visit.
+    return;
   }
 }
 

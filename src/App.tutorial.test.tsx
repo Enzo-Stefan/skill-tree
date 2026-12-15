@@ -12,7 +12,6 @@ vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect()
 vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
 window.scrollTo = () => {};
 
-// Accounts off unless a test turns them on to get the welcome dialog.
 const accounts = vi.hoisted(() => ({ configured: false, userId: null as string | null, rows: [] as Record<string, unknown>[] }));
 vi.mock("./auth/useAuth", () => ({
   useAuth: () => ({
@@ -76,7 +75,6 @@ const title = () => tour()!.querySelector("h2")!.textContent;
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 function press(name: string) {
   click(name);
-  // Focus stays in the card while it is open, whatever the screen behind does.
   expect(tour()!.contains(document.activeElement)).toBe(true);
 }
 const settle = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 50))));

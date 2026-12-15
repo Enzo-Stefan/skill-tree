@@ -1,4 +1,3 @@
-/** The tutorial's steps: what each one points at, and which screen it needs. */
 export const TOUR_STEPS = [
   { id: "area", screen: "areas", target: ".chooser-list" },
   { id: "part", screen: "parts", target: ".chooser-list" },
