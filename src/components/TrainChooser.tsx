@@ -6,8 +6,10 @@ import type { MasteryTier } from "../lib/xp";
 import { skillState } from "../lib/progress";
 import { skillStatus } from "./mastery";
 import { inUnlockOrder } from "./nextUp";
+import { ringFraction } from "./progressRing";
 import { celebrationEffects } from "./treeView";
 import { SkillItem } from "./SkillTree";
+import { Chevron, ChooserIcon } from "./ChooserIcon";
 import type { TrainNav } from "./trainNav";
 import { t } from "../i18n";
 import "../chooser.css";
@@ -49,12 +51,12 @@ export function TrainChooser({ tree, trees, done, tiers, nav, suggested, celebra
   }, [step]);
 
   const effects = celebrationEffects(celebration);
-  const row = (s: Skill) => {
+  const row = (s: Skill, i: number) => {
     const state = skillState(s, done);
     const tier = tiers.get(s.id);
     const color = tree.branches.find((b) => b.id === s.branch)?.color ?? "var(--fg-2)";
     return (
-      <li key={s.id} className={`skill-li ${state}`} style={{ "--c": color } as CSSProperties}>
+      <li key={s.id} className={`skill-li ${state}`} style={{ "--c": color, "--i": Math.min(i, 8) } as CSSProperties}>
         <SkillItem
           skill={s}
           state={state}
@@ -79,9 +81,24 @@ export function TrainChooser({ tree, trees, done, tiers, nav, suggested, celebra
   );
   const back = (label: string) => (
     <button type="button" className="btn chooser-back" onClick={onBack}>
+      <Chevron back />
       {label}
     </button>
   );
+  const cardBody = (id: string, name: string, count: number, total: number) => (
+    <>
+      <span className="chooser-icon">
+        <ChooserIcon id={id} />
+      </span>
+      <span className="chooser-name">{name}</span>
+      <span className="chooser-count">{t.tree.branchCount(count, total)}</span>
+      <span className="chooser-bar" aria-hidden="true">
+        <span style={{ width: `${ringFraction(count, total) * 100}%` }} />
+      </span>
+      <Chevron />
+    </>
+  );
+  const stagger = (i: number) => ({ "--i": i }) as CSSProperties;
 
   if (!nav) {
     return (
@@ -89,14 +106,15 @@ export function TrainChooser({ tree, trees, done, tiers, nav, suggested, celebra
         {done.size > 0 && suggested && (
           <button type="button" className="btn primary chooser-continue" data-skill-id={suggested.id} onClick={() => onOpenSkill(suggested.id)}>
             {t.chooser.continue(suggested.name)}
+            <Chevron />
           </button>
         )}
         {title(t.chooser.areaTitle)}
         <ul className="chooser-list">
           {trees
             .filter((a) => !a.soon)
-            .map((a) => (
-              <li key={a.id}>
+            .map((a, i) => (
+              <li key={a.id} style={stagger(i)}>
                 <button
                   type="button"
                   className="card chooser-card area"
@@ -104,8 +122,7 @@ export function TrainChooser({ tree, trees, done, tiers, nav, suggested, celebra
                   aria-disabled={switching !== null || undefined}
                   onClick={() => switching === null && onPickArea(a.id)}
                 >
-                  <span className="chooser-name">{a.shortName}</span>
-                  <span className="chooser-count">{t.tree.branchCount(a.done, a.total)}</span>
+                  {cardBody(a.id, a.shortName, a.done, a.total)}
                 </button>
               </li>
             ))}
@@ -122,14 +139,12 @@ export function TrainChooser({ tree, trees, done, tiers, nav, suggested, celebra
         {back(t.chooser.backToAreas)}
         {title(t.chooser.partTitle)}
         <ul className="chooser-list">
-          {tree.branches.map((b) => {
+          {tree.branches.map((b, i) => {
             const skills = tree.skills.filter((s) => s.branch === b.id);
             return (
-              <li key={b.id}>
-                <button type="button" className="card chooser-card" style={{ "--c": b.color } as CSSProperties} onClick={() => onPickPart(b.id)}>
-                  <span className="branch-dot" aria-hidden="true" />
-                  <span className="chooser-name">{b.name}</span>
-                  <span className="chooser-count">{t.tree.branchCount(skills.filter((s) => done.has(s.id)).length, skills.length)}</span>
+              <li key={b.id} style={stagger(i)}>
+                <button type="button" className="card chooser-card" onClick={() => onPickPart(b.id)}>
+                  {cardBody(b.id, b.name, skills.filter((s) => done.has(s.id)).length, skills.length)}
                 </button>
               </li>
             );
@@ -149,7 +164,12 @@ export function TrainChooser({ tree, trees, done, tiers, nav, suggested, celebra
   return (
     <section className="chooser" aria-label={branch.name}>
       {back(t.chooser.backToParts)}
-      {title(branch.name)}
+      <div className="chooser-head">
+        <span className="chooser-icon">
+          <ChooserIcon id={branch.id} />
+        </span>
+        {title(branch.name)}
+      </div>
       <ol className="skill-list">{shown.map(row)}</ol>
       {skills.some((s) => skillState(s, done) === "locked") && (
         <button type="button" className="btn" onClick={() => setAllFor(seeAll ? null : step)}>
