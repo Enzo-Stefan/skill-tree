@@ -9,7 +9,8 @@ import { inUnlockOrder } from "./nextUp";
 import { ringFraction } from "./progressRing";
 import { celebrationEffects } from "./treeView";
 import { SkillItem } from "./SkillTree";
-import { Chevron, ChooserIcon } from "./ChooserIcon";
+import { ChooserIcon } from "./ChooserIcon";
+import { Chevron } from "./Chevron";
 import type { TrainNav } from "./trainNav";
 import { t } from "../i18n";
 import "../chooser.css";
@@ -98,7 +99,7 @@ export function TrainChooser({ tree, trees, done, tiers, nav, suggested, celebra
       <Chevron />
     </>
   );
-  const stagger = (i: number) => ({ "--i": i }) as CSSProperties;
+  const stagger = (i: number) => ({ "--i": Math.min(i, 8) }) as CSSProperties;
 
   if (!nav) {
     return (
