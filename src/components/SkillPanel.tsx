@@ -105,10 +105,11 @@ export function SkillPanel({
   const keepsTimes = results && skill.check?.kind === "time" && resultDirection(tree, skill) !== null ? results : undefined;
   const best = keepsTimes ? bestResult(tree, keepsTimes.results, skill.id) : null;
   const query = encodeURIComponent(t.panel.youtubeSearch(tree.id, skill.name));
-  const runnable = isRunnable(skill.check) && state !== "locked";
+  const retestable = state === "done" && Boolean(onRetest) && isRunnable(skill.check);
+  const runnable = isRunnable(skill.check) && state !== "locked" && !(retestable && atTopStep);
   const testOnly = needsTest(skill) && isRunnable(skill.check);
-  const nextTierLevel = state === "done" && onRetest && isRunnable(skill.check) && nextTier ? levelStepName(tree, nextTier.step) : null;
-  const heldAtTop = state === "done" && onRetest && isRunnable(skill.check) && atTopStep;
+  const nextTierLevel = retestable && nextTier ? levelStepName(tree, nextTier.step) : null;
+  const heldAtTop = retestable && atTopStep;
   const touch = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
 
   const headline = (
