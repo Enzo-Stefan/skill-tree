@@ -99,6 +99,7 @@ import { useXp } from "./lib/useXp";
 import { completedMissionKeys } from "./lib/missions";
 import { useRatings } from "./lib/useRatings";
 import { levelStepOf } from "./lib/ratings";
+import { atTopStep, masteryOf, nextTier } from "./lib/mastery";
 import { useCard } from "./lib/useCard";
 import { cardShareStats, renderCardImage } from "./components/cardShareImage";
 import { LeaderboardScreen } from "./components/LeaderboardScreen";
@@ -702,6 +703,7 @@ export default function App() {
     results: results.results.length,
   });
   const { ratings, history: ratingHistory } = useRatings(tree, auth.account?.id ?? null, cloud.status, done, playerLevelId, playerStep, today, xp.mastery);
+  const mastery = useMemo(() => masteryOf(xp.events), [xp.events]);
   const tiers = useMemo(() => new Map(Object.entries(xp.mastery)), [xp.mastery]);
   const suggested = nextSkill(tree, done);
   const passDays = useMemo(() => passDaysFromLedger(xp.events), [xp.events]);
@@ -749,6 +751,9 @@ export default function App() {
         onUndo={undo}
         onShareCard={shareSticker}
         onRetest={retest}
+        nextTier={nextTier(mastery[id])}
+        atTopStep={atTopStep(mastery[id])}
+        levelStep={levelStepOf(tree, playerLevelId, playerStep)}
         onClose={beside && isPhone ? () => closeSheet() : undefined}
         playerLevelName={playerRungName}
         target={targetFor(tree, skill, rung, language)}

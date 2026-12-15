@@ -1,8 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Hemisphere, LeaderboardProfile, LeaderboardRow, LeaderboardScope, Tree } from "../types";
+import type { Hemisphere, LeaderboardProfile, LeaderboardRow, LeaderboardScope } from "../types";
 import { countryByCode } from "../data/countries";
 import { continentOf, displayNameError, hemisphereFor, LEADERBOARD_LIMIT } from "./leaderboard";
-import { STEPS_PER_LEVEL } from "./progress";
 
 export const LEADERBOARD_TREE = "football";
 export const SPRINT_TEST = "ft2";
@@ -41,10 +40,7 @@ export function scopeAvailable(scope: LeaderboardScope, profile: LeaderboardProf
   return profile.countryCode !== null;
 }
 
-export function levelStepName(tree: Tree, levelStep: number): string | null {
-  const level = (tree.playerLevels ?? [])[Math.floor((levelStep - 1) / STEPS_PER_LEVEL)];
-  return level ? `${level.name} ${((levelStep - 1) % STEPS_PER_LEVEL) + 1}` : null;
-}
+export { levelStepName } from "./ratings";
 
 export type LeaderboardErrorCode = "taken" | "blocked" | "signedOut" | "rateLimited" | "failed";
 

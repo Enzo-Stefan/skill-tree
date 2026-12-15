@@ -408,6 +408,9 @@ export const es: Strings = {
     undoFirst: (skills: string[]) => `Para deshacer esto, primero deshaz: ${skills.join(", ")}.`,
     undo: "Deshacer",
     shareCard: "Compartir carta",
+    tierNow: { silver: "Vuelve a superar la prueba para conseguir la plata.", gold: "Vuelve a superar la prueba para conseguir el oro." },
+    tierLater: { silver: (level: string) => `La plata se desbloquea en ${level}.`, gold: (level: string) => `El oro se desbloquea en ${level}.` },
+    tierTop: "Superada en el paso más alto, así que esta habilidad no puede subir más.",
   },
   testMode: {
     open: "Empezar prueba",

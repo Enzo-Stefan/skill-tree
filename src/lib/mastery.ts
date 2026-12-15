@@ -3,7 +3,7 @@ import { amountFor, award, hasAward, masteryKey, type MasteryTier, type XpEvent 
 
 export const TIERS: MasteryTier[] = ["bronze", "silver", "gold"];
 export const STEPS_BETWEEN_TIERS = STEPS_PER_LEVEL;
-const MAX_STEP = 16;
+export const MAX_STEP = 16;
 
 export const LEGACY_STEP = 1;
 
@@ -52,16 +52,32 @@ export function recordPass(events: XpEvent[], skillId: string, step: number, now
   return award(withTier, stepAtKey(skillId, "bronze", at), 0, now);
 }
 
+export interface NextTier {
+  tier: "silver" | "gold";
+  step: number;
+}
+
+export function atTopStep(info: SkillMastery | undefined): boolean {
+  if (!info?.tier || info.tier === "gold") return false;
+  return (info.steps[info.tier] ?? LEGACY_STEP) >= MAX_STEP;
+}
+
+export function nextTier(info: SkillMastery | undefined): NextTier | null {
+  if (!info?.tier || info.tier === "gold") return null;
+  const heldAt = info.steps[info.tier] ?? LEGACY_STEP;
+  if (heldAt >= MAX_STEP) return null;
+  return { tier: info.tier === "bronze" ? "silver" : "gold", step: Math.min(MAX_STEP, heldAt + STEPS_BETWEEN_TIERS) };
+}
+
 export type RetestResult = "silver" | "gold" | "tooSoon" | "maxed" | "notPassed";
 
 export function recordRetest(events: XpEvent[], skillId: string, step: number, now: string): { events: XpEvent[]; result: RetestResult } {
   const info = masteryOf(events)[skillId];
   if (!info?.tier) return { events, result: "notPassed" };
   if (info.tier === "gold") return { events, result: "maxed" };
-  const next = TIERS[TIERS.indexOf(info.tier) + 1]!;
-  const heldAt = info.steps[info.tier] ?? LEGACY_STEP;
+  const next = nextTier(info);
   const at = Math.min(MAX_STEP, Math.max(0, Math.round(step)));
-  if (heldAt >= MAX_STEP || at < Math.min(MAX_STEP, heldAt + STEPS_BETWEEN_TIERS)) return { events, result: "tooSoon" };
-  const withTier = award(events, masteryKey(skillId, next), amountFor(masteryKey(skillId, next)), now);
-  return { events: award(withTier, stepAtKey(skillId, next, at), 0, now), result: next as "silver" | "gold" };
+  if (!next || at < next.step) return { events, result: "tooSoon" };
+  const withTier = award(events, masteryKey(skillId, next.tier), amountFor(masteryKey(skillId, next.tier)), now);
+  return { events: award(withTier, stepAtKey(skillId, next.tier, at), 0, now), result: next.tier };
 }
