@@ -27,7 +27,6 @@ vi.stubGlobal("localStorage", {
 let phone = false;
 beforeEach(() => {
   store.clear();
-  // A returning visitor: the first-visit tutorial has its own tests.
   store.set("skill-tree:tutorial-seen", "1");
   phone = false;
   window.history.replaceState(null, "", "/");
