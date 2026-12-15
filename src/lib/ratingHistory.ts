@@ -106,9 +106,18 @@ export async function pushSnapshots(client: SupabaseClient, treeId: string, hist
   }
 }
 
-export type PlayerPosition = "GK" | "DEF" | "MID" | "FWD";
+export type PositionGroup = "GK" | "DEF" | "MID" | "FWD";
+export type PlayerPosition = PositionGroup | "RB" | "LB" | "CB" | "RWB" | "LWB" | "CDM" | "CM" | "CAM" | "RM" | "LM" | "RW" | "LW" | "CF" | "ST";
 export type PreferredFoot = "left" | "right" | "both";
-export const POSITIONS: PlayerPosition[] = ["GK", "DEF", "MID", "FWD"];
+export const POSITIONS: PlayerPosition[] = ["GK", "RB", "LB", "CB", "RWB", "LWB", "CDM", "CM", "CAM", "RM", "LM", "RW", "LW", "CF", "ST"];
+const GROUPS: Record<PlayerPosition, PositionGroup> = {
+  GK: "GK",
+  DEF: "DEF", RB: "DEF", LB: "DEF", CB: "DEF", RWB: "DEF", LWB: "DEF",
+  MID: "MID", CDM: "MID", CM: "MID", CAM: "MID", RM: "MID", LM: "MID",
+  FWD: "FWD", RW: "FWD", LW: "FWD", CF: "FWD", ST: "FWD",
+};
+export const SAVED_POSITIONS = Object.keys(GROUPS) as PlayerPosition[];
+export const positionGroup = (position: string | null): PositionGroup | null => SAVED_POSITIONS.includes(position as PlayerPosition) ? GROUPS[position as PlayerPosition] : null;
 export const FEET: PreferredFoot[] = ["left", "right", "both"];
 
 export interface PlayerCard {
@@ -136,7 +145,7 @@ export async function fetchCard(client: SupabaseClient, userId: string): Promise
   if (error) throw new Error(error.message);
   const p = (data as { player_position: string | null; preferred_foot: string | null; position_at: string | null; foot_at: string | null } | null) ?? { player_position: null, preferred_foot: null, position_at: null, foot_at: null };
   return {
-    position: POSITIONS.includes(p.player_position as PlayerPosition) ? (p.player_position as PlayerPosition) : null,
+    position: SAVED_POSITIONS.includes(p.player_position as PlayerPosition) ? (p.player_position as PlayerPosition) : null,
     foot: FEET.includes(p.preferred_foot as PreferredFoot) ? (p.preferred_foot as PreferredFoot) : null,
     at: { position: toMs(p.position_at), foot: toMs(p.foot_at) },
   };

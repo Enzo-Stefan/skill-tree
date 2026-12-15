@@ -109,6 +109,7 @@ describe("position and preferred foot", () => {
   it("reads them, treating anything else as not set", async () => {
     const make = (row: unknown) => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: row, error: null }) }) }) }) }) as unknown as SupabaseClient;
     expect(await fetchCard(make({ player_position: "MID", preferred_foot: "left", position_at: "2026-11-26T10:00:00.000Z", foot_at: null }), "u1")).toEqual({ position: "MID", foot: "left", at: { position: Date.parse("2026-11-26T10:00:00.000Z"), foot: null } });
+    expect((await fetchCard(make({ player_position: "ST", preferred_foot: null, position_at: null, foot_at: null }), "u1")).position).toBe("ST");
     const none = { position: null, foot: null, at: { position: null, foot: null } };
     expect(await fetchCard(make(null), "u1")).toEqual(none);
     expect(await fetchCard(make({ player_position: "STRIKER", preferred_foot: "middle", position_at: "not a date", foot_at: null }), "u1")).toEqual(none);

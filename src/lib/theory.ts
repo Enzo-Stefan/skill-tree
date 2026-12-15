@@ -1,6 +1,7 @@
 import { THEORY_LEVELS, THEORY_QUESTIONS, type TheoryQuestion, type TheoryTier } from "../data/theory";
 import { theoryEs } from "../data/es/theory";
 import { XP_AMOUNTS } from "../data/xp";
+import { positionGroup } from "./ratingHistory";
 import { dayNumber, hash, random } from "./seed";
 import { amountFor, award, theoryKey, type XpEvent } from "./xp";
 
@@ -8,8 +9,9 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 export function pickPlay(day: string, level: string | null, position: string | null, pool: TheoryQuestion[] = THEORY_QUESTIONS): TheoryQuestion | null {
   const known = THEORY_LEVELS.find((l) => l === level) ?? "beginner";
+  const group = positionGroup(position);
   const eligible = (levelId: string) =>
-    pool.filter((q) => q.level === levelId && (q.position === "any" || q.position === position)).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    pool.filter((q) => q.level === levelId && (q.position === "any" || q.position === group)).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const options = eligible(known);
   const from = options.length > 0 ? options : eligible("beginner");
   if (from.length === 0) return null;
