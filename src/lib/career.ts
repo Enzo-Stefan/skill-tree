@@ -89,6 +89,7 @@ function dayFromKey(key: string): DayKey | null {
 }
 
 function ownDay(e: XpEvent, passDays: Map<string, DayKey>): DayKey | null {
+  if (e.key.startsWith("own:")) return localDay(e.at) || null;
   const fromKey = dayFromKey(e.key);
   if (fromKey) return fromKey;
   const pass = /^skill:(.+):pass$/.exec(e.key);

@@ -11,6 +11,7 @@ import { PersonalBests } from "./PersonalBests";
 import { WeekDots } from "./WeekDots";
 import { Disclosure } from "./Disclosure";
 import { CareerView } from "./CareerView";
+import type { OwnAchievementsState } from "../lib/useOwnAchievements";
 import type { SessionEntry } from "../lib/sessions";
 import type { TestResult } from "../lib/results";
 import { PlayerCard } from "./PlayerCard";
@@ -33,6 +34,7 @@ interface Props {
   onPickLevel?: () => void;
   onOpenLeaderboard?: () => void;
   xp?: XpState;
+  own?: OwnAchievementsState;
   ratings?: Ratings;
   ratingHistory?: RatingSnapshot[];
   sessions?: SessionEntry[];
@@ -46,7 +48,7 @@ interface Props {
 }
 
 export function ProgressScreen(props: Props) {
-  const { tree, done, playerLevelName, playerStep, levelTestAhead, practiceDays, today, daysThisWeek, weekCanCount, streakWeeks, liftLog, onShare, onPickLevel, onOpenLeaderboard, xp, ratings, ratingHistory, hasProgress, card, onCardChange, onShareCard, sessions = [], results = [], playerLevelId = null } = props;
+  const { tree, done, playerLevelName, playerStep, levelTestAhead, practiceDays, today, daysThisWeek, weekCanCount, streakWeeks, liftLog, onShare, onPickLevel, onOpenLeaderboard, xp, ratings, ratingHistory, hasProgress, card, onCardChange, onShareCard, sessions = [], results = [], playerLevelId = null, own } = props;
   const [view, setView] = useState<"overview" | "career">("overview");
   const daysLeft = Math.max(0, PRACTICE_DAYS_PER_WEEK - daysThisWeek);
 
@@ -84,7 +86,7 @@ export function ProgressScreen(props: Props) {
       </div>
 
       {view === "career" && (
-        <CareerView tree={tree} done={done} practiceDays={practiceDays} today={today} sessions={sessions} results={results} playerLevelId={playerLevelId} xpEvents={xp?.events ?? []} ratingHistory={ratingHistory ?? []} liftLog={liftLog} />
+        <CareerView tree={tree} done={done} practiceDays={practiceDays} today={today} sessions={sessions} results={results} playerLevelId={playerLevelId} xpEvents={xp?.events ?? []} ratingHistory={ratingHistory ?? []} liftLog={liftLog} own={own} />
       )}
       {view === "overview" && (
         <>
