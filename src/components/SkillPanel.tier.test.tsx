@@ -54,6 +54,7 @@ describe("the next tier line", () => {
   it("says a skill held at the top step cannot go further", () => {
     panel(football, null, 16, true, vi.fn(), true);
     expect(screen.getByText(en.panel.tierTop)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: en.testMode.open })).toBeNull();
   });
 
   it("is left out on a skill not passed", () => {
