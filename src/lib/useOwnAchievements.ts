@@ -18,7 +18,6 @@ export function useOwnAchievements(treeId: string, userId: string | null, status
   useEffect(() => saveOwn(treeId, store), [treeId, store]);
 
   useEffect(() => {
-    // Another tab saved: merge its entries in rather than replacing ours.
     const reload = (e: StorageEvent) => {
       if (e.key !== null && e.key !== ownKey(treeId)) return;
       setStore((current) => {

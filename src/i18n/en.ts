@@ -232,7 +232,7 @@ export const en = {
     delete: "Delete",
     confirm: "Delete for good",
     deleteLabel: (title: string) => `Delete ${title}`,
-    confirmLabel: (title: string) => `Confirm deleting ${title}`,
+    confirmLabel: (title: string) => `Delete for good: ${title}`,
     noXp: "No XP",
   },
   progressScreen: {

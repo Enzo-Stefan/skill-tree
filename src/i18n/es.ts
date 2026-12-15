@@ -230,7 +230,7 @@ export const es: Strings = {
     delete: "Borrar",
     confirm: "Borrar del todo",
     deleteLabel: (title: string) => `Borrar ${title}`,
-    confirmLabel: (title: string) => `Confirmar el borrado de ${title}`,
+    confirmLabel: (title: string) => `Borrar del todo: ${title}`,
     noXp: "Sin XP",
   },
   progressScreen: {

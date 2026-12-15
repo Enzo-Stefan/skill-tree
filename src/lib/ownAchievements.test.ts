@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { addOwn, claimOwn, fetchOwn, liveOwn, mergeOwn, ownXp, ownXpEvents, removeAllOwn, removeOwn, withOwnXp, type OwnAchievement } from "./ownAchievements";
+import { addOwn, claimOwn, fetchOwn, liveOwn, mergeOwn, pushOwn, ownXp, ownXpEvents, removeAllOwn, removeOwn, withOwnXp, type OwnAchievement } from "./ownAchievements";
 import type { XpState } from "./useXp";
 
 const NOW = "2026-12-14T10:00:00.000Z";
@@ -62,13 +62,34 @@ describe("own achievements", () => {
       select: () => query,
       eq: () => query,
       order: (column: string, options: unknown) => (orders.push([column, options]), query),
-      limit: async () => ({ data: [], error: null }),
+      range: async () => ({ data: [], error: null }),
     };
     await fetchOwn({ from: () => query } as unknown as Parameters<typeof fetchOwn>[0], "football");
     expect(orders).toEqual([
       ["deleted", { ascending: true }],
       ["created_at", { ascending: false }],
     ]);
+  });
+
+  it("reads every page of rows until the last one is short", async () => {
+    const row = (n: number) => ({ id: `entry-${String(n).padStart(5, "0")}`, title: "Cup", description: "", created_at: "2026-12-01T10:00:00.000Z", deleted: false });
+    const ranges: number[][] = [];
+    const query = {
+      select: () => query,
+      eq: () => query,
+      order: () => query,
+      range: async (a: number, b: number) => (ranges.push([a, b]), { data: Array.from({ length: ranges.length === 1 ? 1000 : 3 }, (_, n) => row(a + n)), error: null }),
+    };
+    const got = await fetchOwn({ from: () => query } as unknown as Parameters<typeof fetchOwn>[0], "football");
+    expect(ranges).toEqual([[0, 999], [1000, 1999]]);
+    expect(got).toHaveLength(1003);
+  });
+
+  it("sends a long list to the server in batches of 500", async () => {
+    const calls: number[] = [];
+    const client = { rpc: async (_: string, args: { p_items: unknown[] }) => (calls.push(args.p_items.length), { error: null }) };
+    await pushOwn(client as unknown as Parameters<typeof pushOwn>[0], "football", Array.from({ length: 1200 }, (_, n) => ({ id: id(n), title: "Cup", description: "", createdAt: NOW, deleted: true })));
+    expect(calls).toEqual([500, 500, 200]);
   });
 
   it("does not hand one account's entries to another", () => {

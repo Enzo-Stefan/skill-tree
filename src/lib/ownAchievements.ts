@@ -6,7 +6,9 @@ import type { XpState } from "./useXp";
 export const OWN_TITLE_MAX = 60;
 export const OWN_DESCRIPTION_MAX = 200;
 export const OWN_LIVE_MAX = 100;
-const STORED_MAX = 500;
+const STORED_MAX = 5000;
+const PAGE = 1000;
+const PUSH_MAX = 500;
 const ID = /^[a-z0-9-]{8,40}$/;
 
 export interface OwnAchievement {
@@ -103,7 +105,6 @@ function write(name: string, store: OwnStore): void {
 
 export const ownKey = key;
 export const loadOwn = (treeId: string) => read(key(treeId));
-// Merge with what another tab has saved since, so two open tabs never overwrite each other's entries.
 export function saveOwn(treeId: string, store: OwnStore): void {
   const saved = read(key(treeId));
   write(key(treeId), saved.owner === store.owner ? { owner: store.owner, items: mergeOwn(saved.items, store.items) } : store);
@@ -125,12 +126,26 @@ interface Row {
 }
 
 export async function fetchOwn(client: SupabaseClient, treeId: string): Promise<OwnAchievement[]> {
-  const { data, error } = await client.from("own_achievements").select("id, title, description, created_at, deleted").eq("tree_id", treeId).order("deleted", { ascending: true }).order("created_at", { ascending: false }).limit(STORED_MAX);
-  if (error) throw new Error(error.message);
-  return cleanOwn(((data ?? []) as Row[]).map((r) => ({ id: r.id, title: r.title, description: r.description, createdAt: r.created_at, deleted: r.deleted })));
+  const rows: Row[] = [];
+  for (let from = 0; from < STORED_MAX; from += PAGE) {
+    const { data, error } = await client
+      .from("own_achievements")
+      .select("id, title, description, created_at, deleted")
+      .eq("tree_id", treeId)
+      .order("deleted", { ascending: true })
+      .order("created_at", { ascending: false })
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    const page = (data ?? []) as Row[];
+    rows.push(...page);
+    if (page.length < PAGE) break;
+  }
+  return cleanOwn(rows.map((r) => ({ id: r.id, title: r.title, description: r.description, createdAt: r.created_at, deleted: r.deleted })));
 }
 
 export async function pushOwn(client: SupabaseClient, treeId: string, items: OwnAchievement[]): Promise<void> {
-  const { error } = await client.rpc("save_own_achievements", { p_tree_id: treeId, p_items: items });
-  if (error) throw new Error(error.message);
+  for (let i = 0; i < items.length; i += PUSH_MAX) {
+    const { error } = await client.rpc("save_own_achievements", { p_tree_id: treeId, p_items: items.slice(i, i + PUSH_MAX) });
+    if (error) throw new Error(error.message);
+  }
 }

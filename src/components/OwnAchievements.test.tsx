@@ -46,7 +46,7 @@ describe("OwnAchievements", () => {
     expect(screen.getByText("School cup")).toBeTruthy();
     expect(screen.getByText("50 XP")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Delete School cup" }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirm deleting School cup" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete for good: School cup" }));
     expect(screen.queryByText("School cup")).toBeNull();
   });
 });
