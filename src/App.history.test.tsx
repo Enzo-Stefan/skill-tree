@@ -51,6 +51,8 @@ async function afterGo(act: () => void) {
 
 beforeEach(() => {
   store.clear();
+  // A returning visitor: the first-visit tutorial has its own tests.
+  store.set("skill-tree:tutorial-seen", "1");
   store.set("skill-tree:active-tree", tree.id);
 });
 afterEach(() => {

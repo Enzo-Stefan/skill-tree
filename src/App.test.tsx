@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { t } from "./i18n";
 import App from "./App";
 
 afterEach(cleanup);
+  // A returning visitor: the first-visit tutorial has its own tests.
+beforeEach(() => localStorage.setItem("skill-tree:tutorial-seen", "1"));
 
 // jsdom has no matchMedia; "no" to everything keeps the phone layout and reduced motion off the test's path.
 vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
