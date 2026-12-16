@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { t } from "./i18n";
 import { football } from "./data/football";
 import { weights } from "./data/weights";
+import { addOwn, liveOwn, loadOwn, saveOwn } from "./lib/ownAchievements";
 import { loadLevelAsked, loadPlayerLevel, savePlayerLevel, saveProgress } from "./lib/progress";
 import { dayKey, savePracticeDays, saveStreakState, weekOf } from "./lib/streak";
 import App from "./App";
@@ -151,6 +152,15 @@ describe("Train chooser", () => {
     expect(loadLevelAsked(football.id)).toBe(true);
     openPart();
     expect(picker()).toBeNull();
+  });
+
+  it("removes the player's own achievements on Reset", () => {
+    saveOwn(football.id, { owner: null, items: addOwn([], "School cup", "Won it", "entry-0001", "2026-12-01T10:00:00.000Z") });
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.settings }));
+    fireEvent.click(screen.getByRole("button", { name: starts(t.settings.reset) }));
+    fireEvent.click(screen.getByRole("button", { name: starts(t.header.resetConfirm) }));
+    expect(liveOwn(loadOwn(football.id).items)).toEqual([]);
   });
 
   it("asks the level again after Reset", () => {

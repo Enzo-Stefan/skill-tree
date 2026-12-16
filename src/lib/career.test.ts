@@ -61,6 +61,10 @@ describe("XP per week", () => {
     expect(weeks.map((w) => w.week)).toEqual(["2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23"]);
     expect(weeks.map((w) => w.xp)).toEqual([40, 0, 0, 0]);
   });
+  it("places a self-entered achievement in the week it was added", () => {
+    const weeks = xpPerWeek([ev("own:1", noon("2026-11-03"), 50), ev("own:2", noon("2026-11-12"), 50)], "2026-11-26", 4);
+    expect(weeks.map((w) => w.xp)).toEqual([50, 50, 0, 0]);
+  });
   it("places a backfilled skill pass in the week of its first-pass marker", () => {
     const backfill = [ev("passday:bc1:2026-11-03", noon("2026-11-03"), 0), ev("skill:bc1:pass", noon("2026-11-26"), 40)];
     expect(xpPerWeek(backfill, "2026-11-26", 4).map((w) => w.xp)).toEqual([40, 0, 0, 0]);
