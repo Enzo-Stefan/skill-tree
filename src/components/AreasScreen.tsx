@@ -13,7 +13,7 @@ interface Props {
   trees: TreeSummary[];
   branchId: string | null;
   onSwitchTree: (treeId: string) => Promise<void>;
-  onPickBranch: (branchId: string | null) => void;
+  onPickBranch: (branchId: string) => void;
   /** A card in the album was tapped. */
   onOpenSkill: (skillId: string) => void;
   onSharePage: (branchId: string) => void;

@@ -45,6 +45,10 @@ const heading = () => chooser().getByRole("heading", { level: 2 }).textContent;
 const listed = () => [...document.querySelectorAll(".chooser [data-skill-id]")].map((b) => b.getAttribute("data-skill-id"));
 const openArea = () => fireEvent.click(chooser().getByRole("button", { name: starts(football.shortName ?? football.title) }));
 const openPart = () => fireEvent.click(chooser().getByRole("button", { name: starts(branch.name) }));
+const sectionsShown = () => {
+  const ids = listed().map((id) => football.skills.find((s) => s.id === id)!.branch);
+  return [...new Set(ids.filter((b) => b !== null))];
+};
 const picker = () => screen.queryByRole("dialog", { name: t.levelPicker.title });
 
 async function goBack(how: () => void) {
@@ -114,20 +118,32 @@ describe("Train chooser", () => {
     expect(chooser().queryByRole("button", { name: t.chooser.seeAll })).toBeNull();
   });
 
-  it.each([1, 2])("leaves the chooser steps behind after Areas then All (%i deep)", async (deep) => {
+  it("has no All tab on Areas, and a section tab opens just that section", () => () => {
     window.history.pushState(null, "", "/");
-    const go = vi.spyOn(window.history, "go");
     render(<App />);
-    openArea();
-    if (deep === 2) openPart();
-    if (deep === 2) fireEvent.click(screen.getByRole("button", { name: t.app.skipForNow }));
     fireEvent.click(screen.getByRole("button", { name: t.tabs.areas }));
-    await goBack(() => fireEvent.click(screen.getByRole("tab", { name: starts(t.branchTabs.all) })));
-    expect(go).toHaveBeenCalledWith(-deep);
-    expect(window.history.state.train).toBeNull();
-    expect(heading()).toBe(t.chooser.areaTitle);
-    expect(document.querySelector<HTMLDetailsElement>(".train-more > details")!.open).toBe(true);
-    go.mockRestore();
+    const group = screen.getByRole("group", { name: t.branchTabs.label });
+    const names = within(group).getAllByRole("button").map((b) => b.textContent);
+    expect(names).toHaveLength(football.branches.length);
+    expect(names.some((n) => n?.startsWith("All"))).toBe(false);
+    fireEvent.click(within(group).getByRole("button", { name: starts(branch.name) }));
+    expect(heading()).toBe(branch.name);
+    expect(sectionsShown()).toEqual([branch.id]);
+  });
+
+  it("never shows more than one section at a time, on any step or under More", () => {
+    render(<App />);
+    fireEvent.click(document.querySelector(".train-more > details > summary")!);
+    expect(sectionsShown()).toEqual([]);
+    expect(document.querySelector(".tree, .tree-wrap")).toBeNull();
+    openArea();
+    expect(sectionsShown()).toEqual([]);
+    openPart();
+    fireEvent.click(screen.getByRole("button", { name: t.app.skipForNow }));
+    expect(sectionsShown()).toEqual([]);
+    fireEvent.click(chooser().getByRole("button", { name: t.chooser.seeAll }));
+    expect(sectionsShown()).toEqual([branch.id]);
+    expect(document.querySelector(".tree, .tree-wrap")).toBeNull();
   });
 
   it("does not ask again after a reload once skipped", () => {
@@ -278,29 +294,12 @@ describe("Train chooser", () => {
     expect(picker()).toBeNull();
   });
 
-  it("opens More at its top after a part was visited on a phone", async () => {
-    phone = true;
-    render(<App />);
-    openArea();
-    openPart();
-    fireEvent.click(screen.getByRole("button", { name: t.app.skipForNow }));
-    await goBack(() => window.history.back());
-    await goBack(() => window.history.back());
-    const scroll = vi.fn();
-    Element.prototype.scrollIntoView = scroll;
-    const more = document.querySelector<HTMLDetailsElement>(".train-more > details")!;
-    fireEvent.click(more.querySelector("summary")!);
-    await waitFor(() => expect(more.querySelector(".tree")).not.toBeNull());
-    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
-    expect(scroll).not.toHaveBeenCalled();
-  });
-
-  it("keeps the old Train content and the whole tree under More", async () => {
+  it("keeps the old Train content under More, without the whole tree", () => {
     render(<App />);
     const more = document.querySelector<HTMLDetailsElement>(".train-more > details")!;
     fireEvent.click(more.querySelector("summary")!);
-    await waitFor(() => expect(more.querySelector(".tree")).not.toBeNull());
     expect(more.querySelector(".area-pill")).not.toBeNull();
     expect(more.querySelector(".dash")).not.toBeNull();
+    expect(more.querySelector(".tree, .tree-wrap")).toBeNull();
   });
 });

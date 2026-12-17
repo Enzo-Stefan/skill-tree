@@ -45,11 +45,6 @@
 .train-play + .train-more { margin-top: var(--space-3); }
 .train-more .switcher { position: static; }
 .train-more .dash { margin-inline: 0; }
-.train-more .tree-wrap { padding-inline: 0; }
-.train-map { display: flex; flex-direction: column; }
-@media (min-width: 701px) and (min-height: 501px) {
-  .train-map:has(.tree-wrap.zoomed) { height: min(70dvh, 44rem); }
-}
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .train .train-col { flex: none; overflow: visible; padding-bottom: 0; }
   .train .train-more .switcher { position: static; }
