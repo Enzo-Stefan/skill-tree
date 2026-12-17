@@ -106,10 +106,11 @@ export function SkillPanel({
   const best = keepsTimes ? bestResult(tree, keepsTimes.results, skill.id) : null;
   const query = encodeURIComponent(t.panel.youtubeSearch(tree.id, skill.name));
   const retestable = state === "done" && Boolean(onRetest) && isRunnable(skill.check);
-  const runnable = isRunnable(skill.check) && state !== "locked" && !(retestable && atTopStep);
+  const heldAtTop = retestable && atTopStep;
+  const timeOnly = heldAtTop && Boolean(keepsTimes) && skill.check?.kind === "time" && !skill.check.perSide;
+  const runnable = isRunnable(skill.check) && state !== "locked" && (!heldAtTop || timeOnly);
   const testOnly = needsTest(skill) && isRunnable(skill.check);
   const nextTierLevel = retestable && nextTier ? levelStepName(tree, nextTier.step) : null;
-  const heldAtTop = retestable && atTopStep;
   const touch = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
 
   const headline = (
@@ -135,7 +136,7 @@ export function SkillPanel({
   );
   const startTest = runnable && (
     <button className="btn" type="button" onClick={() => setTestFor(skill.id)}>
-      {t.testMode.open}
+      {timeOnly ? t.testMode.timeAgain : t.testMode.open}
     </button>
   );
   const testBlock = (
@@ -303,7 +304,7 @@ export function SkillPanel({
           skill={skill}
           check={skill.check}
           limit={timeLimit}
-          canPass={state === "available" || (state === "done" && Boolean(onRetest))}
+          canPass={state === "available" || (state === "done" && Boolean(onRetest) && !heldAtTop)}
           onPassed={() => {
             setTestFor(null);
             if (state === "done") onRetest?.(skill.id);

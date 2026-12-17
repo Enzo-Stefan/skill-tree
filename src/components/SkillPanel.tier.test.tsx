@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { football } from "../data/football";
 import { weights } from "../data/weights";
 import { en } from "../i18n/en";
@@ -85,5 +85,70 @@ describe("the next tier line", () => {
   it("is left out in a tree without player levels", () => {
     panel(weights, { tier: "silver", step: 5 }, 0);
     expect(screen.queryByText(ANY_LINE)).toBeNull();
+  });
+});
+
+describe("a skill held at the top step", () => {
+  const timed = football.skills.find((s) => s.check?.kind === "time" && !s.check.perSide && s.targets)!;
+
+  function held(skill: (typeof football.skills)[number], atTopStep = true) {
+    const spies = { onRetest: vi.fn(), onComplete: vi.fn(), add: vi.fn(() => null) };
+    render(
+      <SkillPanel
+        tree={football}
+        done={new Set([...skill.requires, skill.id])}
+        skillId={skill.id}
+        onComplete={spies.onComplete}
+        onRetest={spies.onRetest}
+        onUndo={vi.fn()}
+        atTopStep={atTopStep}
+        results={{ results: [], add: spies.add, remove: vi.fn(), clear: vi.fn(), replace: vi.fn() }}
+        timeLimit={1000}
+        playerLevelName={null}
+        target={null}
+        onChangeLevel={vi.fn()}
+      />,
+    );
+    return spies;
+  }
+
+  it("records a new time without passing the skill again", () => {
+    vi.useFakeTimers();
+    try {
+      const spies = held(timed);
+      expect(screen.queryByRole("button", { name: en.testMode.open })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: en.testMode.timeAgain }));
+      const check = timed.check!;
+      const runs = check.kind === "time" ? (check.tries ?? check.reps ?? 1) : 1;
+      for (let i = 0; i < runs; i++) {
+        fireEvent.click(screen.getByRole("button", { name: en.testMode.start }));
+        act(() => void vi.advanceTimersByTime(3000));
+        fireEvent.click(screen.getByRole("button", { name: en.testMode.stop }));
+        if (screen.queryByRole("button", { name: en.testMode.saveTime(en.testMode.seconds(3)) })) break;
+      }
+      expect(screen.queryByRole("button", { name: en.testMode.markPassed })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: en.testMode.saveTime(en.testMode.seconds(3)) }));
+      expect(spies.add).toHaveBeenCalledWith(timed.id, 3);
+      expect(spies.onRetest).not.toHaveBeenCalled();
+      expect(spies.onComplete).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps Start test below the top step", () => {
+    held(timed, false);
+    expect(screen.getByRole("button", { name: en.testMode.open })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: en.testMode.timeAgain })).toBeNull();
+  });
+
+  it.each([
+    ["an untimed skill", football.skills.find((s) => isRunnable(s.check) && s.check.kind !== "time")!],
+    ["a timed skill with sides, which saves no time", football.skills.find((s) => s.check?.kind === "time" && s.check.perSide)!],
+  ])("offers no run for %s", (_, skill) => {
+    held(skill);
+    expect(screen.getByText(en.panel.tierTop)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: en.testMode.open })).toBeNull();
+    expect(screen.queryByRole("button", { name: en.testMode.timeAgain })).toBeNull();
   });
 });

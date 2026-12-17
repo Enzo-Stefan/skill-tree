@@ -429,6 +429,7 @@ export const en = {
   },
   testMode: {
     open: "Start test",
+    timeAgain: "Time it again",
     openHint: "Counts or times the test for you at the pitch.",
     title: (skill: string) => `Test: ${skill}`,
     close: "Close",
