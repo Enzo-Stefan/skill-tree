@@ -34,7 +34,6 @@ import { useToday } from "./components/useToday";
 import { ShareDialog, type ShareCustom } from "./components/ShareDialog";
 import { shareStats, type ShareStats } from "./components/shareImage";
 import { albumPageStats, renderAlbumPageImage, renderStickerCardImage, stickerCardStats } from "./components/albumShareImage";
-import { slideDirection, slideIn } from "./lib/areaSlide";
 import { AreasScreen } from "./components/AreasScreen";
 import { StrengthPanel } from "./components/StrengthPanel";
 import { TabBar } from "./components/TabBar";
@@ -139,10 +138,6 @@ export default function App() {
   const [branchId, setBranchId] = useState<string | null>(
     () => (link && tree.skills.find((s) => s.id === link.skillId)?.branch) || activeBranch(tree),
   );
-  const [slide, setSlide] = useState<{ dir: -1 | 0 | 1; n: number }>({ dir: 0, n: 0 });
-  useEffect(() => {
-    if (slide.n > 0) slideIn(document.querySelector<HTMLElement>(".chooser"), slide.dir);
-  }, [slide]);
   const [pageId, setPageId] = useState<string | null>(link?.skillId ?? null);
   const [sheetOpen, setSheetOpen] = useState(false);
   // The tutorial only changes what is drawn: the real chooser step and sheet stay as they were.
@@ -884,13 +879,6 @@ export default function App() {
             onOpenSkill={(id) => {
               goTo("train");
               openPage(id);
-            }}
-            onPickBranch={(id) => {
-              // Forget Train's saved scroll: the part opens at its top.
-              trainScroll.current = [];
-              setSlide({ dir: slideDirection(tree, branchId, id), n: slide.n + 1 });
-              goTo("train");
-              openPart(id);
             }}
           />
         )}

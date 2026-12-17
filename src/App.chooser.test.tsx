@@ -118,17 +118,20 @@ describe("Train chooser", () => {
     expect(chooser().queryByRole("button", { name: t.chooser.seeAll })).toBeNull();
   });
 
-  it("has no All tab on Areas, and a section tab opens just that section", () => () => {
-    window.history.pushState(null, "", "/");
+  it("shows one album section on Areas, and the chips switch between them", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: t.tabs.areas }));
     const group = screen.getByRole("group", { name: t.branchTabs.label });
-    const names = within(group).getAllByRole("button").map((b) => b.textContent);
-    expect(names).toHaveLength(football.branches.length);
-    expect(names.some((n) => n?.startsWith("All"))).toBe(false);
-    fireEvent.click(within(group).getByRole("button", { name: starts(branch.name) }));
-    expect(heading()).toBe(branch.name);
-    expect(sectionsShown()).toEqual([branch.id]);
+    const chips = within(group).getAllByRole("button");
+    expect(chips).toHaveLength(football.branches.length + 1);
+    expect(chips.some((c) => c.textContent?.startsWith("All"))).toBe(false);
+    const pages = () => [...document.querySelectorAll(".album-page")].map((p) => p.querySelector(".album-head span")!.textContent);
+    expect(pages()).toHaveLength(1);
+    const other = football.branches[1];
+    fireEvent.click(within(group).getByRole("button", { name: starts(other.name) }));
+    expect(pages()).toEqual([other.name]);
+    fireEvent.click(within(group).getByRole("button", { name: starts(t.areas.albumEnds) }));
+    expect(pages()).toEqual([t.areas.albumEnds]);
   });
 
   it("never shows more than one section at a time, on any step or under More", () => {

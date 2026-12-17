@@ -8,6 +8,8 @@ interface Props {
   done: Set<string>;
   activeId: string | null;
   onChange: (branchId: string) => void;
+  /** An extra last button for the skills that belong to no branch. */
+  ends?: string;
 }
 
 function Ring({ done, total }: { done: number; total: number }) {
@@ -23,7 +25,8 @@ function Ring({ done, total }: { done: number; total: number }) {
   );
 }
 
-export function BranchTabs({ tree, done, activeId, onChange }: Props) {
+export function BranchTabs({ tree, done, activeId, onChange, ends }: Props) {
+  const loose = ends ? tree.skills.filter((s) => s.branch === null) : [];
   return (
     <div className="branch-tabs" role="group" aria-label={t.branchTabs.label}>
       {tree.branches.map((b) => {
@@ -47,6 +50,11 @@ export function BranchTabs({ tree, done, activeId, onChange }: Props) {
           </button>
         );
       })}
+      {ends && loose.length > 0 && (
+        <button type="button" className={`branch-tab${activeId === ends ? " active" : ""}`} aria-current={activeId === ends || undefined} onClick={() => onChange(ends)}>
+          {t.areas.albumEnds}
+        </button>
+      )}
     </div>
   );
 }
