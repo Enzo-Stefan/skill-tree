@@ -68,6 +68,7 @@ describe("own achievements", () => {
     expect(orders).toEqual([
       ["deleted", { ascending: true }],
       ["created_at", { ascending: false }],
+      ["id", { ascending: true }],
     ]);
   });
 

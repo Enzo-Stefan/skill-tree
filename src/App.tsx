@@ -147,6 +147,7 @@ export default function App() {
   const [scrollTo, setScrollTo] = useState<ScrollRequest | null>(link ? { id: link.skillId } : null);
   const [pageId, setPageId] = useState<string | null>(link?.skillId ?? null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  // The tutorial only changes what is drawn: the real chooser step and sheet stay as they were.
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [tourDue, setTourDue] = useState(() => !link && tutorialDue(trees));
   const tourScreen = tourStep === null ? null : TOUR_STEPS[tourStep].screen;
@@ -393,6 +394,7 @@ export default function App() {
     if (askLevel) setPickerOpen(true);
   }, [askLevel]);
 
+  // The tutorial's skill is the one every part starts with.
   const tourSkill = tourScreen === "skill" ? tree.skills.find((s) => s.branch === null && s.requires.length === 0)?.id : undefined;
   const view: TrainNav | null =
     tourScreen === null ? stepHere
@@ -404,7 +406,7 @@ export default function App() {
   useEffect(() => {
     if (hasPlayed) setTourDue(false);
   }, [hasPlayed]);
-  const [unusedAccountId, setUnusedAccountId] = useState<string | null>(null);
+  const [unusedAccountId, setUnusedAccount] = useState<string | null>(null);
   useEffect(() => {
     if (!tourDue || !userId || cloud.status !== "ready") return;
     let active = true;
@@ -414,7 +416,7 @@ export default function App() {
         const used = await hasCloudProgress(client, userId);
         if (!active) return;
         if (used) setTourDue(false);
-        else setUnusedAccountId(userId);
+        else setUnusedAccount(userId);
       })
       .catch((e: unknown) => console.warn(e));
     return () => {
@@ -422,6 +424,8 @@ export default function App() {
     };
   }, [tourDue, userId, cloud.status]);
 
+  // First visit only: on the untouched first screen, once the welcome dialog is gone and
+  // any account's progress has arrived.
   const dialogOpen = welcomeOpen || moreOpen || pickerOpen || testOpen || placementId !== null || profileOpen || sharing !== null || sharingCard !== null;
   const tourReady =
     tourDue && !auth.loading && !dialogOpen && (!userId || (cloud.status === "ready" && unusedAccountId === userId)) &&
@@ -434,12 +438,14 @@ export default function App() {
   }, [tourReady]);
 
   function replayTour() {
+    setTourDue(false);
     goTo("train");
     setTourStep(0);
   }
 
   function endTour() {
     setTourStep(null);
+    // After the chooser has gone back to where it was.
     window.setTimeout(() => document.querySelector<HTMLElement>(".chooser-title")?.focus({ preventScroll: true }));
   }
 

@@ -6,7 +6,7 @@ import { useOwnAchievements } from "./useOwnAchievements";
 const rpc = vi.fn(async () => ({ error: null }));
 let answer: { data: unknown[] | null; error: { message: string } | null };
 vi.mock("../auth/client", () => ({
-  loadSupabase: async () => ({ from: () => ({ select: () => ({ eq: () => ({ order: () => ({ order: () => ({ range: async () => answer }) }) }) }) }), rpc }),
+  loadSupabase: async () => ({ from: () => ({ select: () => ({ eq: () => ({ order: () => ({ order: () => ({ order: () => ({ range: async () => answer }) }) }) }) }) }), rpc }),
 }));
 
 beforeEach(() => {

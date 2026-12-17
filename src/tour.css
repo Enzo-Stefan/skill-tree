@@ -1,3 +1,4 @@
+/* The first-visit tutorial: a dimmed screen with the target left clear, and a small glass card. */
 .overlay.tour { display: block; padding: 0; background: transparent; z-index: 30; }
 .overlay.tour[data-dim] { background: var(--overlay); }
 .overlay.tour > * { animation: none; }

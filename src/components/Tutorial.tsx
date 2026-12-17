@@ -15,6 +15,7 @@ interface Box {
   left: number;
   width: number;
   height: number;
+  /** Where the card goes so that it covers as little of the target as it can. */
   card: "top" | "bottom" | "left" | "right";
 }
 
@@ -34,12 +35,16 @@ function boxAround(selector: string): Box | null {
   return { top, left, width: Math.max(0, right - left), height: Math.max(0, bottom - top), card };
 }
 
+/** A small card that explains one part of the real screen, with that part highlighted. It only looks:
+ *  the screen behind it can't be tapped, so nothing about the player changes. */
 export function Tutorial({ step, onStep, onClose }: Props) {
   const dialog = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const [box, setBox] = useState<Box | null>(null);
   const { id, target } = TOUR_STEPS[step];
   const last = step === TOUR_STEPS.length - 1;
+  // The screen behind takes focus for itself when it changes (a new chooser step, the sheet opening).
+  // Keep it in the card. Declared first, so it is gone before focus is handed back on close.
   useEffect(() => {
     const keep = (e: FocusEvent) => {
       if (!dialog.current?.contains(e.target as Node)) next.current?.focus({ preventScroll: true });
@@ -49,6 +54,8 @@ export function Tutorial({ step, onStep, onClose }: Props) {
   }, []);
   useModalFocus(dialog, onClose);
 
+  // The screen under the card changes with the step and can still be moving (the sheet slides up),
+  // so follow the target frame by frame.
   useEffect(() => {
     let frame = 0;
     let until = 0;
@@ -77,6 +84,7 @@ export function Tutorial({ step, onStep, onClose }: Props) {
     moves.forEach((type) => document.addEventListener(type, watch));
     window.addEventListener("resize", watch);
     watch();
+    // Again once the sheet has settled.
     const settled = window.setTimeout(() => {
       scroll();
       watch();
@@ -93,6 +101,7 @@ export function Tutorial({ step, onStep, onClose }: Props) {
   const noProgressTab = id === "tabs" && !document.querySelector('.tabbar [data-tab="progress"]');
   const text = t.tour.steps[noProgressTab ? "settings" : id];
   return (
+    // "overlay" also tells the skill sheet that Escape belongs to the dialog on top of it.
     <div className="overlay tour" data-dim={!box || undefined}>
       {box && <div className="tour-highlight" aria-hidden="true" style={{ top: box.top, left: box.left, width: box.width, height: box.height }} />}
       <div ref={dialog} className="dialog tour-card" data-at={box?.card ?? "bottom"} role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body">
