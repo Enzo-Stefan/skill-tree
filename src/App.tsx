@@ -406,7 +406,7 @@ export default function App() {
   useEffect(() => {
     if (hasPlayed) setTourDue(false);
   }, [hasPlayed]);
-  const [unusedAccountId, setUnusedAccount] = useState<string | null>(null);
+  const [unusedAccountId, setUnusedAccountId] = useState<string | null>(null);
   useEffect(() => {
     if (!tourDue || !userId || cloud.status !== "ready") return;
     let active = true;
@@ -416,7 +416,7 @@ export default function App() {
         const used = await hasCloudProgress(client, userId);
         if (!active) return;
         if (used) setTourDue(false);
-        else setUnusedAccount(userId);
+        else setUnusedAccountId(userId);
       })
       .catch((e: unknown) => console.warn(e));
     return () => {
