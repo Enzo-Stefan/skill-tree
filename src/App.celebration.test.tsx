@@ -97,6 +97,7 @@ describe("App celebration", () => {
   it("ends on reset, and forgets what was celebrated", () => {
     const container = start(before, last.id);
     passLast();
+    tab(t.tabs.menu);
     tab(t.tabs.settings);
     fireEvent.click(screen.getByText(t.settings.reset));
     fireEvent.click(screen.getByText(t.header.resetConfirm));

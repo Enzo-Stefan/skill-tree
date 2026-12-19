@@ -182,7 +182,7 @@
     position: absolute; left: 0; right: 0; bottom: 0; z-index: 8;
     width: auto;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0;
     /* iOS-style floating glass pill: inset from the edges and clear of the home indicator. */
     margin: 0 max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
@@ -360,6 +360,10 @@
 .areas-screen { gap: 14px; }
 .areas-hint { margin: 0; color: var(--text-2); }
 .areas-sub { margin: 10px 0 0; font-size: var(--fs-16); font-weight: var(--fw-semibold); }
+.areas-continue { width: 100%; margin: 0 0 12px; justify-content: center; }
+.menu-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.menu-item { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--glass-border); border-radius: 14px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.menu-item svg { width: 18px; height: 18px; color: var(--text-2); }
 .areas-screen .tree-switch { max-width: 100%; }
 .areas-screen .branch-tabs { flex-wrap: wrap; overflow: visible; border: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; margin: 0; }
 

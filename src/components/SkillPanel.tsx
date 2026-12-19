@@ -40,6 +40,7 @@ interface Props {
   onOpenPage?: (id: string) => void;
   onChallenge?: (skillId: string) => void;
   hidden?: boolean;
+  passSecondary?: boolean;
 }
 
 export function SkillPanel({
@@ -67,6 +68,7 @@ export function SkillPanel({
   onOpenPage,
   onChallenge,
   hidden = false,
+  passSecondary = false,
 }: Props) {
   const skill = tree.skills.find((s) => s.id === skillId)!;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -173,7 +175,7 @@ export function SkillPanel({
   const passOrUndo = (
     <>
       {state === "available" && !testOnly && (
-        <button className="btn primary" type="button" onClick={() => onComplete(skill.id)}>
+        <button className={passSecondary ? "btn" : "btn primary"} type="button" onClick={() => onComplete(skill.id)}>
           {t.panel.passed}
         </button>
       )}

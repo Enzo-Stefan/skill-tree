@@ -44,6 +44,7 @@ export const es: Strings = {
     plan: "Plan",
     progress: "Progreso",
     settings: "Ajustes",
+    menu: "Menú",
   },
   training: {
     today: "Hoy",
@@ -296,9 +297,10 @@ export const es: Strings = {
     privacy: "Privacidad",
   },
   areas: {
-    title: "Áreas",
-    hint: "Elige qué entrenar. Al elegir, se abren sus habilidades.",
-    branches: (name: string) => `Ramas de ${name}`,
+    title: "¿Qué quieres entrenar?",
+    continueTo: (skill: string) => `Continuar: ${skill}`,
+    hint: "Elige un área y luego la parte que quieres trabajar.",
+    branches: (name: string) => `${name}: ¿qué parte?`,
     album: "Álbum",
     sharePage: "Compartir página",
     sharePageNamed: (branch: string) => `Compartir página: ${branch}`,
@@ -368,6 +370,9 @@ export const es: Strings = {
     viewLabel: "Cómo mostrar el árbol",
     viewList: "Lista",
     viewMap: "Mapa",
+    startSkill: "Empezar",
+    seeAll: "Ver todas",
+    hideLocked: "Ocultar bloqueadas",
   },
   skillPage: {
     back: "Volver al árbol",

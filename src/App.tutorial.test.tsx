@@ -87,6 +87,7 @@ function signIn(rows: Record<string, unknown>[]) {
 }
 const row = (treeId: string, done: string[]) => ({ tree_id: treeId, done, player_level: null, player_step: 1, practice_days: [] });
 function reset() {
+  click(t.tabs.menu);
   click(t.tabs.settings);
   click(new RegExp(`^${t.settings.reset}`));
   click(new RegExp(`^${t.header.resetConfirm}`));
@@ -118,7 +119,7 @@ describe("Tutorial", () => {
     press(t.tour.next);
     press(t.tour.next);
     expect(title()).toBe(steps.tabs.title);
-    expect(document.querySelectorAll('.tabbar [data-tab="progress"], .tabbar [data-tab="settings"]')).toHaveLength(2);
+    expect(document.querySelectorAll('.tabbar [data-tab="progress"], .tabbar [data-tab="menu"]')).toHaveLength(2);
     click(t.tour.done);
     expect(tour()).toBeNull();
     expect(document.querySelector(".chooser-title")!.textContent).toBe(t.chooser.areaTitle);
@@ -149,6 +150,7 @@ describe("Tutorial", () => {
     saveProgress(football.id, new Set([football.skills[0].id]));
     render(<App />);
     expect(tour()).toBeNull();
+    click(t.tabs.menu);
     click(t.tabs.settings);
     fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${t.settings.tutorial}`) }));
     expect(title()).toBe(steps.area.title);

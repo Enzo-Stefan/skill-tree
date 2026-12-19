@@ -21,3 +21,7 @@ if (typeof document !== 'undefined' && WEB_STORAGE_KEYS.some((key) => !hasWorkin
     }
   }
 }
+
+if (typeof Element !== 'undefined' && !Element.prototype.scrollIntoView) {
+  Element.prototype.scrollIntoView = () => {}
+}

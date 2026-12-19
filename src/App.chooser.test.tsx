@@ -114,20 +114,15 @@ describe("Train chooser", () => {
     expect(chooser().queryByRole("button", { name: t.chooser.seeAll })).toBeNull();
   });
 
-  it.each([1, 2])("leaves the chooser steps behind after Areas then All (%i deep)", async (deep) => {
+  it("opens the whole tree under More after Areas then All, from the first step", async () => {
     window.history.pushState(null, "", "/");
-    const go = vi.spyOn(window.history, "go");
     render(<App />);
-    openArea();
-    if (deep === 2) openPart();
-    if (deep === 2) fireEvent.click(screen.getByRole("button", { name: t.app.skipForNow }));
-    fireEvent.click(screen.getByRole("button", { name: t.tabs.areas }));
-    await goBack(() => fireEvent.click(screen.getByRole("tab", { name: starts(t.branchTabs.all) })));
-    expect(go).toHaveBeenCalledWith(-deep);
+    fireEvent.click(document.querySelector(".train-more summary")!);
+    fireEvent.click(document.querySelector(".area-pill")!);
+    fireEvent.click(screen.getByRole("tab", { name: starts(t.branchTabs.all) }));
     expect(window.history.state.train).toBeNull();
     expect(heading()).toBe(t.chooser.areaTitle);
     expect(document.querySelector<HTMLDetailsElement>(".train-more > details")!.open).toBe(true);
-    go.mockRestore();
   });
 
   it("does not ask again after a reload once skipped", () => {
@@ -159,6 +154,7 @@ describe("Train chooser", () => {
     openArea();
     openPart();
     fireEvent.click(screen.getByRole("button", { name: t.app.skipForNow }));
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.menu }));
     fireEvent.click(screen.getByRole("button", { name: t.tabs.settings }));
     fireEvent.click(screen.getByRole("button", { name: starts(t.settings.reset) }));
     fireEvent.click(screen.getByRole("button", { name: starts(t.header.resetConfirm) }));
@@ -290,7 +286,7 @@ describe("Train chooser", () => {
     Element.prototype.scrollIntoView = scroll;
     const more = document.querySelector<HTMLDetailsElement>(".train-more > details")!;
     fireEvent.click(more.querySelector("summary")!);
-    await waitFor(() => expect(more.querySelector(".tree")).not.toBeNull());
+    await waitFor(() => expect(more.querySelector(".tree, .section-view")).not.toBeNull());
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
     expect(scroll).not.toHaveBeenCalled();
   });

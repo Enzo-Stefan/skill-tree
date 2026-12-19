@@ -4,11 +4,11 @@ import { resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { TabBar } from "./TabBar";
-import { TABS, type Tab } from "./tabs";
+import { TABS, type BarTab } from "./tabs";
 
 afterEach(cleanup);
 
-const bar = (active: Tab) => <TabBar active={active} onChange={() => {}} rank="" summary={[]} />;
+const bar = (active: BarTab) => <TabBar active={active} onChange={() => {}} rank="" summary={[]} />;
 
 const css = readFileSync(resolve(process.cwd(), "src/nav.css"), "utf8");
 
@@ -21,9 +21,9 @@ describe("phone tab bar highlight", () => {
     expect(first.getAttribute("aria-hidden")).toBe("true");
     expect(first.style.getPropertyValue("--tab-index")).toBe("0");
 
-    rerender(bar("settings"));
+    rerender(bar("menu"));
     expect(glass()[0]).toBe(first);
-    expect(first.style.getPropertyValue("--tab-index")).toBe("4");
+    expect(first.style.getPropertyValue("--tab-index")).toBe(String(TABS.indexOf("menu")));
     const current = container.querySelectorAll('[aria-current="page"]');
     expect(current).toHaveLength(1);
     expect(current[0].className).toBe("tabbar-item");

@@ -3,10 +3,8 @@ import type { Skill, Tree } from "../types";
 import type { XpState } from "../lib/useXp";
 import type { SessionEntry } from "../lib/sessions";
 import type { WeekPlan } from "../lib/plan";
-import { branchShares, challengeCards, continueTarget, daySessions, recentActivity, weekSessionCount } from "../lib/dashboard";
+import { branchShares, continueTarget, daySessions, recentActivity, weekSessionCount } from "../lib/dashboard";
 import { language, t } from "../i18n";
-import { DashboardChallenges } from "./DashboardChallenges";
-import type { ChallengeContext } from "../lib/challenges";
 import { NextUpCard } from "./NextUpCard";
 import { Disclosure } from "./Disclosure";
 import { RankProgress } from "./Header";
@@ -19,7 +17,6 @@ interface Props {
   ticks: Set<string>;
   sessions: SessionEntry[];
   today: string;
-  challengeContext: ChallengeContext;
   rank: string;
   suggested: Skill | null;
   onOpenSkill: (skill: Skill) => void;
@@ -31,7 +28,7 @@ interface Props {
 
 const pct = (n: number, of: number) => (of > 0 ? (n / of) * 100 : 0);
 
-export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challengeContext, rank, suggested, onOpenSkill, onOpenToday, practice, trainButton, nudge = null }: Props) {
+export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, rank, suggested, onOpenSkill, onOpenToday, practice, trainButton, nudge = null }: Props) {
   const names = new Map(tree.skills.map((s) => [s.id, s.name]));
   const target = continueTarget(tree, plan, ticks, done, today);
   const sessionsToday = daySessions(tree, plan, ticks, today);
@@ -46,7 +43,7 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challe
 
   return (
     <section className="dash" aria-label={t.dashboard.label}>
-      {target && (
+      {target && done.size > 0 && (
         <button
           type="button"
           className="btn primary dash-continue"
@@ -129,8 +126,6 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, challe
             ))}
           </ul>
         </div>
-
-        <DashboardChallenges cards={challengeCards(today, challengeContext, undefined, tree.id, xp.events)} />
 
         <div className="card dash-card">
           <h2 className="card-label">{t.dashboard.recent}</h2>

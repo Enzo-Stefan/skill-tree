@@ -6,7 +6,8 @@ import { skillStatus } from "./mastery";
 import type { MasteryTier } from "../lib/xp";
 import type { Celebration } from "../lib/celebration";
 import { ZoomPane, type ZoomPaneHandle } from "./ZoomPane";
-import { celebrationEffects, connectorPath, TREE_PANEL_ID, treeEdges, treeGrid, type Effect } from "./treeView";
+import { connectorPath, TREE_PANEL_ID, treeEdges, treeGrid } from "./treeView";
+import { celebrationEffects, type Effect } from "./celebrationEffects";
 import { t } from "../i18n";
 
 export interface ScrollRequest {
@@ -367,3 +368,4 @@ function PlayIcon() {
     </svg>
   );
 }
+
