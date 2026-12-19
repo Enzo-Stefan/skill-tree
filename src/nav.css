@@ -329,7 +329,7 @@
 .rest-day { min-width: 44px; min-height: 44px; padding: 0; border: 1.5px solid var(--chalk-faint); }
 .rest-day[aria-pressed="true"] { border-color: var(--gold-text); color: var(--gold-text); }
 
-@media (min-width: 701px) and (max-width: 1499px) {
+@media (min-width: 701px) and (max-width: 1499px) and ((min-height: 501px) or (pointer: fine)) {
   :root { --rail-w: 72px; }
   .tabbar { width: var(--rail-w); padding-inline: 10px; align-items: stretch; }
   .tabbar-summary { display: none; }
