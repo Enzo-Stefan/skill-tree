@@ -16,6 +16,12 @@ export const XP_AMOUNTS = {
   streak: { 4: 200, 8: 400 } as Record<number, number>,
   challengeSeason: 250,
   achievement: 0,
+  theory: { best: 20, creative: 30, good: 12, miss: 5 },
 } as const;
 
+export const THEORY_CAP = Math.max(...Object.values(XP_AMOUNTS.theory));
+
 export const XP_LEVEL_STEP = 100;
+
+export const OWN_XP = 50;
+export const OWN_XP_ENTRIES = 10;

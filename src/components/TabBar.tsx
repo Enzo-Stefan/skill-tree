@@ -21,6 +21,7 @@ export function TabBar({ active, onChange, rank, summary }: Props) {
           key={tab}
           type="button"
           className="tabbar-item"
+          data-tab={tab}
           aria-current={tab === active ? "page" : undefined}
           onClick={() => onChange(tab)}
         >
@@ -48,7 +49,7 @@ function TabIcon({ tab }: { tab: BarTab }) {
     strokeLinejoin: "round" as const,
     "aria-hidden": true,
   };
-  if (tab === "areas") {
+  if (tab === "train") {
     return (
       <svg {...common}>
         <circle cx="12" cy="12" r="10" />

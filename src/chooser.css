@@ -1,0 +1,56 @@
+/* The Train screen's chooser: area, part, then that part's skills. */
+.train-col { flex: 1; min-width: 0; overflow: auto; padding-bottom: var(--space-6); }
+.chooser, .train-play, .train-more { width: 100%; max-width: 36rem; margin: 0 auto; box-sizing: border-box; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+.chooser { display: flex; flex-direction: column; gap: var(--space-4); padding-top: var(--space-6); }
+.chooser-title { margin: 0; min-width: 0; font-size: var(--fs-28); line-height: 1.2; letter-spacing: var(--tracking-tight); text-wrap: balance; overflow-wrap: anywhere; }
+.chooser-title:focus { outline: none; }
+.chooser-head { display: flex; align-items: center; gap: var(--space-3); }
+.chooser-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.chooser-icon { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-ink); }
+.chooser-icon svg { width: 24px; height: 24px; }
+.chooser-chevron { width: 20px; height: 20px; flex-shrink: 0; color: var(--text-2); }
+.card.chooser-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon name chevron" "icon count chevron" "icon bar chevron"; align-items: center; column-gap: var(--space-4); row-gap: var(--space-1); width: 100%; min-height: 88px; padding: var(--space-4); text-align: left; }
+.card.chooser-card.area { grid-template-areas: "icon . chevron" "name name name" "count count count" "bar bar bar"; min-height: 168px; padding: var(--space-6); }
+.chooser-card .chooser-icon { grid-area: icon; }
+.chooser-name { grid-area: name; font-size: var(--fs-17); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.chooser-card.area .chooser-name { margin-top: var(--space-3); font-size: var(--fs-24); letter-spacing: var(--tracking-tight); }
+.chooser-card.area .chooser-icon { width: 56px; height: 56px; }
+.chooser-card.area .chooser-icon svg { width: 30px; height: 30px; }
+.chooser-count { grid-area: count; font-size: var(--fs-13); font-variant-numeric: tabular-nums; color: var(--text-2); }
+.chooser-card .chooser-chevron { grid-area: chevron; justify-self: end; }
+.chooser-bar { grid-area: bar; height: 4px; margin-top: var(--space-1); border-radius: var(--radius-pill); background: var(--glass-border); overflow: hidden; }
+.chooser-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent-ink); }
+@media (hover: hover) {
+  .card.chooser-card:hover:not([aria-disabled="true"]) { border-color: var(--glass-border-strong); background: var(--glass-strong); }
+}
+.card.chooser-card[aria-disabled="true"] { opacity: 0.6; }
+.card.chooser-card[aria-busy="true"] { opacity: 1; cursor: progress; border-color: var(--accent-ink); }
+.btn.chooser-back { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; padding-left: var(--space-3); }
+.chooser > .btn:not(.chooser-back, .primary) { min-height: 44px; }
+.btn.chooser-continue { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 64px; padding: var(--space-3) var(--space-6); border-radius: var(--radius-card); font-size: var(--fs-17); font-weight: var(--fw-bold); text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.chooser-continue .chooser-chevron { color: inherit; }
+.chooser .skill-list .skill-li + .skill-li { margin-top: var(--space-2); }
+.chooser .skill.row { padding: var(--space-3); border: 1px solid var(--glass-border); border-radius: var(--radius-card); background: var(--glass); box-shadow: var(--glass-edge); }
+@media (hover: hover) {
+  .chooser .skill.row:hover { border-color: var(--glass-border-strong); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card.chooser-card, .chooser .skill.row { transition: transform var(--dur-fast) var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+  .card.chooser-card:active:not([aria-disabled="true"]), .chooser .skill.row:active { transform: scale(0.98); }
+  .chooser-list .chooser-card, .chooser .skill-list > li { animation: chooser-in var(--dur-slow) var(--ease) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
+}
+@keyframes chooser-in { from { opacity: 0; transform: translateY(8px); } }
+.train-play { margin-top: var(--space-6); }
+.train-more { margin-top: var(--space-6); }
+.train-play + .train-more { margin-top: var(--space-3); }
+.train-more .switcher { position: static; }
+.train-more .dash { margin-inline: 0; }
+.train-more .tree-wrap { padding-inline: 0; }
+.train-map { display: flex; flex-direction: column; }
+@media (min-width: 701px) and (min-height: 501px) {
+  .train-map:has(.tree-wrap.zoomed) { height: min(70dvh, 44rem); }
+}
+@media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
+  .train .train-col { flex: none; overflow: visible; padding-bottom: 0; }
+  .train .train-more .switcher { position: static; }
+}

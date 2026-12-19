@@ -25,11 +25,13 @@ interface Props {
   scrollTo: ScrollRequest | null;
   tiers?: Map<string, MasteryTier>;
   celebration?: Celebration | null;
+  /** Shown inside another scrolling page: leave that page's scroll alone. */
+  embedded?: boolean;
 }
 
 const NO_TIERS = new Map<string, MasteryTier>();
 
-export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, nextId, scrollTo, tiers = NO_TIERS, celebration = null }: Props) {
+export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, nextId, scrollTo, tiers = NO_TIERS, celebration = null, embedded = false }: Props) {
   const effects = useMemo(() => celebrationEffects(celebration), [celebration]);
   const [treeEl, setTreeEl] = useState<HTMLDivElement | null>(null);
   const [wrapEl, setWrapEl] = useState<HTMLDivElement | null>(null);
@@ -45,7 +47,7 @@ export function SkillTree({ tree, done, selectedId, onSelect, branchId, phone, n
   const pane = useRef<ZoomPaneHandle>(null);
 
   useScrollTo(treeEl, scrollTo, zoomed ? pane : null);
-  useStartAtBase(wrapEl, stacked && !mapOpen);
+  useStartAtBase(wrapEl, stacked && !mapOpen, embedded);
 
   const item = (s: Skill) => {
     const state = skillState(s, done);
@@ -286,13 +288,13 @@ function useScrollTo(tree: HTMLElement | null, request: ScrollRequest | null, zo
   }, [request, tree, zoom]);
 }
 
-function useStartAtBase(wrap: HTMLElement | null, stacked: boolean) {
+function useStartAtBase(wrap: HTMLElement | null, stacked: boolean, embedded: boolean) {
   useLayoutEffect(() => {
-    if (!wrap) return;
+    if (!wrap || embedded) return;
     for (const area of [wrap, wrap.closest<HTMLElement>(".train")]) {
       if (area) area.scrollTop = area.scrollHeight;
     }
-  }, [wrap, stacked]);
+  }, [wrap, stacked, embedded]);
 }
 
 function useWidth(el: HTMLElement | null): number | null {

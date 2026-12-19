@@ -6,6 +6,7 @@ import {
   cleanProgress,
   createCloudSaver,
   fetchCloudProgress,
+  hasCloudProgress,
   mergeProgress,
   syncOnSignIn,
   type SavedProgress,
@@ -296,5 +297,35 @@ describe("training sessions in the account", () => {
     const merged = await syncOnSignIn(client, "u1", football, { ...empty, sessions: [trained("2026-11-20", "bc1")] });
     expect(merged.sessions).toEqual([trained("2026-11-19", "ps1"), trained("2026-11-20", "bc1")]);
     expect(upserts[0]).toMatchObject({ sessions: [trained("2026-11-19", "ps1"), trained("2026-11-20", "bc1")] });
+  });
+});
+
+describe("hasCloudProgress", () => {
+  const blank = { done: [], player_level: null, practice_days: [] };
+  const clientWith = (rows: Record<string, unknown>[], error: { message: string } | null = null) =>
+    ({
+      from: () => ({
+        select: () => ({
+          eq: async (column: string, value: string) => ({ data: rows.filter((r) => r[column] === value), error }),
+        }),
+      }),
+    }) as unknown as SupabaseClient;
+
+  it.each([
+    ["a passed skill", { done: ["root"] }],
+    ["a level", { player_level: "beginner" }],
+    ["a training day", { practice_days: ["2026-11-20"] }],
+  ])("is true with %s in any area", async (_, saved) => {
+    const rows = [{ ...blank, user_id: "u1" }, { ...blank, ...saved, user_id: "u1" }];
+    expect(await hasCloudProgress(clientWith(rows), "u1")).toBe(true);
+  });
+
+  it("is false for empty rows, and ignores other accounts", async () => {
+    const rows = [{ ...blank, user_id: "u1" }, { ...blank, done: ["root"], user_id: "u2" }];
+    expect(await hasCloudProgress(clientWith(rows), "u1")).toBe(false);
+  });
+
+  it("throws when the rows can't be read", async () => {
+    await expect(hasCloudProgress(clientWith([], { message: "offline" }), "u1")).rejects.toThrow("offline");
   });
 });

@@ -14,7 +14,7 @@ const css = readFileSync(resolve(process.cwd(), "src/nav.css"), "utf8");
 
 describe("phone tab bar highlight", () => {
   it("is a single hidden element that follows the current tab", () => {
-    const { container, rerender } = render(bar("areas"));
+    const { container, rerender } = render(bar("train"));
     const glass = () => container.querySelectorAll<HTMLElement>(".tabbar-glass");
     const first = glass()[0];
     expect(glass()).toHaveLength(1);

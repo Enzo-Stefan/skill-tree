@@ -1,4 +1,4 @@
-import { FEET, NO_STAMPS, POSITIONS, type CardStamps, type PlayerCard, type StampedCard } from "./ratingHistory";
+import { FEET, NO_STAMPS, SAVED_POSITIONS, type CardStamps, type PlayerCard, type StampedCard } from "./ratingHistory";
 
 const KEY = "skill-tree:card";
 
@@ -7,7 +7,7 @@ export const EMPTY_CARD: PlayerCard = { position: null, foot: null };
 export function cleanCard(raw: unknown): PlayerCard {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   return {
-    position: POSITIONS.find((p) => p === r.position) ?? null,
+    position: SAVED_POSITIONS.find((p) => p === r.position) ?? null,
     foot: FEET.find((f) => f === r.foot) ?? null,
   };
 }

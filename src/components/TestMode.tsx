@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Skill } from "../types";
 import { showChallengeButton } from "../lib/challenge";
@@ -20,6 +20,8 @@ import {
 } from "./testRun";
 import type { Results, SavedResult } from "./useResults";
 import { useModalFocus } from "./useModalFocus";
+import { TimerLine } from "./TimerLine";
+import { lineState } from "./lineState";
 import { language, t } from "../i18n";
 
 interface Props {
@@ -73,6 +75,17 @@ export function TestMode({ skill, check, limit, canPass, onPassed, onClose, resu
     lastHits.current = state.hits;
   }, [state.hits, state.phase]);
 
+  const clockStart = useRef<number | null>(null);
+  const [stoppedAfter, setStoppedAfter] = useState(0);
+  useLayoutEffect(() => {
+    if (state.startedAt !== null) clockStart.current = state.startedAt;
+    else if (clockStart.current !== null) {
+      setStoppedAfter((Date.now() - clockStart.current) / 1000);
+      clockStart.current = null;
+    }
+  }, [state.startedAt]);
+  const line = lineState(state, now, stoppedAfter);
+
   const toSave = results ? runResult(state) : null;
   function saveTime() {
     if (toSave === null || !results) return;
@@ -118,7 +131,10 @@ export function TestMode({ skill, check, limit, canPass, onPassed, onClose, resu
           {goalText(check, limit)}
         </p>
 
-        <Display state={state} now={now} />
+        <div className="test-clockface">
+          <Display state={state} now={now} />
+          {line && <TimerLine {...line} startedAt={state.startedAt} />}
+        </div>
 
         <div className="test-controls">
           {running && check.kind === "hits" && (
@@ -256,7 +272,7 @@ function Display({ state, now }: { state: RunState; now: number }) {
   if (check.kind === "hold") {
     return (
       <div className="test-display">
-        <span className="test-number test-time">{formatClock(remaining(state, now) ?? 0, false)}</span>
+        <span className="test-number test-number-time">{formatClock(remaining(state, now) ?? 0, false)}</span>
       </div>
     );
   }
@@ -265,7 +281,7 @@ function Display({ state, now }: { state: RunState; now: number }) {
   return (
     <div className="test-display">
       {runs > 1 && <span className="test-sub">{t.testMode.run(Math.max(runNumber, 1), runs)}</span>}
-      <span className="test-number test-time">{formatClock(shownTime(state, now), true, language)}</span>
+      <span className="test-number test-number-time">{formatClock(shownTime(state, now), true, language)}</span>
       {state.times.length > 0 && (
         <ol className="test-times" aria-label={t.testMode.times}>
           {state.times.map((time, i) => (

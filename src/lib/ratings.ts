@@ -36,6 +36,11 @@ export function levelStepOf(tree: Tree, levelId: string | null, step: number): n
   return Math.min(index * STEPS_PER_LEVEL + Math.min(STEPS_PER_LEVEL, Math.max(1, Math.round(step))), (tree.playerLevels ?? []).length * STEPS_PER_LEVEL);
 }
 
+export function levelStepName(tree: Tree, levelStep: number): string | null {
+  const level = (tree.playerLevels ?? [])[Math.floor((levelStep - 1) / STEPS_PER_LEVEL)];
+  return level ? `${level.name} ${((levelStep - 1) % STEPS_PER_LEVEL) + 1}` : null;
+}
+
 function branchScore(input: RatingInput, branchId: string): number {
   const skills = input.tree.skills.filter((s) => s.branch === branchId);
   if (skills.length === 0) return 0;

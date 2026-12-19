@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { football } from "../data/football";
+import { trees } from "../data";
+import { STEPS_PER_LEVEL } from "./progress";
 import { XP_AMOUNTS } from "../data/xp";
 import { amountFor, isEventKey, mergeEvents, totalXp, type XpEvent } from "./xp";
-import { LEGACY_STEP, masteryOf, recordPass, recordRetest, stepAtKey, tiersOf } from "./mastery";
+import { LEGACY_STEP, MAX_STEP, atTopStep, masteryOf, nextTier, recordPass, recordRetest, stepAtKey, tiersOf } from "./mastery";
 import { reconcile } from "./xpSync";
 import { computeRatings } from "./ratings";
 
@@ -11,6 +13,14 @@ const T2 = "2026-11-26T10:00:00.000Z";
 const T3 = "2026-11-27T10:00:00.000Z";
 const legacy = (ids: string[]) => reconcile(football, [], ids, [], T1);
 const tiers = (events: XpEvent[], id: string) => tiersOf(events)[id] ?? null;
+
+describe("the top step", () => {
+  it("holds every tree's player levels", () => {
+    for (const tree of trees) {
+      expect((tree.playerLevels ?? []).length * STEPS_PER_LEVEL, tree.id).toBeLessThanOrEqual(MAX_STEP);
+    }
+  });
+});
 
 describe("the step marker key", () => {
   it("is a valid key worth nothing, and only for real tiers and steps", () => {
@@ -186,5 +196,34 @@ describe("a pass with no level picked, and the top of the range", () => {
     const silver = recordRetest(bronze, "bc1", 16, T2);
     expect(silver.result).toBe("silver");
     expect(recordRetest(silver.events, "bc1", 16, T3).result).toBe("tooSoon");
+  });
+});
+
+describe("the next tier", () => {
+  it("is silver four steps after bronze, then gold, capped at the last step", () => {
+    expect(nextTier({ tier: "bronze", steps: { bronze: 5 } })).toEqual({ tier: "silver", step: 9 });
+    expect(nextTier({ tier: "silver", steps: { silver: 13 } })).toEqual({ tier: "gold", step: 16 });
+    expect(nextTier(masteryOf(legacy(["bc1"])).bc1)).toEqual({ tier: "silver", step: 5 });
+  });
+
+  it("is nothing when not passed, gold, or earned at the last step", () => {
+    expect(nextTier(undefined)).toBeNull();
+    expect(nextTier({ tier: "gold", steps: { gold: 3 } })).toBeNull();
+    expect(nextTier({ tier: "bronze", steps: { bronze: 16 } })).toBeNull();
+  });
+
+  it("flags only a tier below gold held at the top step", () => {
+    expect(atTopStep({ tier: "bronze", steps: { bronze: 16 } })).toBe(true);
+    expect(atTopStep({ tier: "silver", steps: { silver: 16 } })).toBe(true);
+    expect(atTopStep({ tier: "bronze", steps: { bronze: 15 } })).toBe(false);
+    expect(atTopStep({ tier: "gold", steps: { gold: 16 } })).toBe(false);
+    expect(atTopStep(undefined)).toBe(false);
+  });
+
+  it("matches what a retest accepts", () => {
+    const passed = recordPass([], "bc1", 3, T1);
+    const { step } = nextTier(masteryOf(passed).bc1)!;
+    expect(recordRetest(passed, "bc1", step - 1, T2).result).toBe("tooSoon");
+    expect(recordRetest(passed, "bc1", step, T2).result).toBe("silver");
   });
 });

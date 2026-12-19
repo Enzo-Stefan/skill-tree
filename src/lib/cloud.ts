@@ -115,6 +115,13 @@ export async function fetchCloudProgress(
   };
 }
 
+export async function hasCloudProgress(client: SupabaseClient, userId: string): Promise<boolean> {
+  const { data, error } = await client.from(TABLE).select("done, player_level, practice_days").eq("user_id", userId);
+  if (error) throw new Error(`Couldn't load your saved progress: ${error.message}`);
+  const rows = (data ?? []) as Pick<Row, "done" | "player_level" | "practice_days">[];
+  return rows.some((r) => !!r.done?.length || !!r.player_level || !!r.practice_days?.length);
+}
+
 export async function saveCloudProgress(
   client: SupabaseClient,
   userId: string,

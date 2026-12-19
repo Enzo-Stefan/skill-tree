@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { t } from "./i18n";
 import { trees } from "./data";
 import App from "./App";
@@ -32,9 +32,14 @@ function startAt(url: string) {
 }
 
 const search = () => window.location.search;
+const chooser = () => within(document.querySelector<HTMLElement>(".chooser")!);
+
+/** From the first step into the first part, where the start skill is listed. */
+function openFirstPart() {
+  fireEvent.click(chooser().getByRole("button", { name: new RegExp(`^${tree.shortName ?? tree.title}`) }));
+  fireEvent.click(chooser().getByRole("button", { name: new RegExp(`^${tree.branches[0].name}`) }));
+}
 const onPage = () => document.querySelector(".skill-page");
-/** The app opens on "what do you want to train?"; the skill tree opens from its All section tab. */
-const openSkills = () => fireEvent.click(document.querySelector(".branch-tab.all")!);
 const back = () => screen.getByRole("button", { name: t.skillPage.back });
 
 /** Waits for a history.go() to land: it is async in jsdom and fires popstate. */
@@ -46,6 +51,8 @@ async function afterGo(act: () => void) {
 
 beforeEach(() => {
   store.clear();
+  // A returning visitor: the first-visit tutorial has its own tests.
+  store.set("skill-tree:tutorial-seen", "1");
   store.set("skill-tree:active-tree", tree.id);
 });
 afterEach(() => {
@@ -57,7 +64,7 @@ describe("skill page history", () => {
   it("(a) opens a page from the tree and closes back to the tree without ?skill=", async () => {
     startAt("/");
     render(<App />);
-    openSkills();
+    openFirstPart();
     fireEvent.click(screen.getAllByRole("button", { name: t.panel.openPage })[0]);
     expect(search()).toContain(`skill=${first.id}`);
     expect(window.history.state?.pageDepth).toBe(1);
@@ -71,7 +78,7 @@ describe("skill page history", () => {
   it("(b) follows a skill link (depth 2), then Back to the tree lands on the tree, not the first page", async () => {
     startAt("/");
     render(<App />);
-    openSkills();
+    openFirstPart();
     fireEvent.click(screen.getAllByRole("button", { name: t.panel.openPage })[0]);
     fireEvent.click(document.querySelector<HTMLButtonElement>(".skill-link")!);
     expect(window.history.state?.pageDepth).toBe(2);
@@ -93,6 +100,8 @@ describe("skill page history", () => {
     await waitFor(() => expect(onPage()).toBeNull());
     expect(search()).not.toContain("skill=");
     expect(search()).not.toContain("tree=");
+    // The first skill belongs to no part, so a link to it lands on the list of parts.
+    expect(chooser().getByRole("heading", { level: 2 }).textContent).toBe(t.chooser.partTitle);
   });
 
   it("(d) reload: state says skillPage but nothing was pushed this session, so close uses replaceState, not go/back", () => {

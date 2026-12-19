@@ -3,7 +3,9 @@ import { football } from "../data/football";
 import type { WeekPlan } from "./plan";
 import type { Season } from "../data/seasons";
 import { challengeCards, branchShares, continueTarget, daySessions, recentActivity, weekSessionCount } from "./dashboard";
-import { dailyChallenge, weeklyChallenge, type ChallengeContext } from "./challenges";
+import { CHALLENGES } from "../data/challenges";
+import { challengeAwardKey, dailyChallenge, weeklyChallenge, type ChallengeContext } from "./challenges";
+import type { XpEvent } from "./xp";
 import { exerciseTickKey } from "./missions";
 
 const withRoutine = football.skills.filter((s) => s.routine && s.routine.exercises.length > 0);
@@ -113,4 +115,31 @@ describe("challengeCards", () => {
     const daily = challengeCards(day, trained, []).find((c) => c.kind === "daily")!;
     expect(daily).toMatchObject({ have: 1, need: 1, done: true });
   });
+
+  it("offers the play-of-the-day challenge on the football tree only, from its start day", () => {
+    const before = Array.from({ length: 11 }, (_, i) => `2026-12-${String(i + 1).padStart(2, "0")}`);
+    expect(before.map((d) => challengeCards(d, empty, [], "football").find((c) => c.kind === "daily")!.id)).not.toContain("d-theory");
+    for (const d of before) expect(challengeCards(d, empty, [], "football")[0]!.id).toBe(dailyChallenge(d).id);
+    const days = Array.from({ length: 30 }, (_, i) => `2027-01-${String(i + 1).padStart(2, "0")}`);
+    const ids = (treeId?: string) => days.map((d) => challengeCards(d, empty, [], treeId).find((c) => c.kind === "daily")!.id);
+    expect(ids("football")).toContain("d-theory");
+    expect(ids("weights")).not.toContain("d-theory");
+    expect(ids()).not.toContain("d-theory");
+    const day = days.find((d) => challengeCards(d, empty, [], "football").find((c) => c.kind === "daily")!.id === "d-theory")!;
+    const done = challengeCards(day, { ...empty, theoryDays: [day] }, [], "football").find((c) => c.kind === "daily")!;
+    expect(done).toMatchObject({ have: 1, need: 1, done: true });
+  });
+
+  it("keeps showing the daily that already paid, and never shows Done for a daily that pays nothing", () => {
+    const day = days2().find((d) => challengeCards(d, empty, [], "football").find((c) => c.kind === "daily")!.id === "d-theory")!;
+    const other = CHALLENGES.find((c) => c.period === "daily" && c.id !== "d-theory" && c.goal.kind !== "theoryDay")!;
+    const events: XpEvent[] = [{ key: challengeAwardKey(other, day), xp: 30, active: true, at: "2027-01-01T12:00:00.000Z" }];
+    const answered = { ...empty, theoryDays: [day] };
+    const shown = challengeCards(day, answered, [], "football", events).find((c) => c.kind === "daily")!;
+    expect(shown).toMatchObject({ id: other.id, done: true });
+    expect(challengeCards(day, answered, [], "football", []).find((c) => c.kind === "daily")!).toMatchObject({ id: "d-theory", done: true });
+    expect(challengeCards(day, empty, [], "football", []).find((c) => c.kind === "daily")!.done).toBe(false);
+  });
 });
+
+const days2 = () => Array.from({ length: 30 }, (_, i) => `2027-01-${String(i + 1).padStart(2, "0")}`);

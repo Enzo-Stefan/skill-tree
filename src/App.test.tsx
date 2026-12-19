@@ -7,6 +7,8 @@ import { t } from "./i18n";
 import App from "./App";
 
 afterEach(cleanup);
+  // A returning visitor: the first-visit tutorial has its own tests.
+beforeEach(() => localStorage.setItem("skill-tree:tutorial-seen", "1"));
 
 // jsdom has no matchMedia; "no" to everything keeps the phone layout and reduced motion off the test's path.
 vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
@@ -22,13 +24,12 @@ const continueButtons = () => screen.queryAllByRole("button", { name: /^Continue
 
 beforeEach(() => localStorage.clear());
 
-describe("App Skills screen", () => {
-  it("has no area or Strength pills; the area is chosen on the home screen", () => {
+describe("App More section", () => {
+  it("has the area pill but no Strength handle", () => {
     home();
-    fireEvent.click(document.querySelector(".branch-tab.all")!);
-    expect(document.querySelector(".train")!.hasAttribute("hidden")).toBe(false);
+    fireEvent.click(document.querySelector(".train-more summary")!);
     expect(screen.queryByRole("button", { name: t.strengthPanel.handleLabel })).toBeNull();
-    expect(document.querySelector(".area-pill")).toBeNull();
+    expect(document.querySelector(".area-row .area-pill")).not.toBeNull();
   });
 });
 
@@ -38,7 +39,7 @@ describe("App tab direction", () => {
     const content = () => document.querySelector(".content")!;
     fireEvent.click(screen.getByRole("button", { name: t.tabs.progress }));
     expect(content().getAttribute("data-dir")).toBe("next");
-    fireEvent.click(screen.getByRole("button", { name: t.tabs.areas }));
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.train }));
     expect(content().getAttribute("data-dir")).toBe("back");
   });
 });
@@ -47,7 +48,7 @@ describe("App bottom bar", () => {
   it("has three tabs: Train, Progress and Menu", () => {
     home();
     const labels = [...document.querySelectorAll(".tabbar-item")].map((b) => b.textContent);
-    expect(labels).toEqual([t.tabs.areas, t.tabs.progress, t.tabs.menu]);
+    expect(labels).toEqual([t.tabs.train, t.tabs.progress, t.tabs.menu]);
   });
 });
 
@@ -81,7 +82,7 @@ describe("App continue button", () => {
     home();
     expect(continueButtons()).toHaveLength(1);
     fireEvent.click(continueButtons()[0]);
-    expect(screen.queryByRole("heading", { level: 1, name: t.areas.title })).toBeNull();
+    expect(document.querySelector(".panel h2")).not.toBeNull();
   });
 });
 
@@ -89,7 +90,7 @@ describe("App challenges", () => {
   it("are listed in Progress and nowhere on home or in Skills", () => {
     home();
     expect(screen.queryByRole("heading", { name: t.dashboard.challenges })).toBeNull();
-    fireEvent.click(document.querySelector(".branch-tab.all")!);
+    fireEvent.click(document.querySelector(".train-more summary")!);
     expect(screen.queryByRole("heading", { name: t.dashboard.challenges })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: t.tabs.progress }));
     expect(screen.getByRole("heading", { name: t.dashboard.challenges })).not.toBeNull();
@@ -97,18 +98,18 @@ describe("App challenges", () => {
 });
 
 describe("App home screen", () => {
-  it("opens on 'what do you want to train?', with the sections of the area and no level popup", () => {
+  it("opens on 'what do you want to train?', with the areas to pick and no level popup", () => {
     home();
-    expect(screen.getByRole("heading", { level: 1, name: t.areas.title })).not.toBeNull();
-    expect(screen.getByRole("button", { name: t.tabs.areas }).getAttribute("aria-current")).toBe("page");
-    expect(screen.getAllByRole("tab").length).toBeGreaterThan(1);
+    expect(screen.getByRole("heading", { name: t.chooser.areaTitle })).not.toBeNull();
+    expect(screen.getByRole("button", { name: t.tabs.train }).getAttribute("aria-current")).toBe("page");
+    expect(document.querySelectorAll(".chooser-card.area").length).toBeGreaterThan(0);
     expect(screen.queryByRole("dialog", { name: t.levelPicker.title })).toBeNull();
   });
 
   it("opens a shared skill link on the skill itself, not on the home screen", () => {
     window.history.replaceState(null, "", "/?skill=root");
     render(<App />);
-    expect(screen.queryByRole("heading", { level: 1, name: t.areas.title })).toBeNull();
+    expect(screen.queryByRole("heading", { name: t.chooser.areaTitle })).toBeNull();
     window.history.replaceState(null, "", "/");
   });
 });

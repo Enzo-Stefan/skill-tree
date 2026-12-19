@@ -1,0 +1,20 @@
+/* The first-visit tutorial: a dimmed screen with the target left clear, and a small glass card. */
+.overlay.tour { display: block; padding: 0; background: transparent; z-index: 30; }
+.overlay.tour[data-dim] { background: var(--overlay); }
+.overlay.tour > * { animation: none; }
+.tour-highlight { position: fixed; box-sizing: border-box; border: 2px solid var(--accent-ink); border-radius: var(--radius-md); box-shadow: 0 0 0 100vmax var(--overlay); pointer-events: none; }
+.dialog.tour-card { position: fixed; box-sizing: border-box; width: min(22rem, 100% - 2 * var(--space-4)); max-height: calc(100% - 2 * var(--space-4)); overflow-y: auto; margin: 0; padding: var(--space-4); left: 50%; transform: translateX(-50%); }
+.tour-card[data-at="top"] { top: calc(var(--space-3) + env(safe-area-inset-top)); }
+.tour-card[data-at="bottom"] { bottom: calc(var(--space-3) + env(safe-area-inset-bottom)); }
+.tour-card[data-at="left"], .tour-card[data-at="right"] { top: 50%; transform: translateY(-50%); width: min(18rem, 45%); }
+.tour-card[data-at="left"] { left: max(var(--space-3), env(safe-area-inset-left)); }
+.tour-card[data-at="right"] { left: auto; right: max(var(--space-3), env(safe-area-inset-right)); }
+.dialog.tour-card h2 { margin: 0 0 var(--space-1); font-size: var(--fs-18); }
+.tour-card p { margin: 0; }
+.tour-card .tour-count { font-size: var(--fs-13); color: var(--text-2); }
+.tour-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); }
+.tour-actions .btn { min-height: 44px; min-width: 44px; }
+.tour-actions .tour-skip { margin-right: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .tour-highlight { transition: top var(--dur) var(--ease), left var(--dur) var(--ease), width var(--dur) var(--ease), height var(--dur) var(--ease); }
+}

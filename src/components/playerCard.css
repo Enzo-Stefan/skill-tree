@@ -47,7 +47,7 @@
 }
 @keyframes pc-sheen { from { transform: translateX(-100%); } to { transform: translateX(35%); } }
 
-.pc-finish { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin: 0; font-size: var(--fs-12); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg); }
+.pc-finish { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin: 0; font-size: var(--fs-12); font-weight: var(--fw-semibold); letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg); }
 .pc-pips { display: inline-flex; gap: 5px; }
 .pc-pips > span { width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid var(--fg-2); }
 .pc-pips > span.on { background: var(--pc-hue); border-color: var(--fg); }
@@ -63,13 +63,13 @@
 .pc-facts > div { min-width: 0; padding-bottom: var(--space-2); border-bottom: 1px solid var(--glass-border); }
 .pc-facts > div:last-child { border-bottom: 0; padding-bottom: 0; }
 .pc-facts dt { font-size: var(--fs-11); letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-2); }
-.pc-facts dd { margin: 0; font-size: var(--fs-16); font-weight: 600; overflow-wrap: anywhere; }
-.pc-facts dd.unset { font-weight: 400; color: var(--fg-2); }
+.pc-facts dd { margin: 0; font-size: var(--fs-16); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.pc-facts dd.unset { font-weight: var(--fw-regular); color: var(--fg-2); }
 
 .player-card .player-ratings { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); margin: 0; }
 .player-card .player-ratings li { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name value" "bar bar"; align-items: end; gap: 6px var(--space-2); }
 .player-card .player-ratings-name { grid-area: name; font-size: var(--fs-13); color: var(--fg-2); overflow-wrap: anywhere; }
-.player-card .player-ratings strong { grid-area: value; font-size: var(--fs-18); font-weight: 600; line-height: 1.1; }
+.player-card .player-ratings strong { grid-area: value; font-size: var(--fs-18); font-weight: var(--fw-semibold); line-height: 1.1; }
 .player-card .player-ratings-bar { grid-area: bar; height: 3px; }
 
 .player-card .player-pick .btn { min-width: 44px; }
