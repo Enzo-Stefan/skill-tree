@@ -575,7 +575,6 @@ export default function App() {
 
   function goTo(next: Tab) {
     const list = tabs.includes(next) ? tabs : visibleTabs(Math.max(stage, stageForTab(next)));
-    if (!list.includes(next)) return;
     reveal(next);
     setFreshTabs((prev) => prev.filter((x) => x !== next));
     if (next !== tab) {

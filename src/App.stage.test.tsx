@@ -67,7 +67,32 @@ describe("App progressive tabs", () => {
     fireEvent.click(screen.getByText("mock-pass"));
     expect(localStorage.getItem(`skill-tree:${tree().id}:practice-days`)).not.toBeNull();
     expect(screen.queryByRole("button", { name: t.tabs.plan })).toBeNull();
-    expect(Number(localStorage.getItem("skill-tree:stage-high:guest") ?? 0)).toBeLessThan(4);
+    expect(localStorage.getItem("skill-tree:stage-high:guest")).toBe("1");
     window.history.replaceState(null, "", "/");
+  });
+
+  it("clears the new dot on a tab once it is opened", () => {
+    const first = tree().skills.find((s) => s.requires.length === 0)!;
+    window.history.replaceState(null, "", skillUrl(window.location.href, first.id, tree().id));
+    render(<App />);
+    fireEvent.click(screen.getAllByRole("button", { name: t.testMode.open })[0]);
+    fireEvent.click(screen.getByText("mock-pass"));
+    const progress = () => screen.getByRole("button", { name: new RegExp(t.tabs.progress) });
+    expect(progress().querySelector(".tabbar-new")).not.toBeNull();
+    fireEvent.click(progress());
+    expect(progress().querySelector(".tabbar-new")).toBeNull();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("shows every tab while the show-all switch is on", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.settings }));
+    const showAll = () => screen.getByRole("button", { name: new RegExp(t.settings.showAll) });
+    fireEvent.click(showAll());
+    expect(screen.getByRole("button", { name: t.tabs.plan })).not.toBeNull();
+    expect(screen.getByRole("button", { name: t.tabs.progress })).not.toBeNull();
+    fireEvent.click(showAll());
+    expect(screen.queryByRole("button", { name: t.tabs.plan })).toBeNull();
+    expect(screen.queryByRole("button", { name: t.tabs.progress })).toBeNull();
   });
 });

@@ -6,10 +6,6 @@ export const TABS: Tab[] = ["train", "areas", "plan", "progress", "settings"];
 
 const GATED: Partial<Record<Tab, Feature>> = { plan: "plan", progress: "progress" };
 
-export function stageTab(stage: number): Tab {
-  return stage === 2 ? "plan" : "progress";
-}
-
 export function visibleTabs(stage: number): Tab[] {
   return TABS.filter((tab) => {
     const feature = GATED[tab];

@@ -24,7 +24,6 @@ export function TabBar({ active, tabs = TABS, fresh = [], onChange, rank, summar
           type="button"
           className="tabbar-item"
           aria-current={tab === active ? "page" : undefined}
-          aria-describedby={fresh.includes(tab) ? `tab-new-${tab}` : undefined}
           onClick={() => onChange(tab)}
         >
           <TabIcon tab={tab} />
@@ -32,7 +31,7 @@ export function TabBar({ active, tabs = TABS, fresh = [], onChange, rank, summar
           {fresh.includes(tab) && (
             <>
               <span className="tabbar-new" aria-hidden="true" />
-              <span className="sr-only" aria-hidden="true" id={`tab-new-${tab}`}>{t.tabs.new}</span>
+              <span className="sr-only">{t.tabs.new}</span>
             </>
           )}
         </button>
