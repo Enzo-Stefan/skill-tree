@@ -406,7 +406,7 @@ export default function App() {
   useEffect(() => {
     if (hasPlayed) setTourDue(false);
   }, [hasPlayed]);
-  const [unusedAccount, setUnusedAccount] = useState<string | null>(null);
+  const [unusedAccountId, setUnusedAccountId] = useState<string | null>(null);
   useEffect(() => {
     if (!tourDue || !userId || cloud.status !== "ready") return;
     let active = true;
@@ -416,7 +416,7 @@ export default function App() {
         const used = await hasCloudProgress(client, userId);
         if (!active) return;
         if (used) setTourDue(false);
-        else setUnusedAccount(userId);
+        else setUnusedAccountId(userId);
       })
       .catch((e: unknown) => console.warn(e));
     return () => {
@@ -428,8 +428,8 @@ export default function App() {
   // any account's progress has arrived.
   const dialogOpen = welcomeOpen || moreOpen || pickerOpen || testOpen || placementId !== null || profileOpen || sharing !== null || sharingCard !== null;
   const tourReady =
-    tourDue && !auth.loading && !dialogOpen && (!userId || (cloud.status === "ready" && unusedAccount === userId)) &&
-    tab === "train" && !nav && pageId === null && !sheetOpen && !hasPlayed;
+    tourDue && !auth.loading && !dialogOpen && (!userId || (cloud.status === "ready" && unusedAccountId === userId)) &&
+    tab === "train" && !nav && pageId === null && !sheetOpen && !hasPlayed && tourStep === null;
   useEffect(() => {
     if (!tourReady) return;
     setTourDue(false);
@@ -438,6 +438,7 @@ export default function App() {
   }, [tourReady]);
 
   function replayTour() {
+    setTourDue(false);
     goTo("train");
     setTourStep(0);
   }

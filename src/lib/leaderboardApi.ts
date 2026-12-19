@@ -40,8 +40,6 @@ export function scopeAvailable(scope: LeaderboardScope, profile: LeaderboardProf
   return profile.countryCode !== null;
 }
 
-export { levelStepName } from "./ratings";
-
 export type LeaderboardErrorCode = "taken" | "blocked" | "signedOut" | "rateLimited" | "failed";
 
 export class LeaderboardError extends Error {
