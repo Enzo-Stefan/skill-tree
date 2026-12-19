@@ -73,7 +73,7 @@ describe("App celebration", () => {
     window.history.replaceState(null, "", `/?skill=${skillId}`);
     return render(<App />).container;
   };
-  const tab = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+  const tab = (name: string) => fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${name}`) }));
 
   it("does not show the branch card again after undo and re-pass", () => {
     const container = start(before, last.id);

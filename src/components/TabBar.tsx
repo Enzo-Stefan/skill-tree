@@ -6,17 +6,19 @@ export type { Tab, BarTab };
 
 interface Props {
   active: BarTab;
+  tabs?: BarTab[];
+  fresh?: BarTab[];
   onChange: (tab: Tab) => void;
   rank: string;
   summary: string[];
 }
 
-export function TabBar({ active, onChange, rank, summary }: Props) {
+export function TabBar({ active, tabs = TABS, fresh = [], onChange, rank, summary }: Props) {
   return (
-    <nav className="tabbar" aria-label={t.tabs.label}>
+    <nav className="tabbar" aria-label={t.tabs.label} style={{ "--tab-count": tabs.length } as CSSProperties}>
       <span className="tabbar-brand"><img className="tabbar-mark" src="/logo-mark.svg" alt="" width="32" height="32" />{t.tabs.brand}</span>
-      <span className="tabbar-glass" aria-hidden="true" style={{ "--tab-index": TABS.indexOf(active) } as CSSProperties} />
-      {TABS.map((tab) => (
+      <span className="tabbar-glass" aria-hidden="true" style={{ "--tab-index": tabs.indexOf(active) } as CSSProperties} />
+      {tabs.map((tab) => (
         <button
           key={tab}
           type="button"
@@ -27,6 +29,12 @@ export function TabBar({ active, onChange, rank, summary }: Props) {
         >
           <TabIcon tab={tab} />
           <span>{t.tabs[tab]}</span>
+          {fresh.includes(tab) && (
+            <>
+              <span className="tabbar-new" aria-hidden="true" />
+              <span className="sr-only">{t.tabs.new}</span>
+            </>
+          )}
         </button>
       ))}
       <div className="tabbar-summary">

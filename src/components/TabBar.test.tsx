@@ -10,6 +10,16 @@ afterEach(cleanup);
 
 const bar = (active: BarTab) => <TabBar active={active} onChange={() => {}} rank="" summary={[]} />;
 
+describe("new-feature dot", () => {
+  it("marks only the fresh tabs", () => {
+    const { container } = render(<TabBar active="train" tabs={["train", "progress"]} fresh={["progress"]} onChange={() => {}} rank="" summary={[]} />);
+    const items = container.querySelectorAll(".tabbar-item");
+    expect(items).toHaveLength(2);
+    expect(items[0].querySelector(".tabbar-new")).toBeNull();
+    expect(items[1].querySelector(".tabbar-new")).not.toBeNull();
+  });
+});
+
 const css = readFileSync(resolve(process.cwd(), "src/nav.css"), "utf8");
 
 describe("phone tab bar highlight", () => {
@@ -30,7 +40,8 @@ describe("phone tab bar highlight", () => {
   });
 
   it("has one grid column per tab, so a column-wide step lands on the next tab", () => {
-    expect(css).toContain(`grid-template-columns: repeat(${TABS.length}, minmax(0, 1fr));`);
+    expect(css).toContain("grid-template-columns: repeat(var(--tab-count, 3), minmax(0, 1fr));");
+    expect(TABS).toHaveLength(3);
   });
 
   it("slides with transform only, stays off the sidebar and respects reduced motion", () => {

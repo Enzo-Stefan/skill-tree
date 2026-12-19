@@ -47,6 +47,7 @@ export const en = {
     progress: "Progress",
     settings: "Settings",
     menu: "Menu",
+    new: "New",
   },
   training: {
     today: "Today",
@@ -275,6 +276,9 @@ export const en = {
     themeNotSaved: "This browser couldn't save your choice, so it lasts until you reload.",
     language: "Language",
     phoneLanguage: "Same as your phone",
+    features: "Features",
+    showAll: "Show every feature",
+    showAllSub: "Otherwise new ones appear as you pass skills",
     about: "About",
     tutorial: "Show the tutorial",
     tutorialSub: "A short tour of the app",
@@ -320,7 +324,7 @@ export const en = {
       skill: { title: "Open a skill", body: "Tap a skill to open it. The drill is how you practise it." },
       test: { title: "Take the test", body: "When you're ready, take the test. Pass it to unlock the next skill." },
       tabs: { title: "Progress and settings", body: "See how far you've come in Progress. Change things, or replay this tour, in Settings under Menu." },
-      settings: { title: "Settings", body: "Change things, or replay this tour, in Settings." },
+      settings: { title: "Settings", body: "Change things, or replay this tour, in Settings under Menu." },
     },
   },
   chooser: {
