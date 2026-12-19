@@ -44,6 +44,7 @@ export const es: Strings = {
     plan: "Plan",
     progress: "Progreso",
     settings: "Ajustes",
+    new: "Nuevo",
   },
   training: {
     today: "Hoy",
@@ -273,6 +274,9 @@ export const es: Strings = {
     themeNotSaved: "Este navegador no pudo guardar tu elección, así que dura hasta que recargues.",
     language: "Idioma",
     phoneLanguage: "El de tu teléfono",
+    features: "Funciones",
+    showAll: "Mostrar todas las funciones",
+    showAllSub: "Si no, aparecen nuevas al superar habilidades",
     about: "Información",
     tutorial: "Ver el tutorial",
     tutorialSub: "Un recorrido corto por la app",

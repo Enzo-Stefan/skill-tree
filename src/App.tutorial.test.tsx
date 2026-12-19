@@ -117,8 +117,9 @@ describe("Tutorial", () => {
     expect(title()).toBe(steps.skill.title);
     press(t.tour.next);
     press(t.tour.next);
-    expect(title()).toBe(steps.tabs.title);
-    expect(document.querySelectorAll('.tabbar [data-tab="progress"], .tabbar [data-tab="settings"]')).toHaveLength(2);
+    expect(title()).toBe(steps.settings.title);
+    expect(document.querySelectorAll('.tabbar [data-tab="progress"]')).toHaveLength(0);
+    expect(document.querySelectorAll('.tabbar [data-tab="settings"]')).toHaveLength(1);
     click(t.tour.done);
     expect(tour()).toBeNull();
     expect(document.querySelector(".chooser-title")!.textContent).toBe(t.chooser.areaTitle);
