@@ -171,7 +171,7 @@ export default function App() {
   const accountId = auth.account?.id ?? null;
   const [showAll, setShowAll] = useState(() => loadShowAll(accountId));
   // Looked at once, on first render, so a new player's first pass or first plan entry cannot count as past activity.
-  const [hadActivity] = useState(
+  const [hadActivity, setHadActivity] = useState(
     () =>
       planState.added.length > 0 ||
       practiceDays.length > 0 ||
@@ -200,6 +200,9 @@ export default function App() {
     const added = visibleTabs(next).filter((x) => !before.includes(x));
     setFreshTabs((prev) => [...prev, ...added.filter((x) => !prev.includes(x))]);
   }, [computedStage, accountId]);
+  useEffect(() => {
+    if (!tabs.includes(tab)) setTab("train");
+  }, [tabs, tab]);
   function chooseShowAll(on: boolean) {
     setShowAll(on);
     saveShowAll(on, accountId);
@@ -246,6 +249,9 @@ export default function App() {
   }
 
   function applySaved(p: SavedProgress) {
+    if (p.practiceDays.length > 0 || p.streak.since !== null || (p.sessions?.length ?? 0) > 0 || (p.liftLog?.length ?? 0) > 0 || (p.results?.length ?? 0) > 0) {
+      setHadActivity(true);
+    }
     setDone(new Set(p.done));
     lifts.replace(p.liftLog ?? []);
     results.replace(p.results ?? []);
