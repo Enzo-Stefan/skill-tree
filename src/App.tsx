@@ -158,6 +158,9 @@ export default function App() {
   );
   const leaderboard = useLeaderboardProfile(auth.account?.id ?? null);
   const hasLeaderboard = tree.id === LEADERBOARD_TREE;
+  useEffect(() => {
+    if (!hasLeaderboard && tab === "leaderboard") setTab("train");
+  }, [hasLeaderboard, tab]);
   const [profileOpen, setProfileOpen] = useState(false);
   const cloud = useCloudSync({ tree, userId: auth.account?.id ?? null, progress, apply: applySaved, onMessage: showToast });
   const { card: playerCard, setCard: setPlayerCard } = useCard(auth.account?.id ?? null, cloud.status, showToast);
@@ -532,7 +535,7 @@ export default function App() {
           />
           <main data-sheet-closing={sheetExit.closing || undefined}>
             {branchId ? (
-              <SectionView tree={tree} done={done} branchId={branchId} selectedId={selectedId} tiers={tiers} celebration={celebration} showStart={done.size === 0} onSelect={select} />
+              <SectionView tree={tree} done={done} branchId={branchId} selectedId={selectedId} tiers={tiers} celebration={celebration} showStart={done.size === 0} onSelect={select} scrollTo={scrollTo} />
             ) : (
               <SkillTree
                 nextId={suggested?.id ?? null}

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { football } from "../data/football";
 import { weights } from "../data/weights";
 import { t } from "../i18n";
@@ -132,5 +132,15 @@ describe("Train screen primary action", () => {
     expect(primary).toHaveLength(1);
     expect(primary[0].textContent).toBe(t.tree.startSkill);
     expect(screen.getByRole("button", { name: t.panel.passed }).className).toBe("btn");
+  });
+
+  it("scrolls the revealed skill row into view", async () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, "scrollIntoView");
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    render(<SectionView tree={football} done={done} branchId={branch.id} selectedId="" onSelect={vi.fn()} scrollTo={{ id: firstAvailable.id }} />);
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+    expect(scrollIntoView.mock.contexts[0]).toBe(document.querySelector(`[data-skill-id="${firstAvailable.id}"]`));
+    scrollIntoView.mockRestore();
+    vi.unstubAllGlobals();
   });
 });

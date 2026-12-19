@@ -1,10 +1,10 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Skill, Tree } from "../types";
 import { skillState } from "../lib/progress";
 import type { MasteryTier } from "../lib/xp";
 import { inUnlockOrder } from "./nextUp";
 import { skillStatus } from "./mastery";
-import { SkillItem } from "./SkillTree";
+import { SkillItem, type ScrollRequest } from "./SkillTree";
 import { celebrationEffects } from "./celebrationEffects";
 import type { Celebration } from "../lib/celebration";
 import { TREE_PANEL_ID } from "./treeView";
@@ -18,12 +18,24 @@ interface Props {
   tiers?: Map<string, MasteryTier>;
   celebration?: Celebration | null;
   showStart?: boolean;
+  scrollTo?: ScrollRequest | null;
   onSelect: (id: string) => void;
 }
 
-export function SectionView({ tree, done, branchId, selectedId, tiers, celebration = null, showStart = true, onSelect }: Props) {
+export function SectionView({ tree, done, branchId, selectedId, tiers, celebration = null, showStart = true, scrollTo = null, onSelect }: Props) {
   const [showLocked, setShowLocked] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const effects = celebrationEffects(celebration);
+
+  useEffect(() => {
+    if (!scrollTo) return;
+    const frame = requestAnimationFrame(() => {
+      const row = rootRef.current?.querySelector<HTMLElement>(`[data-skill-id="${CSS.escape(scrollTo.id)}"]`);
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      row?.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [scrollTo]);
   const branch = tree.branches.find((b) => b.id === branchId);
   if (!branch) return null;
 
@@ -56,7 +68,7 @@ export function SectionView({ tree, done, branchId, selectedId, tiers, celebrati
   };
 
   return (
-    <div className="tree-wrap section-view" id={TREE_PANEL_ID} role="tabpanel" aria-label={branch.name} style={{ "--c": branch.color } as CSSProperties}>
+    <div ref={rootRef} className="tree-wrap section-view" id={TREE_PANEL_ID} role="tabpanel" aria-label={branch.name} style={{ "--c": branch.color } as CSSProperties}>
       <div className="branch-head">
         <h3>
           <span className="branch-dot" aria-hidden="true" />
