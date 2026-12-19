@@ -63,6 +63,10 @@ A failed email does not fail the report. The webhook is asynchronous, so a mail 
 
 `admins` (who may read reports), report `status` (open, dismissed, actioned), and `leaderboard_hidden` (rows an admin hid; kept per account, so deleting a profile and joining again does not bring a row back). `leaderboard()` skips hidden players. Admins use `admin_list_reports`, `admin_resolve_report` and `admin_unhide`; each refuses anyone not in `admins` and none returns a user id. A resolved report no longer blocks the same player reporting the same row again. After running 006, add the two admins by hand in the SQL editor: `insert into public.admins (user_id) values ('<enzo uuid>'), ('<stefan uuid>');`. Run 006 on the live project before the app version that uses it ships, because `main` deploys itself. Tested in `supabase/tests/admin.test.ts`.
 
+## Own achievements (013)
+
+`own_achievements` holds the trophies and skills players add themselves in the Career view. Players read their own rows and write through `save_own_achievements()`, which keeps at most 100 live entries and 5000 rows in total (deleted ones included) per player and sport; a deleted entry stays as an empty row so it is not restored by another device. Its XP (50 each, at most 10) is worked out in the app, is never written to `xp_events` and is not read by the leaderboard. Run `migrations/013_own_achievements.sql` to sync them across devices. Until then they are saved in the browser only.
+
 ## Free plan
 
 Free projects pause after a week with no activity. If sign-in stops working, open the project

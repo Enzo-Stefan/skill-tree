@@ -23,10 +23,10 @@ interface Props {
   earned?: string[];
 }
 
-function Pick<T extends string>({ label, options, names, value, onPick }: { label: string; options: readonly T[]; names: Record<T, string>; value: T | null; onPick: (next: T | null) => void }) {
+function Pick<T extends string>({ label, options, names, titles, value, onPick }: { label: string; options: readonly T[]; names: Record<T, string>; titles?: Record<T, string>; value: T | null; onPick: (next: T | null) => void }) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const labelId = useId();
-  const stop = value === null ? 0 : options.indexOf(value);
+  const stop = value === null ? 0 : Math.max(0, options.indexOf(value));
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
@@ -54,6 +54,8 @@ function Pick<T extends string>({ label, options, names, value, onPick }: { labe
           aria-checked={value === o}
           tabIndex={i === stop ? 0 : -1}
           className={value === o ? "btn on" : "btn"}
+          title={titles?.[o]}
+          aria-label={titles ? `${titles[o]} (${names[o]})` : undefined}
           onClick={() => onPick(o)}
           onKeyDown={(e) => onKeyDown(e, i)}
         >
@@ -188,7 +190,7 @@ export function PlayerCard({ tree, ratings, history, hasProgress, rank, card, on
 
       {card && onCardChange && (
         <div className="player-picks">
-          <Pick label={t.playerCard.position} options={POSITIONS} names={t.playerCard.positions} value={card.position} onPick={(position) => onCardChange({ ...card, position })} />
+          <Pick label={t.playerCard.position} options={card.position && !POSITIONS.includes(card.position) ? [card.position, ...POSITIONS] : POSITIONS} names={t.playerCard.positions} titles={t.playerCard.positionTitles} value={card.position} onPick={(position) => onCardChange({ ...card, position })} />
           <Pick label={t.playerCard.foot} options={FEET} names={t.playerCard.feet} value={card.foot} onPick={(foot) => onCardChange({ ...card, foot })} />
           <p className="card-note">{t.playerCard.private}</p>
         </div>

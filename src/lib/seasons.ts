@@ -19,6 +19,8 @@ export function seasonProgress(season: Season, challenge: SeasonChallenge, ctx: 
       return { have: ctx.passDays.filter(inside).length, need: g.count };
     case "differentSkills":
       return { have: new Set(ctx.sessions.filter((e) => inside(e.date)).map((e) => e.skillId)).size, need: g.count };
+    case "theoryDay":
+      return { have: (ctx.theoryDays ?? []).some(inside) ? 1 : 0, need: 1 };
   }
 }
 

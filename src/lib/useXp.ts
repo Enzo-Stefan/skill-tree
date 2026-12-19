@@ -10,6 +10,8 @@ import { recordPass, recordRetest, tiersOf, type RetestResult } from "./mastery"
 import type { MasteryTier } from "./xp";
 import { applyChallengeRewards, applyMissionRewards } from "./challengeRewards";
 import type { SessionEntry } from "./sessions";
+import { applyPlay } from "./theory";
+import type { TheoryTier } from "../data/theory";
 import { applyAchievements, earnedAchievements, earnedInLedger } from "./achievements";
 import { fetchXp, loadXp, pushXp, reconcile, saveXp, sameEvents } from "./xpSync";
 
@@ -23,6 +25,7 @@ export interface XpState {
   recordPass: (skillId: string, step: number) => void;
   retest: (skillId: string, step: number) => RetestResult;
   earned: string[];
+  recordPlay: (day: string, tier: TheoryTier) => void;
 }
 
 export interface XpExtra {
@@ -40,15 +43,15 @@ function follow(tree: Tree, current: XpEvent[], done: Set<string>, practiceDays:
   const withTrophies = applyAchievements(synced, earnedAchievements({ tree, done, practiceDays, ...extra }), now);
   const withStreak = applyStreakRewards(withTrophies, extra.streakWeeks, extra.streakSince ?? null, now);
   const withMissions = applyMissionRewards(withStreak, extra.missionKeys ?? [], now);
-  return extra.today ? applyChallengeRewards(withMissions, { practiceDays, sessions: extra.sessions ?? [], today: extra.today }, now) : withMissions;
+  return extra.today ? applyChallengeRewards(withMissions, { practiceDays, sessions: extra.sessions ?? [], today: extra.today, treeId: tree.id }, now) : withMissions;
 }
 
 export function useXp(tree: Tree, userId: string | null, status: SyncStatus, done: Set<string>, practiceDays: string[], extra: XpExtra = { streakWeeks: 0, levelIndex: -1, results: 0 }): XpState {
   const [events, setEvents] = useState<XpEvent[]>(() => loadXp(tree.id));
   const accountReady = useRef<string | null>(null);
   const { streakWeeks, streakSince = null, levelIndex, results, sessions, today, missionKeys } = extra;
-  const latest = useRef({ events, done, practiceDays, extra });
-  latest.current = { events, done, practiceDays, extra };
+  const latest = useRef({ events, status, done, practiceDays, extra });
+  latest.current = { events, status, done, practiceDays, extra };
 
 
   useEffect(() => {
@@ -109,6 +112,15 @@ export function useXp(tree: Tree, userId: string | null, status: SyncStatus, don
     setEvents((current) => recordPass(current, skillId, step, new Date().toISOString()));
   }, []);
 
+  const recordPlay = useCallback((day: string, tier: TheoryTier) => {
+    const now = new Date().toISOString();
+    setEvents((current) => {
+      const played = applyPlay(current, day, tier, now);
+      const { status, done, practiceDays, extra } = latest.current;
+      return status === "loading" ? played : follow(tree, played, done, practiceDays, extra, now);
+    });
+  }, [tree]);
+
   const retest = useCallback((skillId: string, step: number): RetestResult => {
     const now = new Date().toISOString();
     const outcome = recordRetest(latest.current.events, skillId, step, now);
@@ -118,6 +130,6 @@ export function useXp(tree: Tree, userId: string | null, status: SyncStatus, don
 
   return useMemo(() => {
     const total = totalXp(events);
-    return { events, total, level: xpLevel(total), earned: earnedInLedger(events), reset, recordPassDay, mastery: tiersOf(events), recordPass: recordPassNow, retest };
-  }, [events, reset, recordPassDay, recordPassNow, retest]);
+    return { events, total, level: xpLevel(total), earned: earnedInLedger(events), reset, recordPassDay, mastery: tiersOf(events), recordPass: recordPassNow, retest, recordPlay };
+  }, [events, reset, recordPassDay, recordPassNow, retest, recordPlay]);
 }

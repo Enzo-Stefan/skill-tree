@@ -23,6 +23,7 @@ export function TabBar({ active, tabs = TABS, fresh = [], onChange, rank, summar
           key={tab}
           type="button"
           className="tabbar-item"
+          data-tab={tab}
           aria-current={tab === active ? "page" : undefined}
           onClick={() => onChange(tab)}
         >

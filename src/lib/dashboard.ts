@@ -1,13 +1,14 @@
 import type { Challenge } from "../data/challenges";
 import { SEASONS, type Season } from "../data/seasons";
 import type { Skill, Tree } from "../types";
-import { challengeProgress, dailyChallenge, weeklyChallenge, type ChallengeContext } from "./challenges";
+import { challengeProgress, dailyChallenge, dailyPool, weeklyChallenge, type ChallengeContext } from "./challenges";
 import type { WeekPlan } from "./plan";
 import { exerciseTickKey } from "./missions";
 import { nextSkill } from "./progress";
 import { activeSeason, seasonProgress } from "./seasons";
 import type { SessionEntry } from "./sessions";
 import type { XpEvent } from "./xp";
+import { paidDaily } from "./challengeRewards";
 
 export interface BranchShare {
   id: string;
@@ -88,12 +89,14 @@ export interface ChallengeCard {
 }
 
 /** Today's challenge, this week's challenge, and the active season's challenges, each with progress capped at its goal. */
-export function challengeCards(day: string, ctx: ChallengeContext, seasons: Season[] = SEASONS): ChallengeCard[] {
+export function challengeCards(day: string, ctx: ChallengeContext, seasons: Season[] = SEASONS, treeId?: string, events: XpEvent[] = []): ChallengeCard[] {
   const card = (c: Challenge): ChallengeCard => {
     const { have, need } = challengeProgress(c, day, ctx);
     return { id: c.id, kind: c.period, title: c.title, text: c.text, have: Math.min(have, need), need, done: have >= need };
   };
-  const cards = [card(dailyChallenge(day)), card(weeklyChallenge(day))];
+  const paid = paidDaily(events, day);
+  const daily = paid ? { ...card(paid), have: 1, need: 1, done: true } : card(dailyChallenge(day, dailyPool(treeId, day)));
+  const cards = [daily, card(weeklyChallenge(day))];
   const season = activeSeason(day, seasons);
   for (const c of season?.challenges ?? []) {
     const { have, need } = seasonProgress(season!, c, ctx);

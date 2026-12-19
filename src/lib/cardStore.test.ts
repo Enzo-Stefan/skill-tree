@@ -44,6 +44,13 @@ describe("card store", () => {
     expect(loadStored().userId).toBeNull();
   });
 
+  it("keeps the detailed positions and the old group positions", () => {
+    storeCard({ position: "CDM", foot: null });
+    expect(loadStored().card.position).toBe("CDM");
+    storeCard({ position: "DEF", foot: null });
+    expect(loadStored().card.position).toBe("DEF");
+  });
+
   it("falls back to an empty card when the stored value is malformed", () => {
     localStorage.setItem("skill-tree:card", "{not json");
     expect(loadStored().card).toEqual({ position: null, foot: null });

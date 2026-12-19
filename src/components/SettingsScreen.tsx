@@ -21,9 +21,10 @@ interface Props {
   onEditProfile?: () => void;
   showAll?: boolean;
   onShowAll?: (on: boolean) => void;
+  onReplayTutorial?: () => void;
 }
 
-export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel, onCopy, onReset, onLanguage, onDeleted, leaderboard, onMessage, onEditProfile, showAll = false, onShowAll }: Props) {
+export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel, onCopy, onReset, onLanguage, onDeleted, leaderboard, onMessage, onEditProfile, showAll = false, onShowAll, onReplayTutorial }: Props) {
   const [signInOpen, setSignInOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const { account } = auth;
@@ -103,6 +104,7 @@ export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel,
       <LanguageGroup onLanguage={onLanguage} />
 
       <Group title={t.settings.about}>
+        {onReplayTutorial && <Row label={t.settings.tutorial} sub={t.settings.tutorialSub} chevron onClick={onReplayTutorial} />}
         <a className="settings-row" href="/privacy.html">
           <span className="settings-row-text">
             <span>{t.settings.privacy}</span>

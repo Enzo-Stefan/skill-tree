@@ -9,6 +9,9 @@ import { totalXp, type XpEvent } from "../lib/xp";
 import { branchLines, careerTotals, LINE_H, LINE_W, missionsCompleted, ranksReached, splitMinutes, xpPerWeek } from "../lib/career";
 import { language, t } from "../i18n";
 import { PersonalBests } from "./PersonalBests";
+import { OwnAchievements } from "./OwnAchievements";
+import { ownXpEvents } from "../lib/ownAchievements";
+import type { OwnAchievementsState } from "../lib/useOwnAchievements";
 
 const XP_WEEKS = 8;
 
@@ -23,6 +26,7 @@ interface Props {
   xpEvents: XpEvent[];
   ratingHistory: RatingSnapshot[];
   liftLog: LiftEntry[];
+  own?: OwnAchievementsState;
 }
 
 const dayText = (day: DayKey) => {
@@ -31,9 +35,10 @@ const dayText = (day: DayKey) => {
 };
 
 /** The Progress tab's Career view (#124): lifetime totals, XP by week, a rating line per branch, the ranks reached and the personal bests. */
-export function CareerView({ tree, done, practiceDays, today, sessions, results, playerLevelId, xpEvents, ratingHistory, liftLog }: Props) {
+export function CareerView({ tree, done, practiceDays, today, sessions, results, playerLevelId, xpEvents, ratingHistory, liftLog, own }: Props) {
   const totals = useMemo(() => careerTotals(tree, practiceDays, sessions, results, playerLevelId), [tree, practiceDays, sessions, results, playerLevelId]);
-  const weeks = useMemo(() => xpPerWeek(xpEvents, today, XP_WEEKS), [xpEvents, today]);
+  const allXp = useMemo(() => [...xpEvents, ...ownXpEvents(own?.items ?? [])], [xpEvents, own]);
+  const weeks = useMemo(() => xpPerWeek(allXp, today, XP_WEEKS), [allXp, today]);
   const lines = useMemo(() => branchLines(tree, ratingHistory), [tree, ratingHistory]);
   const ranks = useMemo(() => ranksReached(tree, done, xpEvents), [tree, done, xpEvents]);
   const { hours, minutes } = splitMinutes(totals.minutes);
@@ -69,7 +74,7 @@ export function CareerView({ tree, done, practiceDays, today, sessions, results,
           <h2 className="card-label" id="career-xp">
             {t.career.xpTitle}
           </h2>
-          <strong className="card-aside strong">{t.xp.total(totalXp(xpEvents))}</strong>
+          <strong className="card-aside strong">{t.xp.total(totalXp(allXp))}</strong>
         </div>
         <ul className="career-weeks">
           {weeks.map((w) => (
@@ -84,6 +89,8 @@ export function CareerView({ tree, done, practiceDays, today, sessions, results,
         </ul>
         {weeks.some((w) => w.undated) && <p className="card-note">{t.career.xpNote}</p>}
       </section>
+
+      {own && <OwnAchievements own={own} />}
 
       <section className="card" aria-labelledby="career-ratings">
         <h2 className="card-label" id="career-ratings">
