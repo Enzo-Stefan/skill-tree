@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { football } from "./data/football";
-import { saveProgress } from "./lib/progress";
+import { nextSkill, saveProgress } from "./lib/progress";
 import { t } from "./i18n";
 import App from "./App";
 
@@ -78,11 +78,32 @@ describe("App continue button", () => {
   });
 
   it("is the one Continue button on home for a returning player, and it opens the next skill", () => {
-    saveProgress(football.id, new Set([football.skills.find((s) => s.requires.length === 0)!.id]));
+    const done = new Set([football.skills.find((s) => s.requires.length === 0)!.id]);
+    const next = nextSkill(football, done)!;
+    saveProgress(football.id, done);
     home();
     expect(continueButtons()).toHaveLength(1);
+    expect(continueButtons()[0].textContent).toContain(next.name);
+    expect(document.querySelector(".panel")).toBeNull();
     fireEvent.click(continueButtons()[0]);
-    expect(document.querySelector(".panel h2")).not.toBeNull();
+    expect(document.querySelector(".panel h2")?.textContent).toBe(next.name);
+  });
+});
+
+describe("App areas continue button", () => {
+  it("goes back to Train and opens the next skill", () => {
+    const done = new Set([football.skills.find((s) => s.requires.length === 0)!.id]);
+    const next = nextSkill(football, done)!;
+    saveProgress(football.id, done);
+    home();
+    fireEvent.click(document.querySelector(".train-more summary")!);
+    fireEvent.click(document.querySelector(".area-row .area-pill")!);
+    expect(screen.getByRole("heading", { level: 1, name: t.areas.title })).not.toBeNull();
+    expect(document.querySelector(".panel")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: t.areas.continueTo(next.name) }));
+    expect(screen.queryByRole("heading", { level: 1, name: t.areas.title })).toBeNull();
+    expect(screen.getByRole("button", { name: t.tabs.train }).getAttribute("aria-current")).toBe("page");
+    expect(document.querySelector(".panel h2")?.textContent).toBe(next.name);
   });
 });
 
