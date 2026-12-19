@@ -59,6 +59,19 @@ describe("App progressive tabs", () => {
     window.history.replaceState(null, "", "/");
   });
 
+  it("still hides Plan after a first pass and a reload", () => {
+    const first = tree().skills.find((s) => s.requires.length === 0)!;
+    window.history.replaceState(null, "", skillUrl(window.location.href, first.id, tree().id));
+    const view = render(<App />);
+    fireEvent.click(screen.getAllByRole("button", { name: t.testMode.open })[0]);
+    fireEvent.click(screen.getByText("mock-pass"));
+    view.unmount();
+    render(<App />);
+    expect(screen.queryByRole("button", { name: t.tabs.plan })).toBeNull();
+    expect(localStorage.getItem("skill-tree:stage-high:guest")).toBe("1");
+    window.history.replaceState(null, "", "/");
+  });
+
   it("keeps a new player's first pass from counting as past activity", () => {
     const first = tree().skills.find((s) => s.requires.length === 0)!;
     window.history.replaceState(null, "", skillUrl(window.location.href, first.id, tree().id));

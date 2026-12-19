@@ -41,7 +41,7 @@ import { StrengthPanel } from "./components/StrengthPanel";
 import { TabBar } from "./components/TabBar";
 import { visibleTabs, type Tab } from "./components/tabs";
 import { stageForTab } from "./components/tabs";
-import { effectiveStage, loadShowAll, loadStageHigh, saveShowAll, saveStageHigh, stageFor, type Stage } from "./lib/stage";
+import { effectiveStage, loadShowAll, hasStoredStage, loadStageHigh, saveShowAll, saveStageHigh, stageFor, type Stage } from "./lib/stage";
 import { TrainingScreen } from "./components/TrainingScreen";
 import { usePlan } from "./components/usePlan";
 import { ProgressScreen } from "./components/ProgressScreen";
@@ -206,12 +206,13 @@ export default function App() {
   // Looked at once, on first render, so a new player's first pass or first plan entry cannot count as past activity.
   const [hadActivity, setHadActivity] = useState(
     () =>
-      planState.added.length > 0 ||
+      !hasStoredStage(accountId) &&
+      (planState.added.length > 0 ||
       practiceDays.length > 0 ||
       streakState.since !== null ||
       sessions.sessions.length > 0 ||
       lifts.log.length > 0 ||
-      results.results.length > 0,
+      results.results.length > 0),
   );
   const computedStage = stageFor(done.size, playerLevelId !== null, hadActivity);
   const [stageHigh, setStageHigh] = useState<Stage>(() => loadStageHigh(accountId));
@@ -226,9 +227,10 @@ export default function App() {
     if (first) setShowAll(loadShowAll(accountId));
     const next = Math.max(stored, computedStage) as Stage;
     setStageHigh(next);
-    if (next <= stored) return;
+    const seeded = hasStoredStage(accountId);
+    if (next <= stored && seeded) return;
     saveStageHigh(next, accountId);
-    if (first) return;
+    if (first || next <= stored) return;
     const before = visibleTabs(stored);
     const added = visibleTabs(next).filter((x) => !before.includes(x));
     setFreshTabs((prev) => [...prev, ...added.filter((x) => !prev.includes(x))]);
@@ -282,7 +284,7 @@ export default function App() {
   }
 
   function applySaved(p: SavedProgress) {
-    if (p.practiceDays.length > 0 || p.streak.since !== null || (p.sessions?.length ?? 0) > 0 || (p.liftLog?.length ?? 0) > 0 || (p.results?.length ?? 0) > 0) {
+    if (loadStageHigh(accountId) === 0 && (p.practiceDays.length > 0 || p.streak.since !== null || (p.sessions?.length ?? 0) > 0 || (p.liftLog?.length ?? 0) > 0 || (p.results?.length ?? 0) > 0)) {
       setHadActivity(true);
     }
     setDone(new Set(p.done));

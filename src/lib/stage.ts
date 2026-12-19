@@ -47,6 +47,14 @@ export function loadStageHigh(accountId: string | null = null): Stage {
   }
 }
 
+export function hasStoredStage(accountId: string | null = null): boolean {
+  try {
+    return localStorage.getItem(keyFor(HIGH_KEY, accountId)) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function saveStageHigh(stage: Stage, accountId: string | null = null): void {
   try {
     localStorage.setItem(keyFor(HIGH_KEY, accountId), String(stage));
