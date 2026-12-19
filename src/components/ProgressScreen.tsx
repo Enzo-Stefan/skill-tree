@@ -12,6 +12,7 @@ import { WeekDots } from "./WeekDots";
 import { Disclosure } from "./Disclosure";
 import { DashboardChallenges } from "./DashboardChallenges";
 import type { ChallengeCard } from "../lib/dashboard";
+import { MAX_STAGE, can } from "../lib/stage";
 import { PlayerCard } from "./PlayerCard";
 import type { Ratings } from "../lib/ratings";
 import type { PlayerCard as Card, RatingSnapshot } from "../lib/ratingHistory";
@@ -39,10 +40,11 @@ interface Props {
   onCardChange?: (next: Card) => void;
   /** Opens the share picture of the player card. */
   onShareCard?: () => void;
+  stage?: number;
 }
 
 export function ProgressScreen(props: Props) {
-  const { tree, done, playerLevelName, playerStep, levelTestAhead, practiceDays, today, daysThisWeek, weekCanCount, streakWeeks, liftLog, onShare, onPickLevel, challenges, xp, ratings, ratingHistory, hasProgress, card, onCardChange, onShareCard } = props;
+  const { tree, done, playerLevelName, playerStep, levelTestAhead, practiceDays, today, daysThisWeek, weekCanCount, streakWeeks, liftLog, onShare, onPickLevel, challenges, xp, ratings, ratingHistory, hasProgress, card, onCardChange, onShareCard, stage = MAX_STAGE } = props;
   const daysLeft = Math.max(0, PRACTICE_DAYS_PER_WEEK - daysThisWeek);
 
   // Picking a level here removes the Pick your level button, so the picker can't hand focus back
@@ -155,7 +157,7 @@ export function ProgressScreen(props: Props) {
             </section>
           </Disclosure>
 
-          {ratings && (
+          {ratings && can(stage, "playerCard") && (
             <Disclosure title={t.playerCard.title} figure={hasProgress ? `${t.playerCard.overall} ${ratings.overall}` : undefined}>
               <PlayerCard tree={tree} ratings={ratings} history={ratingHistory ?? []} hasProgress={hasProgress} rank={levelInfo(tree.levels, done.size).current.name} card={card} onCardChange={onCardChange} onShareCard={onShareCard} earned={xp?.earned} />
             </Disclosure>
@@ -184,7 +186,7 @@ export function ProgressScreen(props: Props) {
             </section>
           </Disclosure>
 
-          {tree.skills.some((skill) => skill.logWeight) && (
+          {can(stage, "personalBests") && tree.skills.some((skill) => skill.logWeight) && (
             <Disclosure title={t.lifts.bestsTitle}>
               <PersonalBests tree={tree} log={liftLog} />
             </Disclosure>

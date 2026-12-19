@@ -20,6 +20,7 @@ const home = () => {
   window.history.replaceState(null, "", "/");
   return render(<App />);
 };
+const showAll = () => localStorage.setItem("skill-tree:show-all:guest", "1");
 const continueButtons = () => screen.queryAllByRole("button", { name: /^Continue:/ });
 
 beforeEach(() => localStorage.clear());
@@ -35,6 +36,7 @@ describe("App More section", () => {
 
 describe("App tab direction", () => {
   it("marks which way the new screen travels, so it follows the tab bar highlight", () => {
+    showAll();
     home();
     const content = () => document.querySelector(".content")!;
     fireEvent.click(screen.getByRole("button", { name: t.tabs.progress }));
@@ -46,14 +48,24 @@ describe("App tab direction", () => {
 
 describe("App bottom bar", () => {
   it("has three tabs: Train, Progress and Menu", () => {
+    showAll();
     home();
     const labels = [...document.querySelectorAll(".tabbar-item")].map((b) => b.textContent);
     expect(labels).toEqual([t.tabs.train, t.tabs.progress, t.tabs.menu]);
   });
 });
 
+describe("App bottom bar for a new player", () => {
+  it("shows only Train and Menu until Progress unlocks", () => {
+    home();
+    const labels = [...document.querySelectorAll(".tabbar-item")].map((b) => b.textContent);
+    expect(labels).toEqual([t.tabs.train, t.tabs.menu]);
+  });
+});
+
 describe("App menu", () => {
   it("opens My plan, Career and Settings from the menu, each as its own screen", () => {
+    showAll();
     home();
     for (const label of [t.tabs.plan, t.career.career, t.tabs.settings]) {
       fireEvent.click(screen.getByRole("button", { name: t.tabs.menu }));
@@ -63,6 +75,7 @@ describe("App menu", () => {
   });
 
   it("opens the Leaderboard from the menu when the tree has one", () => {
+    showAll();
     home();
     fireEvent.click(screen.getByRole("button", { name: t.tabs.menu }));
     fireEvent.click(screen.getByRole("button", { name: t.leaderboard.title }));
@@ -109,6 +122,7 @@ describe("App areas continue button", () => {
 
 describe("App challenges", () => {
   it("are listed in Progress and nowhere on home or in Skills", () => {
+    showAll();
     home();
     expect(screen.queryByRole("heading", { name: t.dashboard.challenges })).toBeNull();
     fireEvent.click(document.querySelector(".train-more summary")!);

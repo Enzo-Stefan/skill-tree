@@ -40,9 +40,10 @@ import { useSkillActions } from "./components/useSkillActions";
 import { slideDirection, slideIn } from "./lib/areaSlide";
 import { AreasScreen } from "./components/AreasScreen";
 import { TabBar } from "./components/TabBar";
-import { barTab, TABS, type Tab } from "./components/tabs";
+import { barTab, isVisibleTab, stageForTab, TABS, unlockedTabs, visibleTabs, type BarTab, type Tab } from "./components/tabs";
 import { MenuScreen } from "./components/MenuScreen";
 import { CareerView } from "./components/CareerView";
+import { effectiveStage, loadShowAll, hasStoredStage, loadStageHigh, saveShowAll, saveStageHigh, stageFor, type Stage } from "./lib/stage";
 import { TrainingScreen } from "./components/TrainingScreen";
 import { usePlan } from "./components/usePlan";
 import { ProgressScreen } from "./components/ProgressScreen";
@@ -190,9 +191,56 @@ export default function App() {
   );
   const leaderboard = useLeaderboardProfile(auth.account?.id ?? null);
   const hasLeaderboard = tree.id === LEADERBOARD_TREE;
+  const accountId = auth.account?.id ?? null;
+  const [showAll, setShowAll] = useState(() => loadShowAll(accountId));
+  const [hadActivity, setHadActivity] = useState(
+    () =>
+      !hasStoredStage(accountId) &&
+      (planState.added.length > 0 ||
+      practiceDays.length > 0 ||
+      streakState.since !== null ||
+      sessions.sessions.length > 0 ||
+      lifts.log.length > 0 ||
+      results.results.length > 0),
+  );
+  const computedStage = stageFor(done.size, playerLevelId !== null, hadActivity);
+  const [stageHigh, setStageHigh] = useState<Stage>(() => loadStageHigh(accountId));
+  const stage = effectiveStage(computedStage, stageHigh, showAll);
+  const tabs = visibleTabs(stage);
+  const [freshTabs, setFreshTabs] = useState<Tab[]>([]);
+  const [menuDot, setMenuDot] = useState(false);
+  const barFresh: BarTab[] = [...(freshTabs.includes("progress") ? ["progress" as const] : []), ...(menuDot ? ["menu" as const] : [])];
+  const stageAccount = useRef<string | null | undefined>(undefined);
   useEffect(() => {
-    if (!hasLeaderboard && tab === "leaderboard") setTab("train");
-  }, [hasLeaderboard, tab]);
+    const first = stageAccount.current !== accountId;
+    stageAccount.current = accountId;
+    const stored = loadStageHigh(accountId);
+    if (first) setShowAll(loadShowAll(accountId));
+    const next = Math.max(stored, computedStage) as Stage;
+    setStageHigh(next);
+    const seeded = hasStoredStage(accountId);
+    if (next <= stored && seeded) return;
+    saveStageHigh(next, accountId);
+    if (first || next <= stored) return;
+    const before = unlockedTabs(stored, hasLeaderboard);
+    const added = unlockedTabs(next, hasLeaderboard).filter((x) => !before.includes(x));
+    setFreshTabs((prev) => [...prev, ...added.filter((x) => !prev.includes(x))]);
+    if (added.some((x) => barTab(x) === "menu")) setMenuDot(true);
+  }, [computedStage, accountId, hasLeaderboard]);
+  useEffect(() => {
+    if (!isVisibleTab(tab, stage, hasLeaderboard)) setTab("train");
+  }, [stage, tab, hasLeaderboard]);
+  function chooseShowAll(on: boolean) {
+    setShowAll(on);
+    saveShowAll(on, accountId);
+  }
+  function reveal(tab: Tab) {
+    const need = stageForTab(tab) as Stage;
+    if (stage >= need) return;
+    const next = Math.max(stageHigh, need) as Stage;
+    setStageHigh(next);
+    saveStageHigh(next, accountId);
+  }
   const [profileOpen, setProfileOpen] = useState(false);
   const cloud = useCloudSync({ tree, userId: auth.account?.id ?? null, progress, apply: applySaved, onMessage: showToast });
   const { card: playerCard, setCard: setPlayerCard } = useCard(auth.account?.id ?? null, cloud.status, showToast);
@@ -224,6 +272,9 @@ export default function App() {
   }
 
   function applySaved(p: SavedProgress) {
+    if (loadStageHigh(accountId) === 0 && (p.practiceDays.length > 0 || p.streak.since !== null || (p.sessions?.length ?? 0) > 0 || (p.liftLog?.length ?? 0) > 0 || (p.results?.length ?? 0) > 0)) {
+      setHadActivity(true);
+    }
     setDone(new Set(p.done));
     lifts.replace(p.liftLog ?? []);
     results.replace(p.results ?? []);
@@ -644,6 +695,9 @@ export default function App() {
   }
 
   function goTo(next: Tab) {
+    reveal(next);
+    setFreshTabs((prev) => prev.filter((x) => x !== next));
+    if (next === "menu") setMenuDot(false);
     if (next !== tab) {
       const content = document.querySelector<HTMLElement>(".content");
       content?.setAttribute("data-dir", TABS.indexOf(barTab(next)) >= TABS.indexOf(barTab(tab)) ? "next" : "back");
@@ -683,7 +737,10 @@ export default function App() {
         results={results}
         levelId={playerLevelId}
         planAdded={planState.added.includes(id)}
-        onTogglePlan={() => planState.toggleAdded(id)}
+        onTogglePlan={() => {
+          if (!planState.added.includes(id)) reveal("plan");
+          planState.toggleAdded(id);
+        }}
         onCopyLink={copySkillLink}
         onOpenPage={beside ? openPage : undefined}
         onChallenge={challengeMate}
@@ -697,6 +754,8 @@ export default function App() {
     <div className="app">
       <TabBar
         active={barTab(tab)}
+        tabs={tabs}
+        fresh={barFresh}
         onChange={goTo}
         rank={levelInfo(tree.levels, done.size).current.name}
         summary={[t.header.skillsCount(done.size, tree.skills.length), ...(playerRungName ? [playerRungName] : [])]}
@@ -889,7 +948,7 @@ export default function App() {
             onMessage={showToast}
           />
         )}
-        {tab === "menu" && <MenuScreen showLeaderboard={hasLeaderboard} onOpen={goTo} />}
+        {tab === "menu" && <MenuScreen showLeaderboard={hasLeaderboard} stage={stage} fresh={freshTabs} onOpen={goTo} />}
         {tab === "career" && (
           <section className="screen">
             <div className="screen-head">
@@ -921,6 +980,7 @@ export default function App() {
             challenges={challengeCards(today, { practiceDays, sessions: sessions.sessions, passDays, theoryDays }, undefined, tree.id, xp.events)}
             onShare={shareProgress}
             onPickLevel={hasLevels ? () => setPickerOpen(true) : undefined}
+            stage={stage}
           />
         )}
         {tab === "settings" && (
@@ -936,6 +996,8 @@ export default function App() {
             leaderboard={hasLeaderboard ? leaderboard : undefined}
             onEditProfile={() => setProfileOpen(true)}
             onMessage={showToast}
+            showAll={showAll}
+            onShowAll={chooseShowAll}
             onReplayTutorial={replayTour}
           />
         )}

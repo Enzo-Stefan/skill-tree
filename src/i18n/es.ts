@@ -45,6 +45,7 @@ export const es: Strings = {
     progress: "Progreso",
     settings: "Ajustes",
     menu: "Menú",
+    new: "Nuevo",
   },
   training: {
     today: "Hoy",
@@ -274,6 +275,9 @@ export const es: Strings = {
     themeNotSaved: "Este navegador no pudo guardar tu elección, así que dura hasta que recargues.",
     language: "Idioma",
     phoneLanguage: "El de tu teléfono",
+    features: "Funciones",
+    showAll: "Mostrar todas las funciones",
+    showAllSub: "Si no, aparecen nuevas al superar habilidades",
     about: "Información",
     tutorial: "Ver el tutorial",
     tutorialSub: "Un recorrido corto por la app",
@@ -319,7 +323,7 @@ export const es: Strings = {
       skill: { title: "Abre una habilidad", body: "Toca una habilidad para abrirla. El ejercicio es cómo la practicas." },
       test: { title: "Haz la prueba", body: "Cuando quieras, haz la prueba. Pásala para desbloquear la siguiente habilidad." },
       tabs: { title: "Progreso y ajustes", body: "En Progreso ves cuánto has avanzado. En Ajustes cambias cosas o repites este recorrido." },
-      settings: { title: "Ajustes", body: "En Ajustes cambias cosas o repites este recorrido." },
+      settings: { title: "Ajustes", body: "En Ajustes, dentro de Menú, cambias cosas o repites este recorrido." },
     },
   },
   chooser: {
