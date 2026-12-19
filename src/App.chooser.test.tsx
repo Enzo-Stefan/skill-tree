@@ -134,6 +134,18 @@ describe("Train chooser", () => {
     expect(pages()).toEqual([t.areas.albumEnds]);
   });
 
+  it("reopens Areas on the last chip tapped after leaving the tab", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.areas }));
+    const group = () => screen.getByRole("group", { name: t.branchTabs.label });
+    const pages = () => [...document.querySelectorAll(".album-page")].map((p) => p.querySelector(".album-head span")!.textContent);
+    const other = football.branches[1];
+    fireEvent.click(within(group()).getByRole("button", { name: starts(other.name) }));
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.train }));
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.areas }));
+    expect(pages()).toEqual([other.name]);
+  });
+
   it("never shows more than one section at a time, on any step or under More", () => {
     render(<App />);
     fireEvent.click(document.querySelector(".train-more > details > summary")!);

@@ -138,6 +138,7 @@ export default function App() {
   const [branchId, setBranchId] = useState<string | null>(
     () => (link && tree.skills.find((s) => s.id === link.skillId)?.branch) || activeBranch(tree),
   );
+  const [areasPage, setAreasPage] = useState<string | null>(null);
   const [pageId, setPageId] = useState<string | null>(link?.skillId ?? null);
   const [sheetOpen, setSheetOpen] = useState(false);
   // The tutorial only changes what is drawn: the real chooser step and sheet stay as they were.
@@ -874,6 +875,8 @@ export default function App() {
             tiers={tiers}
             trees={treeChoices}
             branchId={branchId}
+            page={areasPage}
+            onPageChange={setAreasPage}
             onSwitchTree={switchToTree}
             onSharePage={sharePage}
             onOpenSkill={(id) => {
