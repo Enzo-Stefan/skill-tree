@@ -1,15 +1,15 @@
-import { useState, type CSSProperties, type FocusEvent, type KeyboardEvent } from "react";
+import type { CSSProperties } from "react";
 import type { Tree } from "../types";
 import { ringFraction } from "./progressRing";
-import { moveTabFocus } from "./tabKeys";
-import { TREE_PANEL_ID } from "./treeView";
 import { t } from "../i18n";
 
 interface Props {
   tree: Tree;
   done: Set<string>;
   activeId: string | null;
-  onChange: (branchId: string | null) => void;
+  onChange: (branchId: string) => void;
+  /** An extra last button for the skills that belong to no branch. */
+  ends?: string;
 }
 
 function Ring({ done, total }: { done: number; total: number }) {
@@ -25,44 +25,10 @@ function Ring({ done, total }: { done: number; total: number }) {
   );
 }
 
-const branchTabId = (branchId: string | null) => `branch-tab-${branchId ?? "all"}`;
-
-export function BranchTabs({ tree, done, activeId, onChange }: Props) {
-  const [stop, setStop] = useState<string | null>(null);
-  const picked = branchTabId(activeId);
-  const stopId = stop ?? picked;
-  const total = tree.skills.length;
-  const doneTotal = tree.skills.filter((s) => done.has(s.id)).length;
-  const ids = [null, ...tree.branches.map((b) => b.id)];
-
-  function onKeyDown(event: KeyboardEvent<HTMLElement>) {
-    const to = moveTabFocus(event);
-    if (to !== null) onChange(ids[to]);
-  }
-
-  const onBlur = (event: FocusEvent<HTMLElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) setStop(null);
-  };
-
+export function BranchTabs({ tree, done, activeId, onChange, ends }: Props) {
+  const loose = ends ? tree.skills.filter((s) => s.branch === null) : [];
   return (
-    <div className="branch-tabs" role="tablist" aria-label={t.branchTabs.label} onKeyDown={onKeyDown} onBlur={onBlur}>
-      <button
-        type="button"
-        role="tab"
-        id={branchTabId(null)}
-        className={`branch-tab all${activeId === null ? " active" : ""}`}
-        aria-selected={activeId === null}
-        aria-controls={TREE_PANEL_ID}
-        tabIndex={stopId === branchTabId(null) ? 0 : -1}
-        onFocus={() => setStop(branchTabId(null))}
-        onClick={() => onChange(null)}
-      >
-        <Ring done={doneTotal} total={total} />
-        {t.branchTabs.all}
-        <span className="branch-tab-count">
-          {doneTotal}/{total}
-        </span>
-      </button>
+    <div className="branch-tabs" role="group" aria-label={t.branchTabs.label}>
       {tree.branches.map((b) => {
         const skills = tree.skills.filter((s) => s.branch === b.id);
         const count = skills.filter((s) => done.has(s.id)).length;
@@ -71,14 +37,9 @@ export function BranchTabs({ tree, done, activeId, onChange }: Props) {
           <button
             key={b.id}
             type="button"
-            role="tab"
-            id={branchTabId(b.id)}
             className={`branch-tab${active ? " active" : ""}`}
             style={{ "--c": b.color } as CSSProperties}
-            aria-selected={active}
-            aria-controls={TREE_PANEL_ID}
-            tabIndex={stopId === branchTabId(b.id) ? 0 : -1}
-            onFocus={() => setStop(branchTabId(b.id))}
+            aria-current={active || undefined}
             onClick={() => onChange(b.id)}
           >
             <Ring done={count} total={skills.length} />
@@ -89,6 +50,11 @@ export function BranchTabs({ tree, done, activeId, onChange }: Props) {
           </button>
         );
       })}
+      {ends && loose.length > 0 && (
+        <button type="button" className={`branch-tab${activeId === ends ? " active" : ""}`} aria-current={activeId === ends || undefined} onClick={() => onChange(ends)}>
+          {t.areas.albumEnds}
+        </button>
+      )}
     </div>
   );
 }

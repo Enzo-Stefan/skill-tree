@@ -408,8 +408,7 @@ main { flex: 1; display: flex; min-height: 0; }
 .branch-ring .ring-arc { stroke: var(--c-ink, currentColor); stroke-linecap: round; }
 .branch-ring .ring-dot { fill: var(--c-ink, currentColor); stroke: none; }
 .branch-tab.active .ring-arc { stroke: currentColor; }
-.branch-tab.active .ring-dot, .branch-tab.all .ring-dot { fill: currentColor; }
-.branch-tab.all .ring-arc { stroke: currentColor; }
+.branch-tab.active .ring-dot { fill: currentColor; }
 @media (prefers-reduced-motion: no-preference) {
   .ring-arc { transition: stroke-dasharray 0.5s var(--ease); }
 }

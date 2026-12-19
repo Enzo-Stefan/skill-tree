@@ -2,8 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { treesIn, upcomingTrees } from "./data";
 import { activeBranch, activeTree, saveActiveBranch, saveActiveTree, switchTree, treeSummaries } from "./lib/activeTree";
 import { Header } from "./components/Header";
-import { SkillTree, type ScrollRequest } from "./components/SkillTree";
-import { branchFocusSkill, revealTarget } from "./components/treeView";
+import { branchFocusSkill } from "./components/treeView";
 import { Dashboard } from "./components/Dashboard";
 import { Disclosure } from "./components/Disclosure";
 import { TrainChooser } from "./components/TrainChooser";
@@ -35,7 +34,6 @@ import { useToday } from "./components/useToday";
 import { ShareDialog, type ShareCustom } from "./components/ShareDialog";
 import { shareStats, type ShareStats } from "./components/shareImage";
 import { albumPageStats, renderAlbumPageImage, renderStickerCardImage, stickerCardStats } from "./components/albumShareImage";
-import { slideDirection, slideIn } from "./lib/areaSlide";
 import { AreasScreen } from "./components/AreasScreen";
 import { StrengthPanel } from "./components/StrengthPanel";
 import { TabBar } from "./components/TabBar";
@@ -140,11 +138,7 @@ export default function App() {
   const [branchId, setBranchId] = useState<string | null>(
     () => (link && tree.skills.find((s) => s.id === link.skillId)?.branch) || activeBranch(tree),
   );
-  const [slide, setSlide] = useState<{ dir: -1 | 0 | 1; n: number }>({ dir: 0, n: 0 });
-  useEffect(() => {
-    if (slide.n > 0) slideIn(document.querySelector<HTMLElement>(".chooser"), slide.dir);
-  }, [slide]);
-  const [scrollTo, setScrollTo] = useState<ScrollRequest | null>(link ? { id: link.skillId } : null);
+  const [areasPage, setAreasPage] = useState<string | null>(null);
   const [pageId, setPageId] = useState<string | null>(link?.skillId ?? null);
   const [sheetOpen, setSheetOpen] = useState(false);
   // The tutorial only changes what is drawn: the real chooser step and sheet stay as they were.
@@ -301,8 +295,6 @@ export default function App() {
   function chooseBranch(id: string | null) {
     setBranchId(id);
     saveActiveBranch(tree.id, id);
-    const target = id === null ? null : branchFocusSkill(tree, id, done);
-    if (target) setScrollTo({ id: target.id });
   }
 
   useEffect(() => {
@@ -453,7 +445,6 @@ export default function App() {
   function openPage(id: string) {
     setSelectedId(id);
     setSheetOpen(false);
-    setScrollTo({ id });
     const depth = (pageInHistory.current ? (window.history.state?.pageDepth ?? 0) : 0) + 1;
     window.history.pushState({ ...window.history.state, skillPage: true, pageDepth: depth }, "", skillUrl(window.location.href, id, tree.id));
     pageInHistory.current = true;
@@ -626,8 +617,6 @@ export default function App() {
     celebrate(party);
     markCelebrated(tree.id, party?.keys ?? []);
     markTrainedToday();
-    const reveal = revealTarget(unlocked);
-    if (reveal) setScrollTo({ id: reveal.id });
     if (sheetOpen) closeSheet(id);
     const undoPass = { label: t.app.undo, accessibleLabel: t.app.undoPass(skill.name), run: () => undoPassed(id) };
     const message =
@@ -817,11 +806,7 @@ export default function App() {
               )}
               {!view && (
               <div className="train-more">
-                <Disclosure title={t.chooser.more} group open={moreOpen} onToggle={(open) => {
-                  setMoreOpen(open);
-                  // The tree scrolls to its last request when it appears, which would jump past the top of More.
-                  if (open) setScrollTo(null);
-                }}>
+                <Disclosure title={t.chooser.more} group open={moreOpen} onToggle={setMoreOpen}>
                   <div className="switcher">
                     <div className="area-row">
                       <button type="button" className="area-pill" aria-label={t.areas.change(treeName)} onClick={() => goTo("areas")}>
@@ -858,27 +843,6 @@ export default function App() {
                     trainButton={hasLevels && playerLevelId && <TrainedButton trainedToday={trainedToday} onToggle={toggleTrainedToday} />}
                     onOpenSkill={showSkill}
                   />
-                  {/* Mounted only while open: the tree measures and scrolls itself when it appears. */}
-                  {moreOpen && (
-                    <>
-                      <h2 className="card-label">{t.chooser.allSkills}</h2>
-                      <div className="train-map">
-                        <SkillTree
-                          nextId={suggested?.id ?? null}
-                          tree={tree}
-                          done={done}
-                          selectedId={selectedId}
-                          onSelect={select}
-                          branchId={branchId}
-                          tiers={tiers}
-                          phone={isPhone}
-                          scrollTo={scrollTo}
-                          celebration={celebration}
-                          embedded
-                        />
-                      </div>
-                    </>
-                  )}
                 </Disclosure>
               </div>
               )}
@@ -911,33 +875,13 @@ export default function App() {
             tiers={tiers}
             trees={treeChoices}
             branchId={branchId}
+            page={areasPage}
+            onPageChange={setAreasPage}
             onSwitchTree={switchToTree}
             onSharePage={sharePage}
             onOpenSkill={(id) => {
               goTo("train");
               openPage(id);
-            }}
-            onPickBranch={(id) => {
-              // Forget Train's saved scroll: the part opens at its top.
-              trainScroll.current = [];
-              setSlide({ dir: slideDirection(tree, branchId, id), n: slide.n + 1 });
-              goTo("train");
-              if (id) {
-                openPart(id);
-                return;
-              }
-              // "All": back to the first step, with the whole tree open under More.
-              chooseBranch(null);
-              const steps = readTrainNav(window.history.state)?.depth ?? 0;
-              if (steps > 0) {
-                const pages = pageInHistory.current ? (window.history.state?.pageDepth ?? 0) : 0;
-                pageInHistory.current = false;
-                goingHome.current = true;
-                window.history.go(-(steps + pages));
-              } else window.history.replaceState(trainState(window.history.state, null), "");
-              navRef.current = null;
-              setNav(null);
-              setMoreOpen(true);
             }}
           />
         )}
