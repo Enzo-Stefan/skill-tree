@@ -79,4 +79,15 @@ describe("013 own achievements", () => {
     expect(await save([{ title: "No id", description: "", createdAt: "2026-12-01T10:00:00.000Z", deleted: false }, item("entry-0001", "Cup")])).toBe(1);
     expect(await rows()).toEqual([{ id: "entry-0001", title: "Cup", deleted: false }]);
   });
+
+  it.each([
+    ["a missing deleted flag", { id: "entry-0009", title: "Bad", description: "", createdAt: "2026-12-01T10:00:00.000Z" }],
+    ["an unparseable date", { id: "entry-0009", title: "Bad", description: "", createdAt: "not a date", deleted: false }],
+    ["an infinite date", { id: "entry-0009", title: "Bad", description: "", createdAt: "infinity", deleted: false }],
+    ["an out of range time zone", { id: "entry-0009", title: "Bad", description: "", createdAt: "2026-12-01T10:00:00+99:00", deleted: false }],
+    ["a title that is too long", item("entry-0009", "a".repeat(61))],
+  ])("skips an entry with %s and still saves the rest", async (_, bad) => {
+    expect(await save([bad, item("entry-0001", "Cup")])).toBe(1);
+    expect(await rows()).toEqual([{ id: "entry-0001", title: "Cup", deleted: false }]);
+  });
 });
