@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { football } from "../data/football";
+import { weights } from "../data/weights";
 import { t } from "../i18n";
 import { skillState } from "../lib/progress";
 import type { Skill } from "../types";
@@ -40,6 +41,16 @@ describe("SectionView", () => {
     expect(startButtons()[0].closest(".section-next")!.querySelector(".skill.next")).not.toBeNull();
     for (const s of locked) expect(screen.queryByText(s.name)).toBeNull();
     expect(toggle().getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("does not offer the capstone as NEXT UP in a finished branch", () => {
+    const wb = weights.branches[0];
+    const capstone = weights.skills.find((s) => s.branch === null && s.requires.length > 0)!;
+    const all = new Set(weights.skills.filter((s) => s.id !== capstone.id).map((s) => s.id));
+    expect(skillState(capstone, all)).toBe("available");
+    render(<SectionView tree={weights} done={all} branchId={wb.id} selectedId="" onSelect={vi.fn()} />);
+    expect(document.querySelector(".section-next")).toBeNull();
+    expect(screen.queryByText(capstone.name)).toBeNull();
   });
 
   it("drops the Start button once a skill is passed, because Continue training carries the action", () => {

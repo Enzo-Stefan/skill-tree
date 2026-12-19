@@ -30,7 +30,7 @@ export function SectionView({ tree, done, branchId, selectedId, tiers, celebrati
   const skills = inUnlockOrder(tree.skills.filter((s) => s.branch === branchId));
   const stateOf = (s: Skill) => skillState(s, done);
   const available = skills.filter((s) => stateOf(s) === "available");
-  const next = available[0] ?? inUnlockOrder(tree.skills.filter((s) => s.branch === null)).find((s) => stateOf(s) === "available") ?? null;
+  const next = available[0] ?? inUnlockOrder(tree.skills.filter((s) => s.branch === null && s.requires.length === 0)).find((s) => stateOf(s) === "available") ?? null;
   const rest = skills.filter((s) => s.id !== next?.id && stateOf(s) !== "locked");
   const locked = skills.filter((s) => stateOf(s) === "locked");
   const passed = skills.filter((s) => stateOf(s) === "done").length;
