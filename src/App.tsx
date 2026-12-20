@@ -8,8 +8,9 @@ import { TrainChooser } from "./components/TrainChooser";
 import { Tutorial } from "./components/Tutorial";
 import { TOUR_STEPS } from "./components/tour";
 import { saveTutorialSeen, tutorialDue } from "./lib/tutorial";
-import { readTrainNav, trainState, type TrainNav } from "./components/trainNav";
+import { trainState, type TrainNav } from "./components/trainNav";
 import { useTrainNav } from "./components/useTrainNav";
+import { usePageHistory } from "./components/usePageHistory";
 import { PlayOfTheDay } from "./components/PlayOfTheDay";
 import { THEORY_TREE } from "./data/theory";
 import { clearAnswer } from "./lib/theory";
@@ -36,7 +37,7 @@ import { usePracticeLog } from "./components/usePracticeLog";
 import { useSkillActions } from "./components/useSkillActions";
 import { AreasScreen } from "./components/AreasScreen";
 import { TabBar } from "./components/TabBar";
-import { barTab, isMenuScreen, MENU_SCREENS, TABS, type Tab } from "./components/tabs";
+import { barTab, isMenuScreen, TABS, type Tab } from "./components/tabs";
 import { MenuScreen } from "./components/MenuScreen";
 import { CareerView } from "./components/CareerView";
 import { hasStoredStage } from "./lib/stage";
@@ -364,86 +365,22 @@ export default function App() {
     window.setTimeout(() => document.querySelector<HTMLElement>(".chooser-title")?.focus({ preventScroll: true }));
   }
 
-  const pageInHistory = useRef(false);
-  const closingToTree = useRef(false);
-  function openPage(id: string) {
-    setSelectedId(id);
-    setSheetOpen(false);
-    const depth = (pageInHistory.current ? (window.history.state?.pageDepth ?? 0) : 0) + 1;
-    window.history.pushState({ ...window.history.state, skillPage: true, pageDepth: depth }, "", skillUrl(window.location.href, id, tree.id));
-    pageInHistory.current = true;
-    setPageId(id);
-    window.scrollTo(0, 0);
-  }
-
-  function closePage() {
-    // Only step back over entries this session pushed (after a reload history.state can still say skillPage while
-    // the previous entry is another site). Following prerequisites stacks entries, so go back over all of them.
-    const depth = pageInHistory.current ? (window.history.state?.pageDepth ?? 0) : 0;
-    if (depth > 0) {
-      pageInHistory.current = false;
-      closingToTree.current = link !== null;
-      window.history.go(-depth);
-      return;
-    }
-    window.history.replaceState(window.history.state, "", withoutSkillParam(window.location.href));
-    setPageId(null);
-  }
-
-  const switchRef = useRef(switchToTree);
-  useEffect(() => {
-    switchRef.current = switchToTree;
+  const { openPage, closePage, poppingMenuScreen } = usePageHistory({
+    tree,
+    trees,
+    link,
+    tabRef,
+    setTab,
+    setPageId,
+    setSelectedId,
+    setSheetOpen,
+    navRef,
+    setNav,
+    setSwitching,
+    switchToTree,
+    pickerOpenRef,
+    answeredLevelRef,
   });
-  const goingHome = useRef(false);
-  const poppingMenuScreen = useRef(false);
-  useEffect(() => {
-    const onPop = () => {
-      if (poppingMenuScreen.current) {
-        poppingMenuScreen.current = false;
-        return;
-      }
-      const menuScreen = window.history.state?.menuScreen;
-      if (isMenuScreen(tabRef.current) && !menuScreen) {
-        setTab("menu");
-        return;
-      }
-      if (tabRef.current === "menu" && MENU_SCREENS.includes(menuScreen)) {
-        setTab(menuScreen);
-        return;
-      }
-      if (goingHome.current) {
-        goingHome.current = false;
-        window.history.replaceState(trainState(window.history.state, null), "", withoutSkillParam(window.location.href));
-        setPageId(null);
-        return;
-      }
-      const step = readTrainNav(window.history.state);
-      // Back onto a step of another area (after switching area from inside a part): go back to that area.
-      if (step && step.tree !== tree.id && trees.some((x) => x.id === step.tree)) {
-        setSwitching(step.tree);
-        void switchRef.current(step.tree);
-        return;
-      }
-      if (step?.tree !== navRef.current?.tree || step?.branch !== navRef.current?.branch) {
-        navRef.current = step;
-        setNav(step);
-        setSwitching(null);
-        setSheetOpen(false);
-        if (pickerOpenRef.current) answeredLevelRef.current();
-      }
-      if (closingToTree.current) {
-        closingToTree.current = false;
-        window.history.replaceState(window.history.state, "", withoutSkillParam(window.location.href));
-        setPageId(null);
-        return;
-      }
-      const open = skillFromSearch([tree], window.location.search);
-      setPageId(open?.skillId ?? null);
-      if (open) setSelectedId(open.skillId);
-    };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, [tree, navRef, setNav, setSwitching]);
 
   usePageFocus(pageId, focusSkill);
 
