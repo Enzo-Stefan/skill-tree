@@ -5,8 +5,10 @@
 - Cycle 2: tokenized 12 exact-scale px values inside `max()`/`calc()` (chooser.css:3, index.css 40/242/370/378/597, nav.css 12/188/239/391/413, tree.css:202). A script confirmed every replacement maps back to the original text. tsc, eslint clean, 1336 tests pass.
 - Cycle 3: tokenized the last 5 exact px values in max() (index.css 349/422, nav.css 394, tree.css 170/224). Remaining raw spacing is off-scale only (10/14/18/20/96px, -4px at index.css:494).
 
+- Cycle 4: listed the #164 raw-value exceptions in PR #233's body. No code change.
+
 ## Next up
-1. #164: list the true exceptions in the PR body (off-scale 10/14/18/20/96px values; `-4px` at index.css:494); consider 20px and 10px tokens only with Enzo's say.
+1. (done in cycle 4) #164 exceptions are listed in the PR body; 10px/20px tokens need Enzo's say.
 2. Split `src/App.tsx` (1057 lines on main, over the 800 cap) once #217 and #232 land.
 3. #204 leftovers: 360px screenshots, real-device and Safari checks (need a device).
 
