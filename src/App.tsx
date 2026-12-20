@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { treesIn, upcomingTrees } from "./data";
 import { activeBranch, activeTree, saveActiveBranch, saveActiveTree, switchTree, treeSummaries } from "./lib/activeTree";
 import { Header } from "./components/Header";
@@ -218,6 +218,15 @@ export default function App() {
   const [freshTabs, setFreshTabs] = useState<Tab[]>([]);
   const [menuDot, setMenuDot] = useState(false);
   const barFresh: BarTab[] = [...(freshTabs.includes("progress") ? ["progress" as const] : []), ...(menuDot ? ["menu" as const] : [])];
+  const markFresh = useCallback(
+    (from: number, to: number) => {
+      const before = unlockedTabs(from, hasLeaderboard);
+      const added = unlockedTabs(to, hasLeaderboard).filter((x) => !before.includes(x));
+      setFreshTabs((prev) => [...prev, ...added.filter((x) => !prev.includes(x))]);
+      if (added.some((x) => barTab(x) === "menu")) setMenuDot(true);
+    },
+    [hasLeaderboard],
+  );
   const stageAccount = useRef<string | null | undefined>(undefined);
   useEffect(() => {
     const first = stageAccount.current !== accountId;
@@ -230,11 +239,8 @@ export default function App() {
     if (next <= stored && seeded) return;
     saveStageHigh(next, accountId);
     if (first || next <= stored) return;
-    const before = unlockedTabs(stored, hasLeaderboard);
-    const added = unlockedTabs(next, hasLeaderboard).filter((x) => !before.includes(x));
-    setFreshTabs((prev) => [...prev, ...added.filter((x) => !prev.includes(x))]);
-    if (added.some((x) => barTab(x) === "menu")) setMenuDot(true);
-  }, [computedStage, accountId, hasLeaderboard]);
+    markFresh(stored, next);
+  }, [computedStage, accountId, markFresh]);
   useEffect(() => {
     if (!isVisibleTab(tab, stage, hasLeaderboard)) setTab("train");
   }, [stage, tab, hasLeaderboard]);
@@ -242,12 +248,13 @@ export default function App() {
     setShowAll(on);
     saveShowAll(on, accountId);
   }
-  function reveal(tab: Tab) {
+  function reveal(tab: Tab, mark = false) {
     const need = stageForTab(tab) as Stage;
     if (stage >= need) return;
     const next = Math.max(stageHigh, need) as Stage;
     setStageHigh(next);
     saveStageHigh(next, accountId);
+    if (mark) markFresh(stage, next);
   }
   const [profileOpen, setProfileOpen] = useState(false);
   const cloud = useCloudSync({ tree, userId: auth.account?.id ?? null, progress, apply: applySaved, onMessage: showToast });
@@ -761,7 +768,7 @@ export default function App() {
         levelId={playerLevelId}
         planAdded={planState.added.includes(id)}
         onTogglePlan={() => {
-          if (!planState.added.includes(id)) reveal("plan");
+          if (!planState.added.includes(id)) reveal("plan", true);
           planState.toggleAdded(id);
         }}
         onCopyLink={copySkillLink}

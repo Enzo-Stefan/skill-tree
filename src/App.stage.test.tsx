@@ -63,9 +63,23 @@ describe("App progressive tabs", () => {
     render(<App />);
     expect(menuEntry(t.tabs.plan)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: t.tabs.train }));
+    expect(menuTab().querySelector(".tabbar-new")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: new RegExp(t.training.addToPlan) }));
+    expect(menuTab().querySelector(".tabbar-new")).not.toBeNull();
     expect(menuEntry(t.tabs.plan)).not.toBeNull();
+    expect(menuTab().querySelector(".tabbar-new")).toBeNull();
+    expect(screen.getByRole("button", { name: new RegExp(`^${t.tabs.plan}`) }).querySelector(".tabbar-new")).not.toBeNull();
     window.history.replaceState(null, "", "/");
+  });
+
+  it("keeps Career out of the Menu until stage 3 and lists it with the player card", () => {
+    localStorage.setItem("skill-tree:stage-high:guest", "2");
+    render(<App />);
+    expect(menuEntry(t.career.career)).toBeNull();
+    cleanup();
+    localStorage.setItem("skill-tree:stage-high:guest", "3");
+    render(<App />);
+    expect(menuEntry(t.career.career)).not.toBeNull();
   });
 
   it("still hides Plan after a first pass and a reload", () => {
