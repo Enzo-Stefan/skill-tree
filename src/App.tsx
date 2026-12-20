@@ -5,7 +5,6 @@ import { Header } from "./components/Header";
 import { Dashboard } from "./components/Dashboard";
 import { Disclosure } from "./components/Disclosure";
 import { TrainChooser } from "./components/TrainChooser";
-import { Tutorial } from "./components/Tutorial";
 import { TOUR_STEPS } from "./components/tour";
 import { tutorialDue } from "./lib/tutorial";
 import { useTourStart } from "./components/useTourStart";
@@ -24,15 +23,11 @@ import type { Toast, ToastAction } from "./components/toast";
 import { ToastView } from "./components/ToastView";
 import { useSheetHistory } from "./components/useSheetHistory";
 import { leaveScreen, useExitTransition } from "./lib/exitTransition";
-import { LevelPicker } from "./components/LevelPicker";
 import { LevelUpBanner } from "./components/LevelUpBanner";
-import { CelebrationBurst } from "./components/CelebrationBurst";
 import { useCelebration } from "./components/useCelebration";
 import { clearCelebrated } from "./lib/celebration";
-import { LevelTestDialogs } from "./components/LevelTestDialogs";
 import { PracticeBar, TrainedButton } from "./components/PracticeBar";
 import { useToday } from "./components/useToday";
-import { ShareDialog } from "./components/ShareDialog";
 import { useShareFlow } from "./components/useShareFlow";
 import { usePracticeLog } from "./components/usePracticeLog";
 import { useSkillActions } from "./components/useSkillActions";
@@ -50,11 +45,10 @@ import { ProgressScreen } from "./components/ProgressScreen";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { useAuth } from "./auth/useAuth";
 import type { SavedProgress } from "./lib/cloud";
-import { SignInDialog } from "./components/SignInDialog";
 import { challengeResult, challengeText, shareChallenge } from "./lib/challenge";
 import { bestResult, resultDirection } from "./lib/results";
 import { skillFromSearch, skillUrl, withoutSkillParam } from "./lib/skillLink";
-import { loadWelcomeSkipped, saveWelcomeSkipped } from "./lib/welcome";
+import { loadWelcomeSkipped } from "./lib/welcome";
 import {
   clearPlayerLevel,
   levelInfo,
@@ -75,7 +69,6 @@ import {
   type Rung,
 } from "./lib/progress";
 import {
-  canPickLevel,
   needsPlacementTest,
   dayKey,
   daysThisWeek,
@@ -94,7 +87,7 @@ import { atTopStep, nextTier } from "./lib/mastery";
 import { useCard } from "./lib/useCard";
 import { LeaderboardScreen } from "./components/LeaderboardScreen";
 import { challengeCards } from "./lib/dashboard";
-import { LeaderboardProfileDialog } from "./components/LeaderboardProfileDialog";
+import { AppDialogs } from "./components/AppDialogs";
 import { useLeaderboardProfile } from "./lib/useLeaderboardProfile";
 import { LEADERBOARD_TREE } from "./lib/leaderboardApi";
 import { chooseLanguage, language, t, type Language } from "./i18n";
@@ -798,69 +791,39 @@ export default function App() {
           />
         )}
       </div>
-      {welcomeOpen && (
-        <SignInDialog
-          welcome
-          onGoogle={auth.signInWithGoogle}
-          onClose={() => setWelcomeHidden(true)}
-          onSkip={() => {
-            saveWelcomeSkipped();
-            setWelcomeSkipped(true);
-          }}
-        />
-      )}
-      {pickerOpen && !welcomeOpen && !auth.loading && tree.playerLevels && (
-        <LevelPicker
-          levels={tree.playerLevels}
-          currentId={playerLevelId}
-          onPick={pickLevel}
-          canPick={(id) => canPickLevel(tree, playerLevelId, id)}
-          onClose={answeredLevel}
-          closeLabel={playerLevelId ? t.app.cancel : t.app.skipForNow}
-          opener={pickerOpener.current}
-        />
-      )}
-      <LevelTestDialogs
+      <AppDialogs
         tree={tree}
-        test={testOpen ? nextForTest : null}
-        placement={placementRung}
-        onTestPass={(rung) => {
-          setTestOpen(false);
-          moveTo(rung);
-          markTrainedToday();
-        }}
-        onTestNotYet={askLater}
-        onTestDismiss={() => setTestOpen(false)}
-        onPlacementPass={(rung) => {
-          setPlacementId(null);
-          moveTo(rung);
-          markTrainedToday();
-        }}
-        onPlacementBack={() => {
-          setPlacementId(null);
-          setPickerOpen(true);
-        }}
+        auth={auth}
+        welcomeOpen={welcomeOpen}
+        setWelcomeHidden={setWelcomeHidden}
+        setWelcomeSkipped={setWelcomeSkipped}
+        pickerOpen={pickerOpen}
+        setPickerOpen={setPickerOpen}
+        playerLevelId={playerLevelId}
+        pickLevel={pickLevel}
+        answeredLevel={answeredLevel}
+        pickerOpener={pickerOpener}
+        testOpen={testOpen}
+        setTestOpen={setTestOpen}
+        nextForTest={nextForTest}
+        placementRung={placementRung}
+        setPlacementId={setPlacementId}
+        moveTo={moveTo}
+        markTrainedToday={markTrainedToday}
+        askLater={askLater}
+        profileOpen={profileOpen}
+        setProfileOpen={setProfileOpen}
+        leaderboard={leaderboard}
+        showToast={showToast}
+        tourStep={tourStep}
+        setTourStep={setTourStep}
+        endTour={endTour}
+        celebration={celebration}
+        sharing={sharing}
+        setSharing={setSharing}
+        sharingCard={sharingCard}
+        setSharingCard={setSharingCard}
       />
-      {profileOpen && !leaderboard.error && (
-        <LeaderboardProfileDialog
-          initial={leaderboard.profile}
-          onClose={() => setProfileOpen(false)}
-          onSave={async (next) => {
-            const problem = await leaderboard.save(next);
-            if (!problem) {
-              setProfileOpen(false);
-              showToast(t.leaderboardProfile.saved);
-            }
-            return problem;
-          }}
-        />
-      )}
-      {tourStep !== null && !welcomeOpen && !pickerOpen && <Tutorial step={tourStep} onStep={setTourStep} onClose={endTour} />}
-      {celebration && <CelebrationBurst key={celebration.n} celebration={celebration} />}
-      {sharing && <ShareDialog stats={sharing} onClose={() => setSharing(null)} />}
-      {sharingCard && (
-        <ShareDialog stats={sharingCard.stats} custom={sharingCard.custom} onClose={() => setSharingCard(null)} />
-      )}
       <ToastView toast={toast} onGone={() => setToast(null)} />
     </div>
   );
