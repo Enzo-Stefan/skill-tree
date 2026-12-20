@@ -1,3 +1,5 @@
+PLAN COMPLETE: every unblocked item is done; the rest needs Enzo, Stefan or a device (see Blocked). Work below goes beyond the original plan.
+
 # Progress (autonomous loop)
 
 ## Current task
@@ -15,6 +17,8 @@
 - Cycle 8: finished the `src/App.tsx` split, 1073 to 794 lines (under the 800 cap). New modules: `useStage`, `useLedger`, `useTrainNav`, `usePageHistory`, `useTourStart`, `useSkillLinks`, `AppDialogs`, `TrainMore`. Removed the never-set `goingHome` branch. 1413 tests, tsc, eslint and the production build pass; not checked in a browser.
 
 - Cycle 9: added direct tests for LevelPicker, BranchTabs, TreeSwitch, WeekDots, Dashboard, PracticeBar, PersonalBests, RoutineBlock, LevelUpBanner, NextUpCard, SignInDialog, AccountDialog, LevelTestDialog, LiftLogBlock, LeaderboardProfileDialog, TrainMore, useStage and useTourStart. Note: macOS is case-insensitive, so check for an existing `disclosure.test.tsx`-style file before creating `Foo.test.tsx`.
+
+- Cycle 10: #166 "no flash" check by reading the code: the boot script sets `data-theme` and both `theme-color` metas before paint, and the splash, tokens and manifest all use the same `#0b0c0e` / `#f1f2f5`, so nothing to fix. Removed 26 lines of dead Strength panel CSS. Bundle: the 630 kB main chunk is react-dom (205 kB) plus tree and translation data; Supabase is already split out. No cheap code-splitting win without making tree data async.
 
 ## Next up
 1. Finish #166 (loading and empty-state polish).
