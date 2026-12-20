@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { trees } from "../data";
 import { football } from "../data/football";
-import { branchFocusSkill, connectorPath, revealTarget, treeEdges, treeGrid } from "./treeView";
+import { branchFocusSkill, connectorPath, treeEdges, treeGrid } from "./treeView";
 
 describe("tree lines", () => {
   it("has one line for every link between skills, from the skill that unlocks to the one it unlocks", () => {
@@ -95,16 +95,5 @@ describe("jumping to a branch", () => {
 
   it("finds nothing for a branch that doesn't exist", () => {
     expect(branchFocusSkill(football, "nope", new Set())).toBeNull();
-  });
-});
-
-describe("scrolling up to a new skill", () => {
-  it("picks the first skill that opened", () => {
-    const opened = football.skills.filter((s) => s.id === "bc3" || s.id === "bc2");
-    expect(revealTarget(opened)?.id).toBe("bc2");
-  });
-
-  it("picks nothing when nothing opened", () => {
-    expect(revealTarget([])).toBeNull();
   });
 });

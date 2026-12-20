@@ -73,12 +73,6 @@ export function treeGrid(tree: Tree): TreeGrid {
   };
 }
 
-export function revealTarget(unlocked: Skill[]): Skill | null {
-  return inUnlockOrder(unlocked)[0] ?? null;
-}
-
-export const TREE_PANEL_ID = "tree-panel";
-
 export type Effect = "done" | "unlock";
 
 export function celebrationEffects(celebration: Celebration | null): Map<string, Effect> {

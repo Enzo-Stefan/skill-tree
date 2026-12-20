@@ -329,7 +329,6 @@ export const es: Strings = {
     seeAll: "Ver todo",
     showFewer: "Ver menos",
     more: "Más",
-    allSkills: "Todas las habilidades",
   },
   treeSwitch: {
     label: "Árbol de habilidades",
@@ -347,7 +346,6 @@ export const es: Strings = {
   },
   branchTabs: {
     label: "Ramas",
-    all: "Todas",
   },
   tree: {
     startTile: "YA",

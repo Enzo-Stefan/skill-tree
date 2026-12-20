@@ -330,7 +330,6 @@ export const en = {
     seeAll: "See all",
     showFewer: "Show fewer",
     more: "More",
-    allSkills: "All skills",
   },
   treeSwitch: {
     label: "Skill tree",
@@ -348,7 +347,6 @@ export const en = {
   },
   branchTabs: {
     label: "Branches",
-    all: "All",
   },
   tree: {
     startTile: "GO",
