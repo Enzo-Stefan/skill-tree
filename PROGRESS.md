@@ -1,28 +1,25 @@
 # Progress (autonomous loop)
 
-## Done this cycle
-- Cycle 1: added `--space-8` (32px) and used it for the three exact 32px paddings. 
-- Cycle 2: tokenized 12 exact-scale px values inside `max()`/`calc()` (chooser.css:3, index.css 40/242/370/378/597, nav.css 12/188/239/391/413, tree.css:202). A script confirmed every replacement maps back to the original text. tsc, eslint clean, 1336 tests pass.
-- Cycle 3: tokenized the last 5 exact px values in max() (index.css 349/422, nav.css 394, tree.css 170/224). Remaining raw spacing is off-scale only (10/14/18/20/96px, -4px at index.css:494).
+## Current task
+#166 loading and empty-state polish.
 
-- Cycle 4: listed the #164 raw-value exceptions in PR #233's body. No code change.
-
-- Cycle 5: added `TestMode.test.tsx` (7 tests: hits pass/fail/already-passed, overlay and Close behaviour, undo/restart, count pass). `TestMode` was mocked everywhere and had no direct test. #204 item 3 (next tier line) and most of #166 were already in the code.
+## Done
+- Free plan Play of the day picks only general questions; position questions are reserved for Pro.
+- #236: level picker, position/foot choices and Play of the day wait for account data; failed card fetch retries on reconnect.
+- Earlier (#233, merged): exact spacing values moved to tokens (#164), TestMode tests.
 
 ## Next up
-1. (done in cycle 4) #164 exceptions are listed in the PR body; 10px/20px tokens need Enzo's say.
-2. Split `src/App.tsx` (1057 lines on main, over the 800 cap) once #217 and #232 land.
-3. #204 leftovers: 360px screenshots, real-device and Safari checks (need a device).
+1. Finish #166.
+2. Split `src/App.tsx` once #217/#232/#235 are decided.
+3. More general Play of the day questions (only 3 per level; needs coach review).
 
 ## Decisions
-- Only exact matches use tokens, so the change is visually a no-op.
-- Branch `auto/skill-tree` is based on main at 5ecca47; open PRs #217 and #232 are untouched.
+- Position questions stay in the data model for Pro (Stefan: free plan is general only).
 
 ## Blocked
-- #214 vs #232 design choice and stage rules (`src/lib/stage.ts` is Stefan's) need Enzo and Stefan.
-- #162, #163, #166 brand work and Play of the day content need Enzo and coach review.
-- #195 Apple Watch needs a device.
+- #217 / #232 / #235 design choice needs Enzo and Stefan.
+- #236 needs a manual two-device check.
 
-## Notes for next cycle
-- Worktree: ~/skill-tree-auto (node_modules is a symlink to ~/skill-tree/node_modules; do not commit it).
-- Full vitest can show 2-4 timeout flakes under load; rerun failing files alone before assuming a regression.
+## Notes for next session
+- #235 edits App.tsx too; expect conflicts with this branch.
+- Run vitest in three shards; rerun a failing file alone before assuming a regression.
