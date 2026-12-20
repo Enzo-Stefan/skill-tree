@@ -3,6 +3,7 @@
 ## Done this cycle
 - Cycle 1: added `--space-8` (32px) and used it for the three exact 32px paddings. 
 - Cycle 2: tokenized 12 exact-scale px values inside `max()`/`calc()` (chooser.css:3, index.css 40/242/370/378/597, nav.css 12/188/239/391/413, tree.css:202). A script confirmed every replacement maps back to the original text. tsc, eslint clean, 1336 tests pass.
+- Cycle 3: tokenized the last 5 exact px values in max() (index.css 349/422, nav.css 394, tree.css 170/224). Remaining raw spacing is off-scale only (10/14/18/20/96px, -4px at index.css:494).
 
 ## Next up
 1. #164: list the true exceptions in the PR body (off-scale 10/14/18/20/96px values; `-4px` at index.css:494); consider 20px and 10px tokens only with Enzo's say.
