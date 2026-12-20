@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { football } from "./data/football";
 import { nextSkill, saveProgress } from "./lib/progress";
 import { t } from "./i18n";
@@ -84,6 +84,28 @@ describe("App menu", () => {
     fireEvent.change(screen.getByLabelText(new RegExp(`^${t.ownAchievements.descriptionField}`)), { target: { value: "Strict, chin over the bar" } });
     fireEvent.click(screen.getByRole("button", { name: t.ownAchievements.add }));
     expect(screen.getByText("First pull-up")).not.toBeNull();
+  });
+
+  it("moves focus into a menu screen and back to its menu item", async () => {
+    localStorage.setItem("skill-tree:tutorial-seen", "1");
+    home();
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.menu }));
+    fireEvent.click(screen.getByRole("button", { name: t.career.career }));
+    expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1, name: t.career.career }));
+    window.history.back();
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: t.tabs.menu })).not.toBeNull());
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: t.career.career }));
+  });
+
+  it("gives a menu screen its own history entry, so Back returns to the menu and Forward reopens it", async () => {
+    home();
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.menu }));
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.settings }));
+    expect(screen.getByRole("heading", { level: 1, name: t.tabs.settings })).not.toBeNull();
+    window.history.back();
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: t.tabs.menu })).not.toBeNull());
+    window.history.forward();
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: t.tabs.settings })).not.toBeNull());
   });
 
   it("opens the Leaderboard from the menu when the tree has one", () => {

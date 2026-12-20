@@ -6,7 +6,9 @@ export type BarTab = "train" | "progress" | "menu";
 
 export const TABS: BarTab[] = ["train", "progress", "menu"];
 
-export const MENU_TABS: Tab[] = ["plan", "career", "leaderboard", "settings"];
+export const MENU_SCREENS: Tab[] = ["plan", "career", "leaderboard", "settings"];
+
+export const isMenuScreen = (tab: Tab): boolean => MENU_SCREENS.includes(tab);
 
 export const barTab = (tab: Tab): BarTab => {
   if (tab === "areas") return "train";
@@ -25,7 +27,7 @@ export function visibleTabs(stage: number): BarTab[] {
 }
 
 export function menuTabs(stage: number, hasLeaderboard: boolean): Tab[] {
-  return MENU_TABS.filter((tab) => stage >= stageForTab(tab) && (hasLeaderboard || tab !== "leaderboard"));
+  return MENU_SCREENS.filter((tab) => stage >= stageForTab(tab) && (hasLeaderboard || tab !== "leaderboard"));
 }
 
 export function unlockedTabs(stage: number, hasLeaderboard: boolean): Tab[] {

@@ -20,7 +20,7 @@ export function MenuScreen({ showLeaderboard, stage = MAX_STAGE, fresh = [], onO
       <ul className="menu-list">
         {items.map((item) => (
           <li key={item.tab}>
-            <button type="button" className="menu-item" onClick={() => onOpen(item.tab)}>
+            <button type="button" className="menu-item" data-tab={item.tab} onClick={() => onOpen(item.tab)}>
               <span>{item.label}</span>
               {fresh.includes(item.tab) && (
                 <>

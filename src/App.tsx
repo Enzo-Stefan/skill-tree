@@ -37,7 +37,7 @@ import { usePracticeLog } from "./components/usePracticeLog";
 import { useSkillActions } from "./components/useSkillActions";
 import { AreasScreen } from "./components/AreasScreen";
 import { TabBar } from "./components/TabBar";
-import { barTab, isVisibleTab, stageForTab, TABS, unlockedTabs, visibleTabs, type BarTab, type Tab } from "./components/tabs";
+import { barTab, isMenuScreen, isVisibleTab, MENU_SCREENS, stageForTab, TABS, unlockedTabs, visibleTabs, type BarTab, type Tab } from "./components/tabs";
 import { MenuScreen } from "./components/MenuScreen";
 import { CareerView } from "./components/CareerView";
 import { effectiveStage, loadShowAll, hasStoredStage, loadStageHigh, saveShowAll, saveStageHigh, stageFor, type Stage } from "./lib/stage";
@@ -122,6 +122,21 @@ export default function App() {
   const [selectedId, setSelectedId] = useState(link?.skillId ?? tree.skills[0].id);
   // Not in the URL: Google sign-in comes back with its tokens in the address's # part.
   const [tab, setTab] = useState<Tab>("train");
+  const tabRef = useRef(tab);
+  const lastTab = useRef(tab);
+  useEffect(() => {
+    tabRef.current = tab;
+    const from = lastTab.current;
+    lastTab.current = tab;
+    if (from === tab) return;
+    if (isMenuScreen(tab)) {
+      const title = [...document.querySelectorAll<HTMLElement>(".content .screen-title")].find((el) => !el.closest("[hidden]"));
+      title?.setAttribute("tabindex", "-1");
+      title?.focus({ preventScroll: true });
+    } else if (tab === "menu" && isMenuScreen(from)) {
+      document.querySelector<HTMLElement>(`.menu-item[data-tab="${from}"]`)?.focus({ preventScroll: true });
+    }
+  }, [tab]);
   const { celebration, celebrate, dismiss: dismissCelebration } = useCelebration(done);
   const [toast, setToast] = useState<Toast | null>(null);
   const toastCount = useRef(0);
@@ -482,6 +497,15 @@ export default function App() {
   const goingHome = useRef(false);
   useEffect(() => {
     const onPop = () => {
+      const menuScreen = window.history.state?.menuScreen;
+      if (isMenuScreen(tabRef.current) && !menuScreen) {
+        setTab("menu");
+        return;
+      }
+      if (tabRef.current === "menu" && MENU_SCREENS.includes(menuScreen)) {
+        setTab(menuScreen);
+        return;
+      }
       if (goingHome.current) {
         goingHome.current = false;
         window.history.replaceState(trainState(window.history.state, null), "", withoutSkillParam(window.location.href));
@@ -684,6 +708,11 @@ export default function App() {
     showSkill(suggested);
   }
 
+  function leaveMenuScreen() {
+    if (window.history.state?.menuScreen) window.history.back();
+    else goTo("menu");
+  }
+
   function goTo(next: Tab) {
     reveal(next);
     setFreshTabs((prev) => prev.filter((x) => x !== next));
@@ -695,8 +724,12 @@ export default function App() {
     }
     if (tab === "train") trainScroll.current = trainScrollers().map((e) => e.scrollTop);
     if (next !== tab) dismissCelebration();
+    const openedFromMenu = tab === "menu" && isMenuScreen(next);
+    const leavingMenuScreen = isMenuScreen(tab) && !isMenuScreen(next) && window.history.state?.menuScreen;
     setTab(next);
     setSheetOpen(false);
+    if (openedFromMenu) window.history.pushState({ ...window.history.state, menuScreen: next }, "");
+    else if (leavingMenuScreen) window.history.replaceState({ ...window.history.state, menuScreen: null }, "");
     if (pageId) {
       window.history.replaceState(window.history.state, "", withoutSkillParam(window.location.href));
       setPageId(null);
@@ -890,7 +923,7 @@ export default function App() {
             profileLoading={leaderboard.loading}
             profileError={leaderboard.error}
             onRetryProfile={leaderboard.retry}
-            onBack={() => goTo("menu")}
+            onBack={leaveMenuScreen}
             onEditProfile={() => setProfileOpen(true)}
             onSignIn={() => void auth.signInWithGoogle()}
             onMessage={showToast}
