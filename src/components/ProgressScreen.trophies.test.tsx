@@ -21,6 +21,7 @@ const base = {
   liftLog: [],
   onShare: () => {},
   hasProgress: true,
+  challenges: [],
   xp,
 } as unknown as Parameters<typeof ProgressScreen>[0];
 
