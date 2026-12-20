@@ -1,10 +1,11 @@
 # Progress (autonomous loop)
 
 ## Done this cycle
-- #164 part 3 (partial): added `--space-8` (32px) and used it for the three exact 32px paddings (nav.css:73, tree.css:1, tree.css:298). No value changes. tsc, eslint clean, 1336 tests pass.
+- Cycle 1: added `--space-8` (32px) and used it for the three exact 32px paddings. 
+- Cycle 2: tokenized 12 exact-scale px values inside `max()`/`calc()` (chooser.css:3, index.css 40/242/370/378/597, nav.css 12/188/239/391/413, tree.css:202). A script confirmed every replacement maps back to the original text. tsc, eslint clean, 1336 tests pass.
 
 ## Next up
-1. #164: convert the remaining exact-scale px values the #231 review listed as exceptions (inside `max()`/`calc()` in index.css, nav.css, tree.css), then list the true exceptions in the PR body.
+1. #164: list the true exceptions in the PR body (off-scale 10/14/18/20/96px values; `-4px` at index.css:494); consider 20px and 10px tokens only with Enzo's say.
 2. Split `src/App.tsx` (1057 lines on main, over the 800 cap) once #217 and #232 land.
 3. #204 leftovers: 360px screenshots, real-device and Safari checks (need a device).
 
