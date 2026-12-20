@@ -12,9 +12,11 @@
 
 - Cycle 7: moved the stage/tab-unlock state into `src/lib/useStage.ts` (App.tsx 1073 to 1026 lines, no behaviour change, 1413 tests pass). Still over the 800 cap.
 
+- Cycle 8: finished the `src/App.tsx` split, 1073 to 794 lines (under the 800 cap). New modules: `useStage`, `useLedger`, `useTrainNav`, `usePageHistory`, `useTourStart`, `useSkillLinks`, `AppDialogs`, `TrainMore`. Removed the never-set `goingHome` branch. 1413 tests, tsc, eslint and the production build pass; not checked in a browser.
+
 ## Next up
 1. Finish #166 (loading and empty-state polish).
-2. Keep splitting `src/App.tsx` (1026 lines, cap 800). Next chunks, in order: the Train history block (nav state, openStep/openPart/showSkill/stepBack/pickArea, openPage/closePage and the popstate effect, about 200 lines, covered by `App.history.test.tsx`); then the end-of-file dialogs JSX (about 60 lines); then the xp/mastery memo block.
+2. Check the App.tsx split in a real browser (history Back, tour, tabs); other files over 400 lines are worth a look too.
 3. More general Play of the day questions (only 3 per level; needs coach review).
 4. #164 10px/20px tokens and #204 device checks need Enzo.
 
