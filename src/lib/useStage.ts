@@ -43,7 +43,7 @@ export function useStage({ accountId, authLoading, cloudStatus, hasLeaderboard, 
   );
   useEffect(() => {
     if (!isVisibleTab(tab, stage, hasLeaderboard)) setTab("train");
-  }, [stage, tab, hasLeaderboard]);
+  }, [stage, tab, hasLeaderboard, setTab]);
   function chooseShowAll(on: boolean) {
     setShowAll(on);
     saveShowAll(on, accountId);
