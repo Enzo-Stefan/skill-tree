@@ -18,3 +18,5 @@
   .checklist label { min-height: 44px; padding-block: 11px; box-sizing: border-box; }
   .checklist input { margin-top: 11px; }
 }
+
+@media (pointer: coarse) { .privacy-link { display: inline-block; padding-block: 14px; margin-block: -14px; } }

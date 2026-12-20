@@ -134,6 +134,7 @@ export async function fetchOwn(client: SupabaseClient, treeId: string): Promise<
       .eq("tree_id", treeId)
       .order("deleted", { ascending: true })
       .order("created_at", { ascending: false })
+      .order("id", { ascending: true })
       .range(from, from + PAGE - 1);
     if (error) throw new Error(error.message);
     const page = (data ?? []) as Row[];

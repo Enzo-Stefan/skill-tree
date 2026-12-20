@@ -31,11 +31,12 @@ beforeEach(async () => {
   await db.exec(AUTH_STUB);
   await db.exec(sql("013_own_achievements.sql"));
   await db.exec(sql("013_own_achievements.sql"));
+  await db.exec(sql("014_own_achievements_errors.sql"));
   await db.query("insert into auth.users (id) values ($1)", [USER]);
   await db.query("select set_config('test.uid', $1, false)", [USER]);
 });
 
-describe("013 own achievements", () => {
+describe("own achievements save (013 and 014)", () => {
   it("saves valid entries and skips bad ones", async () => {
     expect(await save([item("entry-0001", "Cup"), item("entry-0002", "   "), item("entry-0003", "a".repeat(61)), item("x", "Short id")])).toBe(1);
     expect(await rows()).toEqual([{ id: "entry-0001", title: "Cup", deleted: false }]);
@@ -72,5 +73,22 @@ describe("013 own achievements", () => {
     expect(await save([item("entry-0002", "Cup")])).toBe(1);
     expect(await save([item("entry-0003", "Cup")])).toBe(0);
     expect(await save([item("entry-0001", "", true)])).toBe(1);
+  });
+
+  it("skips an entry with no id and still saves the rest", async () => {
+    expect(await save([{ title: "No id", description: "", createdAt: "2026-12-01T10:00:00.000Z", deleted: false }, item("entry-0001", "Cup")])).toBe(1);
+    expect(await rows()).toEqual([{ id: "entry-0001", title: "Cup", deleted: false }]);
+  });
+
+  it.each([
+    ["a missing deleted flag", { id: "entry-0009", title: "Bad", description: "", createdAt: "2026-12-01T10:00:00.000Z" }],
+    ["an unparseable date", { id: "entry-0009", title: "Bad", description: "", createdAt: "not a date", deleted: false }],
+    ["an infinite date", { id: "entry-0009", title: "Bad", description: "", createdAt: "infinity", deleted: false }],
+    ["an unknown time zone name", { id: "entry-0009", title: "Bad", description: "", createdAt: "2026-12-01T10:00:00 Mars/Base", deleted: false }],
+    ["an out of range time zone", { id: "entry-0009", title: "Bad", description: "", createdAt: "2026-12-01T10:00:00+99:00", deleted: false }],
+    ["a title that is too long", item("entry-0009", "a".repeat(61))],
+  ])("skips an entry with %s and still saves the rest", async (_, bad) => {
+    expect(await save([bad, item("entry-0001", "Cup")])).toBe(1);
+    expect(await rows()).toEqual([{ id: "entry-0001", title: "Cup", deleted: false }]);
   });
 });

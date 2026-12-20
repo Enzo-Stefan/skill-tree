@@ -1,7 +1,6 @@
 import { useState, type FocusEvent } from "react";
 import type { TreeSummary } from "../lib/activeTree";
 import { moveTabFocus } from "./tabKeys";
-import { TREE_PANEL_ID } from "./treeView";
 import { t } from "../i18n";
 
 interface Props {
@@ -36,7 +35,6 @@ export function TreeSwitch({ trees, onSwitch }: Props) {
           id={`tree-tab-${tr.id}`}
           className={`tree-switch-option${tr.soon ? " soon" : ""}`}
           aria-selected={tr.active}
-          aria-controls={tr.active ? TREE_PANEL_ID : undefined}
           aria-disabled={tr.soon || (switching !== null && switching !== tr.id) ? true : undefined}
           aria-busy={switching === tr.id}
           aria-label={tr.soon ? t.treeSwitch.soonLabel(tr.shortName) : undefined}
