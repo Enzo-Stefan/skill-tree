@@ -14,6 +14,8 @@
 
 - Cycle 8: finished the `src/App.tsx` split, 1073 to 794 lines (under the 800 cap). New modules: `useStage`, `useLedger`, `useTrainNav`, `usePageHistory`, `useTourStart`, `useSkillLinks`, `AppDialogs`, `TrainMore`. Removed the never-set `goingHome` branch. 1413 tests, tsc, eslint and the production build pass; not checked in a browser.
 
+- Cycle 9: added direct tests for LevelPicker, BranchTabs, TreeSwitch, WeekDots, Dashboard, PracticeBar, PersonalBests, RoutineBlock, LevelUpBanner, NextUpCard, SignInDialog, AccountDialog, LevelTestDialog, LiftLogBlock, LeaderboardProfileDialog, TrainMore, useStage and useTourStart. Note: macOS is case-insensitive, so check for an existing `disclosure.test.tsx`-style file before creating `Foo.test.tsx`.
+
 ## Next up
 1. Finish #166 (loading and empty-state polish).
 2. Check the App.tsx split in a real browser (history Back, tour, tabs); other files over 400 lines are worth a look too.
