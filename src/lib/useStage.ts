@@ -58,8 +58,13 @@ export function useStage({ accountId, authLoading, cloudStatus, hasLeaderboard, 
   }
   const stageReady = !authLoading && (accountId === null || cloudStatus === "ready" || cloudStatus === "error");
   const stageAccount = useRef<string | null | undefined>(undefined);
+  const synced = accountId === null || cloudStatus === "ready";
   useEffect(() => {
     if (!stageReady) return;
+    if (!synced) {
+      setStageHigh((high) => Math.max(high, loadStageHigh(accountId), computedStage) as Stage);
+      return;
+    }
     const previous = stageAccount.current;
     const first = previous !== accountId;
     stageAccount.current = accountId;
@@ -77,6 +82,6 @@ export function useStage({ accountId, authLoading, cloudStatus, hasLeaderboard, 
     saveStageHigh(next, accountId);
     if (first || next <= stored) return;
     markFresh(stored, next);
-  }, [stageReady, computedStage, accountId, markFresh]);
+  }, [stageReady, synced, computedStage, accountId, markFresh]);
   return { showAll, stage, tabs, freshTabs, setFreshTabs, menuDot, setMenuDot, barFresh, setHadActivity, chooseShowAll, reveal };
 }

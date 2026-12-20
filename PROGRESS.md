@@ -20,6 +20,8 @@ PLAN COMPLETE: every unblocked item is done; the rest needs Enzo, Stefan or a de
 
 - Cycle 10: #166 "no flash" check by reading the code: the boot script sets `data-theme` and both `theme-color` metas before paint, and the splash, tokens and manifest all use the same `#0b0c0e` / `#f1f2f5`, so nothing to fix. Removed 26 lines of dead Strength panel CSS. Bundle: the 630 kB main chunk is react-dom (205 kB) plus tree and translation data; Supabase is already split out. No cheap code-splitting win without making tree data async.
 
+- Cycle 11: fixed Stefan's #238 comment: `useStage` no longer saves or seeds a stage while the first cloud sync has failed (it only raises the in-memory stage), so a returning player on a new device keeps their tabs once a later sync succeeds. Two regression tests added.
+
 ## Next up
 1. Finish #166 (loading and empty-state polish).
 2. Check the App.tsx split in a real browser (history Back, tour, tabs); other files over 400 lines are worth a look too.

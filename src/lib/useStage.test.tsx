@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { useState } from "react";
 import type { Tab } from "../components/tabs";
-import { loadShowAll, loadStageHigh } from "./stage";
+import { hasStoredStage, loadShowAll, loadStageHigh } from "./stage";
 import { useStage } from "./useStage";
 
 const store = new Map<string, string>();
@@ -92,5 +92,44 @@ describe("useStage", () => {
   it("returns to Train when the current tab is not unlocked", () => {
     const { result } = run({}, "progress");
     expect(result.current.tab).toBe("train");
+  });
+});
+
+describe("useStage with an account", () => {
+  const account = { accountId: "u1" };
+
+  it("does not save a stage when the first cloud sync failed, so activity that syncs in later still counts", () => {
+    const { result, rerender } = renderHook((props: { passed: number; cloudStatus: string; activity: boolean }) => {
+      const [tab, setTab] = useState<Tab>("train");
+      return useStage({
+        ...account,
+        authLoading: false,
+        cloudStatus: props.cloudStatus,
+        hasLeaderboard: true,
+        passed: props.passed,
+        hasLevel: false,
+        initialActivity: () => false,
+        tab,
+        setTab,
+      });
+    }, { initialProps: { passed: 0, cloudStatus: "loading", activity: false } });
+    rerender({ passed: 0, cloudStatus: "error", activity: false });
+    expect(hasStoredStage("u1")).toBe(false);
+    expect(loadStageHigh("u1")).toBe(0);
+    expect(result.current.tabs).toEqual(["train", "menu"]);
+    rerender({ passed: 4, cloudStatus: "ready", activity: false });
+    expect(hasStoredStage("u1")).toBe(true);
+    expect(result.current.tabs).toContain("progress");
+  });
+
+  it("seeds the stage once the cloud sync succeeds", () => {
+    const { result, rerender } = renderHook((props: { cloudStatus: string }) => {
+      const [tab, setTab] = useState<Tab>("train");
+      return useStage({ ...account, authLoading: false, cloudStatus: props.cloudStatus, hasLeaderboard: true, passed: 3, hasLevel: false, initialActivity: () => false, tab, setTab });
+    }, { initialProps: { cloudStatus: "loading" } });
+    expect(hasStoredStage("u1")).toBe(false);
+    rerender({ cloudStatus: "ready" });
+    expect(hasStoredStage("u1")).toBe(true);
+    expect(result.current.stage).toBeGreaterThanOrEqual(2);
   });
 });
