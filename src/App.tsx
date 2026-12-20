@@ -738,7 +738,7 @@ export default function App() {
     else goTo("menu");
   }
 
-  function goTo(next: Tab) {
+  function goTo(next: Tab, fromTabBar = false) {
     reveal(next);
     setFreshTabs((prev) => prev.filter((x) => x !== next));
     if (next === "menu") setMenuDot(false);
@@ -754,10 +754,10 @@ export default function App() {
     setTab(next);
     setSheetOpen(false);
     if (openedFromMenu) window.history.pushState({ ...window.history.state, menuScreen: next }, "");
-    else if (leavingMenuScreen) {
+    else if (leavingMenuScreen && fromTabBar) {
       poppingMenuScreen.current = true;
       window.history.back();
-    }
+    } else if (leavingMenuScreen) window.history.replaceState({ ...window.history.state, menuScreen: null }, "");
     if (pageId) {
       window.history.replaceState(window.history.state, "", withoutSkillParam(window.location.href));
       setPageId(null);
@@ -807,7 +807,7 @@ export default function App() {
         active={barTab(tab)}
         tabs={tabs}
         fresh={barFresh}
-        onChange={goTo}
+        onChange={(next) => goTo(next, true)}
         rank={levelInfo(tree.levels, done.size).current.name}
         summary={[t.header.skillsCount(done.size, tree.skills.length), ...(playerRungName ? [playerRungName] : [])]}
       />

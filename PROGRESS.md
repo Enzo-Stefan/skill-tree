@@ -9,9 +9,11 @@
 
 - Cycle 5: added `TestMode.test.tsx` (7 tests: hits pass/fail/already-passed, overlay and Close behaviour, undo/restart, count pass). `TestMode` was mocked everywhere and had no direct test. #204 item 3 (next tier line) and most of #166 were already in the code.
 
+- Cycle 6: #217 and #232 landed as #235 without my review fixes, so ported them here: Menu history popped on tab-bar exit only (code hand-offs replace, so a following push keeps its place; answers Stefan's race concern), unused strings/CSS removed, Areas part chips switch the album page in place. 1405 tests pass.
+
 ## Next up
 1. (done in cycle 4) #164 exceptions are listed in the PR body; 10px/20px tokens need Enzo's say.
-2. Split `src/App.tsx` (1057 lines on main, over the 800 cap) once #217 and #232 land.
+2. Split `src/App.tsx` (over the 800 cap); #217/#232 have landed (#235), so it is unblocked.
 3. #204 leftovers: 360px screenshots, real-device and Safari checks (need a device).
 
 ## Decisions

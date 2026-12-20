@@ -124,6 +124,17 @@ describe("App menu", () => {
     expect(back).toHaveBeenCalledTimes(3);
   });
 
+  it("replaces instead of popping when a menu screen hands off in code, so a following push keeps its place", () => {
+    home();
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.menu }));
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.settings }));
+    const back = vi.spyOn(window.history, "back");
+    const replace = vi.spyOn(window.history, "replaceState");
+    fireEvent.click(screen.getByText(t.settings.tutorial));
+    expect(back).not.toHaveBeenCalled();
+    expect(replace).toHaveBeenCalledWith(expect.objectContaining({ menuScreen: null }), "");
+  });
+
   it("opens the Leaderboard from the menu when the tree has one", () => {
     showAll();
     home();
