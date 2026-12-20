@@ -4,5 +4,5 @@ export const TOUR_STEPS = [
   { id: "part", screen: "parts", target: ".chooser-list" },
   { id: "skill", screen: "skill", target: ".panel .drill" },
   { id: "test", screen: "skill", target: ".panel .test" },
-  { id: "tabs", screen: "areas", target: '.tabbar [data-tab="progress"], .tabbar [data-tab="settings"]' },
+  { id: "tabs", screen: "areas", target: '.tabbar [data-tab="progress"], .tabbar [data-tab="menu"]' },
 ] as const;

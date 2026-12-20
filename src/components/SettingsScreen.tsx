@@ -19,10 +19,12 @@ interface Props {
   leaderboard?: LeaderboardProfileState;
   onMessage?: (text: string) => void;
   onEditProfile?: () => void;
+  showAll?: boolean;
+  onShowAll?: (on: boolean) => void;
   onReplayTutorial?: () => void;
 }
 
-export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel, onCopy, onReset, onLanguage, onDeleted, leaderboard, onMessage, onEditProfile, onReplayTutorial }: Props) {
+export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel, onCopy, onReset, onLanguage, onDeleted, leaderboard, onMessage, onEditProfile, showAll = false, onShowAll, onReplayTutorial }: Props) {
   const [signInOpen, setSignInOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const { account } = auth;
@@ -90,6 +92,12 @@ export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel,
         <Row label={t.header.copy} onClick={onCopy} />
         <ResetRow treeName={treeName} onReset={onReset} />
       </Group>
+
+      {onShowAll && (
+        <Group title={t.settings.features}>
+          <Row label={t.settings.showAll} sub={t.settings.showAllSub} checked={showAll} toggle onClick={() => onShowAll(!showAll)} />
+        </Group>
+      )}
 
       <ThemeGroup onMessage={onMessage} />
 
@@ -167,20 +175,21 @@ interface RowProps {
   chevron?: boolean;
   danger?: boolean;
   checked?: boolean;
+  toggle?: boolean;
   lang?: string;
   onClick: () => void;
   radio?: { tabIndex: number; ref: Ref<HTMLButtonElement>; onKeyDown: (e: KeyboardEvent) => void };
 }
 
-function Row({ label, sub, value, icon, chevron, danger, checked, lang, onClick, radio }: RowProps) {
+function Row({ label, sub, value, icon, chevron, danger, checked, toggle, lang, onClick, radio }: RowProps) {
   return (
     <button
       className={`settings-row${danger ? " danger" : ""}`}
       type="button"
       {...radio}
-      role={radio ? "radio" : undefined}
-      aria-checked={radio ? !!checked : undefined}
-      aria-current={!radio && checked ? "true" : undefined}
+      role={radio ? "radio" : toggle ? "switch" : undefined}
+      aria-checked={radio || toggle ? !!checked : undefined}
+      aria-current={!radio && !toggle && checked ? "true" : undefined}
       lang={lang}
       onClick={onClick}
     >

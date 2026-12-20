@@ -119,32 +119,35 @@ describe("Train chooser", () => {
     expect(chooser().queryByRole("button", { name: t.chooser.seeAll })).toBeNull();
   });
 
-  it("shows one album section on Areas, and the chips switch between them", () => {
+  function openAreasScreen() {
+    fireEvent.click(document.querySelector(".train-more summary")!);
+    fireEvent.click(document.querySelector(".area-row .area-pill")!);
+  }
+
+  it("shows one album section on Areas, the end chip switches it and a part chip opens that part in Train", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: t.tabs.areas }));
+    openAreasScreen();
     const group = screen.getByRole("group", { name: t.branchTabs.label });
     const chips = within(group).getAllByRole("button");
     expect(chips).toHaveLength(football.branches.length + 1);
     expect(chips.some((c) => c.textContent?.startsWith("All"))).toBe(false);
     const pages = () => [...document.querySelectorAll(".album-page")].map((p) => p.querySelector(".album-head span")!.textContent);
     expect(pages()).toHaveLength(1);
-    const other = football.branches[1];
-    fireEvent.click(within(group).getByRole("button", { name: starts(other.name) }));
-    expect(pages()).toEqual([other.name]);
     fireEvent.click(within(group).getByRole("button", { name: starts(t.areas.albumEnds) }));
     expect(pages()).toEqual([t.areas.albumEnds]);
+    fireEvent.click(within(group).getByRole("button", { name: starts(football.branches[1].name) }));
+    expect(screen.queryByRole("heading", { level: 1, name: t.areas.title })).toBeNull();
+    expect(screen.getByRole("button", { name: t.tabs.train }).getAttribute("aria-current")).toBe("page");
   });
 
-  it("reopens Areas on the last chip tapped after leaving the tab", () => {
+  it("reopens Areas on the last end chip tapped after leaving the screen", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: t.tabs.areas }));
-    const group = () => screen.getByRole("group", { name: t.branchTabs.label });
+    openAreasScreen();
     const pages = () => [...document.querySelectorAll(".album-page")].map((p) => p.querySelector(".album-head span")!.textContent);
-    const other = football.branches[1];
-    fireEvent.click(within(group()).getByRole("button", { name: starts(other.name) }));
+    fireEvent.click(within(screen.getByRole("group", { name: t.branchTabs.label })).getByRole("button", { name: starts(t.areas.albumEnds) }));
     fireEvent.click(screen.getByRole("button", { name: t.tabs.train }));
-    fireEvent.click(screen.getByRole("button", { name: t.tabs.areas }));
-    expect(pages()).toEqual([other.name]);
+    openAreasScreen();
+    expect(pages()).toEqual([t.areas.albumEnds]);
   });
 
   it("never shows more than one section at a time, on any step or under More", () => {
@@ -189,6 +192,7 @@ describe("Train chooser", () => {
   it("removes the player's own achievements on Reset", () => {
     saveOwn(football.id, { owner: null, items: addOwn([], "School cup", "Won it", "entry-0001", "2026-12-01T10:00:00.000Z") });
     render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.menu }));
     fireEvent.click(screen.getByRole("button", { name: t.tabs.settings }));
     fireEvent.click(screen.getByRole("button", { name: starts(t.settings.reset) }));
     fireEvent.click(screen.getByRole("button", { name: starts(t.header.resetConfirm) }));
@@ -200,6 +204,7 @@ describe("Train chooser", () => {
     openArea();
     openPart();
     fireEvent.click(screen.getByRole("button", { name: t.app.skipForNow }));
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.menu }));
     fireEvent.click(screen.getByRole("button", { name: t.tabs.settings }));
     fireEvent.click(screen.getByRole("button", { name: starts(t.settings.reset) }));
     fireEvent.click(screen.getByRole("button", { name: starts(t.header.resetConfirm) }));
