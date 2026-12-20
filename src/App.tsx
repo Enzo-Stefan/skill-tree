@@ -7,7 +7,8 @@ import { Disclosure } from "./components/Disclosure";
 import { TrainChooser } from "./components/TrainChooser";
 import { Tutorial } from "./components/Tutorial";
 import { TOUR_STEPS } from "./components/tour";
-import { saveTutorialSeen, tutorialDue } from "./lib/tutorial";
+import { tutorialDue } from "./lib/tutorial";
+import { useTourStart } from "./components/useTourStart";
 import { trainState, type TrainNav } from "./components/trainNav";
 import { useTrainNav } from "./components/useTrainNav";
 import { usePageHistory } from "./components/usePageHistory";
@@ -48,8 +49,7 @@ import { usePlan } from "./components/usePlan";
 import { ProgressScreen } from "./components/ProgressScreen";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { useAuth } from "./auth/useAuth";
-import { loadSupabase } from "./auth/client";
-import { hasCloudProgress, type SavedProgress } from "./lib/cloud";
+import type { SavedProgress } from "./lib/cloud";
 import { SignInDialog } from "./components/SignInDialog";
 import { challengeResult, challengeText, shareChallenge } from "./lib/challenge";
 import { bestResult, resultDirection } from "./lib/results";
@@ -332,27 +332,6 @@ export default function App() {
 
   const userId = auth.account?.id ?? null;
   const hasPlayed = done.size > 0 || practiceDays.length > 0 || playerLevelId !== null;
-  useEffect(() => {
-    if (hasPlayed) setTourDue(false);
-  }, [hasPlayed]);
-  const [unusedAccountId, setUnusedAccountId] = useState<string | null>(null);
-  useEffect(() => {
-    if (!tourDue || !userId || cloud.status !== "ready") return;
-    let active = true;
-    loadSupabase()
-      .then(async (client) => {
-        if (!client) return;
-        const used = await hasCloudProgress(client, userId);
-        if (!active) return;
-        if (used) setTourDue(false);
-        else setUnusedAccountId(userId);
-      })
-      .catch((e: unknown) => console.warn(e));
-    return () => {
-      active = false;
-    };
-  }, [tourDue, userId, cloud.status]);
-
   function replayTour() {
     setTourDue(false);
     goTo("train");
@@ -516,15 +495,17 @@ export default function App() {
   // First visit only: on the untouched first screen, once the welcome dialog is gone and
   // any account's progress has arrived.
   const dialogOpen = welcomeOpen || moreOpen || pickerOpen || testOpen || placementId !== null || profileOpen || sharing !== null || sharingCard !== null;
-  const tourReady =
-    tourDue && !auth.loading && !dialogOpen && (!userId || (cloud.status === "ready" && unusedAccountId === userId)) &&
-    tab === "train" && !nav && pageId === null && !sheetOpen && !hasPlayed && tourStep === null;
-  useEffect(() => {
-    if (!tourReady) return;
-    setTourDue(false);
-    saveTutorialSeen();
-    setTourStep(0);
-  }, [tourReady]);
+  useTourStart({
+    userId,
+    authLoading: auth.loading,
+    cloudStatus: cloud.status,
+    hasPlayed,
+    tourDue,
+    setTourDue,
+    tourStep,
+    setTourStep,
+    onFirstScreen: !dialogOpen && tab === "train" && !nav && pageId === null && !sheetOpen,
+  });
 
   const treeName = tree.shortName ?? tree.title;
 
