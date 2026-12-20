@@ -17,7 +17,6 @@ import { SkillPanel } from "./components/SkillPanel";
 import { SkillPage } from "./components/SkillPage";
 import { usePageFocus } from "./lib/usePageFocus";
 import { useMediaQuery } from "./components/useMediaQuery";
-import { browserShare } from "./lib/browserShare";
 import type { Toast, ToastAction } from "./components/toast";
 import { ToastView } from "./components/ToastView";
 import { useSheetHistory } from "./components/useSheetHistory";
@@ -43,9 +42,8 @@ import { ProgressScreen } from "./components/ProgressScreen";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { useAuth } from "./auth/useAuth";
 import type { SavedProgress } from "./lib/cloud";
-import { challengeResult, challengeText, shareChallenge } from "./lib/challenge";
-import { bestResult, resultDirection } from "./lib/results";
-import { skillFromSearch, skillUrl, withoutSkillParam } from "./lib/skillLink";
+import { skillFromSearch, withoutSkillParam } from "./lib/skillLink";
+import { useSkillLinks } from "./components/useSkillLinks";
 import { loadWelcomeSkipped } from "./lib/welcome";
 import {
   clearPlayerLevel,
@@ -353,23 +351,7 @@ export default function App() {
 
   usePageFocus(pageId, focusSkill);
 
-  function copySkillLink(id: string) {
-    const url = skillUrl(window.location.href, id, tree.id);
-    Promise.resolve()
-      .then(() => navigator.clipboard.writeText(url))
-      .then(() => showToast(t.app.linkCopied))
-      .catch(() => window.prompt(t.panel.copyLink, url));
-  }
-
-  function challengeMate(skillId: string) {
-    const skill = tree.skills.find((s) => s.id === skillId);
-    const better = skill ? resultDirection(tree, skill) : null;
-    const value = bestResult(tree, results.results, skillId)?.value;
-    if (!skill || !better || value === undefined) return;
-    const url = skillUrl(window.location.href, skillId, tree.id);
-    const text = challengeText(skill.name, challengeResult(value), better, url);
-    void shareChallenge(t.challenge.title(skill.name), text, t.challenge.copyPrompt, () => showToast(t.challenge.copied), browserShare());
-  }
+  const { copySkillLink, challengeMate } = useSkillLinks({ tree, results, showToast });
 
   function select(id: string) {
     setSelectedId(id);
