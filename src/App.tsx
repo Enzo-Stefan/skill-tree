@@ -12,8 +12,7 @@ import { saveTutorialSeen, tutorialDue } from "./lib/tutorial";
 import { readTrainNav, trainState, type TrainNav } from "./components/trainNav";
 import { PlayOfTheDay } from "./components/PlayOfTheDay";
 import { THEORY_TREE } from "./data/theory";
-import { clearAnswer, theoryDaysFromLedger } from "./lib/theory";
-import { passDaysFromLedger } from "./lib/challengeRewards";
+import { clearAnswer } from "./lib/theory";
 import { SkillPanel } from "./components/SkillPanel";
 import { SkillPage } from "./components/SkillPage";
 import { usePageFocus } from "./lib/usePageFocus";
@@ -42,6 +41,7 @@ import { MenuScreen } from "./components/MenuScreen";
 import { CareerView } from "./components/CareerView";
 import { hasStoredStage } from "./lib/stage";
 import { useStage } from "./lib/useStage";
+import { useLedger } from "./lib/useLedger";
 import { TrainingScreen } from "./components/TrainingScreen";
 import { usePlan } from "./components/usePlan";
 import { ProgressScreen } from "./components/ProgressScreen";
@@ -80,7 +80,6 @@ import {
   daysThisWeek,
   levelUpDue,
   savePracticeDays,
-  streakWeeks,
   weekCanCount,
   weekNudge,
   weekOf,
@@ -89,13 +88,8 @@ import { useLiftLog } from "./components/useLiftLog";
 import { useResults } from "./components/useResults";
 import { useSessions } from "./components/useSessions";
 import { useCloudSync } from "./lib/useCloudSync";
-import { useXp } from "./lib/useXp";
-import { useOwnAchievements } from "./lib/useOwnAchievements";
-import { withOwnXp } from "./lib/ownAchievements";
-import { completedMissionKeys } from "./lib/missions";
-import { useRatings } from "./lib/useRatings";
 import { levelStepOf } from "./lib/ratings";
-import { atTopStep, masteryOf, nextTier } from "./lib/mastery";
+import { atTopStep, nextTier } from "./lib/mastery";
 import { useCard } from "./lib/useCard";
 import { LeaderboardScreen } from "./components/LeaderboardScreen";
 import { challengeCards } from "./lib/dashboard";
@@ -610,24 +604,21 @@ export default function App() {
     showToast(t.app.resetDone);
   }
 
-  const streak = streakWeeks(practiceDays, streakState.since, today);
-  const missionKeys = useMemo(() => completedMissionKeys(tree, planState.plan, planState.ticks, today), [tree, planState.plan, planState.ticks, today]);
-  const xp = useXp(tree, auth.account?.id ?? null, cloud.status, done, practiceDays, {
-    streakWeeks: streak,
-    streakSince: streakState.since,
-    sessions: sessions.sessions,
+  const { streak, xp, own, shownXp, ratings, ratingHistory, mastery, tiers, passDays, theoryDays } = useLedger({
+    tree,
+    accountId: auth.account?.id ?? null,
+    cloudStatus: cloud.status,
+    done,
+    practiceDays,
+    streakState,
+    sessions,
+    results,
+    planState,
+    playerLevelId,
+    playerStep,
     today,
-    missionKeys,
-    levelIndex: (tree.playerLevels ?? []).findIndex((l) => l.id === playerLevelId),
-    results: results.results.length,
   });
-  const own = useOwnAchievements(tree.id, auth.account?.id ?? null, cloud.status);
-  const shownXp = useMemo(() => withOwnXp(xp, own.items), [xp, own.items]);
-  const { ratings, history: ratingHistory } = useRatings(tree, auth.account?.id ?? null, cloud.status, done, playerLevelId, playerStep, today, xp.mastery);
-  const mastery = useMemo(() => masteryOf(xp.events), [xp.events]);
-  const tiers = useMemo(() => new Map(Object.entries(xp.mastery)), [xp.mastery]);
   const suggested = nextSkill(tree, done);
-  const passDays = useMemo(() => passDaysFromLedger(xp.events), [xp.events]);
   const { complete, retest, undo } = useSkillActions({
     tree,
     done,
@@ -664,7 +655,6 @@ export default function App() {
     saveTutorialSeen();
     setTourStep(0);
   }, [tourReady]);
-  const theoryDays = useMemo(() => theoryDaysFromLedger(xp.events), [xp.events]);
 
   const treeName = tree.shortName ?? tree.title;
 
