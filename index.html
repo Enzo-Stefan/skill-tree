@@ -58,6 +58,12 @@
       setTimeout(function () {
         var retry = document.getElementById('splash-retry');
         if (!retry) return;
+        var language = null;
+        try { language = localStorage.getItem('skill-tree:language'); } catch (e) {}
+        if (language === 'es') {
+          retry.lang = 'es';
+          retry.textContent = 'No se pudo cargar. Toca para reintentar.';
+        }
         retry.hidden = false;
         retry.addEventListener('click', function () { location.reload(); });
       }, 8000);
