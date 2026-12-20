@@ -218,8 +218,13 @@ export default function App() {
   const [freshTabs, setFreshTabs] = useState<Tab[]>([]);
   const [menuDot, setMenuDot] = useState(false);
   const barFresh: BarTab[] = [...(freshTabs.includes("progress") ? ["progress" as const] : []), ...(menuDot ? ["menu" as const] : [])];
+  const showAllRef = useRef(showAll);
+  showAllRef.current = showAll;
+  const stageHighRef = useRef(stageHigh);
+  stageHighRef.current = stageHigh;
   const markFresh = useCallback(
     (from: number, to: number) => {
+      if (showAllRef.current) return;
       const before = unlockedTabs(from, hasLeaderboard);
       const added = unlockedTabs(to, hasLeaderboard).filter((x) => !before.includes(x));
       setFreshTabs((prev) => [...prev, ...added.filter((x) => !prev.includes(x))]);
@@ -227,20 +232,6 @@ export default function App() {
     },
     [hasLeaderboard],
   );
-  const stageAccount = useRef<string | null | undefined>(undefined);
-  useEffect(() => {
-    const first = stageAccount.current !== accountId;
-    stageAccount.current = accountId;
-    const stored = loadStageHigh(accountId);
-    if (first) setShowAll(loadShowAll(accountId));
-    const next = Math.max(stored, computedStage) as Stage;
-    setStageHigh(next);
-    const seeded = hasStoredStage(accountId);
-    if (next <= stored && seeded) return;
-    saveStageHigh(next, accountId);
-    if (first || next <= stored) return;
-    markFresh(stored, next);
-  }, [computedStage, accountId, markFresh]);
   useEffect(() => {
     if (!isVisibleTab(tab, stage, hasLeaderboard)) setTab("train");
   }, [stage, tab, hasLeaderboard]);
@@ -259,6 +250,28 @@ export default function App() {
   const [profileOpen, setProfileOpen] = useState(false);
   const cloud = useCloudSync({ tree, userId: auth.account?.id ?? null, progress, apply: applySaved, onMessage: showToast });
   const { card: playerCard, setCard: setPlayerCard } = useCard(auth.account?.id ?? null, cloud.status, showToast);
+  const stageReady = !auth.loading && (accountId === null || cloud.status === "ready" || cloud.status === "error");
+  const stageAccount = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (!stageReady) return;
+    const previous = stageAccount.current;
+    const first = previous !== accountId;
+    stageAccount.current = accountId;
+    const signedIn = previous === null && accountId !== null;
+    const stored = loadStageHigh(accountId);
+    if (first) {
+      const keepAll = signedIn && showAllRef.current && !loadShowAll(accountId);
+      setShowAll(keepAll || loadShowAll(accountId));
+      if (keepAll) saveShowAll(true, accountId);
+    }
+    const next = Math.max(stored, computedStage, signedIn ? stageHighRef.current : 0) as Stage;
+    setStageHigh(next);
+    const seeded = hasStoredStage(accountId);
+    if (next <= stored && seeded) return;
+    saveStageHigh(next, accountId);
+    if (first || next <= stored) return;
+    markFresh(stored, next);
+  }, [stageReady, computedStage, accountId, markFresh]);
   const accountAuth = {
     ...auth,
     signOut: async () => {
@@ -287,7 +300,7 @@ export default function App() {
   }
 
   function applySaved(p: SavedProgress) {
-    if (loadStageHigh(accountId) === 0 && (p.practiceDays.length > 0 || p.streak.since !== null || (p.sessions?.length ?? 0) > 0 || (p.liftLog?.length ?? 0) > 0 || (p.results?.length ?? 0) > 0)) {
+    if (!hasStoredStage(accountId) && (p.practiceDays.length > 0 || p.streak.since !== null || (p.sessions?.length ?? 0) > 0 || (p.liftLog?.length ?? 0) > 0 || (p.results?.length ?? 0) > 0)) {
       setHadActivity(true);
     }
     setDone(new Set(p.done));

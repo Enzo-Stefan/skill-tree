@@ -143,10 +143,35 @@ describe("App progressive tabs", () => {
     window.history.replaceState(null, "", "/");
   });
 
+  it("announces the show-all switch as on or off", () => {
+    render(<App />);
+    fireEvent.click(menuEntry(t.tabs.settings)!);
+    const showAll = () => screen.getByRole("switch", { name: new RegExp(t.settings.showAll) });
+    expect(showAll().getAttribute("aria-checked")).toBe("false");
+    expect(showAll().getAttribute("aria-current")).toBeNull();
+    fireEvent.click(showAll());
+    expect(showAll().getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("shows no new dot for tabs the player already sees through show-all", () => {
+    const chain: string[] = [];
+    while (chain.length < 3) chain.push(tree().skills.find((s) => !chain.includes(s.id) && s.requires.every((r) => chain.includes(r)))!.id);
+    const third = tree().skills.find((s) => s.id === chain[2])!;
+    localStorage.setItem("skill-tree:stage-high:guest", "1");
+    localStorage.setItem("skill-tree:show-all:guest", "1");
+    localStorage.setItem(`skill-tree:${tree().id}`, JSON.stringify(chain.slice(0, 2)));
+    window.history.replaceState(null, "", skillUrl(window.location.href, third.id, tree().id));
+    render(<App />);
+    fireEvent.click(screen.getAllByRole("button", { name: t.testMode.open })[0]);
+    fireEvent.click(screen.getByText("mock-pass"));
+    expect(document.querySelector(".tabbar-new")).toBeNull();
+    window.history.replaceState(null, "", "/");
+  });
+
   it("shows every tab while the show-all switch is on", () => {
     render(<App />);
     fireEvent.click(menuEntry(t.tabs.settings)!);
-    const showAll = () => screen.getByRole("button", { name: new RegExp(t.settings.showAll) });
+    const showAll = () => screen.getByRole("switch", { name: new RegExp(t.settings.showAll) });
     fireEvent.click(showAll());
     expect(barTabs()).toEqual(["train", "progress", "menu"]);
     expect(menuEntry(t.tabs.plan)).not.toBeNull();
