@@ -891,9 +891,9 @@ export default function App() {
         )}
         {tab === "menu" && <MenuScreen showLeaderboard={hasLeaderboard} onOpen={goTo} />}
         {tab === "career" && (
-          <section className="screen">
+          <section className="screen" aria-labelledby="career-title">
             <div className="screen-head">
-              <h1 className="screen-title">{t.career.career}</h1>
+              <h1 id="career-title" className="screen-title">{t.career.career}</h1>
             </div>
             <CareerView tree={tree} done={done} practiceDays={practiceDays} today={today} sessions={sessions.sessions} results={results.results} playerLevelId={playerLevelId} xpEvents={xp.events} ratingHistory={ratingHistory ?? []} liftLog={lifts.log} own={own} />
           </section>

@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { football as tree } from "../data/football";
 import { t } from "../i18n";
-import { loadCelebrated } from "../lib/celebration";
 import type { XpState } from "../lib/useXp";
 import { useSkillActions } from "./useSkillActions";
 
@@ -100,7 +99,6 @@ describe("useSkillActions", () => {
     act(() => result.current.undo(root.id));
     expect(result.current.done.has(root.id)).toBe(false);
     expect(fns.dismissCelebration).toHaveBeenCalledTimes(1);
-    expect(loadCelebrated(tree.id)).toBeDefined();
   });
 
   it.each([

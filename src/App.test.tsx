@@ -62,6 +62,17 @@ describe("App menu", () => {
     }
   });
 
+  it("names the Career screen and keeps My achievements wired through the menu", () => {
+    home();
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.menu }));
+    fireEvent.click(screen.getByRole("button", { name: t.career.career }));
+    expect(screen.getByRole("region", { name: t.career.career })).not.toBeNull();
+    fireEvent.change(screen.getByLabelText(new RegExp(`^${t.ownAchievements.titleField}`)), { target: { value: "First pull-up" } });
+    fireEvent.change(screen.getByLabelText(new RegExp(`^${t.ownAchievements.descriptionField}`)), { target: { value: "Strict, chin over the bar" } });
+    fireEvent.click(screen.getByRole("button", { name: t.ownAchievements.add }));
+    expect(screen.getByText("First pull-up")).not.toBeNull();
+  });
+
   it("opens the Leaderboard from the menu when the tree has one", () => {
     home();
     fireEvent.click(screen.getByRole("button", { name: t.tabs.menu }));
