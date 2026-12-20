@@ -12,11 +12,15 @@ interface Props {
   tiers?: Map<string, MasteryTier>;
   onOpenSkill: (id: string) => void;
   onSharePage?: (branchId: string) => void;
+  /** The one page shown: a branch id, or ALBUM_ENDS. Without it, every page. */
+  pageId?: string;
 }
 
+export const ALBUM_ENDS = "ends";
+
 /** The album: one page per branch, every skill a card in its slot. Passed skills are stuck in, the rest are outlines. */
-export function AlbumPage({ tree, done, tiers, onOpenSkill, onSharePage }: Props) {
-  const pages = [...tree.branches, { id: null, name: t.areas.albumEnds, color: "var(--fg-2)" }];
+export function AlbumPage({ tree, done, tiers, onOpenSkill, onSharePage, pageId }: Props) {
+  const pages = [...tree.branches, { id: null, name: t.areas.albumEnds, color: "var(--fg-2)" }].filter((p) => pageId === undefined || (p.id ?? ALBUM_ENDS) === pageId);
   return (
     <div className="album">
       {pages.map((branch) => {

@@ -7,7 +7,7 @@ import { skillState } from "../lib/progress";
 import { skillStatus } from "./mastery";
 import { inUnlockOrder } from "./nextUp";
 import { ringFraction } from "./progressRing";
-import { celebrationEffects } from "./celebrationEffects";
+import { celebrationEffects } from "./treeView";
 import { SkillItem } from "./SkillTree";
 import { ChooserIcon } from "./ChooserIcon";
 import { Chevron } from "./Chevron";

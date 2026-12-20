@@ -336,7 +336,6 @@ export const en = {
     seeAll: "See all",
     showFewer: "Show fewer",
     more: "More",
-    allSkills: "All skills",
   },
   treeSwitch: {
     label: "Skill tree",
@@ -354,7 +353,6 @@ export const en = {
   },
   branchTabs: {
     label: "Branches",
-    all: "All",
   },
   tree: {
     startTile: "GO",
@@ -438,6 +436,7 @@ export const en = {
   },
   testMode: {
     open: "Start test",
+    timeAgain: "Time it again",
     openHint: "Counts or times the test for you at the pitch.",
     title: (skill: string) => `Test: ${skill}`,
     close: "Close",

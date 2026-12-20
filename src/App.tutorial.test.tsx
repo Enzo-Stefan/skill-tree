@@ -173,6 +173,19 @@ describe("Tutorial", () => {
     await waitFor(() => expect(tour()).not.toBeNull());
   });
 
+  it("does not start the first-visit tour after a replay that began before the account check finished", async () => {
+    signIn([]);
+    render(<App />);
+    click(t.tabs.menu);
+    click(t.tabs.settings);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${t.settings.tutorial}`) }));
+    for (let i = 0; i < 10 && tour(); i++) fireEvent.click(tour()!.querySelector<HTMLButtonElement>(".btn.primary")!);
+    expect(tour()).toBeNull();
+    await settle();
+    await settle();
+    expect(tour()).toBeNull();
+  });
+
   it("does not start while another area is loading", async () => {
     signIn([]);
     render(<App />);

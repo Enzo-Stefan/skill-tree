@@ -5,9 +5,7 @@ import { levelInfo, newlyUnlocked } from "../lib/progress";
 import { levelStepOf } from "../lib/ratings";
 import type { XpState } from "../lib/useXp";
 import type { Tree } from "../types";
-import type { ScrollRequest } from "./SkillTree";
 import type { ToastAction } from "./toast";
-import { revealTarget } from "./treeView";
 import { undoPass, withoutSkill } from "./undoPass";
 import type { useCelebration } from "./useCelebration";
 
@@ -25,7 +23,6 @@ interface SkillActionsOptions {
   dismissCelebration: Celebrations["dismiss"];
   markTrainedToday: () => void;
   showToast: (text: string, action?: ToastAction) => void;
-  setScrollTo: (request: ScrollRequest) => void;
   sheetOpen: boolean;
   closeSheet: (id: string) => void;
   focusSkill: (id: string) => void;
@@ -43,7 +40,6 @@ export function useSkillActions({
   dismissCelebration,
   markTrainedToday,
   showToast,
-  setScrollTo,
   sheetOpen,
   closeSheet,
   focusSkill,
@@ -75,8 +71,6 @@ export function useSkillActions({
     celebrate(party);
     markCelebrated(tree.id, party?.keys ?? []);
     markTrainedToday();
-    const reveal = revealTarget(unlocked);
-    if (reveal) setScrollTo({ id: reveal.id });
     if (sheetOpen) closeSheet(id);
     const undoPassAction = { label: t.app.undo, accessibleLabel: t.app.undoPass(skill.name), run: () => undoPassed(id) };
     const message =

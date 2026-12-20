@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { LeaderboardProfile, Tree } from "../types";
-import { flagEmoji, LeaderboardError, levelStepName, nameProblem, needsHemispherePick, profileToRow, reportRow, scopeAvailable, toResult } from "./leaderboardApi";
+import { flagEmoji, LeaderboardError, nameProblem, needsHemispherePick, profileToRow, reportRow, scopeAvailable, toResult } from "./leaderboardApi";
+import { levelStepName } from "./ratings";
 import { LEADERBOARD_LIMIT } from "./leaderboard";
 
 const profile = (over: Partial<LeaderboardProfile> = {}): LeaderboardProfile => ({

@@ -2,10 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, renderHook } from "@testing-library/react";
 import { football } from "../data/football";
-import { CELEBRATION_MS, passCelebration, type Celebration } from "../lib/celebration";
+import { CELEBRATION_MS, passCelebration } from "../lib/celebration";
 import { t } from "../i18n";
 import { CelebrationBurst } from "./CelebrationBurst";
-import { SkillTree } from "./SkillTree";
 import { useCelebration } from "./useCelebration";
 
 beforeEach(() => {
@@ -21,30 +20,6 @@ afterEach(() => {
 
 const start = football.skills.find((s) => s.requires.length === 0)!;
 const pass = passCelebration(football, new Set(), start.id)!;
-
-function tree(done: Set<string>, celebration: Celebration | null = null) {
-  return <SkillTree tree={football} done={done} selectedId="" onSelect={vi.fn()} branchId={null} phone nextId={null} scrollTo={null} celebration={celebration} />;
-}
-const effects = (el: HTMLElement) => el.querySelectorAll(".fx-done, .fx-unlock, .rail-grow").length;
-
-describe("SkillTree celebration", () => {
-  it("does not animate on load, when progress arrives by sync, on undo or on a re-render", () => {
-    const view = render(tree(new Set()));
-    expect(effects(view.container)).toBe(0);
-    view.rerender(tree(new Set([start.id])));
-    expect(effects(view.container)).toBe(0);
-    view.rerender(tree(new Set([start.id])));
-    view.rerender(tree(new Set()));
-    expect(effects(view.container)).toBe(0);
-  });
-
-  it("pops the passed skill and lights the ones it unlocked", () => {
-    const view = render(tree(new Set([start.id]), pass));
-    expect(view.container.querySelector(".fx-done")?.getAttribute("data-skill-id")).toBe(start.id);
-    const lit = [...view.container.querySelectorAll(".fx-unlock")].map((el) => el.getAttribute("data-skill-id"));
-    expect(lit.sort()).toEqual([...pass.unlocked].sort());
-  });
-});
 
 describe("useCelebration", () => {
   const passed = new Set([start.id]);

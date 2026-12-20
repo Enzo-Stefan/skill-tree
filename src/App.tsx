@@ -2,8 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { treesIn, upcomingTrees } from "./data";
 import { activeBranch, activeTree, saveActiveBranch, saveActiveTree, switchTree, treeSummaries } from "./lib/activeTree";
 import { Header } from "./components/Header";
-import { SkillTree, type ScrollRequest } from "./components/SkillTree";
-import { SectionView } from "./components/SectionView";
 import { branchFocusSkill } from "./components/treeView";
 import { Dashboard } from "./components/Dashboard";
 import { Disclosure } from "./components/Disclosure";
@@ -37,7 +35,6 @@ import { ShareDialog } from "./components/ShareDialog";
 import { useShareFlow } from "./components/useShareFlow";
 import { usePracticeLog } from "./components/usePracticeLog";
 import { useSkillActions } from "./components/useSkillActions";
-import { slideDirection, slideIn } from "./lib/areaSlide";
 import { AreasScreen } from "./components/AreasScreen";
 import { TabBar } from "./components/TabBar";
 import { barTab, isVisibleTab, stageForTab, TABS, unlockedTabs, visibleTabs, type BarTab, type Tab } from "./components/tabs";
@@ -136,11 +133,7 @@ export default function App() {
   const [branchId, setBranchId] = useState<string | null>(
     () => (link && tree.skills.find((s) => s.id === link.skillId)?.branch) || activeBranch(tree),
   );
-  const [slide, setSlide] = useState<{ dir: -1 | 0 | 1; n: number }>({ dir: 0, n: 0 });
-  useEffect(() => {
-    if (slide.n > 0) slideIn(document.querySelector<HTMLElement>(".chooser"), slide.dir);
-  }, [slide]);
-  const [scrollTo, setScrollTo] = useState<ScrollRequest | null>(link ? { id: link.skillId } : null);
+  const [areasPage, setAreasPage] = useState<string | null>(null);
   const [pageId, setPageId] = useState<string | null>(link?.skillId ?? null);
   const [sheetOpen, setSheetOpen] = useState(false);
   // The tutorial only changes what is drawn: the real chooser step and sheet stay as they were.
@@ -323,8 +316,6 @@ export default function App() {
   function chooseBranch(id: string | null) {
     setBranchId(id);
     saveActiveBranch(tree.id, id);
-    const target = id === null ? null : branchFocusSkill(tree, id, done);
-    if (target) setScrollTo({ id: target.id });
   }
 
   useEffect(() => {
@@ -428,7 +419,7 @@ export default function App() {
   useEffect(() => {
     if (hasPlayed) setTourDue(false);
   }, [hasPlayed]);
-  const [unusedAccount, setUnusedAccount] = useState<string | null>(null);
+  const [unusedAccountId, setUnusedAccountId] = useState<string | null>(null);
   useEffect(() => {
     if (!tourDue || !userId || cloud.status !== "ready") return;
     let active = true;
@@ -438,7 +429,7 @@ export default function App() {
         const used = await hasCloudProgress(client, userId);
         if (!active) return;
         if (used) setTourDue(false);
-        else setUnusedAccount(userId);
+        else setUnusedAccountId(userId);
       })
       .catch((e: unknown) => console.warn(e));
     return () => {
@@ -447,6 +438,7 @@ export default function App() {
   }, [tourDue, userId, cloud.status]);
 
   function replayTour() {
+    setTourDue(false);
     goTo("train");
     setTourStep(0);
   }
@@ -462,7 +454,6 @@ export default function App() {
   function openPage(id: string) {
     setSelectedId(id);
     setSheetOpen(false);
-    setScrollTo({ id });
     const depth = (pageInHistory.current ? (window.history.state?.pageDepth ?? 0) : 0) + 1;
     window.history.pushState({ ...window.history.state, skillPage: true, pageDepth: depth }, "", skillUrl(window.location.href, id, tree.id));
     pageInHistory.current = true;
@@ -647,7 +638,6 @@ export default function App() {
     dismissCelebration,
     markTrainedToday,
     showToast,
-    setScrollTo,
     sheetOpen,
     closeSheet,
     focusSkill,
@@ -664,8 +654,8 @@ export default function App() {
   // any account's progress has arrived.
   const dialogOpen = welcomeOpen || moreOpen || pickerOpen || testOpen || placementId !== null || profileOpen || sharing !== null || sharingCard !== null;
   const tourReady =
-    tourDue && !auth.loading && !dialogOpen && (!userId || (cloud.status === "ready" && unusedAccount === userId)) &&
-    tab === "train" && !nav && pageId === null && !sheetOpen && !hasPlayed;
+    tourDue && !auth.loading && !dialogOpen && (!userId || (cloud.status === "ready" && unusedAccountId === userId)) &&
+    tab === "train" && !nav && pageId === null && !sheetOpen && !hasPlayed && tourStep === null;
   useEffect(() => {
     if (!tourReady) return;
     setTourDue(false);
@@ -792,11 +782,7 @@ export default function App() {
               )}
               {!view && (
               <div className="train-more">
-                <Disclosure title={t.chooser.more} group open={moreOpen} onToggle={(open) => {
-                  setMoreOpen(open);
-                  // The tree scrolls to its last request when it appears, which would jump past the top of More.
-                  if (open) setScrollTo(null);
-                }}>
+                <Disclosure title={t.chooser.more} group open={moreOpen} onToggle={setMoreOpen}>
                   <div className="switcher">
                     <div className="area-row">
                       <button type="button" className="area-pill" aria-label={t.areas.change(treeName)} onClick={() => goTo("areas")}>
@@ -831,31 +817,6 @@ export default function App() {
                     trainButton={hasLevels && playerLevelId && <TrainedButton trainedToday={trainedToday} onToggle={toggleTrainedToday} />}
                     onOpenSkill={showSkill}
                   />
-                  {/* Mounted only while open: the tree measures and scrolls itself when it appears. */}
-                  {moreOpen && (
-                    <>
-                      <h2 className="card-label">{t.chooser.allSkills}</h2>
-                      <div className="train-map">
-                        {branchId ? (
-                          <SectionView tree={tree} done={done} branchId={branchId} selectedId={selectedId} tiers={tiers} celebration={celebration} showStart={done.size === 0} onSelect={select} scrollTo={scrollTo} />
-                        ) : (
-                          <SkillTree
-                            nextId={suggested?.id ?? null}
-                            tree={tree}
-                            done={done}
-                            selectedId={selectedId}
-                            onSelect={select}
-                            branchId={branchId}
-                            tiers={tiers}
-                            phone={isPhone}
-                            scrollTo={scrollTo}
-                            celebration={celebration}
-                            embedded
-                          />
-                        )}
-                      </div>
-                    </>
-                  )}
                 </Disclosure>
               </div>
               )}
@@ -888,6 +849,15 @@ export default function App() {
             tiers={tiers}
             trees={treeChoices}
             branchId={branchId}
+            page={areasPage}
+            onPageChange={setAreasPage}
+            onPickBranch={(id) => {
+              // The part opens at its top, not where Train was last scrolled.
+              trainScroll.current = [];
+              setAreasPage(id);
+              goTo("train");
+              openPart(id);
+            }}
             onSwitchTree={switchToTree}
             onSharePage={sharePage}
             continueSkill={done.size > 0 ? suggested : null}
@@ -895,28 +865,6 @@ export default function App() {
             onOpenSkill={(id) => {
               goTo("train");
               openPage(id);
-            }}
-            onPickBranch={(id) => {
-              // Forget Train's saved scroll: the part opens at its top.
-              trainScroll.current = [];
-              setSlide({ dir: slideDirection(tree, branchId, id), n: slide.n + 1 });
-              goTo("train");
-              if (id) {
-                openPart(id);
-                return;
-              }
-              // "All": back to the first step, with the whole tree open under More.
-              chooseBranch(null);
-              const steps = readTrainNav(window.history.state)?.depth ?? 0;
-              if (steps > 0) {
-                const pages = pageInHistory.current ? (window.history.state?.pageDepth ?? 0) : 0;
-                pageInHistory.current = false;
-                goingHome.current = true;
-                window.history.go(-(steps + pages));
-              } else window.history.replaceState(trainState(window.history.state, null), "");
-              navRef.current = null;
-              setNav(null);
-              setMoreOpen(true);
             }}
           />
         )}
@@ -950,9 +898,9 @@ export default function App() {
         )}
         {tab === "menu" && <MenuScreen showLeaderboard={hasLeaderboard} stage={stage} fresh={freshTabs} onOpen={goTo} />}
         {tab === "career" && (
-          <section className="screen">
+          <section className="screen" aria-labelledby="career-title">
             <div className="screen-head">
-              <h1 className="screen-title">{t.career.career}</h1>
+              <h1 id="career-title" className="screen-title">{t.career.career}</h1>
             </div>
             <CareerView tree={tree} done={done} practiceDays={practiceDays} today={today} sessions={sessions.sessions} results={results.results} playerLevelId={playerLevelId} xpEvents={xp.events} ratingHistory={ratingHistory ?? []} liftLog={lifts.log} own={own} />
           </section>
