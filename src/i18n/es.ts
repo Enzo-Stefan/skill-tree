@@ -165,7 +165,6 @@ export const es: Strings = {
     takeaway: "Idea clave",
     comeBack: "Vuelve mañana para una jugada nueva.",
     doneElsewhere: (n: number) => `Ya respondiste la jugada de hoy y ganaste ${n} XP.`,
-    positionNudge: "Elige tu posición en tu tarjeta de jugador. Las jugadas se ajustarán a ella cuando haya más.",
   },
   playerCard: {
     rank: "Rango",

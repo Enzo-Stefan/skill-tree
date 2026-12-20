@@ -10,12 +10,11 @@ interface Props {
   treeId: string;
   day: string;
   level: string | null;
-  position: string | null;
   events: XpEvent[];
   onAnswer: (day: string, tier: TheoryTier) => void;
 }
 
-export function PlayOfTheDay({ treeId, day, level, position, events, onAnswer }: Props) {
+export function PlayOfTheDay({ treeId, day, level, events, onAnswer }: Props) {
   const [saved, setSaved] = useState(() => loadAnswer(treeId));
   const [choice, setChoice] = useState<string | null>(null);
   const [justAnswered, setJustAnswered] = useState(false);
@@ -26,7 +25,7 @@ export function PlayOfTheDay({ treeId, day, level, position, events, onAnswer }:
   const answer = ledger && saved?.day === day ? saved : null;
   const [shown, setShown] = useState(() => loadShown(treeId));
   const fixed = level !== null && shown?.day === day ? THEORY_QUESTIONS.find((q) => q.id === shown.qid) : undefined;
-  const question = (answer && THEORY_QUESTIONS.find((q) => q.id === answer.qid)) || fixed || pickPlay(day, level, position);
+  const question = (answer && THEORY_QUESTIONS.find((q) => q.id === answer.qid)) || fixed || pickPlay(day, level);
   const questionId = question?.id;
   useEffect(() => {
     // No level yet (first visit, or after a reset): do not lock a question the player did not choose.
@@ -101,7 +100,6 @@ export function PlayOfTheDay({ treeId, day, level, position, events, onAnswer }:
             <p className="card-note">
               <strong>{t.theory.takeaway}:</strong> {words.concept}
             </p>
-            {position === null && <p className="card-note">{t.theory.positionNudge}</p>}
             <p className="card-note">{t.theory.comeBack}</p>
           </>
         ) : done ? (

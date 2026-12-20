@@ -802,7 +802,7 @@ export default function App() {
               />
               {!view && tree.id === THEORY_TREE && (
                 <div className="train-play">
-                  <PlayOfTheDay treeId={tree.id} day={today} level={playerLevelId} position={playerCard.position} events={xp.events} onAnswer={xp.recordPlay} />
+                  <PlayOfTheDay treeId={tree.id} day={today} level={playerLevelId} events={xp.events} onAnswer={xp.recordPlay} />
                 </div>
               )}
               {!view && (

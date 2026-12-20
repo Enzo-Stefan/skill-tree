@@ -167,7 +167,6 @@ export const en = {
     takeaway: "Takeaway",
     comeBack: "Come back tomorrow for a new play.",
     doneElsewhere: (n: number) => `You already answered today's play and earned ${n} XP.`,
-    positionNudge: "Set your position on your player card. Plays will fit it as more are added.",
   },
   playerCard: {
     rank: "Rank",

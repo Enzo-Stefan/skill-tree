@@ -1,31 +1,36 @@
 // @vitest-environment jsdom
 import { useState } from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { TheoryTier } from "../data/theory";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { THEORY_QUESTIONS, type TheoryTier } from "../data/theory";
 import { t } from "../i18n";
-import { applyPlay, pickPlay, saveAnswer } from "../lib/theory";
+import { applyPlay, loadShown, pickPlay, saveAnswer, saveShown } from "../lib/theory";
 import type { XpEvent } from "../lib/xp";
 import { PlayOfTheDay } from "./PlayOfTheDay";
+
+vi.mock("../data/theory", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../data/theory")>();
+  const keeper = { ...real.THEORY_QUESTIONS[0]!, id: "keeper-only", position: "GK" as const, scenario: "Keeper only scenario" };
+  return { ...real, THEORY_QUESTIONS: [...real.THEORY_QUESTIONS, keeper] };
+});
 
 const DAY = "2026-12-06";
 const NOW = "2026-12-06T10:00:00.000Z";
 
-function Harness({ position = null, start = [], day = DAY, level = "beginner" }: { position?: string | null; start?: XpEvent[]; day?: string; level?: string | null }) {
+function Harness({ start = [], day = DAY, level = "beginner" }: { start?: XpEvent[]; day?: string; level?: string | null }) {
   const [events, setEvents] = useState(start);
   return (
     <PlayOfTheDay
       treeId="football"
       day={day}
       level={level}
-      position={position}
       events={events}
       onAnswer={(day: string, tier: TheoryTier) => setEvents((e) => applyPlay(e, day, tier, NOW))}
     />
   );
 }
 
-const question = pickPlay(DAY, "beginner", null)!;
+const question = pickPlay(DAY, "beginner")!;
 const best = question.options.find((o) => o.tier === "best")!;
 const open = (container: HTMLElement) => {
   const details = container.querySelector("details")!;
@@ -143,27 +148,12 @@ describe("PlayOfTheDay", () => {
     expect(screen.getAllByRole("radio")).toHaveLength(question.options.length);
   });
 
-  it("nudges toward the player card only when no position is set", () => {
-    const none = render(<Harness position={null} />);
-    fireEvent.click(none.container.querySelector("summary")!);
-    fireEvent.click(screen.getByLabelText(best.text));
-    fireEvent.submit(none.container.querySelector("form")!);
-    expect(screen.getByText(t.theory.positionNudge)).toBeTruthy();
-    none.unmount();
-    localStorage.clear();
-    const set = render(<Harness position="MID" />);
-    fireEvent.click(set.container.querySelector("summary")!);
-    fireEvent.click(screen.getByLabelText(best.text));
-    fireEvent.submit(set.container.querySelector("form")!);
-    expect(screen.queryByText(t.theory.positionNudge)).toBeNull();
-  });
-
   it("drops a choice left over from yesterday when the day changes with the app open", () => {
     const { container, rerender } = render(<Harness />);
     open(container);
     fireEvent.click(screen.getByLabelText(best.text));
     const next = "2026-12-07";
-    const tomorrow = pickPlay(next, "beginner", null)!;
+    const tomorrow = pickPlay(next, "beginner")!;
     expect(tomorrow.id).not.toBe(question.id);
     rerender(<Harness day={next} />);
     expect((screen.getByRole("button", { name: t.theory.lockIn }) as HTMLButtonElement).disabled).toBe(true);
@@ -173,8 +163,8 @@ describe("PlayOfTheDay", () => {
   });
 
   it("keeps the day's question when the player card changes before it is answered, also after a reload", () => {
-    const first = pickPlay(DAY, "beginner", null)!;
-    expect(pickPlay(DAY, "intermediate", null)!.id, "a level that changes the day's question").not.toBe(first.id);
+    const first = pickPlay(DAY, "beginner")!;
+    expect(pickPlay(DAY, "intermediate")!.id, "a level that changes the day's question").not.toBe(first.id);
     const scenario = () => document.querySelector(".theory-scenario")!.textContent;
 
     const a = render(<Harness level="beginner" />);
@@ -190,7 +180,7 @@ describe("PlayOfTheDay", () => {
   });
 
   it("does not lock a question before the player has a level", () => {
-    const expert = pickPlay(DAY, "expert", null)!;
+    const expert = pickPlay(DAY, "expert")!;
     const scenario = () => document.querySelector(".theory-scenario")!.textContent;
     const a = render(<Harness level={null} />);
     a.rerender(<Harness level="expert" />);
@@ -199,7 +189,7 @@ describe("PlayOfTheDay", () => {
   });
 
   it("forgets the locked question when the level is reset", () => {
-    const beginner = pickPlay(DAY, "beginner", null)!;
+    const beginner = pickPlay(DAY, "beginner")!;
     const scenario = () => document.querySelector(".theory-scenario")!.textContent;
     const a = render(<Harness level="expert" />);
     a.rerender(<Harness level={null} />);
@@ -213,12 +203,35 @@ describe("PlayOfTheDay", () => {
     render(<Harness day={DAY} />).unmount();
     const { container } = render(<Harness day={next} />);
     open(container);
-    expect(document.querySelector(".theory-scenario")!.textContent).toContain(pickPlay(next, "beginner", null)!.scenario);
+    expect(document.querySelector(".theory-scenario")!.textContent).toContain(pickPlay(next, "beginner")!.scenario);
   });
 
   it("names the group by the scenario and the prompt together", () => {
     const { container } = render(<Harness />);
     open(container);
     expect(container.querySelector("fieldset legend")!.textContent).toContain(t.theory.choose);
+  });
+
+  it("replaces a stored position question that is not answered yet, and keeps the replacement", () => {
+    saveShown("football", { day: DAY, qid: "keeper-only" });
+    expect(loadShown("football")).toBeNull();
+    const a = render(<Harness />);
+    open(a.container);
+    expect(a.container.querySelector(".theory-scenario")!.textContent).toContain(question.scenario);
+    expect(loadShown("football")).toEqual({ day: DAY, qid: question.id });
+    a.rerender(<Harness level="expert" />);
+    expect(a.container.querySelector(".theory-scenario")!.textContent).toContain(question.scenario);
+  });
+
+  it("keeps the result of a position question already answered today, with no second answer or XP", () => {
+    const keeper = THEORY_QUESTIONS.find((q) => q.id === "keeper-only")!;
+    const ledger = applyPlay([], DAY, "best", NOW);
+    saveShown("football", { day: DAY, qid: keeper.id });
+    saveAnswer("football", { day: DAY, qid: keeper.id, optionId: keeper.options.find((o) => o.tier === "best")!.id });
+    const { container } = render(<Harness start={ledger} />);
+    open(container);
+    expect(screen.getByText(keeper.scenario)).toBeTruthy();
+    expect(screen.queryAllByRole("radio")).toHaveLength(0);
+    expect(applyPlay(ledger, DAY, "creative", NOW)).toBe(ledger);
   });
 });
