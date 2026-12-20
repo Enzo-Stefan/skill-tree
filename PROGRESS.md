@@ -7,6 +7,8 @@
 
 - Cycle 4: listed the #164 raw-value exceptions in PR #233's body. No code change.
 
+- Cycle 5: added `TestMode.test.tsx` (7 tests: hits pass/fail/already-passed, overlay and Close behaviour, undo/restart, count pass). `TestMode` was mocked everywhere and had no direct test. #204 item 3 (next tier line) and most of #166 were already in the code.
+
 ## Next up
 1. (done in cycle 4) #164 exceptions are listed in the PR body; 10px/20px tokens need Enzo's say.
 2. Split `src/App.tsx` (1057 lines on main, over the 800 cap) once #217 and #232 land.
