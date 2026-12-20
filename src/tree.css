@@ -167,7 +167,7 @@
 .tree-end .skill.card { width: auto; min-width: 10rem; padding: var(--space-2) var(--space-4); }
 .skill.card .skill-badge { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 1px 7px; font-size: var(--fs-11); }
 
-.tree.stacked { display: flex; flex-direction: column; gap: 14px; max-width: 36rem; padding: var(--space-3) max(16px, env(safe-area-inset-right)) var(--space-6) max(16px, env(safe-area-inset-left)); }
+.tree.stacked { display: flex; flex-direction: column; gap: 14px; max-width: 36rem; padding: var(--space-3) max(var(--space-4), env(safe-area-inset-right)) var(--space-6) max(var(--space-4), env(safe-area-inset-left)); }
 .tree.stacked .tree-end { display: block; }
 .tree.stacked .branch-col { padding: var(--space-3) 6px var(--space-2); }
 .tree.stacked .branch-head { padding: 0 var(--space-2); text-align: left; }
@@ -221,7 +221,7 @@
   .train main { flex: none; }
   .train .tree-wrap { overflow: visible; padding: 0; }
   .train .switcher { position: sticky; top: 0; z-index: 2; }
-  .next-up { margin: var(--space-3) max(16px, env(safe-area-inset-right)) var(--space-1) max(16px, env(safe-area-inset-left)); }
+  .next-up { margin: var(--space-3) max(var(--space-4), env(safe-area-inset-right)) var(--space-1) max(var(--space-4), env(safe-area-inset-left)); }
 }
 
 .tree-wrap.zoomed { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
