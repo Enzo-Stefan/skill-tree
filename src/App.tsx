@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { treesIn, upcomingTrees } from "./data";
 import { activeBranch, activeTree, saveActiveBranch, saveActiveTree, switchTree, treeSummaries } from "./lib/activeTree";
 import { Header } from "./components/Header";
@@ -37,10 +37,11 @@ import { usePracticeLog } from "./components/usePracticeLog";
 import { useSkillActions } from "./components/useSkillActions";
 import { AreasScreen } from "./components/AreasScreen";
 import { TabBar } from "./components/TabBar";
-import { barTab, isMenuScreen, isVisibleTab, MENU_SCREENS, stageForTab, TABS, unlockedTabs, visibleTabs, type BarTab, type Tab } from "./components/tabs";
+import { barTab, isMenuScreen, MENU_SCREENS, TABS, type Tab } from "./components/tabs";
 import { MenuScreen } from "./components/MenuScreen";
 import { CareerView } from "./components/CareerView";
-import { effectiveStage, loadShowAll, hasStoredStage, loadStageHigh, saveShowAll, saveStageHigh, stageFor, type Stage } from "./lib/stage";
+import { hasStoredStage } from "./lib/stage";
+import { useStage } from "./lib/useStage";
 import { TrainingScreen } from "./components/TrainingScreen";
 import { usePlan } from "./components/usePlan";
 import { ProgressScreen } from "./components/ProgressScreen";
@@ -200,78 +201,26 @@ export default function App() {
   const leaderboard = useLeaderboardProfile(auth.account?.id ?? null);
   const hasLeaderboard = tree.id === LEADERBOARD_TREE;
   const accountId = auth.account?.id ?? null;
-  const [showAll, setShowAll] = useState(() => loadShowAll(accountId));
-  const [hadActivity, setHadActivity] = useState(
-    () =>
-      !hasStoredStage(accountId) &&
-      (planState.added.length > 0 ||
+  const cloud = useCloudSync({ tree, userId: auth.account?.id ?? null, progress, apply: applySaved, onMessage: showToast });
+  const { showAll, stage, tabs, freshTabs, setFreshTabs, setMenuDot, barFresh, setHadActivity, chooseShowAll, reveal } = useStage({
+    accountId,
+    authLoading: auth.loading,
+    cloudStatus: cloud.status,
+    hasLeaderboard,
+    passed: done.size,
+    hasLevel: playerLevelId !== null,
+    initialActivity: () =>
+      planState.added.length > 0 ||
       practiceDays.length > 0 ||
       streakState.since !== null ||
       sessions.sessions.length > 0 ||
       lifts.log.length > 0 ||
-      results.results.length > 0),
-  );
-  const computedStage = stageFor(done.size, playerLevelId !== null, hadActivity);
-  const [stageHigh, setStageHigh] = useState<Stage>(() => loadStageHigh(accountId));
-  const stage = effectiveStage(computedStage, stageHigh, showAll);
-  const tabs = visibleTabs(stage);
-  const [freshTabs, setFreshTabs] = useState<Tab[]>([]);
-  const [menuDot, setMenuDot] = useState(false);
-  const barFresh: BarTab[] = [...(freshTabs.includes("progress") ? ["progress" as const] : []), ...(menuDot ? ["menu" as const] : [])];
-  const showAllRef = useRef(showAll);
-  showAllRef.current = showAll;
-  const stageHighRef = useRef(stageHigh);
-  stageHighRef.current = stageHigh;
-  const markFresh = useCallback(
-    (from: number, to: number) => {
-      if (showAllRef.current) return;
-      const before = unlockedTabs(from, hasLeaderboard);
-      const added = unlockedTabs(to, hasLeaderboard).filter((x) => !before.includes(x));
-      setFreshTabs((prev) => [...prev, ...added.filter((x) => !prev.includes(x))]);
-      if (added.some((x) => barTab(x) === "menu")) setMenuDot(true);
-    },
-    [hasLeaderboard],
-  );
-  useEffect(() => {
-    if (!isVisibleTab(tab, stage, hasLeaderboard)) setTab("train");
-  }, [stage, tab, hasLeaderboard]);
-  function chooseShowAll(on: boolean) {
-    setShowAll(on);
-    saveShowAll(on, accountId);
-  }
-  function reveal(tab: Tab, mark = false) {
-    const need = stageForTab(tab) as Stage;
-    if (stage >= need) return;
-    const next = Math.max(stageHigh, need) as Stage;
-    setStageHigh(next);
-    saveStageHigh(next, accountId);
-    if (mark) markFresh(stage, next);
-  }
+      results.results.length > 0,
+    tab,
+    setTab,
+  });
   const [profileOpen, setProfileOpen] = useState(false);
-  const cloud = useCloudSync({ tree, userId: auth.account?.id ?? null, progress, apply: applySaved, onMessage: showToast });
   const { card: playerCard, setCard: setPlayerCard, pending: cardPending } = useCard(auth.account?.id ?? null, cloud.status, showToast);
-  const stageReady = !auth.loading && (accountId === null || cloud.status === "ready" || cloud.status === "error");
-  const stageAccount = useRef<string | null | undefined>(undefined);
-  useEffect(() => {
-    if (!stageReady) return;
-    const previous = stageAccount.current;
-    const first = previous !== accountId;
-    stageAccount.current = accountId;
-    const signedIn = previous === null && accountId !== null;
-    const stored = loadStageHigh(accountId);
-    if (first) {
-      const keepAll = signedIn && showAllRef.current && !loadShowAll(accountId);
-      setShowAll(keepAll || loadShowAll(accountId));
-      if (keepAll) saveShowAll(true, accountId);
-    }
-    const next = Math.max(stored, computedStage, signedIn ? stageHighRef.current : 0) as Stage;
-    setStageHigh(next);
-    const seeded = hasStoredStage(accountId);
-    if (next <= stored && seeded) return;
-    saveStageHigh(next, accountId);
-    if (first || next <= stored) return;
-    markFresh(stored, next);
-  }, [stageReady, computedStage, accountId, markFresh]);
   const progressLoading = auth.loading || (!!auth.account && (cloud.status === "off" || cloud.status === "loading"));
   const cardUnknown = auth.loading || cardPending;
   const positionUnknown = cardUnknown && playerCard.position === null;
