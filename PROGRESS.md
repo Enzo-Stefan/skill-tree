@@ -10,9 +10,11 @@
 
 - Cycle 6: #217 and #232 landed as #235 without my review fixes, so ported them here: Menu history popped on tab-bar exit only (code hand-offs replace, so a following push keeps its place; answers Stefan's race concern), unused strings/CSS removed, Areas part chips switch the album page in place. 1405 tests pass.
 
+- Cycle 7: moved the stage/tab-unlock state into `src/lib/useStage.ts` (App.tsx 1073 to 1026 lines, no behaviour change, 1413 tests pass). Still over the 800 cap.
+
 ## Next up
 1. Finish #166 (loading and empty-state polish).
-2. Split `src/App.tsx` (over the 800 cap); #217/#232 landed as #235, so it is unblocked.
+2. Keep splitting `src/App.tsx` (1026 lines, cap 800). Next chunks, in order: the Train history block (nav state, openStep/openPart/showSkill/stepBack/pickArea, openPage/closePage and the popstate effect, about 200 lines, covered by `App.history.test.tsx`); then the end-of-file dialogs JSX (about 60 lines); then the xp/mastery memo block.
 3. More general Play of the day questions (only 3 per level; needs coach review).
 4. #164 10px/20px tokens and #204 device checks need Enzo.
 
