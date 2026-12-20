@@ -124,7 +124,7 @@ describe("Train chooser", () => {
     fireEvent.click(document.querySelector(".area-row .area-pill")!);
   }
 
-  it("shows one album section on Areas, the end chip switches it and a part chip opens that part in Train", () => {
+  it("shows one album section on Areas and every chip, ends and parts, switches it in place", () => {
     render(<App />);
     openAreasScreen();
     const group = screen.getByRole("group", { name: t.branchTabs.label });
@@ -136,8 +136,9 @@ describe("Train chooser", () => {
     fireEvent.click(within(group).getByRole("button", { name: starts(t.areas.albumEnds) }));
     expect(pages()).toEqual([t.areas.albumEnds]);
     fireEvent.click(within(group).getByRole("button", { name: starts(football.branches[1].name) }));
-    expect(screen.queryByRole("heading", { level: 1, name: t.areas.title })).toBeNull();
-    expect(screen.getByRole("button", { name: t.tabs.train }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("heading", { level: 1, name: t.areas.title })).not.toBeNull();
+    expect(pages()).toHaveLength(1);
+    expect(pages()).not.toEqual([t.areas.albumEnds]);
   });
 
   it("reopens Areas on the last end chip tapped after leaving the screen", () => {

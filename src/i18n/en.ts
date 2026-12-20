@@ -298,7 +298,7 @@ export const en = {
   areas: {
     title: "What do you want to train?",
     continueTo: (skill: string) => `Continue: ${skill}`,
-    hint: "Pick an area, then the part you want to work on.",
+    hint: "Pick a part to see its album page.",
     branches: (name: string) => `${name}: which part?`,
     album: "Album",
     sharePage: "Share page",

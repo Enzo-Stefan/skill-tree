@@ -297,7 +297,7 @@ export const es: Strings = {
   areas: {
     title: "¿Qué quieres entrenar?",
     continueTo: (skill: string) => `Continuar: ${skill}`,
-    hint: "Elige un área y luego la parte que quieres trabajar.",
+    hint: "Elige una parte para ver su página del álbum.",
     branches: (name: string) => `${name}: ¿qué parte?`,
     album: "Álbum",
     sharePage: "Compartir página",
