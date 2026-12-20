@@ -199,7 +199,11 @@ export default function App() {
     if (!hasLeaderboard) setBoardOpen(false);
   }, [hasLeaderboard]);
   const cloud = useCloudSync({ tree, userId: auth.account?.id ?? null, progress, apply: applySaved, onMessage: showToast });
-  const { card: playerCard, setCard: setPlayerCard } = useCard(auth.account?.id ?? null, cloud.status, showToast);
+  const { card: playerCard, setCard: setPlayerCard, pending: cardPending } = useCard(auth.account?.id ?? null, cloud.status, showToast);
+  const progressLoading = auth.loading || (!!auth.account && (cloud.status === "off" || cloud.status === "loading"));
+  const cardUnknown = auth.loading || cardPending;
+  const positionUnknown = cardUnknown && playerCard.position === null;
+  const cardIncomplete = cardUnknown && (playerCard.position === null || playerCard.foot === null);
   const accountAuth = {
     ...auth,
     signOut: async () => {
@@ -381,7 +385,7 @@ export default function App() {
   }
 
   // The level is asked the first time a part is opened, not before anything is shown.
-  const askLevel = tab === "train" && !!stepHere?.branch && pageId === null && hasLevels && playerLevelId === null && !levelAsked;
+  const askLevel = tab === "train" && !!stepHere?.branch && pageId === null && hasLevels && playerLevelId === null && !levelAsked && !auth.loading && (!auth.account || cloud.status === "ready");
   useEffect(() => {
     if (askLevel) setPickerOpen(true);
   }, [askLevel]);
@@ -800,7 +804,7 @@ export default function App() {
                 onBack={stepBack}
                 onOpenSkill={select}
               />
-              {!view && tree.id === THEORY_TREE && (
+              {!view && tree.id === THEORY_TREE && !positionUnknown && (
                 <div className="train-play">
                   <PlayOfTheDay treeId={tree.id} day={today} level={playerLevelId} events={xp.events} onAnswer={xp.recordPlay} />
                 </div>
@@ -928,7 +932,7 @@ export default function App() {
             results={results.results}
             playerLevelId={playerLevelId}
             hasProgress={done.size > 0}
-            card={playerCard}
+            card={cardIncomplete ? undefined : playerCard}
             onCardChange={setPlayerCard}
             onShareCard={() => {
               const card = cardShareStats(tree, ratings, playerCard, playerRungName, window.location.host);
@@ -954,7 +958,7 @@ export default function App() {
             streakWeeks={streak}
             liftLog={lifts.log}
             onShare={() => setSharing(shareStats(tree, done, playerRungName, streak, window.location.host))}
-            onPickLevel={hasLevels ? () => setPickerOpen(true) : undefined}
+            onPickLevel={hasLevels && !progressLoading ? () => setPickerOpen(true) : undefined}
             onOpenLeaderboard={hasLeaderboard ? () => setBoardOpen(true) : undefined}
           />
         )}

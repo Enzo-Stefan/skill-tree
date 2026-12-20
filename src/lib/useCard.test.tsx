@@ -181,4 +181,35 @@ describe("useCard", () => {
     await waitFor(() => expect(other.result.current.card).toEqual({ position: null, foot: "right" }));
     expect(saveCard).not.toHaveBeenCalled();
   });
+
+  it("fetches the account card again when the connection comes back after a failed load", async () => {
+    vi.mocked(fetchCard).mockRejectedValueOnce(new Error("offline")).mockResolvedValue(acct({ position: "GK", foot: "left" }));
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { result } = renderHook(() => useCard("u1", "ready"));
+    await waitFor(() => expect(console.warn).toHaveBeenCalled());
+    act(() => void window.dispatchEvent(new Event("online")));
+    await waitFor(() => expect(result.current.card).toEqual({ position: "GK", foot: "left" }));
+  });
+
+  it("is pending until the account card has arrived", async () => {
+    let release: (c: StampedCard) => void = () => undefined;
+    vi.mocked(fetchCard).mockReturnValue(new Promise((r) => (release = r)));
+    const { result, rerender } = renderHook(({ status }: { status: "loading" | "ready" }) => useCard("u1", status), { initialProps: { status: "loading" as "loading" | "ready" } });
+    expect(result.current.pending).toBe(true);
+    rerender({ status: "ready" });
+    expect(result.current.pending).toBe(true);
+    await waitFor(() => expect(fetchCard).toHaveBeenCalled());
+    await act(async () => release(acct({ position: "GK", foot: "left" })));
+    await waitFor(() => expect(result.current.pending).toBe(false));
+    expect(result.current.card).toEqual({ position: "GK", foot: "left" });
+  });
+
+  it("stops being pending when there is no account or it cannot be loaded", async () => {
+    vi.mocked(fetchCard).mockRejectedValue(new Error("offline"));
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    expect(renderHook(() => useCard(null, "off")).result.current.pending).toBe(false);
+    expect(renderHook(() => useCard("u1", "error")).result.current.pending).toBe(false);
+    const failed = renderHook(() => useCard("u1", "ready"));
+    await waitFor(() => expect(failed.result.current.pending).toBe(false));
+  });
 });
