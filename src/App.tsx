@@ -2,8 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { treesIn, upcomingTrees } from "./data";
 import { activeBranch, activeTree, saveActiveBranch, saveActiveTree, switchTree, treeSummaries } from "./lib/activeTree";
 import { Header } from "./components/Header";
-import { Dashboard } from "./components/Dashboard";
-import { Disclosure } from "./components/Disclosure";
+import { TrainMore } from "./components/TrainMore";
 import { TrainChooser } from "./components/TrainChooser";
 import { TOUR_STEPS } from "./components/tour";
 import { tutorialDue } from "./lib/tutorial";
@@ -26,7 +25,6 @@ import { leaveScreen, useExitTransition } from "./lib/exitTransition";
 import { LevelUpBanner } from "./components/LevelUpBanner";
 import { useCelebration } from "./components/useCelebration";
 import { clearCelebrated } from "./lib/celebration";
-import { PracticeBar, TrainedButton } from "./components/PracticeBar";
 import { useToday } from "./components/useToday";
 import { useShareFlow } from "./components/useShareFlow";
 import { usePracticeLog } from "./components/usePracticeLog";
@@ -75,7 +73,6 @@ import {
   levelUpDue,
   savePracticeDays,
   weekCanCount,
-  weekNudge,
   weekOf,
 } from "./lib/streak";
 import { useLiftLog } from "./components/useLiftLog";
@@ -629,44 +626,29 @@ export default function App() {
                 </div>
               )}
               {!view && (
-              <div className="train-more">
-                <Disclosure title={t.chooser.more} group open={moreOpen} onToggle={setMoreOpen}>
-                  <div className="switcher">
-                    <div className="area-row">
-                      <button type="button" className="area-pill" aria-label={t.areas.change(treeName)} onClick={() => goTo("areas")}>
-                        {treeName}
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-                      </button>
-                    </div>
-                  </div>
-                  <Dashboard
-                    tree={tree}
-                    xp={shownXp}
-                    done={done}
-                    plan={planState.plan}
-                    ticks={planState.ticks}
-                    sessions={sessions.sessions}
-                    today={today}
-                    rank={levelInfo(tree.levels, done.size).current.name}
-                    suggested={suggested}
-                    onOpenToday={() => goTo("plan")}
-                    nudge={hasLevels && playerLevelId ? weekNudge(practiceDays, streakState.since, today) : null}
-                    practice={
-                      hasLevels &&
-                      playerLevelId && (
-                        <PracticeBar
-                          daysThisWeek={daysThisWeek(practiceDays, today)}
-                          days={practiceDays}
-                          today={today}
-                          streak={streak}
-                        />
-                      )
-                    }
-                    trainButton={hasLevels && playerLevelId && <TrainedButton trainedToday={trainedToday} onToggle={toggleTrainedToday} />}
-                    onOpenSkill={showSkill}
-                  />
-                </Disclosure>
-              </div>
+                <TrainMore
+                  tree={tree}
+                  xp={shownXp}
+                  done={done}
+                  plan={planState.plan}
+                  ticks={planState.ticks}
+                  sessions={sessions.sessions}
+                  today={today}
+                  suggested={suggested}
+                  hasLevels={hasLevels}
+                  playerLevelId={playerLevelId}
+                  practiceDays={practiceDays}
+                  streakSince={streakState.since}
+                  streak={streak}
+                  trainedToday={trainedToday}
+                  treeName={treeName}
+                  open={moreOpen}
+                  onToggleMore={setMoreOpen}
+                  onToggleTrained={toggleTrainedToday}
+                  onOpenAreas={() => goTo("areas")}
+                  onOpenToday={() => goTo("plan")}
+                  onOpenSkill={showSkill}
+                />
               )}
             </div>
             {/* Not kept while Train is hidden, so a playing video stops. */}
