@@ -27,57 +27,45 @@ const q = (id: string, level: TheoryQuestion["level"], position: TheoryQuestion[
 });
 
 describe("pickPlay", () => {
-  it("gives the same question for the same day, level and position", () => {
-    expect(ids(pickPlay(DAY, "advanced", null))).toBe(ids(pickPlay(DAY, "advanced", null)));
+  it("gives the same question for the same day and level", () => {
+    expect(ids(pickPlay(DAY, "advanced"))).toBe(ids(pickPlay(DAY, "advanced")));
   });
 
   it("only gives questions of the player's level", () => {
     for (const level of ["beginner", "intermediate", "advanced", "expert"]) {
-      for (let d = 1; d <= 9; d++) expect(pickPlay(`2026-12-0${d}`, level, null)?.level).toBe(level);
+      for (let d = 1; d <= 9; d++) expect(pickPlay(`2026-12-0${d}`, level)?.level).toBe(level);
     }
   });
 
   it("changes with the day and goes through every question of the level", () => {
     const seen = new Set<string>();
-    for (let d = 1; d <= 9; d++) seen.add(pickPlay(`2026-12-0${d}`, "intermediate", null)!.id);
+    for (let d = 1; d <= 9; d++) seen.add(pickPlay(`2026-12-0${d}`, "intermediate")!.id);
     expect(seen.size).toBe(3);
-    expect(ids(pickPlay("2026-12-01", "intermediate", null))).not.toBe(ids(pickPlay("2026-12-02", "intermediate", null)));
+    expect(ids(pickPlay("2026-12-01", "intermediate"))).not.toBe(ids(pickPlay("2026-12-02", "intermediate")));
   });
 
   it("changes with the level", () => {
-    expect(pickPlay(DAY, "beginner", null)?.level).not.toBe(pickPlay(DAY, "expert", null)?.level);
+    expect(pickPlay(DAY, "beginner")?.level).not.toBe(pickPlay(DAY, "expert")?.level);
   });
 
   it("falls back to beginner with no level or an unknown one", () => {
-    expect(pickPlay(DAY, null, null)?.level).toBe("beginner");
-    expect(pickPlay(DAY, "legend", null)?.level).toBe("beginner");
-    expect(ids(pickPlay(DAY, null, null))).toBe(ids(pickPlay(DAY, "beginner", null)));
+    expect(pickPlay(DAY, null)?.level).toBe("beginner");
+    expect(pickPlay(DAY, "legend")?.level).toBe("beginner");
+    expect(ids(pickPlay(DAY, null))).toBe(ids(pickPlay(DAY, "beginner")));
   });
 
-  it("uses only position-neutral questions when no position is set, and adds the player's own position", () => {
-    const pool = [q("a-any", "beginner", "any"), q("b-gk", "beginner", "GK"), q("c-fwd", "beginner", "FWD")];
-    const none = new Set<string>();
-    const gk = new Set<string>();
-    for (let d = 1; d <= 9; d++) {
-      none.add(pickPlay(`2026-12-0${d}`, "beginner", null, pool)!.id);
-      gk.add(pickPlay(`2026-12-0${d}`, "beginner", "GK", pool)!.id);
-    }
-    expect([...none]).toEqual(["a-any"]);
-    expect([...gk].sort()).toEqual(["a-any", "b-gk"]);
-  });
-
-  it("gives each specific position the questions of its group", () => {
-    const pool = (["GK", "DEF", "MID", "FWD"] as const).map((p) => q(p, "beginner", p));
-    const groups = { GK: ["GK"], DEF: ["DEF", "RB", "LB", "CB", "RWB", "LWB"], MID: ["MID", "CDM", "CM", "CAM", "RM", "LM"], FWD: ["FWD", "RW", "LW", "CF", "ST"] };
-    for (const [group, positions] of Object.entries(groups)) {
-      for (const position of positions) expect(pickPlay(DAY, "beginner", position, pool)?.id, position).toBe(group);
-    }
+  it("gives only general questions, never a position one", () => {
+    const pool = [q("a-any", "beginner", "any"), ...(["GK", "DEF", "MID", "FWD"] as const).map((p) => q(`b-${p}`, "beginner", p))];
+    const seen = new Set<string>();
+    for (let d = 1; d <= 9; d++) seen.add(pickPlay(`2026-12-0${d}`, "beginner", pool)!.id);
+    expect([...seen]).toEqual(["a-any"]);
+    expect(pickPlay(DAY, "beginner", pool.slice(1))).toBeNull();
   });
 
   it("falls back to beginner when a level has no question, and to nothing when the pool is empty", () => {
     const pool = [q("only", "beginner", "any")];
-    expect(pickPlay(DAY, "expert", null, pool)?.id).toBe("only");
-    expect(pickPlay(DAY, "expert", null, [])).toBeNull();
+    expect(pickPlay(DAY, "expert", pool)?.id).toBe("only");
+    expect(pickPlay(DAY, "expert", [])).toBeNull();
   });
 });
 
