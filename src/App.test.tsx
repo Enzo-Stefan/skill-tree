@@ -88,6 +88,7 @@ describe("App menu", () => {
 
   it("moves focus into a menu screen and back to its menu item", async () => {
     localStorage.setItem("skill-tree:tutorial-seen", "1");
+    showAll();
     home();
     fireEvent.click(screen.getByRole("button", { name: t.tabs.menu }));
     fireEvent.click(screen.getByRole("button", { name: t.career.career }));
