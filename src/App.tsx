@@ -912,13 +912,6 @@ export default function App() {
             branchId={branchId}
             page={areasPage}
             onPageChange={setAreasPage}
-            onPickBranch={(id) => {
-              // The part opens at its top, not where Train was last scrolled.
-              trainScroll.current = [];
-              setAreasPage(id);
-              goTo("train");
-              openPart(id);
-            }}
             onSwitchTree={switchToTree}
             onSharePage={sharePage}
             continueSkill={done.size > 0 ? suggested : null}
