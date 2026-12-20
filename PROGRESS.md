@@ -1,0 +1,22 @@
+# Progress (autonomous loop)
+
+## Done this cycle
+- #164 part 3 (partial): added `--space-8` (32px) and used it for the three exact 32px paddings (nav.css:73, tree.css:1, tree.css:298). No value changes. tsc, eslint clean, 1336 tests pass.
+
+## Next up
+1. #164: convert the remaining exact-scale px values the #231 review listed as exceptions (inside `max()`/`calc()` in index.css, nav.css, tree.css), then list the true exceptions in the PR body.
+2. Split `src/App.tsx` (1057 lines on main, over the 800 cap) once #217 and #232 land.
+3. #204 leftovers: 360px screenshots, real-device and Safari checks (need a device).
+
+## Decisions
+- Only exact matches use tokens, so the change is visually a no-op.
+- Branch `auto/skill-tree` is based on main at 5ecca47; open PRs #217 and #232 are untouched.
+
+## Blocked
+- #214 vs #232 design choice and stage rules (`src/lib/stage.ts` is Stefan's) need Enzo and Stefan.
+- #162, #163, #166 brand work and Play of the day content need Enzo and coach review.
+- #195 Apple Watch needs a device.
+
+## Notes for next cycle
+- Worktree: ~/skill-tree-auto (node_modules is a symlink to ~/skill-tree/node_modules; do not commit it).
+- Full vitest can show 2-4 timeout flakes under load; rerun failing files alone before assuming a regression.

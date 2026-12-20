@@ -70,7 +70,7 @@
   width: 100%;
   max-width: 640px;
   margin: 0 auto;
-  padding: calc(32px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 32px 24px;
+  padding: calc(var(--space-8) + env(safe-area-inset-top)) max(var(--space-6), env(safe-area-inset-right)) var(--space-8) var(--space-6);
 }
 .screen-title { margin: 0; font-size: var(--fs-32); line-height: 1.2; font-weight: var(--fw-bold); letter-spacing: -0.03em; }
 .card {
