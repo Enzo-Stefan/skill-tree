@@ -201,9 +201,7 @@ export const en = {
     locked: "Locked",
   },
   career: {
-    overview: "Overview",
     career: "Career",
-    viewLabel: "Progress view",
     totals: "Career totals",
     sessions: "Training days",
     timeTrained: "Time trained",
@@ -369,12 +367,10 @@ export const en = {
     zoomOut: "Zoom out",
     zoomHint: "Use two fingers to move the map. One finger scrolls the page.",
     fit: "Fit to screen",
-    viewLabel: "How to show the tree",
     viewList: "List",
     viewMap: "Map",
     startSkill: "Start",
     seeAll: "See all",
-    hideLocked: "Hide locked",
   },
   skillPage: {
     back: "Back to the tree",
@@ -559,7 +555,6 @@ export const en = {
   },
   leaderboard: {
     title: "Leaderboard",
-    cardNote: "See how you rank against other players, from the whole world down to your country.",
     open: "See the leaderboard",
     back: "Back",
     scopeLabel: "Where",

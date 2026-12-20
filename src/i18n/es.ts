@@ -199,9 +199,7 @@ export const es: Strings = {
     locked: "Bloqueado",
   },
   career: {
-    overview: "Resumen",
     career: "Carrera",
-    viewLabel: "Vista de progreso",
     totals: "Totales de carrera",
     sessions: "Días entrenados",
     timeTrained: "Tiempo entrenado",
@@ -369,12 +367,10 @@ export const es: Strings = {
     zoomOut: "Alejar",
     zoomHint: "Usa dos dedos para mover el mapa. Con un dedo se desplaza la página.",
     fit: "Ajustar a la pantalla",
-    viewLabel: "Cómo mostrar el árbol",
     viewList: "Lista",
     viewMap: "Mapa",
     startSkill: "Empezar",
     seeAll: "Ver todas",
-    hideLocked: "Ocultar bloqueadas",
   },
   skillPage: {
     back: "Volver al árbol",
@@ -561,7 +557,6 @@ export const es: Strings = {
   },
   leaderboard: {
     title: "Clasificación",
-    cardNote: "Mira cómo vas frente a otros jugadores, desde todo el mundo hasta tu país.",
     open: "Ver la clasificación",
     back: "Atrás",
     scopeLabel: "Dónde",

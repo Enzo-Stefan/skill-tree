@@ -195,16 +195,6 @@
 .skill.row .skill-text { flex: 1; }
 .skill.row .skill-name { font-size: var(--fs-17); }
 
-.section-next {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.section-start {
-  width: 100%;
-  justify-content: center;
-}
-
 .next-up {
   display: flex;
   align-items: center;

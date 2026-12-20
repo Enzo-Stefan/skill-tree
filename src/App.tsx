@@ -515,8 +515,13 @@ export default function App() {
     switchRef.current = switchToTree;
   });
   const goingHome = useRef(false);
+  const poppingMenuScreen = useRef(false);
   useEffect(() => {
     const onPop = () => {
+      if (poppingMenuScreen.current) {
+        poppingMenuScreen.current = false;
+        return;
+      }
       const menuScreen = window.history.state?.menuScreen;
       if (isMenuScreen(tabRef.current) && !menuScreen) {
         setTab("menu");
@@ -749,7 +754,10 @@ export default function App() {
     setTab(next);
     setSheetOpen(false);
     if (openedFromMenu) window.history.pushState({ ...window.history.state, menuScreen: next }, "");
-    else if (leavingMenuScreen) window.history.replaceState({ ...window.history.state, menuScreen: null }, "");
+    else if (leavingMenuScreen) {
+      poppingMenuScreen.current = true;
+      window.history.back();
+    }
     if (pageId) {
       window.history.replaceState(window.history.state, "", withoutSkillParam(window.location.href));
       setPageId(null);
