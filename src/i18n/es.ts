@@ -429,6 +429,7 @@ export const es: Strings = {
   },
   testMode: {
     open: "Empezar prueba",
+    timeAgain: "Cronometrar otra vez",
     openHint: "Cuenta o cronometra la prueba por ti en el campo.",
     title: (skill: string) => `Prueba: ${skill}`,
     close: "Cerrar",
