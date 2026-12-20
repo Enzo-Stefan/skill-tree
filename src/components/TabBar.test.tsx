@@ -22,6 +22,14 @@ describe("new-feature dot", () => {
 
 const css = readFileSync(resolve(process.cwd(), "src/nav.css"), "utf8");
 
+describe("new-feature dot in the desktop icon rail", () => {
+  const rail = css.slice(css.indexOf("(min-width: 701px) and (max-width: 1499px)"));
+  it("is positioned over the icon and not clipped with the hidden labels", () => {
+    expect(rail).toContain(".tabbar-item span:not(.tabbar-new)");
+    expect(rail).toMatch(/\.tabbar-item \.tabbar-new \{ position: absolute;/);
+  });
+});
+
 describe("phone tab bar highlight", () => {
   it("is a single hidden element that follows the current tab", () => {
     const { container, rerender } = render(bar("train"));

@@ -323,8 +323,8 @@ export const en = {
       part: { title: "Pick a part", body: "Each area has parts. Choose one to see its skills." },
       skill: { title: "Open a skill", body: "Tap a skill to open it. The drill is how you practise it." },
       test: { title: "Take the test", body: "When you're ready, take the test. Pass it to unlock the next skill." },
-      tabs: { title: "Progress and settings", body: "See how far you've come in Progress. Change things, or replay this tour, in Settings under Menu." },
-      settings: { title: "Settings", body: "Change things, or replay this tour, in Settings under Menu." },
+      tabs: { title: "Progress and Menu", body: "See how far you've come in Progress. Open Menu, then Settings, to change things or replay this tour." },
+      settings: { title: "Menu", body: "Open Menu, then Settings, to change things or replay this tour." },
     },
   },
   chooser: {
