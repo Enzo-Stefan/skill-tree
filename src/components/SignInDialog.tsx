@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useModalFocus } from "./useModalFocus";
 import { t } from "../i18n";
 
@@ -14,6 +14,14 @@ export function SignInDialog({ onGoogle, onClose, welcome = false, onSkip }: Pro
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useModalFocus(dialog, onClose);
+
+  useEffect(() => {
+    const restore = (e: PageTransitionEvent) => {
+      if (e.persisted) setBusy(false);
+    };
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
 
   async function handleGoogle() {
     setBusy(true);

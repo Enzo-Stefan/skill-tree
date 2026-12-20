@@ -53,6 +53,13 @@ export function LeaderboardScreen({ tree, auth, profile, profileLoading, profile
     };
   }, [signedIn, supported, available, scope, tree.id, sprintOnly, reload, profile?.leaderboardOptIn]);
 
+  useEffect(() => {
+    if (!failed) return;
+    const retry = () => setReload((n) => n + 1);
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, [failed]);
+
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
 
@@ -77,6 +84,7 @@ export function LeaderboardScreen({ tree, auth, profile, profileLoading, profile
       </div>
 
       {!auth.configured && <p className="card-note">{t.leaderboard.needAccounts}</p>}
+      {auth.configured && auth.loading && !auth.account && <SkeletonRows label={t.leaderboard.loading} />}
       {auth.configured && !auth.loading && !auth.account && (
         <section className="card">
           <p className="card-note">{t.leaderboard.needSignIn}</p>
@@ -146,7 +154,7 @@ export function LeaderboardScreen({ tree, auth, profile, profileLoading, profile
             )}
             {supported && available && failed && (
               <section className="card">
-                <p className="card-note">{t.leaderboard.loadFailed}</p>
+                <p className="card-note" role="alert">{t.leaderboard.loadFailed}</p>
                 <button className="btn" type="button" onClick={() => setReload((n) => n + 1)}>
                   {t.leaderboard.retry}
                 </button>

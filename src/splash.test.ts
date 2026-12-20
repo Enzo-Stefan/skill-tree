@@ -39,6 +39,20 @@ describe("startup splash", () => {
     expect(retry.hidden).toBe(false);
   });
 
+  it.each([
+    [null, "Couldn't load. Tap to retry."],
+    ["en", "Couldn't load. Tap to retry."],
+    ["es", "No se pudo cargar. Toca para reintentar."],
+  ])("words the retry for the saved language %s", (language, text) => {
+    vi.useFakeTimers();
+    if (language) localStorage.setItem("skill-tree:language", language);
+    loadSplash();
+    vi.advanceTimersByTime(8_000);
+
+    expect(document.getElementById("splash-retry")!.textContent).toBe(text);
+    localStorage.clear();
+  });
+
   it("does nothing when the app has already replaced the splash", () => {
     vi.useFakeTimers();
     loadSplash();

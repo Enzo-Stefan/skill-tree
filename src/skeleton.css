@@ -14,6 +14,7 @@
 .skeleton-bar { display: block; height: 14px; border-radius: var(--radius-pill); background: var(--glass-border-strong); opacity: 0.6; }
 .skeleton-name { width: 70%; }
 @media (prefers-reduced-motion: no-preference) {
-  .skeleton-bar { animation: skeleton-pulse 1.2s ease-in-out infinite; }
+  .skeleton-bar,
+  .share-preview[aria-busy="true"] > span { animation: skeleton-pulse 1.2s ease-in-out infinite; }
   @keyframes skeleton-pulse { 50% { opacity: 0.25; } }
 }

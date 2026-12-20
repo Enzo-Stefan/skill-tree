@@ -114,3 +114,42 @@ describe("LeaderboardScreen report buttons", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
+
+describe("LeaderboardScreen loading and failure", () => {
+  const board = { id: "football", title: "Football", tagline: "", branches: [], skills: [], levels: [] } as Tree;
+
+  function show(who: Auth) {
+    render(
+      <LeaderboardScreen
+        tree={board}
+        auth={who}
+        profile={null}
+        profileLoading={false}
+        profileError={false}
+        onRetryProfile={vi.fn()}
+        onBack={vi.fn()}
+        onEditProfile={vi.fn()}
+        onSignIn={vi.fn()}
+        onMessage={vi.fn()}
+      />,
+    );
+  }
+
+  it("shows placeholder rows while the saved session is being restored", () => {
+    show({ ...auth, loading: true, account: null });
+    expect(screen.getByRole("status").textContent).toBe(t.leaderboard.loading);
+    expect(screen.queryByRole("button", { name: t.leaderboard.signIn })).toBeNull();
+  });
+
+  it("loads again by itself when the connection comes back after a failure", async () => {
+    const { fetchLeaderboard } = await import("../lib/leaderboardApi");
+    vi.mocked(fetchLeaderboard).mockReset();
+    vi.mocked(fetchLeaderboard).mockRejectedValueOnce(new Error("offline")).mockResolvedValue({ top: [], me: null });
+    show(auth);
+    expect((await screen.findByRole("alert")).textContent).toBe(t.leaderboard.loadFailed);
+    fireEvent(window, new Event("online"));
+    expect(await screen.findByText(t.leaderboard.empty)).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(fetchLeaderboard).toHaveBeenCalledTimes(2);
+  });
+});
