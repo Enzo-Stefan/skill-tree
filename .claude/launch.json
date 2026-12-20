@@ -1,0 +1,80 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "new-look",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:/Users/stefa/AppData/Local/Temp/claude/s/156498598623/scratchpad/preview",
+        "run",
+        "preview",
+        "--",
+        "--port",
+        "4300",
+        "--strictPort"
+      ],
+      "port": 4300
+    },
+    {
+      "name": "depth-before",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:/Users/stefa/AppData/Local/Temp/claude/s/599462237747/scratchpad/depth",
+        "run",
+        "preview",
+        "--",
+        "--outDir",
+        "C:/Users/stefa/AppData/Local/Temp/claude/s/599462237747/scratchpad/before-dist",
+        "--port",
+        "4411",
+        "--strictPort"
+      ],
+      "port": 4411
+    },
+    {
+      "name": "depth-after",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:/Users/stefa/AppData/Local/Temp/claude/s/599462237747/scratchpad/depth",
+        "run",
+        "preview",
+        "--",
+        "--outDir",
+        "C:/Users/stefa/AppData/Local/Temp/claude/s/599462237747/scratchpad/depth/dist",
+        "--port",
+        "4412",
+        "--strictPort"
+      ],
+      "port": 4412
+    },
+    {
+      "name": "depth-combined",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:/Users/stefa/AppData/Local/Temp/claude/s/599462237747/scratchpad/depth",
+        "run",
+        "preview",
+        "--",
+        "--outDir",
+        "C:/Users/stefa/AppData/Local/Temp/claude/s/599462237747/scratchpad/trial-dist",
+        "--port",
+        "4413",
+        "--strictPort"
+      ],
+      "port": 4413
+    }
+  ]
+}
