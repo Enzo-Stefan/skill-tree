@@ -331,7 +331,6 @@ export const es: Strings = {
     seeAll: "Ver todo",
     showFewer: "Ver menos",
     more: "Más",
-    allSkills: "Todas las habilidades",
   },
   treeSwitch: {
     label: "Árbol de habilidades",
@@ -349,7 +348,6 @@ export const es: Strings = {
   },
   branchTabs: {
     label: "Ramas",
-    all: "Todas",
   },
   tree: {
     startTile: "YA",
@@ -434,6 +432,7 @@ export const es: Strings = {
   },
   testMode: {
     open: "Empezar prueba",
+    timeAgain: "Cronometrar otra vez",
     openHint: "Cuenta o cronometra la prueba por ti en el campo.",
     title: (skill: string) => `Prueba: ${skill}`,
     close: "Cerrar",

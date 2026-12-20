@@ -1,3 +1,4 @@
+import type { Celebration } from "../lib/celebration";
 import type { Skill, Tree } from "../types";
 import { skillState } from "../lib/progress";
 import { inUnlockOrder } from "./nextUp";
@@ -72,8 +73,9 @@ export function treeGrid(tree: Tree): TreeGrid {
   };
 }
 
-export function revealTarget(unlocked: Skill[]): Skill | null {
-  return inUnlockOrder(unlocked)[0] ?? null;
-}
+export type Effect = "done" | "unlock";
 
-export const TREE_PANEL_ID = "tree-panel";
+export function celebrationEffects(celebration: Celebration | null): Map<string, Effect> {
+  if (!celebration) return new Map();
+  return new Map<string, Effect>([[celebration.skillId, "done"], ...celebration.unlocked.map((id): [string, Effect] => [id, "unlock"])]);
+}

@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { t } from "./i18n";
 import { football } from "./data/football";
 import { weights } from "./data/weights";
+import { addOwn, liveOwn, loadOwn, saveOwn } from "./lib/ownAchievements";
 import { loadLevelAsked, loadPlayerLevel, savePlayerLevel, saveProgress } from "./lib/progress";
 import { dayKey, savePracticeDays, saveStreakState, weekOf } from "./lib/streak";
 import App from "./App";
@@ -45,6 +46,10 @@ const heading = () => chooser().getByRole("heading", { level: 2 }).textContent;
 const listed = () => [...document.querySelectorAll(".chooser [data-skill-id]")].map((b) => b.getAttribute("data-skill-id"));
 const openArea = () => fireEvent.click(chooser().getByRole("button", { name: starts(football.shortName ?? football.title) }));
 const openPart = () => fireEvent.click(chooser().getByRole("button", { name: starts(branch.name) }));
+const sectionsShown = () => {
+  const ids = listed().map((id) => football.skills.find((s) => s.id === id)!.branch);
+  return [...new Set(ids.filter((b) => b !== null))];
+};
 const picker = () => screen.queryByRole("dialog", { name: t.levelPicker.title });
 
 async function goBack(how: () => void) {
@@ -114,15 +119,50 @@ describe("Train chooser", () => {
     expect(chooser().queryByRole("button", { name: t.chooser.seeAll })).toBeNull();
   });
 
-  it("opens the whole tree under More after Areas then All, from the first step", async () => {
-    window.history.pushState(null, "", "/");
-    render(<App />);
+  function openAreasScreen() {
     fireEvent.click(document.querySelector(".train-more summary")!);
-    fireEvent.click(document.querySelector(".area-pill")!);
-    fireEvent.click(screen.getByRole("tab", { name: starts(t.branchTabs.all) }));
-    expect(window.history.state.train).toBeNull();
-    expect(heading()).toBe(t.chooser.areaTitle);
-    expect(document.querySelector<HTMLDetailsElement>(".train-more > details")!.open).toBe(true);
+    fireEvent.click(document.querySelector(".area-row .area-pill")!);
+  }
+
+  it("shows one album section on Areas, the end chip switches it and a part chip opens that part in Train", () => {
+    render(<App />);
+    openAreasScreen();
+    const group = screen.getByRole("group", { name: t.branchTabs.label });
+    const chips = within(group).getAllByRole("button");
+    expect(chips).toHaveLength(football.branches.length + 1);
+    expect(chips.some((c) => c.textContent?.startsWith("All"))).toBe(false);
+    const pages = () => [...document.querySelectorAll(".album-page")].map((p) => p.querySelector(".album-head span")!.textContent);
+    expect(pages()).toHaveLength(1);
+    fireEvent.click(within(group).getByRole("button", { name: starts(t.areas.albumEnds) }));
+    expect(pages()).toEqual([t.areas.albumEnds]);
+    fireEvent.click(within(group).getByRole("button", { name: starts(football.branches[1].name) }));
+    expect(screen.queryByRole("heading", { level: 1, name: t.areas.title })).toBeNull();
+    expect(screen.getByRole("button", { name: t.tabs.train }).getAttribute("aria-current")).toBe("page");
+  });
+
+  it("reopens Areas on the last end chip tapped after leaving the screen", () => {
+    render(<App />);
+    openAreasScreen();
+    const pages = () => [...document.querySelectorAll(".album-page")].map((p) => p.querySelector(".album-head span")!.textContent);
+    fireEvent.click(within(screen.getByRole("group", { name: t.branchTabs.label })).getByRole("button", { name: starts(t.areas.albumEnds) }));
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.train }));
+    openAreasScreen();
+    expect(pages()).toEqual([t.areas.albumEnds]);
+  });
+
+  it("never shows more than one section at a time, on any step or under More", () => {
+    render(<App />);
+    fireEvent.click(document.querySelector(".train-more > details > summary")!);
+    expect(sectionsShown()).toEqual([]);
+    expect(document.querySelector(".tree, .tree-wrap")).toBeNull();
+    openArea();
+    expect(sectionsShown()).toEqual([]);
+    openPart();
+    fireEvent.click(screen.getByRole("button", { name: t.app.skipForNow }));
+    expect(sectionsShown()).toEqual([]);
+    fireEvent.click(chooser().getByRole("button", { name: t.chooser.seeAll }));
+    expect(sectionsShown()).toEqual([branch.id]);
+    expect(document.querySelector(".tree, .tree-wrap")).toBeNull();
   });
 
   it("does not ask again after a reload once skipped", () => {
@@ -147,6 +187,16 @@ describe("Train chooser", () => {
     expect(loadLevelAsked(football.id)).toBe(true);
     openPart();
     expect(picker()).toBeNull();
+  });
+
+  it("removes the player's own achievements on Reset", () => {
+    saveOwn(football.id, { owner: null, items: addOwn([], "School cup", "Won it", "entry-0001", "2026-12-01T10:00:00.000Z") });
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.menu }));
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.settings }));
+    fireEvent.click(screen.getByRole("button", { name: starts(t.settings.reset) }));
+    fireEvent.click(screen.getByRole("button", { name: starts(t.header.resetConfirm) }));
+    expect(liveOwn(loadOwn(football.id).items)).toEqual([]);
   });
 
   it("asks the level again after Reset", () => {
@@ -274,29 +324,12 @@ describe("Train chooser", () => {
     expect(picker()).toBeNull();
   });
 
-  it("opens More at its top after a part was visited on a phone", async () => {
-    phone = true;
-    render(<App />);
-    openArea();
-    openPart();
-    fireEvent.click(screen.getByRole("button", { name: t.app.skipForNow }));
-    await goBack(() => window.history.back());
-    await goBack(() => window.history.back());
-    const scroll = vi.fn();
-    Element.prototype.scrollIntoView = scroll;
-    const more = document.querySelector<HTMLDetailsElement>(".train-more > details")!;
-    fireEvent.click(more.querySelector("summary")!);
-    await waitFor(() => expect(more.querySelector(".tree, .section-view")).not.toBeNull());
-    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
-    expect(scroll).not.toHaveBeenCalled();
-  });
-
-  it("keeps the old Train content and the whole tree under More", async () => {
+  it("keeps the old Train content under More, without the whole tree", () => {
     render(<App />);
     const more = document.querySelector<HTMLDetailsElement>(".train-more > details")!;
     fireEvent.click(more.querySelector("summary")!);
-    await waitFor(() => expect(more.querySelector(".tree")).not.toBeNull());
     expect(more.querySelector(".area-pill")).not.toBeNull();
     expect(more.querySelector(".dash")).not.toBeNull();
+    expect(more.querySelector(".tree, .tree-wrap")).toBeNull();
   });
 });

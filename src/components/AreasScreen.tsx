@@ -1,11 +1,9 @@
-import type { Tree } from "../types";
+import type { Skill, Tree } from "../types";
 import type { MasteryTier } from "../lib/xp";
 import type { TreeSummary } from "../lib/activeTree";
-import type { Skill } from "../types";
 import { BranchTabs } from "./BranchTabs";
 import { TreeSwitch } from "./TreeSwitch";
-import { AlbumPage } from "./AlbumPage";
-import { Disclosure } from "./Disclosure";
+import { AlbumPage, ALBUM_ENDS } from "./AlbumPage";
 import { t } from "../i18n";
 
 interface Props {
@@ -14,8 +12,12 @@ interface Props {
   tiers?: Map<string, MasteryTier>;
   trees: TreeSummary[];
   branchId: string | null;
+  /** The chip last tapped, kept by the parent so it survives leaving the tab. */
+  page: string | null;
+  onPageChange: (page: string) => void;
+  /** A part chip was tapped: open that part in Train. */
+  onPickBranch: (branchId: string) => void;
   onSwitchTree: (treeId: string) => Promise<void>;
-  onPickBranch: (branchId: string | null) => void;
   /** A card in the album was tapped. */
   onOpenSkill: (skillId: string) => void;
   onSharePage: (branchId: string) => void;
@@ -23,7 +25,9 @@ interface Props {
   onContinue?: () => void;
 }
 
-export function AreasScreen({ tree, done, tiers, trees, branchId, onSwitchTree, onPickBranch, onOpenSkill, onSharePage, continueSkill, onContinue }: Props) {
+export function AreasScreen({ tree, done, tiers, trees, branchId, page: savedPage, onPageChange, onPickBranch, onSwitchTree, onOpenSkill, onSharePage, continueSkill, onContinue }: Props) {
+  const valid = (id: string | null): id is string => id === ALBUM_ENDS || tree.branches.some((b) => b.id === id);
+  const page = valid(savedPage) ? savedPage : valid(branchId) ? branchId : (tree.branches[0]?.id ?? ALBUM_ENDS);
   return (
     <section className="screen areas-screen" aria-labelledby="areas-title">
       <div className="screen-head">
@@ -37,10 +41,9 @@ export function AreasScreen({ tree, done, tiers, trees, branchId, onSwitchTree, 
       <p className="areas-hint">{t.areas.hint}</p>
       <TreeSwitch trees={trees} onSwitch={onSwitchTree} />
       <h2 className="areas-sub">{t.areas.branches(tree.shortName ?? tree.title)}</h2>
-      <BranchTabs tree={tree} done={done} activeId={branchId} onChange={onPickBranch} />
-      <Disclosure title={t.areas.album}>
-        <AlbumPage tree={tree} done={done} tiers={tiers} onOpenSkill={onOpenSkill} onSharePage={onSharePage} />
-      </Disclosure>
+      <BranchTabs tree={tree} done={done} activeId={page} onChange={(id) => (id === ALBUM_ENDS ? onPageChange(id) : onPickBranch(id))} ends={ALBUM_ENDS} />
+      <h2 className="areas-sub">{t.areas.album}</h2>
+      <AlbumPage pageId={page} tree={tree} done={done} tiers={tiers} onOpenSkill={onOpenSkill} onSharePage={onSharePage} />
     </section>
   );
 }

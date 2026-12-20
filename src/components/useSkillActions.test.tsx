@@ -22,7 +22,6 @@ function setup(initial: string[], over: { sheetOpen?: boolean; retest?: string }
     dismissCelebration: vi.fn(),
     markTrainedToday: vi.fn(),
     showToast: vi.fn(),
-    setScrollTo: vi.fn(),
     closeSheet: vi.fn(),
     focusSkill: vi.fn(),
   };
@@ -40,7 +39,6 @@ function setup(initial: string[], over: { sheetOpen?: boolean; retest?: string }
       dismissCelebration: fns.dismissCelebration,
       markTrainedToday: fns.markTrainedToday,
       showToast: fns.showToast,
-      setScrollTo: fns.setScrollTo,
       sheetOpen: over.sheetOpen ?? false,
       closeSheet: fns.closeSheet,
       focusSkill: fns.focusSkill,
@@ -58,7 +56,6 @@ describe("useSkillActions", () => {
     expect(fns.recordPassDay).toHaveBeenCalledWith(root.id, "2026-11-26");
     expect(fns.recordPass).toHaveBeenCalledWith(root.id, expect.any(Number));
     expect(fns.markTrainedToday).toHaveBeenCalledTimes(1);
-    expect(fns.setScrollTo).toHaveBeenCalledTimes(1);
     expect(fns.closeSheet).not.toHaveBeenCalled();
     const [text, action] = fns.showToast.mock.calls[0];
     expect(text).toContain(root.name);
