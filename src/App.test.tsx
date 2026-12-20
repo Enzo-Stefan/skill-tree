@@ -75,6 +75,7 @@ describe("App menu", () => {
   });
 
   it("names the Career screen and keeps My achievements wired through the menu", () => {
+    showAll();
     home();
     fireEvent.click(screen.getByRole("button", { name: t.tabs.menu }));
     fireEvent.click(screen.getByRole("button", { name: t.career.career }));
