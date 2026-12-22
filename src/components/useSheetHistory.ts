@@ -1,12 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MutableRefObject } from "react";
 
 /**
  * The phone's back gesture (Android) closes the sheet instead of leaving the app: an open sheet
  * adds a history entry, and every other way of closing it takes that entry off again.
  * Forward onto the sheet's entry (after Back closed it) opens the sheet again, so history and sheet agree.
  */
-export function useSheetHistory(isPhone: boolean, sheetOpen: boolean, close: () => void, reopen: () => void) {
-  const inHistory = useRef(false);
+export function useSheetHistory(isPhone: boolean, sheetOpen: boolean, close: () => void, reopen: () => void, sharedInHistory?: MutableRefObject<boolean>) {
+  const ownInHistory = useRef(false);
+  const inHistory = sharedInHistory ?? ownInHistory;
   const closeRef = useRef(close);
   const reopenRef = useRef(reopen);
   useEffect(() => {
@@ -32,7 +33,7 @@ export function useSheetHistory(isPhone: boolean, sheetOpen: boolean, close: () 
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [shown]);
+  }, [shown, inHistory]);
 
   useEffect(() => {
     if (!isPhone) return;
@@ -43,5 +44,5 @@ export function useSheetHistory(isPhone: boolean, sheetOpen: boolean, close: () 
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [isPhone]);
+  }, [isPhone, inHistory]);
 }
