@@ -98,7 +98,7 @@ export function ShareDialog({ stats, onClose, custom }: Props) {
                 setAttempt((n) => n + 1);
               }}
             >
-              {t.leaderboard.retry}
+              {t.share.retry}
             </button>
           )}
           {canShareFile && (

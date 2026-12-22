@@ -22,6 +22,8 @@ PLAN COMPLETE: every unblocked item is done; the rest needs Enzo, Stefan or a de
 
 - Cycle 11: fixed Stefan's #238 comment: `useStage` no longer saves or seeds a stage while the first cloud sync has failed (it only raises the in-memory stage), so a returning player on a new device keeps their tabs once a later sync succeeds. Two regression tests added.
 
+- Cycle 12: fixed Enzo's #238 review items: Show all loads when the first cloud sync fails (regression test), Play of the day waits on `!progressLoading` instead of the position, share retry has its own `t.share.retry` string, `useCard` settles when Supabase is unavailable. 1551 tests, tsc and eslint pass.
+
 ## Next up
 1. Finish #166 (loading and empty-state polish).
 2. Check the App.tsx split in a real browser (history Back, tour, tabs); other files over 400 lines are worth a look too.
@@ -32,6 +34,7 @@ PLAN COMPLETE: every unblocked item is done; the rest needs Enzo, Stefan or a de
 - Position questions stay in the data model for Pro (Stefan: free plan is general only).
 
 ## Blocked
+- Enzo's #238 decisions still open: Areas chips (open Train vs album page), free-plan Play of the day, `history.back()` on leaving Menu screens, whether `useStage`/`useLedger` live in lib or components (they import from components today), stage bugs carried from #235 (`useStage.ts` redirect sign-in, `hadActivity` at first render, `applySaved` jump).
 - #217 / #232 / #235 design choice needs Enzo and Stefan.
 - #236 needs a manual two-device check.
 

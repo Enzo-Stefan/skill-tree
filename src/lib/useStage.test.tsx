@@ -122,6 +122,29 @@ describe("useStage with an account", () => {
     expect(result.current.tabs).toContain("progress");
   });
 
+  it("applies the account's Show all choice even when the first cloud sync failed", () => {
+    store.set("skill-tree:show-all:u1", "1");
+    const { result, rerender } = renderHook((props: { cloudStatus: string; accountId: string | null }) => {
+      const [tab, setTab] = useState<Tab>("train");
+      return useStage({
+        ...account,
+        accountId: props.accountId,
+        authLoading: false,
+        cloudStatus: props.cloudStatus,
+        hasLeaderboard: true,
+        passed: 0,
+        hasLevel: false,
+        initialActivity: () => false,
+        tab,
+        setTab,
+      });
+    }, { initialProps: { cloudStatus: "off", accountId: null as string | null } });
+    expect(result.current.showAll).toBe(false);
+    rerender({ cloudStatus: "error", accountId: "u1" });
+    expect(result.current.showAll).toBe(true);
+    expect(result.current.tabs).toContain("progress");
+  });
+
   it("seeds the stage once the cloud sync succeeds", () => {
     const { result, rerender } = renderHook((props: { cloudStatus: string }) => {
       const [tab, setTab] = useState<Tab>("train");

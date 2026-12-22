@@ -63,7 +63,11 @@ export function useCard(userId: string | null, status: SyncStatus, onMessage?: (
       inflight = true;
       loadSupabase()
         .then(async (client) => {
-          if (!client || !active) return;
+          if (!active) return;
+          if (!client) {
+            setSettledFor(userId);
+            return;
+          }
           const fetched = await fetchCard(client, userId);
           if (!active) return;
           failureShown.current = false;

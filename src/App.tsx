@@ -206,7 +206,6 @@ export default function App() {
   const { card: playerCard, setCard: setPlayerCard, pending: cardPending } = useCard(auth.account?.id ?? null, cloud.status, showToast);
   const progressLoading = auth.loading || (!!auth.account && (cloud.status === "off" || cloud.status === "loading"));
   const cardUnknown = auth.loading || cardPending;
-  const positionUnknown = cardUnknown && playerCard.position === null;
   const cardIncomplete = cardUnknown && (playerCard.position === null || playerCard.foot === null);
   const accountAuth = {
     ...auth,
@@ -602,7 +601,7 @@ export default function App() {
                 onBack={stepBack}
                 onOpenSkill={select}
               />
-              {!view && tree.id === THEORY_TREE && !positionUnknown && (
+              {!view && tree.id === THEORY_TREE && !progressLoading && (
                 <div className="train-play">
                   <PlayOfTheDay treeId={tree.id} day={today} level={playerLevelId} events={xp.events} onAnswer={xp.recordPlay} />
                 </div>

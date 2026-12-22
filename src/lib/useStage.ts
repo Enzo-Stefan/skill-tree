@@ -62,6 +62,7 @@ export function useStage({ accountId, authLoading, cloudStatus, hasLeaderboard, 
   useEffect(() => {
     if (!stageReady) return;
     if (!synced) {
+      if (stageAccount.current !== accountId) setShowAll(loadShowAll(accountId));
       setStageHigh((high) => Math.max(high, loadStageHigh(accountId), computedStage) as Stage);
       return;
     }

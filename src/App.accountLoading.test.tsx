@@ -126,12 +126,11 @@ describe("while the account is still loading", () => {
     await waitFor(() => expect(screen.getByRole("radio", { name: /Goalkeeper/ }).getAttribute("aria-checked")).toBe("true"));
   });
 
-  it("does not pick the play of the day before the position has arrived", async () => {
+  it("does not pick the play of the day before the account's progress has arrived", async () => {
     render(<App />);
-    await act(async () => account.releaseProgress());
     await settle();
     expect(screen.queryAllByText(t.theory.title)).toHaveLength(0);
-    await act(async () => account.releaseCard());
+    await act(async () => account.releaseProgress());
     await waitFor(() => expect(screen.queryAllByText(t.theory.title).length).toBeGreaterThan(0));
   });
 });

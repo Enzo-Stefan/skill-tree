@@ -533,6 +533,7 @@ export const en = {
     drawing: "Drawing…",
     share: "Share",
     download: "Download",
+    retry: "Try again",
     close: "Close",
     shareText: (done: number, total: number, title: string) => `${done} of ${total} skills on ${title}.`,
     shareFailed: "Sharing didn't work here. Try Download instead.",

@@ -535,6 +535,7 @@ export const es: Strings = {
     drawing: "Dibujando…",
     share: "Compartir",
     download: "Descargar",
+    retry: "Reintentar",
     close: "Cerrar",
     shareText: (done: number, total: number, title: string) => `${done} de ${total} habilidades en ${title}.`,
     shareFailed: "Aquí no se pudo compartir. Prueba con Descargar.",
