@@ -33,7 +33,6 @@ import { TabBar } from "./components/TabBar";
 import { barTab, isMenuScreen, TABS, type Tab } from "./components/tabs";
 import { MenuScreen } from "./components/MenuScreen";
 import { CareerView } from "./components/CareerView";
-import { hasStoredStage } from "./lib/stage";
 import { useStage } from "./lib/useStage";
 import { useLedger } from "./lib/useLedger";
 import { TrainingScreen } from "./components/TrainingScreen";
@@ -235,7 +234,7 @@ export default function App() {
   }
 
   function applySaved(p: SavedProgress) {
-    if (!hasStoredStage(accountId) && (p.practiceDays.length > 0 || p.streak.since !== null || (p.sessions?.length ?? 0) > 0 || (p.liftLog?.length ?? 0) > 0 || (p.results?.length ?? 0) > 0)) {
+    if (p.practiceDays.length > 0 || p.streak.since !== null || (p.sessions?.length ?? 0) > 0 || (p.liftLog?.length ?? 0) > 0 || (p.results?.length ?? 0) > 0) {
       setHadActivity(true);
     }
     setDone(new Set(p.done));
