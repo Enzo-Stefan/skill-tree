@@ -24,7 +24,7 @@ export function useStage({ accountId, authLoading, cloudStatus, hasLeaderboard, 
   const computedStage = stageFor(passed, hasLevel, activityCounts);
   const noteActivity = useCallback(
     (on: boolean) => {
-      if (on && (hasStoredStage(accountId) || (accountId !== null && loadStageHigh(null) > 0))) return;
+      if (on && hasStoredStage(accountId)) return;
       setHadActivity(on);
     },
     [accountId],
@@ -70,7 +70,7 @@ export function useStage({ accountId, authLoading, cloudStatus, hasLeaderboard, 
   useEffect(() => {
     if (!stageReady) return;
     if (!synced) {
-      if (stageAccount.current !== accountId) setShowAll(loadShowAll(accountId));
+      if (stageAccount.current !== accountId) setShowAll((on) => (on && !hasStoredStage(accountId)) || loadShowAll(accountId));
       setStageHigh((high) => Math.max(high, loadStageHigh(accountId), computedStage) as Stage);
       return;
     }
@@ -92,5 +92,5 @@ export function useStage({ accountId, authLoading, cloudStatus, hasLeaderboard, 
     if (first || next <= stored) return;
     markFresh(stored, next);
   }, [stageReady, synced, computedStage, accountId, markFresh]);
-  return { showAll, stage, tabs, freshTabs, setFreshTabs, menuDot, setMenuDot, barFresh, setHadActivity: noteActivity, chooseShowAll, reveal };
+  return { showAll, stage, tabs, freshTabs, setFreshTabs, menuDot, setMenuDot, barFresh, noteActivity, chooseShowAll, reveal };
 }

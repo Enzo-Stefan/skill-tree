@@ -80,3 +80,26 @@ export function saveShowAll(on: boolean, accountId: string | null = null): void 
     // Storage can be blocked. The choice then lasts until the page is closed.
   }
 }
+
+export interface ActivityData {
+  practiceDays: readonly unknown[];
+  streakSince: string | null;
+  sessions: readonly unknown[];
+  liftLog: readonly unknown[];
+  results: readonly unknown[];
+}
+
+/** True when `saved` holds activity that `local` (what is already on this device) does not. */
+export function hasNewActivity(saved: ActivityData, local: ActivityData): boolean {
+  const unseen = (a: readonly unknown[], b: readonly unknown[]) => {
+    const known = new Set(b.map((x) => JSON.stringify(x)));
+    return a.some((x) => !known.has(JSON.stringify(x)));
+  };
+  return (
+    unseen(saved.practiceDays, local.practiceDays) ||
+    unseen(saved.sessions, local.sessions) ||
+    unseen(saved.liftLog, local.liftLog) ||
+    unseen(saved.results, local.results) ||
+    (saved.streakSince !== null && saved.streakSince !== local.streakSince)
+  );
+}

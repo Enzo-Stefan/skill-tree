@@ -199,19 +199,30 @@ describe("useStage when the account becomes known after the first render", () =>
     expect(loadStageHigh("u1")).toBe(1);
   });
 
-  it("does not let cloud activity jump a guest who already had a stage to stage 4 on first sign-in", () => {
+  it("counts new cloud activity for a returning player who passed a skill as a guest", () => {
     saveStageHigh(1, null);
     const { result, rerender } = boot({ accountId: null, authLoading: false, cloudStatus: "off" });
     rerender({ accountId: "u1", authLoading: false, cloudStatus: "loading" });
-    act(() => result.current.setHadActivity(true));
+    act(() => result.current.noteActivity(true));
     rerender({ accountId: "u1", authLoading: false, cloudStatus: "ready" });
-    expect(result.current.stage).toBe(1);
+    expect(result.current.stage).toBe(4);
+  });
+
+  it("keeps the guest's Show all when the first sync after a redirect sign-in fails, then works", () => {
+    saveStageHigh(2, null);
+    store.set("skill-tree:show-all:guest", "1");
+    const { result, rerender } = boot({ accountId: null, authLoading: true, cloudStatus: "off" });
+    rerender({ accountId: "u1", authLoading: false, cloudStatus: "error" });
+    expect(result.current.showAll).toBe(true);
+    rerender({ accountId: "u1", authLoading: false, cloudStatus: "ready" });
+    expect(result.current.showAll).toBe(true);
+    expect(loadShowAll("u1")).toBe(true);
   });
 
   it("still counts cloud activity for a returning player on a fresh device", () => {
     const { result, rerender } = boot({ accountId: null, authLoading: false, cloudStatus: "off" });
     rerender({ accountId: "u1", authLoading: false, cloudStatus: "loading" });
-    act(() => result.current.setHadActivity(true));
+    act(() => result.current.noteActivity(true));
     rerender({ accountId: "u1", authLoading: false, cloudStatus: "ready" });
     expect(result.current.stage).toBe(4);
   });
