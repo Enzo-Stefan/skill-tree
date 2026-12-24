@@ -80,12 +80,13 @@ import { useCloudSync } from "./lib/useCloudSync";
 import { levelStepOf } from "./lib/ratings";
 import { atTopStep, nextTier } from "./lib/mastery";
 import { useCard } from "./lib/useCard";
+import { useAccountActions } from "./components/useAccountActions";
 import { LeaderboardScreen } from "./components/LeaderboardScreen";
 import { challengeCards } from "./lib/dashboard";
 import { AppDialogs } from "./components/AppDialogs";
 import { useLeaderboardProfile } from "./lib/useLeaderboardProfile";
 import { LEADERBOARD_TREE } from "./lib/leaderboardApi";
-import { chooseLanguage, language, t, type Language } from "./i18n";
+import { language, t } from "./i18n";
 
 const trees = treesIn(language);
 
@@ -204,35 +205,22 @@ export default function App() {
     setTab,
   });
   const [profileOpen, setProfileOpen] = useState(false);
-  const { card: playerCard, setCard: setPlayerCard, pending: cardPending } = useCard(auth.account?.id ?? null, cloud.status, showToast);
+  const { card: playerCard, setCard: setPlayerCard, pending: cardPending, failed: cardFailed, flush: flushCard } = useCard(accountId, cloud.status, showToast, auth.loading);
   const progressLoading = auth.loading || (!!auth.account && (cloud.status === "off" || cloud.status === "loading"));
-  const cardUnknown = auth.loading || cardPending;
+  const levelUnknown = progressLoading && playerLevelId === null;
+  const changeLevel = hasLevels && !levelUnknown ? openPicker : undefined;
+  const cardUnknown = auth.loading || cardPending || cardFailed;
   const cardIncomplete = cardUnknown && (playerCard.position === null || playerCard.foot === null);
-  const accountAuth = {
-    ...auth,
-    signOut: async () => {
-      await cloud.flush();
-      await auth.signOut();
-    },
-    deleteAccount: async () => {
-      cloud.discard();
-      return auth.deleteAccount();
-    },
-  };
+  const { accountAuth, flushAll, switchLanguage } = useAccountActions({ auth, cloud, flushCard, showToast });
 
   const treeChoices = treeSummaries(trees, tree, upcomingTrees).map((choice) =>
     choice.active ? { ...choice, done: tree.skills.filter((s) => done.has(s.id)).length } : choice,
   );
 
   async function switchToTree(id: string) {
-    await Promise.race([cloud.flush(), new Promise((resolve) => window.setTimeout(resolve, 3000))]);
+    await flushAll();
     window.history.replaceState(window.history.state, "", withoutSkillParam(window.location.href));
     switchTree(trees, tree, id);
-  }
-
-  async function switchLanguage(code: Language | null) {
-    await Promise.race([cloud.flush(), new Promise((resolve) => window.setTimeout(resolve, 3000))]);
-    if (chooseLanguage(code) === "notSaved") showToast(t.app.languageNotSaved);
   }
 
   function applySaved(p: SavedProgress) {
@@ -247,13 +235,17 @@ export default function App() {
     sessions.replace(p.sessions ?? []);
     setPracticeDays(p.practiceDays);
     savePracticeDays(tree.id, p.practiceDays);
+    setPlayerLevelId(p.playerLevel);
+    setPlayerStep(p.playerStep);
+    updateStreak(p.streak);
     if (p.playerLevel) {
-      setPlayerLevelId(p.playerLevel);
       savePlayerLevel(tree.id, p.playerLevel);
-      setPlayerStep(p.playerStep);
       savePlayerStep(tree.id, p.playerStep);
-      updateStreak(p.streak);
       setPickerOpen(false);
+    } else if (playerLevelId !== null) {
+      // An account without a level (another account, or reset elsewhere). A guest's own level arrives merged in `p`.
+      clearPlayerLevel(tree.id);
+      setLevelAsked(false);
     }
   }
 
@@ -551,7 +543,7 @@ export default function App() {
         onClose={beside && isPhone ? () => closeSheet() : undefined}
         playerLevelName={playerRungName}
         target={targetFor(tree, skill, rung, language)}
-        onChangeLevel={openPicker}
+        onChangeLevel={levelUnknown ? undefined : openPicker}
         lifts={lifts}
         timeLimit={timeLimit(tree, skill, rung)}
         results={results}
@@ -586,9 +578,9 @@ export default function App() {
             tree={tree}
             doneCount={done.size}
             playerLevelName={playerRungName}
-            onChangeLevel={hasLevels ? openPicker : undefined}
+            onChangeLevel={changeLevel}
           />
-          {nextUp && !stepHere && <LevelUpBanner onYes={() => setTestOpen(true)} onLater={askLater} />}
+          {nextUp && !stepHere && !progressLoading && <LevelUpBanner onYes={() => setTestOpen(true)} onLater={askLater} />}
           <main data-sheet-closing={sheetExit.closing || undefined}>
             <div className="train-col">
               <TrainChooser
@@ -744,7 +736,7 @@ export default function App() {
             auth={accountAuth}
             treeName={tree.shortName ?? tree.title}
             playerLevelName={playerRungName}
-            onChangeLevel={hasLevels ? openPicker : undefined}
+            onChangeLevel={changeLevel}
             onCopy={copy}
             onReset={reset}
             onLanguage={(code) => void switchLanguage(code)}

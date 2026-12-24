@@ -28,7 +28,8 @@ interface Props {
   atTopStep?: boolean;
   playerLevelName: string | null;
   target: string | null;
-  onChangeLevel: () => void;
+  /** Left out while the account is loading, so no level is offered before it is known. */
+  onChangeLevel?: () => void;
   onClose?: () => void;
   lifts?: LiftLog;
   timeLimit?: number | null;
@@ -154,7 +155,7 @@ export function SkillPanel({
               {t.panel.changeLevel}
             </button>
           </p>
-        ) : (
+        ) : onChangeLevel && (
           <button className="link-btn" type="button" onClick={onChangeLevel}>
             {t.panel.pickLevelForTarget}
           </button>

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { t } from "./i18n";
 import { football } from "./data/football";
+import { loadPlayerLevel } from "./lib/progress";
 import App from "./App";
 
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
@@ -14,8 +15,13 @@ const account = vi.hoisted(() => ({
   card: null as Record<string, unknown> | null,
   releaseProgress: () => {},
   releaseCard: () => {},
+  releaseSave: () => {},
   progressGate: Promise.resolve(),
   cardGate: Promise.resolve(),
+  saveGate: Promise.resolve(),
+  cardError: null as { message: string } | null,
+  writes: [] as { table: string; row: Record<string, unknown> }[],
+  signOut: () => {},
 }));
 vi.mock("./auth/useAuth", () => ({
   useAuth: () => ({
@@ -23,7 +29,7 @@ vi.mock("./auth/useAuth", () => ({
     account: { id: "u1", name: "Player", email: null, avatarUrl: null },
     loading: false,
     signInWithGoogle: async () => null,
-    signOut: async () => {},
+    signOut: async () => account.signOut(),
     deleteAccount: async () => null,
   }),
 }));
@@ -33,7 +39,7 @@ vi.mock("./auth/client", () => {
       if (table === "progress") await account.progressGate;
       if (table === "player_cards") await account.cardGate;
       const row = table === "progress" ? account.progress : table === "player_cards" ? account.card : null;
-      return { data: row, error: null };
+      return { data: row, error: table === "player_cards" ? account.cardError : null };
     };
     const query: Record<string, unknown> = {
       select: () => query,
@@ -41,7 +47,11 @@ vi.mock("./auth/client", () => {
       order: () => query,
       limit: () => query,
       maybeSingle: read,
-      upsert: async () => ({ error: null }),
+      upsert: async (row: Record<string, unknown>) => {
+        account.writes.push({ table, row });
+        if (table === "player_cards") await account.saveGate;
+        return { error: null };
+      },
       insert: async () => ({ error: null }),
       then: (done: (value: unknown) => unknown, failed?: (reason: unknown) => unknown) => read().then(({ data }) => ({ data: data ? [data] : [], error: null })).then(done, failed),
     };
@@ -73,6 +83,10 @@ beforeEach(() => {
   account.card = { player_position: "GK", preferred_foot: "left", position_at: null, foot_at: null };
   account.progressGate = new Promise<void>((resolve) => (account.releaseProgress = resolve));
   account.cardGate = new Promise<void>((resolve) => (account.releaseCard = resolve));
+  account.saveGate = Promise.resolve();
+  account.cardError = null;
+  account.writes = [];
+  account.signOut = () => {};
 });
 afterEach(cleanup);
 
@@ -132,5 +146,87 @@ describe("while the account is still loading", () => {
     expect(screen.queryAllByText(t.theory.title)).toHaveLength(0);
     await act(async () => account.releaseProgress());
     await waitFor(() => expect(screen.queryAllByText(t.theory.title).length).toBeGreaterThan(0));
+  });
+});
+
+const level = football.playerLevels![1].id;
+const levelWrites = () => account.writes.filter((w) => w.table === "progress").map((w) => w.row.player_level);
+const synced = (userId: string) => {
+  for (const kind of ["account", "lifts", "results"]) store.set(`skill-tree:${football.id}:synced-${kind}`, userId);
+};
+const loadAccount = async () => {
+  render(<App />);
+  await act(async () => {
+    account.releaseProgress();
+    account.releaseCard();
+  });
+  await settle();
+};
+
+describe("the level of an account that has none", () => {
+  beforeEach(() => store.set(`skill-tree:${football.id}:player-level`, level));
+
+  it("does not take over the previous account's level", async () => {
+    synced("other");
+    account.progress = null;
+    await loadAccount();
+    expect(loadPlayerLevel(football)).toBeNull();
+    expect(levelWrites().filter((l) => l !== null)).toEqual([]);
+  });
+
+  it("forgets a level that was reset on another device", async () => {
+    synced("u1");
+    account.progress = { tree_id: football.id, done: [], player_level: null, player_step: 1, practice_days: [] };
+    await loadAccount();
+    await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 900))));
+    expect(loadPlayerLevel(football)).toBeNull();
+    expect(levelWrites().filter((l) => l !== null)).toEqual([]);
+  });
+
+  it("keeps a guest's level on the first sign-in to a new account", async () => {
+    account.progress = null;
+    await loadAccount();
+    expect(loadPlayerLevel(football)).toBe(level);
+    expect(levelWrites()).toContain(level);
+  });
+});
+
+describe("level and card prompts", () => {
+  it("offers no level anywhere while the account is loading", async () => {
+    render(<App />);
+    await settle();
+    expect(screen.queryByRole("button", { name: t.header.level(null) })).toBeNull();
+    await act(async () => account.releaseProgress());
+    await waitFor(() => expect(screen.queryByRole("button", { name: new RegExp(`^${t.header.level(football.playerLevels![0].name)}`) })).not.toBeNull());
+  });
+
+  it("shows no empty card pickers when the card could not be loaded", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    account.cardError = { message: "offline" };
+    await loadAccount();
+    openCard();
+    await settle();
+    expect(screen.queryByRole("radiogroup", { name: t.playerCard.position })).toBeNull();
+    expect(screen.queryByText(t.playerCard.unset)).toBeNull();
+  });
+});
+
+describe("signing out", () => {
+  it("waits for a card save that is still on its way", async () => {
+    const signOut = vi.fn();
+    account.signOut = signOut;
+    await loadAccount();
+    openCard();
+    await settle();
+    account.saveGate = new Promise<void>((resolve) => (account.releaseSave = resolve));
+    fireEvent.click(screen.getByRole("radio", { name: /Striker/ }));
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${t.tabs.menu}`) }));
+    fireEvent.click(document.querySelector<HTMLElement>('.menu-item[data-tab="settings"]')!);
+    fireEvent.click(screen.getByRole("button", { name: t.account.signOut }));
+    await settle();
+    expect(signOut).not.toHaveBeenCalled();
+    await act(async () => account.releaseSave());
+    await waitFor(() => expect(signOut).toHaveBeenCalled());
   });
 });

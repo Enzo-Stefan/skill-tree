@@ -151,8 +151,27 @@ export async function fetchCard(client: SupabaseClient, userId: string): Promise
   };
 }
 
-export async function saveCard(client: SupabaseClient, userId: string, card: PlayerCard, at: CardStamps = NO_STAMPS): Promise<void> {
-  const row = { user_id: userId, player_position: card.position, preferred_foot: card.foot, position_at: toIso(at.position), foot_at: toIso(at.foot) };
+function pickField<T>(account: T | null, accountAt: number | null, local: T | null, localAt: number | null): { value: T | null; at: number | null } {
+  if ((localAt ?? 0) > (accountAt ?? 0)) return { value: local, at: localAt };
+  if ((accountAt ?? 0) > (localAt ?? 0)) return { value: account, at: accountAt };
+  return { value: account ?? local, at: accountAt ?? localAt };
+}
+
+/** Per field, the later change wins. Without stamps the account's value wins. */
+export function mergeCard(account: StampedCard, local: StampedCard): StampedCard {
+  const position = pickField(account.position, account.at.position, local.position, local.at.position);
+  const foot = pickField(account.foot, account.at.foot, local.foot, local.at.foot);
+  return { position: position.value, foot: foot.value, at: { position: position.at, foot: foot.at } };
+}
+
+/**
+ * Saves the card over the account's row, keeping any field another device changed later. Returns what was written.
+ * Two devices saving in the same instant can still overwrite each other: that would need a database function.
+ */
+export async function saveCard(client: SupabaseClient, userId: string, card: PlayerCard, at: CardStamps = NO_STAMPS): Promise<StampedCard> {
+  const merged = mergeCard(await fetchCard(client, userId), { ...card, at });
+  const row = { user_id: userId, player_position: merged.position, preferred_foot: merged.foot, position_at: toIso(merged.at.position), foot_at: toIso(merged.at.foot) };
   const { error } = await client.from("player_cards").upsert(row, { onConflict: "user_id" });
   if (error) throw new Error(error.message);
+  return merged;
 }
