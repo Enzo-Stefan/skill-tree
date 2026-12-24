@@ -135,6 +135,7 @@ export default function App() {
   const [areasPage, setAreasPage] = useState<string | null>(null);
   const [pageId, setPageId] = useState<string | null>(link?.skillId ?? null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const sheetInHistory = useRef(false);
   // The tutorial only changes what is drawn: the real chooser step and sheet stay as they were.
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [tourDue, setTourDue] = useState(() => !link && tutorialDue(trees));
@@ -346,6 +347,7 @@ export default function App() {
     switchToTree,
     pickerOpenRef,
     answeredLevelRef,
+    sheetInHistory,
   });
 
   usePageFocus(pageId, focusSkill);
@@ -379,7 +381,7 @@ export default function App() {
     if (window.history.state?.skillSheet) window.history.replaceState({ ...window.history.state, skillSheet: false }, "");
   }, []);
 
-  useSheetHistory(isPhone, sheetOpen, () => closeSheet(), () => setSheetOpen(true));
+  useSheetHistory(isPhone, sheetOpen, () => closeSheet(), () => setSheetOpen(true), sheetInHistory);
 
   useEffect(() => saveProgress(tree.id, done), [tree.id, done]);
 

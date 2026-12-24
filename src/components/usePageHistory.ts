@@ -19,16 +19,24 @@ interface Options {
   switchToTree: (id: string) => Promise<void>;
   pickerOpenRef: MutableRefObject<boolean>;
   answeredLevelRef: MutableRefObject<() => void>;
+  sheetInHistory: MutableRefObject<boolean>;
 }
 
-export function usePageHistory({ tree, trees, link, tabRef, setTab, setPageId, setSelectedId, setSheetOpen, navRef, setNav, setSwitching, switchToTree, pickerOpenRef, answeredLevelRef }: Options) {
+export function usePageHistory({ tree, trees, link, tabRef, setTab, setPageId, setSelectedId, setSheetOpen, navRef, setNav, setSwitching, switchToTree, pickerOpenRef, answeredLevelRef, sheetInHistory }: Options) {
   const pageInHistory = useRef(false);
   const closingToTree = useRef(false);
   function openPage(id: string) {
     setSelectedId(id);
     setSheetOpen(false);
     const depth = (pageInHistory.current ? (window.history.state?.pageDepth ?? 0) : 0) + 1;
-    window.history.pushState({ ...window.history.state, skillPage: true, pageDepth: depth }, "", skillUrl(window.location.href, id, tree.id));
+    const { skillSheet, ...state } = window.history.state ?? {};
+    const url = skillUrl(window.location.href, id, tree.id);
+    if (skillSheet && sheetInHistory.current) {
+      sheetInHistory.current = false;
+      window.history.replaceState({ ...state, skillPage: true, pageDepth: depth }, "", url);
+    } else {
+      window.history.pushState({ ...window.history.state, skillPage: true, pageDepth: depth }, "", url);
+    }
     pageInHistory.current = true;
     setPageId(id);
     window.scrollTo(0, 0);
