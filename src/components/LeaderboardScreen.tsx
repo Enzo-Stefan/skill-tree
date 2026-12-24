@@ -144,7 +144,7 @@ export function LeaderboardScreen({ tree, auth, profile, profileLoading, profile
 
           <div id="lb-panel" role="tabpanel" aria-labelledby={`lb-tab-${scope}`} aria-live="polite">
             {!supported && <p className="card-note">{t.leaderboard.empty}</p>}
-            {supported && !available && (
+            {supported && !available && !profileLoading && !profileError && (
               <section className="card">
                 <p className="card-note">{t.leaderboard.needLocation[scope as Exclude<LeaderboardScope, "global">]}</p>
                 <button className="btn" type="button" onClick={onEditProfile}>

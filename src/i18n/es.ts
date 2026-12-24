@@ -610,6 +610,7 @@ export const es: Strings = {
     edit: "Nombre y lugar",
     leave: "Salir de la clasificación",
     leaveSub: "Tu fila desaparece enseguida",
+    loading: "Cargando tu perfil de la clasificación…",
     loadFailed: "No se pudo cargar tu perfil de la clasificación. Revisa tu conexión e inténtalo de nuevo.",
     retry: "Reintentar",
     needAccount: "Inicia sesión para unirte a la clasificación.",
