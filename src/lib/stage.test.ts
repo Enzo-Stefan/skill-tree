@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
-import { can, effectiveStage, loadShowAll, loadStageHigh, saveShowAll, saveStageHigh, stageFor } from "./stage";
+import { can, effectiveStage, hasNewActivity, loadShowAll, loadStageHigh, saveShowAll, saveStageHigh, stageFor } from "./stage";
 import { TABS, menuTabs, visibleTabs } from "../components/tabs";
 
 beforeEach(() => localStorage.clear());
@@ -101,5 +101,23 @@ describe("activity and accounts", () => {
     saveShowAll(true, "a");
     expect(loadShowAll("a")).toBe(true);
     expect(loadShowAll("b")).toBe(false);
+  });
+});
+
+describe("hasNewActivity", () => {
+  const none = { practiceDays: [], streakSince: null, sessions: [], liftLog: [], results: [] };
+  it("ignores activity that is already on this device", () => {
+    const same = { ...none, practiceDays: ["2026-01-05"], streakSince: "2026-01-01", sessions: [{ id: "a" }] };
+    expect(hasNewActivity(same, structuredClone(same))).toBe(false);
+  });
+  it("sees a practice day, session, lift, result or streak that this device lacks", () => {
+    expect(hasNewActivity({ ...none, practiceDays: ["2026-01-05"] }, none)).toBe(true);
+    expect(hasNewActivity({ ...none, sessions: [{ id: "a" }] }, none)).toBe(true);
+    expect(hasNewActivity({ ...none, liftLog: [{ id: "a" }] }, none)).toBe(true);
+    expect(hasNewActivity({ ...none, results: [{ id: "a" }] }, none)).toBe(true);
+    expect(hasNewActivity({ ...none, streakSince: "2026-01-01" }, none)).toBe(true);
+  });
+  it("is false for empty cloud data", () => {
+    expect(hasNewActivity(none, { ...none, practiceDays: ["2026-01-05"] })).toBe(false);
   });
 });

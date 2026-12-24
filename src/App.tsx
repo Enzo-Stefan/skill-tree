@@ -13,6 +13,7 @@ import { usePageHistory } from "./components/usePageHistory";
 import { PlayOfTheDay } from "./components/PlayOfTheDay";
 import { THEORY_TREE } from "./data/theory";
 import { clearAnswer } from "./lib/theory";
+import { hasNewActivity } from "./lib/stage";
 import { SkillPanel } from "./components/SkillPanel";
 import { SkillPage } from "./components/SkillPage";
 import { usePageFocus } from "./lib/usePageFocus";
@@ -33,7 +34,6 @@ import { TabBar } from "./components/TabBar";
 import { barTab, isMenuScreen, TABS, type Tab } from "./components/tabs";
 import { MenuScreen } from "./components/MenuScreen";
 import { CareerView } from "./components/CareerView";
-import { hasStoredStage } from "./lib/stage";
 import { useStage } from "./lib/useStage";
 import { useLedger } from "./lib/useLedger";
 import { TrainingScreen } from "./components/TrainingScreen";
@@ -186,7 +186,7 @@ export default function App() {
   const hasLeaderboard = tree.id === LEADERBOARD_TREE;
   const accountId = auth.account?.id ?? null;
   const cloud = useCloudSync({ tree, userId: auth.account?.id ?? null, progress, apply: applySaved, onMessage: showToast });
-  const { showAll, stage, tabs, freshTabs, setFreshTabs, setMenuDot, barFresh, setHadActivity, chooseShowAll, reveal } = useStage({
+  const { showAll, stage, tabs, freshTabs, setFreshTabs, setMenuDot, barFresh, noteActivity, chooseShowAll, reveal } = useStage({
     accountId,
     authLoading: auth.loading,
     cloudStatus: cloud.status,
@@ -236,8 +236,10 @@ export default function App() {
   }
 
   function applySaved(p: SavedProgress) {
-    if (!hasStoredStage(accountId) && (p.practiceDays.length > 0 || p.streak.since !== null || (p.sessions?.length ?? 0) > 0 || (p.liftLog?.length ?? 0) > 0 || (p.results?.length ?? 0) > 0)) {
-      setHadActivity(true);
+    const saved = { practiceDays: p.practiceDays, streakSince: p.streak.since, sessions: p.sessions ?? [], liftLog: p.liftLog ?? [], results: p.results ?? [] };
+    const local = { practiceDays, streakSince: streakState.since, sessions: sessions.sessions, liftLog: lifts.log, results: results.results };
+    if (hasNewActivity(saved, local)) {
+      noteActivity(true);
     }
     setDone(new Set(p.done));
     lifts.replace(p.liftLog ?? []);

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { useState } from "react";
 import type { Tab } from "../components/tabs";
-import { hasStoredStage, loadShowAll, loadStageHigh } from "./stage";
+import { hasStoredStage, loadShowAll, loadStageHigh, saveStageHigh } from "./stage";
 import { useStage } from "./useStage";
 
 const store = new Map<string, string>();
@@ -154,5 +154,76 @@ describe("useStage with an account", () => {
     rerender({ cloudStatus: "ready" });
     expect(hasStoredStage("u1")).toBe(true);
     expect(result.current.stage).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("useStage when the account becomes known after the first render", () => {
+  interface Props {
+    accountId: string | null;
+    authLoading: boolean;
+    cloudStatus: string;
+    activity?: boolean;
+    passed?: number;
+  }
+  function boot(initial: Props) {
+    return renderHook((props: Props) => {
+      const [tab, setTab] = useState<Tab>("train");
+      const stage = useStage({
+        accountId: props.accountId,
+        authLoading: props.authLoading,
+        cloudStatus: props.cloudStatus,
+        hasLeaderboard: true,
+        passed: props.passed ?? 0,
+        hasLevel: false,
+        initialActivity: () => props.activity ?? false,
+        tab,
+        setTab,
+      });
+      return stage;
+    }, { initialProps: initial });
+  }
+
+  it("keeps the guest's tabs when the page reloads after a redirect sign-in", () => {
+    saveStageHigh(2, null);
+    const { result, rerender } = boot({ accountId: null, authLoading: true, cloudStatus: "off" });
+    rerender({ accountId: "u1", authLoading: false, cloudStatus: "ready" });
+    expect(result.current.stage).toBe(2);
+    expect(loadStageHigh("u1")).toBe(2);
+  });
+
+  it("does not jump a returning player to stage 4 on reload because of activity stored on this device", () => {
+    saveStageHigh(1, "u1");
+    const { result, rerender } = boot({ accountId: null, authLoading: true, cloudStatus: "off", activity: true });
+    rerender({ accountId: "u1", authLoading: false, cloudStatus: "ready", activity: true });
+    expect(result.current.stage).toBe(1);
+    expect(loadStageHigh("u1")).toBe(1);
+  });
+
+  it("counts new cloud activity for a returning player who passed a skill as a guest", () => {
+    saveStageHigh(1, null);
+    const { result, rerender } = boot({ accountId: null, authLoading: false, cloudStatus: "off" });
+    rerender({ accountId: "u1", authLoading: false, cloudStatus: "loading" });
+    act(() => result.current.noteActivity(true));
+    rerender({ accountId: "u1", authLoading: false, cloudStatus: "ready" });
+    expect(result.current.stage).toBe(4);
+  });
+
+  it("keeps the guest's Show all when the first sync after a redirect sign-in fails, then works", () => {
+    saveStageHigh(2, null);
+    store.set("skill-tree:show-all:guest", "1");
+    const { result, rerender } = boot({ accountId: null, authLoading: true, cloudStatus: "off" });
+    rerender({ accountId: "u1", authLoading: false, cloudStatus: "error" });
+    expect(result.current.showAll).toBe(true);
+    rerender({ accountId: "u1", authLoading: false, cloudStatus: "ready" });
+    expect(result.current.showAll).toBe(true);
+    expect(loadShowAll("u1")).toBe(true);
+  });
+
+  it("still counts cloud activity for a returning player on a fresh device", () => {
+    const { result, rerender } = boot({ accountId: null, authLoading: false, cloudStatus: "off" });
+    rerender({ accountId: "u1", authLoading: false, cloudStatus: "loading" });
+    act(() => result.current.noteActivity(true));
+    rerender({ accountId: "u1", authLoading: false, cloudStatus: "ready" });
+    expect(result.current.stage).toBe(4);
   });
 });

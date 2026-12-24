@@ -20,7 +20,15 @@ export function useStage({ accountId, authLoading, cloudStatus, hasLeaderboard, 
     () =>
       !hasStoredStage(accountId) && initialActivity(),
   );
-  const computedStage = stageFor(passed, hasLevel, hadActivity);
+  const activityCounts = hadActivity && !hasStoredStage(accountId);
+  const computedStage = stageFor(passed, hasLevel, activityCounts);
+  const noteActivity = useCallback(
+    (on: boolean) => {
+      if (on && hasStoredStage(accountId)) return;
+      setHadActivity(on);
+    },
+    [accountId],
+  );
   const [stageHigh, setStageHigh] = useState<Stage>(() => loadStageHigh(accountId));
   const stage = effectiveStage(computedStage, stageHigh, showAll);
   const tabs = visibleTabs(stage);
@@ -62,14 +70,14 @@ export function useStage({ accountId, authLoading, cloudStatus, hasLeaderboard, 
   useEffect(() => {
     if (!stageReady) return;
     if (!synced) {
-      if (stageAccount.current !== accountId) setShowAll(loadShowAll(accountId));
+      if (stageAccount.current !== accountId) setShowAll((on) => (on && !hasStoredStage(accountId)) || loadShowAll(accountId));
       setStageHigh((high) => Math.max(high, loadStageHigh(accountId), computedStage) as Stage);
       return;
     }
     const previous = stageAccount.current;
     const first = previous !== accountId;
     stageAccount.current = accountId;
-    const signedIn = previous === null && accountId !== null;
+    const signedIn = accountId !== null && (previous === null || (previous === undefined && !hasStoredStage(accountId)));
     const stored = loadStageHigh(accountId);
     if (first) {
       const keepAll = signedIn && showAllRef.current && !loadShowAll(accountId);
@@ -84,5 +92,5 @@ export function useStage({ accountId, authLoading, cloudStatus, hasLeaderboard, 
     if (first || next <= stored) return;
     markFresh(stored, next);
   }, [stageReady, synced, computedStage, accountId, markFresh]);
-  return { showAll, stage, tabs, freshTabs, setFreshTabs, menuDot, setMenuDot, barFresh, setHadActivity, chooseShowAll, reveal };
+  return { showAll, stage, tabs, freshTabs, setFreshTabs, menuDot, setMenuDot, barFresh, noteActivity, chooseShowAll, reveal };
 }
