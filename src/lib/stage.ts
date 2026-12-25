@@ -89,6 +89,8 @@ export interface ActivityData {
   results: readonly unknown[];
 }
 
+export const NO_ACTIVITY: ActivityData = { practiceDays: [], streakSince: null, sessions: [], liftLog: [], results: [] };
+
 /** True when `saved` holds activity that `local` (what is already on this device) does not. */
 export function hasNewActivity(saved: ActivityData, local: ActivityData): boolean {
   const unseen = (a: readonly unknown[], b: readonly unknown[]) => {

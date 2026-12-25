@@ -3,7 +3,7 @@ import type { Tree } from "../types";
 import { completedDependents, skillState } from "../lib/progress";
 import { SkillVideo } from "./SkillVideo";
 import { LiftLogBlock } from "./LiftLogBlock";
-import { TestMode } from "./TestMode";
+import { TestMode, type TestRuns } from "./TestMode";
 import { RoutineBlock } from "./RoutineBlock";
 import { isRunnable } from "./testRun";
 import { needsTest } from "../lib/testGate";
@@ -31,6 +31,7 @@ interface Props {
   /** Left out while the account is loading, so no level is offered before it is known. */
   onChangeLevel?: () => void;
   onClose?: () => void;
+  testRuns?: TestRuns;
   lifts?: LiftLog;
   timeLimit?: number | null;
   results?: Results;
@@ -56,6 +57,7 @@ export function SkillPanel({
   levelStep = 0,
   atTopStep = false,
   onClose,
+  testRuns,
   playerLevelName,
   target,
   onChangeLevel,
@@ -316,6 +318,7 @@ export function SkillPanel({
           onClose={() => setTestFor(null)}
           results={keepsTimes}
           onChallenge={onChallenge}
+          kept={testRuns}
         />
       )}
     </aside>

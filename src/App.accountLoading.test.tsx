@@ -21,13 +21,16 @@ const account = vi.hoisted(() => ({
   saveGate: Promise.resolve(),
   cardError: null as { message: string } | null,
   writes: [] as { table: string; row: Record<string, unknown> }[],
+  progressSaveError: null as { message: string } | null,
+  user: "u1" as string | null,
+  loading: false,
   signOut: () => {},
 }));
 vi.mock("./auth/useAuth", () => ({
   useAuth: () => ({
     configured: true,
-    account: { id: "u1", name: "Player", email: null, avatarUrl: null },
-    loading: false,
+    account: account.user ? { id: account.user, name: "Player", email: null, avatarUrl: null } : null,
+    loading: account.loading,
     signInWithGoogle: async () => null,
     signOut: async () => account.signOut(),
     deleteAccount: async () => null,
@@ -50,7 +53,7 @@ vi.mock("./auth/client", () => {
       upsert: async (row: Record<string, unknown>) => {
         account.writes.push({ table, row });
         if (table === "player_cards") await account.saveGate;
-        return { error: null };
+        return { error: table === "progress" ? account.progressSaveError : null };
       },
       insert: async () => ({ error: null }),
       then: (done: (value: unknown) => unknown, failed?: (reason: unknown) => unknown) => read().then(({ data }) => ({ data: data ? [data] : [], error: null })).then(done, failed),
@@ -86,6 +89,9 @@ beforeEach(() => {
   account.saveGate = Promise.resolve();
   account.cardError = null;
   account.writes = [];
+  account.progressSaveError = null;
+  account.user = "u1";
+  account.loading = false;
   account.signOut = () => {};
 });
 afterEach(cleanup);
@@ -188,6 +194,101 @@ describe("the level of an account that has none", () => {
     await loadAccount();
     expect(loadPlayerLevel(football)).toBe(level);
     expect(levelWrites()).toContain(level);
+  });
+});
+
+describe("a level picked while its upload fails", () => {
+  const other = football.playerLevels![0].id;
+  const row = (playerLevel: string | null) => ({ tree_id: football.id, done: [], player_level: playerLevel, player_step: 1, practice_days: [] });
+  const debounce = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 900))));
+  const pick = async (id: string) => {
+    fireEvent.click(screen.getAllByRole("button", { name: new RegExp(`^${t.header.level(null).split(":")[0]}`) })[0]);
+    const name = football.playerLevels!.find((l) => l.id === id)!.name;
+    fireEvent.click(within(picker()!).getAllByRole("button", { name: new RegExp(name) })[0]);
+    await settle();
+  };
+
+  it.each([
+    ["the account has no level", null, other],
+    ["the account still has the old level", level, other],
+  ])("survives a reload and is uploaded again when %s", async (_, accountLevel, picked) => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    synced("u1");
+    account.progress = row(accountLevel);
+    await loadAccount();
+    openPart();
+    await settle();
+    account.progressSaveError = { message: "offline" };
+    if (picker()) fireEvent.keyDown(picker()!, { key: "Escape" });
+    await pick(picked!);
+    await debounce();
+    expect(loadPlayerLevel(football)).toBe(picked);
+
+    // Reload while the upload still fails: nothing may be taken away.
+    cleanup();
+    window.history.replaceState(null, "", "/");
+    await loadAccount();
+    expect(loadPlayerLevel(football)).toBe(picked);
+
+    cleanup();
+    window.history.replaceState(null, "", "/");
+    account.progressSaveError = null;
+    account.writes = [];
+    await loadAccount();
+    await debounce();
+    expect(loadPlayerLevel(football)).toBe(picked);
+    expect(levelWrites().at(-1)).toBe(picked);
+  });
+});
+
+describe("a second account on a shared device", () => {
+  const DAY = "2026-01-05";
+  const days = `skill-tree:${football.id}:practice-days`;
+  const redirectIn = async () => {
+    account.user = null;
+    account.loading = true;
+    const view = render(<App />);
+    account.user = "b";
+    account.loading = false;
+    view.rerender(<App />);
+    await act(async () => {
+      account.releaseProgress();
+      account.releaseCard();
+    });
+    await settle();
+  };
+  beforeEach(() => {
+    synced("a");
+    store.set(days, JSON.stringify([DAY]));
+  });
+
+  it("opens the tabs for a returning player whose activity the first player also had", async () => {
+    store.set("skill-tree:stage-high:guest", "0");
+    account.progress = { tree_id: football.id, done: [], player_level: null, player_step: 1, practice_days: [DAY] };
+    await redirectIn();
+    expect(store.get("skill-tree:stage-high:b")).toBe("4");
+  });
+
+  it("does not give a new player the first player's guest tabs", async () => {
+    store.set("skill-tree:stage-high:guest", "4");
+    account.progress = null;
+    await redirectIn();
+    expect(store.get("skill-tree:stage-high:b")).toBe("0");
+  });
+
+  it("does not give a new player tabs for the first player's activity, without a reload", async () => {
+    account.progress = null;
+    account.user = null;
+    const view = render(<App />);
+    await settle();
+    account.user = "b";
+    view.rerender(<App />);
+    await act(async () => {
+      account.releaseProgress();
+      account.releaseCard();
+    });
+    await settle();
+    expect(store.get("skill-tree:stage-high:b")).toBe("0");
   });
 });
 

@@ -33,20 +33,36 @@ interface Props {
   onClose: () => void;
   results?: Results;
   onChallenge?: (skillId: string) => void;
+  /** Where an unfinished test waits if the screen under it goes away, such as on the phone's Back. */
+  kept?: TestRuns;
 }
+
+export type TestRuns = Map<string, RunState>;
 
 const TICK_MS = 100;
 
-export function TestMode({ skill, check, limit, canPass, onPassed, onClose, results, onChallenge }: Props) {
+export function TestMode({ skill, check, limit, canPass, onPassed, onClose, results, onChallenge, kept }: Props) {
   const dialog = useRef<HTMLDivElement>(null);
   const restoreFocus = useRef(true);
-  const [state, dispatch] = useReducer(runReducer, null, () => startRun(check, limit));
+  const [state, dispatch] = useReducer(runReducer, null, () => {
+    const left = kept?.get(skill.id);
+    return left && left.check === check && left.limit === limit ? left : startRun(check, limit);
+  });
   const [now, setNow] = useState(() => Date.now());
   const running = state.phase === "running";
   const busy = running && state.startedAt !== null;
   const [saved, setSaved] = useState<SavedResult | null>(null);
+  useEffect(() => {
+    if (isUntouched(state) || saved) kept?.delete(skill.id);
+    else kept?.set(skill.id, state);
+  }, [kept, skill.id, state, saved]);
+  // Closing on purpose drops the count; anything else that takes the test away keeps it.
+  const close = () => {
+    kept?.delete(skill.id);
+    onClose();
+  };
   const safeClose = () => {
-    if (isUntouched(state)) onClose();
+    if (isUntouched(state)) close();
   };
   useModalFocus(dialog, safeClose, restoreFocus);
   useWakeLock();
@@ -98,6 +114,7 @@ export function TestMode({ skill, check, limit, canPass, onPassed, onClose, resu
 
   function markPassed() {
     restoreFocus.current = false;
+    kept?.delete(skill.id);
     onPassed();
   }
 
@@ -122,7 +139,7 @@ export function TestMode({ skill, check, limit, canPass, onPassed, onClose, resu
       >
         <div className="test-head">
           <h2 id={titleId}>{t.testMode.title(skill.name)}</h2>
-          <button className="close" type="button" onClick={onClose} disabled={busy}>
+          <button className="close" type="button" onClick={close} disabled={busy}>
             {t.testMode.close}
           </button>
         </div>

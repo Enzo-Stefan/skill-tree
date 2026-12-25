@@ -13,7 +13,9 @@ import { usePageHistory } from "./components/usePageHistory";
 import { PlayOfTheDay } from "./components/PlayOfTheDay";
 import { THEORY_TREE } from "./data/theory";
 import { clearAnswer } from "./lib/theory";
-import { hasNewActivity } from "./lib/stage";
+import { hasNewActivity, NO_ACTIVITY } from "./lib/stage";
+import { syncedAccount } from "./lib/sync";
+import type { TestRuns } from "./components/TestMode";
 import { SkillPanel } from "./components/SkillPanel";
 import { SkillPage } from "./components/SkillPage";
 import { usePageFocus } from "./lib/usePageFocus";
@@ -171,6 +173,8 @@ export default function App() {
   const playerRungName = rungName(tree, rung);
   const { practiceDays, setPracticeDays, streakState, updateStreak, toggleTrainedToday, markTrainedToday } = usePracticeLog(tree);
   const [testOpen, setTestOpen] = useState(false);
+  // Test counts left by Back, so opening the test again carries on.
+  const testRuns = useRef<TestRuns>(new Map());
   const [placementId, setPlacementId] = useState<string | null>(null);
   const today = useToday();
   const trainedToday = practiceDays.includes(today);
@@ -189,6 +193,7 @@ export default function App() {
   const cloud = useCloudSync({ tree, userId: auth.account?.id ?? null, progress, apply: applySaved, onMessage: showToast });
   const { showAll, stage, tabs, freshTabs, setFreshTabs, setMenuDot, barFresh, noteActivity, chooseShowAll, reveal } = useStage({
     accountId,
+    dataOwner: () => syncedAccount(tree.id),
     authLoading: auth.loading,
     cloudStatus: cloud.status,
     hasLeaderboard,
@@ -223,10 +228,10 @@ export default function App() {
     switchTree(trees, tree, id);
   }
 
-  function applySaved(p: SavedProgress) {
+  function applySaved(p: SavedProgress, foreign: boolean) {
     const saved = { practiceDays: p.practiceDays, streakSince: p.streak.since, sessions: p.sessions ?? [], liftLog: p.liftLog ?? [], results: p.results ?? [] };
     const local = { practiceDays, streakSince: streakState.since, sessions: sessions.sessions, liftLog: lifts.log, results: results.results };
-    if (hasNewActivity(saved, local)) {
+    if (hasNewActivity(saved, foreign ? NO_ACTIVITY : local)) {
       noteActivity(true);
     }
     setDone(new Set(p.done));
@@ -369,10 +374,11 @@ export default function App() {
     focusSkill(id);
   }
 
-  // The history entry only means something while the sheet is open. After a reload it would be an empty step
-  // that Back appears to do nothing on, so drop its mark.
+  // These marks only mean something while the sheet or Menu screen is open. After a reload they would leave a
+  // step that Back appears to do nothing on, so drop them.
   useEffect(() => {
-    if (window.history.state?.skillSheet) window.history.replaceState({ ...window.history.state, skillSheet: false }, "");
+    const { skillSheet, menuScreen } = window.history.state ?? {};
+    if (skillSheet || menuScreen) window.history.replaceState({ ...window.history.state, skillSheet: false, menuScreen: null }, "");
   }, []);
 
   useSheetHistory(isPhone, sheetOpen, () => closeSheet(), () => setSheetOpen(true), sheetInHistory);
@@ -410,6 +416,7 @@ export default function App() {
     clearAnswer(tree.id);
     planState.clearTicks();
     setTestOpen(false);
+    testRuns.current.clear();
     setSelectedId(tree.skills[0].id);
     setBranchId(null);
     saveActiveBranch(tree.id, null);
@@ -519,7 +526,9 @@ export default function App() {
       poppingMenuScreen.current = true;
       window.history.back();
     } else if (leavingMenuScreen) window.history.replaceState({ ...window.history.state, menuScreen: null }, "");
-    if (pageId) {
+    // From the tab bar the page's history entries are taken off too, or Back would have steps that show nothing.
+    if (pageId && fromTabBar) closePage();
+    else if (pageId) {
       window.history.replaceState(window.history.state, "", withoutSkillParam(window.location.href));
       setPageId(null);
     }
@@ -553,6 +562,7 @@ export default function App() {
           if (!planState.added.includes(id)) reveal("plan", true);
           planState.toggleAdded(id);
         }}
+        testRuns={testRuns.current}
         onCopyLink={copySkillLink}
         onOpenPage={beside ? openPage : undefined}
         onChallenge={challengeMate}

@@ -25,7 +25,8 @@ interface Options {
   tree: Tree;
   userId: string | null;
   progress: SavedProgress;
-  apply: (p: SavedProgress) => void;
+  /** `foreign` is true when what this device held belonged to another account, so it was set aside. */
+  apply: (p: SavedProgress, foreign: boolean) => void;
   onMessage: (message: string) => void;
 }
 
@@ -93,7 +94,7 @@ export function useCloudSync({ tree, userId, progress, apply, onMessage }: Optio
         if (changedMeanwhile) saver.current.save(loaded);
         else setUnsavedChanges(tree.id, false);
         fromAccount.current = sameProgress(loaded, latest.current.progress) ? null : loaded;
-        latest.current.apply(loaded);
+        latest.current.apply(loaded, foreign);
         setStatus("ready");
         if (firstHere) latest.current.onMessage(t.sync.signedIn);
       })
