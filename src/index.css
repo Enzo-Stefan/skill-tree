@@ -694,10 +694,12 @@ a.btn { color: inherit; text-decoration: none; display: inline-flex; align-items
 .career-stats dt { font-size: var(--fs-13); color: var(--text-2); }
 .career-stats dd { margin: 2px 0 0; font-size: var(--fs-20); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
 .career-weeks, .career-lines, .career-ranks { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: 10px; }
-.career-weeks li { display: grid; grid-template-columns: 6.5rem 1fr 4.5rem; align-items: center; gap: 10px; font-size: var(--fs-14); font-variant-numeric: tabular-nums; }
-.career-week-track { height: 8px; border-radius: 4px; background: var(--glass-border-strong); overflow: hidden; }
+/* One row; the XP drops to a second line only when large text leaves no room. */
+.career-weeks li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) 10px; font-size: var(--fs-14); font-variant-numeric: tabular-nums; }
+.career-week-name { flex: 0 0 6.5rem; }
+.career-week-track { flex: 1 1 2rem; height: 8px; border-radius: 4px; background: var(--glass-border-strong); overflow: hidden; }
 .career-week-track > span { display: block; height: 100%; border-radius: 4px; background: var(--text); }
-.career-week-xp { text-align: right; }
+.career-week-xp { flex: 0 0 4.5rem; margin-left: auto; text-align: right; }
 .career-line-name { font-weight: var(--fw-semibold); }
 .career-line-values { font-size: var(--fs-14); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .career-lines svg { display: block; width: 100%; height: 64px; margin-top: var(--space-1); }
