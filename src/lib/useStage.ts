@@ -83,8 +83,8 @@ export function useStage({ accountId, dataOwner, authLoading, cloudStatus, hasLe
   useEffect(() => {
     if (!stageReady) return;
     if (!synced) {
-      // Only a guest's choice carries over, never another account's.
-      if (stageAccount.current !== accountId) setShowAll((on) => (on && stageAccount.current == null && !hasStoredStage(accountId)) || loadShowAll(accountId));
+      // Only a guest's choice carries over, never one from a device that held another account's data.
+      if (stageAccount.current !== accountId) setShowAll((on) => (on && !foreign && stageAccount.current == null && !hasStoredStage(accountId)) || loadShowAll(accountId));
       setStageHigh((high) => Math.max(foreign ? 0 : high, loadStageHigh(accountId), computedStage) as Stage);
       return;
     }
@@ -94,7 +94,7 @@ export function useStage({ accountId, dataOwner, authLoading, cloudStatus, hasLe
     const signedIn = accountId !== null && (previous === null || (previous === undefined && !hasStoredStage(accountId)));
     const stored = loadStageHigh(accountId);
     if (first) {
-      const keepAll = signedIn && showAllRef.current && !loadShowAll(accountId);
+      const keepAll = signedIn && !foreign && showAllRef.current && !loadShowAll(accountId);
       setShowAll(keepAll || loadShowAll(accountId));
       if (keepAll) saveShowAll(true, accountId);
     }

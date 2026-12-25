@@ -31,7 +31,10 @@ interface Options {
 }
 
 export function useCloudSync({ tree, userId, progress, apply, onMessage }: Options) {
-  const [status, setStatus] = useState<SyncStatus>("off");
+  const [loadState, setStatus] = useState<SyncStatus>("off");
+  const [statusFor, setStatusFor] = useState<string | null>(null);
+  // Right after an account switch the state still describes the previous account.
+  const status: SyncStatus = !userId ? "off" : statusFor === userId ? loadState : "loading";
   const [attempt, setAttempt] = useState(0);
   const saver = useRef<ReturnType<typeof createCloudSaver> | null>(null);
   const lastSynced = useRef<SavedProgress | null>(null);
@@ -56,6 +59,7 @@ export function useCloudSync({ tree, userId, progress, apply, onMessage }: Optio
       return;
     }
     let active = true;
+    setStatusFor(userId);
     setStatus("loading");
     const snapshot = latest.current.progress;
     const foreign = belongsToOtherAccount(tree.id, userId);

@@ -8,6 +8,7 @@ import {
   formatClock,
   needsStart,
   remaining,
+  resumeRun,
   runCount,
   runReducer,
   runResult,
@@ -46,7 +47,7 @@ export function TestMode({ skill, check, limit, canPass, onPassed, onClose, resu
   const restoreFocus = useRef(true);
   const [state, dispatch] = useReducer(runReducer, null, () => {
     const left = kept?.get(skill.id);
-    return left && left.check === check && left.limit === limit ? left : startRun(check, limit);
+    return left && left.check === check && left.limit === limit ? resumeRun(left) : startRun(check, limit);
   });
   const [now, setNow] = useState(() => Date.now());
   const running = state.phase === "running";

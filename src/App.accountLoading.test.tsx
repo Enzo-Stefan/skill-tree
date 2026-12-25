@@ -276,6 +276,40 @@ describe("a second account on a shared device", () => {
     expect(store.get("skill-tree:stage-high:b")).toBe("0");
   });
 
+  it.each(["at once", "after a failed first sync"])("does not give a new player the first player's guest Show all, %s", async (when) => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    store.set("skill-tree:show-all:guest", "1");
+    store.delete("skill-tree:show-all:b");
+    account.progress = null;
+    if (when !== "at once") account.progressSaveError = { message: "offline" };
+    await redirectIn();
+    if (when !== "at once") {
+      account.progressSaveError = null;
+      await act(async () => void window.dispatchEvent(new Event("online")));
+      await settle();
+    }
+    expect(store.get("skill-tree:show-all:b")).toBeUndefined();
+    expect(store.get("skill-tree:stage-high:b")).toBe("0");
+  });
+
+  it("does not save the first account's tabs for the second on a direct switch", async () => {
+    synced("a");
+    account.user = "a";
+    account.progress = { tree_id: football.id, done: football.skills.slice(0, 12).map((s) => s.id), player_level: null, player_step: 1, practice_days: [] };
+    const view = render(<App />);
+    await act(async () => {
+      account.releaseProgress();
+      account.releaseCard();
+    });
+    await settle();
+    expect(store.get("skill-tree:stage-high:a")).toBe("4");
+    account.progress = null;
+    account.user = "b";
+    view.rerender(<App />);
+    await settle();
+    expect(store.get("skill-tree:stage-high:b")).toBe("0");
+  });
+
   it("does not give a new player tabs for the first player's activity, without a reload", async () => {
     account.progress = null;
     account.user = null;
