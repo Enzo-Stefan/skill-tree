@@ -365,3 +365,68 @@ describe("signing out", () => {
     await waitFor(() => expect(signOut).toHaveBeenCalled());
   });
 });
+
+describe("a kept test run and an account change without a reload", () => {
+  const skill = football.skills.find((s) => s.requires.length === 0 && (s.check?.kind === "count" || s.check?.kind === "hits") && s.check.seconds === undefined)!;
+  const branch = football.branches.find((b) => b.id === skill.branch) ?? football.branches[0];
+  const wait = () => new Promise((resolve) => setTimeout(resolve, 50));
+  const openSkill = () => {
+    if (!document.querySelector(`[data-skill-id="${skill.id}"]:not(.chooser-continue)`)) {
+      fireEvent.click(chooser().getByRole("button", { name: new RegExp(`^${football.shortName ?? football.title}`) }));
+      fireEvent.click(chooser().getByRole("button", { name: new RegExp(`^${branch.name}`) }));
+    }
+    fireEvent.click(document.querySelector<HTMLElement>(`[data-skill-id="${skill.id}"]:not(.chooser-continue)`)!);
+  };
+  const openTest = async () => fireEvent.click((await screen.findAllByRole("button", { name: t.testMode.open, hidden: true }))[0]);
+  const count = () => document.querySelector(".test-number")!.textContent;
+  const countTwice = async () => {
+    openSkill();
+    await openTest();
+    const start = screen.queryByRole("button", { name: t.testMode.start });
+    if (start) fireEvent.click(start);
+    const name = skill.check!.kind === "hits" ? t.testMode.hit : t.testMode.addLabel;
+    fireEvent.click(screen.getByRole("button", { name }));
+    fireEvent.click(screen.getByRole("button", { name }));
+    expect(count()).toBe("2");
+  };
+  const signInAs = async (user: string, view: ReturnType<typeof render>) => {
+    account.user = user;
+    view.rerender(<App />);
+    await settle();
+  };
+  const start = async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: true, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
+    store.set("skill-tree:show-all:b", "1");
+    const view = render(<App />);
+    await act(async () => {
+      account.releaseProgress();
+      account.releaseCard();
+    });
+    await settle();
+    return view;
+  };
+
+  it("does not show one account's count to the next", async () => {
+    const view = await start();
+    await countTwice();
+    await act(async () => {
+      window.history.back();
+      await wait();
+    });
+    expect(document.querySelector(".test-mode")).toBeNull();
+    await signInAs("b", view);
+    openSkill();
+    await openTest();
+    expect(count()).toBe("0");
+  });
+
+  it("closes an open test, so its count cannot be saved by the next account", async () => {
+    const view = await start();
+    await countTwice();
+    await signInAs("b", view);
+    expect(document.querySelector(".test-mode")).toBeNull();
+    openSkill();
+    await openTest();
+    expect(count()).toBe("0");
+  });
+});

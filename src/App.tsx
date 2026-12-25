@@ -173,8 +173,6 @@ export default function App() {
   const playerRungName = rungName(tree, rung);
   const { practiceDays, setPracticeDays, streakState, updateStreak, toggleTrainedToday, markTrainedToday } = usePracticeLog(tree);
   const [testOpen, setTestOpen] = useState(false);
-  // Test counts left by Back, so opening the test again carries on.
-  const testRuns = useRef<TestRuns>(new Map());
   const [placementId, setPlacementId] = useState<string | null>(null);
   const today = useToday();
   const trainedToday = practiceDays.includes(today);
@@ -190,6 +188,8 @@ export default function App() {
   const leaderboard = useLeaderboardProfile(auth.account?.id ?? null);
   const hasLeaderboard = tree.id === LEADERBOARD_TREE;
   const accountId = auth.account?.id ?? null;
+  // Test counts left by Back, so opening the test again carries on. Each account gets its own.
+  const { testRuns } = useMemo(() => ({ accountId, testRuns: new Map() as TestRuns }), [accountId]);
   const cloud = useCloudSync({ tree, userId: auth.account?.id ?? null, progress, apply: applySaved, onMessage: showToast });
   const { showAll, stage, tabs, freshTabs, setFreshTabs, setMenuDot, barFresh, noteActivity, chooseShowAll, reveal } = useStage({
     accountId,
@@ -416,7 +416,7 @@ export default function App() {
     clearAnswer(tree.id);
     planState.clearTicks();
     setTestOpen(false);
-    testRuns.current.clear();
+    testRuns.clear();
     setSelectedId(tree.skills[0].id);
     setBranchId(null);
     saveActiveBranch(tree.id, null);
@@ -562,7 +562,7 @@ export default function App() {
           if (!planState.added.includes(id)) reveal("plan", true);
           planState.toggleAdded(id);
         }}
-        testRuns={testRuns.current}
+        testRuns={testRuns}
         onCopyLink={copySkillLink}
         onOpenPage={beside ? openPage : undefined}
         onChallenge={challengeMate}

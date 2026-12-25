@@ -79,7 +79,10 @@ export function SkillPanel({
   const mainRef = useRef<HTMLDivElement>(null);
   const headingId = `skill-${skill.id}-title`;
   const isSheet = Boolean(onClose);
-  const [testFor, setTestFor] = useState<string | null>(null);
+  // An account change brings new kept runs, which closes a test opened before it.
+  const [test, setTest] = useState<{ skill: string; runs?: TestRuns } | null>(null);
+  const testFor = test && test.runs === testRuns ? test.skill : null;
+  const setTestFor = (id: string | null) => setTest(id === null ? null : { skill: id, runs: testRuns });
   const onCloseRef = useRef(onClose);
   useEffect(() => {
     onCloseRef.current = onClose;
