@@ -503,6 +503,18 @@ main { flex: 1; display: flex; min-height: 0; }
   .switcher { flex-direction: row; align-items: center; gap: var(--space-3); }
   .switcher .tree-switch { width: auto; flex: none; margin: 0; }
   .switcher .branch-tabs { flex: 1; min-width: 0; }
+  /* The half sheet is too short to reach its buttons, so they stay at its bottom edge until it is opened fully. */
+  .panel.sheet:not(.full) .panel-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    /* Out to the sheet's edges, cancelling its side padding, so nothing shows past the sides. */
+    margin-inline: calc(-1 * max(20px, env(safe-area-inset-left))) calc(-1 * max(20px, env(safe-area-inset-right)));
+    padding: var(--space-2) max(20px, env(safe-area-inset-right)) var(--space-2) max(20px, env(safe-area-inset-left));
+    background: var(--glass-solid-raised);
+    box-shadow: 0 calc(20px + env(safe-area-inset-bottom)) 0 var(--glass-solid-raised);
+  }
+  .panel.sheet:not(.full) .panel-actions-hint { display: none; }
 }
 @keyframes backdrop-in { from { opacity: 0; } }
 @keyframes level-bump { 0% { transform: scale(1); } 30% { transform: scale(1.3); color: var(--chalk); } 100% { transform: scale(1); } }
@@ -597,6 +609,28 @@ a.btn { color: inherit; text-decoration: none; display: inline-flex; align-items
     padding: calc(var(--space-4) + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
   }
   .test-controls { margin-top: auto; }
+}
+/* Phone on its side: the count and the buttons sit next to each other, so Hit and Miss are on screen. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .test-overlay { padding: 0; }
+  .dialog.test-mode {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-2) var(--space-3);
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    border: 0;
+    padding: calc(var(--space-2) + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) calc(var(--space-2) + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  }
+  .test-mode .test-head, .test-mode .test-goal { grid-column: 1 / -1; }
+  .test-mode .test-head { align-items: center; }
+  .test-head h2 { font-size: var(--fs-18); }
+  .test-clockface { justify-content: center; gap: var(--space-2); padding: var(--space-2); }
+  .test-number, .test-number.test-number-time { font-size: var(--fs-64); }
+  .test-controls { margin-top: 0; align-content: start; gap: var(--space-2); }
+  .btn.test-big { min-height: 72px; }
 }
 
 .field { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
