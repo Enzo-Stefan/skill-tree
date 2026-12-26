@@ -106,6 +106,49 @@ describe("App stage with synced progress", () => {
     expect(progressTab()).not.toBeNull();
   });
 
+  it("redirect sign-in: a guest's own practice does not unlock every tab", () => {
+    localStorage.setItem("skill-tree:football:practice-days", JSON.stringify(["2026-01-05"]));
+    localStorage.setItem("skill-tree:stage-high:guest", "0");
+    mocks.loading = true;
+    const view = render(<App />);
+    mocks.loading = false;
+    mocks.account = { id: "b", name: "B", email: null, avatarUrl: null };
+    mocks.status = "loading";
+    view.rerender(<App />);
+    act(() => mocks.apply!({ ...emptyProgress(), practiceDays: ["2026-01-05"] }));
+    mocks.status = "ready";
+    view.rerender(<App />);
+    expect(localStorage.getItem("skill-tree:stage-high:b")).toBe("0");
+  });
+
+  it("redirect sign-in: a returning player who passed a skill as a guest still gets their tabs", () => {
+    localStorage.setItem("skill-tree:stage-high:guest", "1");
+    mocks.loading = true;
+    const view = render(<App />);
+    mocks.loading = false;
+    mocks.account = { id: "b", name: "B", email: null, avatarUrl: null };
+    mocks.status = "loading";
+    view.rerender(<App />);
+    act(() => mocks.apply!({ ...emptyProgress(), practiceDays: ["2026-01-05"] }));
+    mocks.status = "ready";
+    view.rerender(<App />);
+    expect(localStorage.getItem("skill-tree:stage-high:b")).toBe("4");
+  });
+
+  it("redirect sign-in: the guest's Show every feature survives a failed first sync", () => {
+    localStorage.setItem("skill-tree:stage-high:guest", "2");
+    localStorage.setItem("skill-tree:show-all:guest", "1");
+    mocks.loading = true;
+    const view = render(<App />);
+    mocks.loading = false;
+    mocks.account = { id: "b", name: "B", email: null, avatarUrl: null };
+    mocks.status = "error";
+    view.rerender(<App />);
+    mocks.status = "ready";
+    view.rerender(<App />);
+    expect(localStorage.getItem("skill-tree:show-all:b")).toBe("1");
+  });
+
   it("falls back to Train when an account switch hides the open tab", () => {
     mocks.account = { id: "a", name: "A", email: null, avatarUrl: null };
     localStorage.setItem("skill-tree:stage-high:a", "4");

@@ -109,6 +109,32 @@ describe("App menu", () => {
     await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: t.tabs.settings })).not.toBeNull());
   });
 
+  it("leaves no dead history entry behind when a menu screen is left through the tab bar", async () => {
+    home();
+    const push = vi.spyOn(window.history, "pushState");
+    const back = vi.spyOn(window.history, "back");
+    for (let i = 0; i < 3; i++) {
+      fireEvent.click(screen.getByRole("button", { name: t.tabs.menu }));
+      fireEvent.click(screen.getByRole("button", { name: t.tabs.settings }));
+      fireEvent.click(screen.getByRole("button", { name: t.tabs.train }));
+      await waitFor(() => expect(back).toHaveBeenCalledTimes(i + 1));
+      expect(screen.getByRole("button", { name: t.tabs.train }).getAttribute("aria-current")).toBe("page");
+    }
+    expect(push).toHaveBeenCalledTimes(3);
+    expect(back).toHaveBeenCalledTimes(3);
+  });
+
+  it("replaces instead of popping when a menu screen hands off in code, so a following push keeps its place", () => {
+    home();
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.menu }));
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.settings }));
+    const back = vi.spyOn(window.history, "back");
+    const replace = vi.spyOn(window.history, "replaceState");
+    fireEvent.click(screen.getByText(t.settings.tutorial));
+    expect(back).not.toHaveBeenCalled();
+    expect(replace).toHaveBeenCalledWith(expect.objectContaining({ menuScreen: null }), "");
+  });
+
   it("opens the Leaderboard from the menu when the tree has one", () => {
     showAll();
     home();

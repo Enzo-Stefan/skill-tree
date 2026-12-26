@@ -167,7 +167,6 @@ export const es: Strings = {
     takeaway: "Idea clave",
     comeBack: "Vuelve mañana para una jugada nueva.",
     doneElsewhere: (n: number) => `Ya respondiste la jugada de hoy y ganaste ${n} XP.`,
-    positionNudge: "Elige tu posición en tu tarjeta de jugador. Las jugadas se ajustarán a ella cuando haya más.",
   },
   playerCard: {
     rank: "Rango",
@@ -199,9 +198,7 @@ export const es: Strings = {
     locked: "Bloqueado",
   },
   career: {
-    overview: "Resumen",
     career: "Carrera",
-    viewLabel: "Vista de progreso",
     totals: "Totales de carrera",
     sessions: "Días entrenados",
     timeTrained: "Tiempo entrenado",
@@ -303,7 +300,7 @@ export const es: Strings = {
   areas: {
     title: "¿Qué quieres entrenar?",
     continueTo: (skill: string) => `Continuar: ${skill}`,
-    hint: "Elige un área y luego la parte que quieres trabajar.",
+    hint: "Elige una parte para ver su página del álbum.",
     branches: (name: string) => `${name}: ¿qué parte?`,
     album: "Álbum",
     sharePage: "Compartir página",
@@ -369,12 +366,10 @@ export const es: Strings = {
     zoomOut: "Alejar",
     zoomHint: "Usa dos dedos para mover el mapa. Con un dedo se desplaza la página.",
     fit: "Ajustar a la pantalla",
-    viewLabel: "Cómo mostrar el árbol",
     viewList: "Lista",
     viewMap: "Mapa",
     startSkill: "Empezar",
     seeAll: "Ver todas",
-    hideLocked: "Ocultar bloqueadas",
   },
   skillPage: {
     back: "Volver al árbol",
@@ -540,6 +535,7 @@ export const es: Strings = {
     drawing: "Dibujando…",
     share: "Compartir",
     download: "Descargar",
+    retry: "Reintentar",
     close: "Cerrar",
     shareText: (done: number, total: number, title: string) => `${done} de ${total} habilidades en ${title}.`,
     shareFailed: "Aquí no se pudo compartir. Prueba con Descargar.",
@@ -561,7 +557,6 @@ export const es: Strings = {
   },
   leaderboard: {
     title: "Clasificación",
-    cardNote: "Mira cómo vas frente a otros jugadores, desde todo el mundo hasta tu país.",
     open: "Ver la clasificación",
     back: "Atrás",
     scopeLabel: "Dónde",

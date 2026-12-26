@@ -169,7 +169,6 @@ export const en = {
     takeaway: "Takeaway",
     comeBack: "Come back tomorrow for a new play.",
     doneElsewhere: (n: number) => `You already answered today's play and earned ${n} XP.`,
-    positionNudge: "Set your position on your player card. Plays will fit it as more are added.",
   },
   playerCard: {
     rank: "Rank",
@@ -201,9 +200,7 @@ export const en = {
     locked: "Locked",
   },
   career: {
-    overview: "Overview",
     career: "Career",
-    viewLabel: "Progress view",
     totals: "Career totals",
     sessions: "Training days",
     timeTrained: "Time trained",
@@ -304,7 +301,7 @@ export const en = {
   areas: {
     title: "What do you want to train?",
     continueTo: (skill: string) => `Continue: ${skill}`,
-    hint: "Pick an area, then the part you want to work on.",
+    hint: "Pick a part to see its album page.",
     branches: (name: string) => `${name}: which part?`,
     album: "Album",
     sharePage: "Share page",
@@ -369,12 +366,10 @@ export const en = {
     zoomOut: "Zoom out",
     zoomHint: "Use two fingers to move the map. One finger scrolls the page.",
     fit: "Fit to screen",
-    viewLabel: "How to show the tree",
     viewList: "List",
     viewMap: "Map",
     startSkill: "Start",
     seeAll: "See all",
-    hideLocked: "Hide locked",
   },
   skillPage: {
     back: "Back to the tree",
@@ -538,6 +533,7 @@ export const en = {
     drawing: "Drawing…",
     share: "Share",
     download: "Download",
+    retry: "Try again",
     close: "Close",
     shareText: (done: number, total: number, title: string) => `${done} of ${total} skills on ${title}.`,
     shareFailed: "Sharing didn't work here. Try Download instead.",
@@ -559,7 +555,6 @@ export const en = {
   },
   leaderboard: {
     title: "Leaderboard",
-    cardNote: "See how you rank against other players, from the whole world down to your country.",
     open: "See the leaderboard",
     back: "Back",
     scopeLabel: "Where",

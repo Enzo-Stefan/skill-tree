@@ -26,6 +26,7 @@ export function ShareDialog({ stats, onClose, custom }: Props) {
   const dialog = useRef<HTMLDivElement>(null);
   const [image, setImage] = useState<{ blob: Blob; url: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useModalFocus(dialog, onClose);
 
   // Draw once when the dialog opens, so the Share tap below still counts as a direct tap (phones require that).
@@ -45,7 +46,7 @@ export function ShareDialog({ stats, onClose, custom }: Props) {
       active = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [stats, custom]);
+  }, [stats, custom, attempt]);
 
   const file = image ? new File([image.blob], custom?.fileName ?? FILE_NAME, { type: "image/png" }) : null;
   const canShareFile = Boolean(file && navigator.canShare?.({ files: [file] }));
@@ -71,15 +72,35 @@ export function ShareDialog({ stats, onClose, custom }: Props) {
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="share-title">{custom?.title ?? t.share.title}</h2>
-        <div className="share-preview">
-          {image ? <img src={image.url} alt={custom?.alt ?? t.share.imageAlt(stats.rank, stats.done, stats.total)} /> : <span>{t.share.drawing}</span>}
-        </div>
+        {image ? (
+          <div className="share-preview">
+            <img src={image.url} alt={custom?.alt ?? t.share.imageAlt(stats.rank, stats.done, stats.total)} />
+          </div>
+        ) : (
+          !error && (
+            <div className="share-preview" role="status" aria-busy="true">
+              <span>{t.share.drawing}</span>
+            </div>
+          )
+        )}
         {error && (
           <p className="dialog-error" role="alert">
             {error}
           </p>
         )}
         <div className="dialog-actions">
+          {error && !image && (
+            <button
+              className="btn primary"
+              type="button"
+              onClick={() => {
+                setError(null);
+                setAttempt((n) => n + 1);
+              }}
+            >
+              {t.share.retry}
+            </button>
+          )}
           {canShareFile && (
             <button className="btn primary" type="button" onClick={() => void share()}>
               {t.share.share}

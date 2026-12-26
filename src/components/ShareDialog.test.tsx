@@ -44,6 +44,21 @@ describe("ShareDialog custom picture", () => {
     render(<ShareDialog stats={stats} onClose={() => {}} custom={failing} />);
     expect((await screen.findByRole("alert")).textContent).toBe("Could not draw");
     expect(screen.queryByRole("link", { name: t.share.download })).toBeNull();
+    expect(screen.queryByText(t.share.drawing)).toBeNull();
+  });
+
+  it("shows a busy preview while drawing", () => {
+    render(<ShareDialog stats={stats} onClose={() => {}} custom={{ ...custom, render: () => new Promise<Blob>(() => {}) }} />);
+    expect(screen.getByRole("status").textContent).toBe(t.share.drawing);
+  });
+
+  it("draws again from Try again and clears the error", async () => {
+    const draw = vi.fn(() => Promise.resolve(blob)).mockRejectedValueOnce(new Error("Could not draw"));
+    render(<ShareDialog stats={stats} onClose={() => {}} custom={{ ...custom, render: draw }} />);
+    fireEvent.click(await screen.findByRole("button", { name: t.share.retry }));
+    expect(await screen.findByAltText("My card alt")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("button", { name: t.share.retry })).toBeNull();
   });
 
   it("keeps the tree title when there is no custom picture", () => {

@@ -7,7 +7,7 @@ import { loadStored, reconcileCard, sameCard, sameStamped, storeCard, type Touch
 
 const UNTOUCHED: Touched = { position: false, foot: false };
 
-export function useCard(userId: string | null, status: SyncStatus, onMessage?: (message: string) => void): { card: PlayerCard; setCard: (next: PlayerCard) => void } {
+export function useCard(userId: string | null, status: SyncStatus, onMessage?: (message: string) => void): { card: PlayerCard; setCard: (next: PlayerCard) => void; pending: boolean } {
   const [initial] = useState(loadStored);
   const [card, setCardState] = useState<PlayerCard>(initial.card);
   const latest = useRef(card);
@@ -15,6 +15,7 @@ export function useCard(userId: string | null, status: SyncStatus, onMessage?: (
   const stamps = useRef<CardStamps>(initial.at);
   const touched = useRef<Touched>(UNTOUCHED);
   const accountReady = useRef<string | null>(null);
+  const [settledFor, setSettledFor] = useState<string | null>(null);
   const saves = useRef<Promise<void>>(Promise.resolve());
   const mounted = useRef(false);
   const retrySync = useRef<(() => void) | null>(null);
@@ -62,7 +63,11 @@ export function useCard(userId: string | null, status: SyncStatus, onMessage?: (
       inflight = true;
       loadSupabase()
         .then(async (client) => {
-          if (!client || !active) return;
+          if (!active) return;
+          if (!client) {
+            setSettledFor(userId);
+            return;
+          }
           const fetched = await fetchCard(client, userId);
           if (!active) return;
           failureShown.current = false;
@@ -70,6 +75,7 @@ export function useCard(userId: string | null, status: SyncStatus, onMessage?: (
           const merged = reconcileCard(account, { ...latest.current, at: stamps.current }, owner.current, userId, touched.current);
           owner.current = userId;
           accountReady.current = userId;
+          setSettledFor(userId);
           const value: PlayerCard = { position: merged.position, foot: merged.foot };
           latest.current = value;
           stamps.current = merged.at;
@@ -77,15 +83,23 @@ export function useCard(userId: string | null, status: SyncStatus, onMessage?: (
           storeCard(value, userId, merged.at);
           if (!sameStamped(merged, account)) await enqueueSave(userId, value, merged.at);
         })
-        .catch((e: unknown) => reportFailure("Player card sync failed", e))
+        .catch((e: unknown) => {
+          if (active) setSettledFor(userId);
+          reportFailure("Player card sync failed", e);
+        })
         .finally(() => {
           inflight = false;
         });
     };
     retrySync.current = sync;
     sync();
+    const reconnected = () => {
+      if (accountReady.current !== userId) sync();
+    };
+    window.addEventListener("online", reconnected);
     return () => {
       active = false;
+      window.removeEventListener("online", reconnected);
       retrySync.current = null;
     };
   }, [userId, status, enqueueSave, reportFailure]);
@@ -106,5 +120,7 @@ export function useCard(userId: string | null, status: SyncStatus, onMessage?: (
     [userId, status, enqueueSave],
   );
 
-  return { card, setCard };
+  const pending = userId !== null && status !== "error" && !(status === "ready" && settledFor === userId);
+
+  return { card, setCard, pending };
 }

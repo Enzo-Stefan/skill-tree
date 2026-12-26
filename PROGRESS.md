@@ -1,28 +1,43 @@
+PLAN COMPLETE: every unblocked item is done; the rest needs Enzo, Stefan or a device (see Blocked). Work below goes beyond the original plan.
+
 # Progress (autonomous loop)
 
-## Done this cycle
-- Cycle 1: added `--space-8` (32px) and used it for the three exact 32px paddings. 
-- Cycle 2: tokenized 12 exact-scale px values inside `max()`/`calc()` (chooser.css:3, index.css 40/242/370/378/597, nav.css 12/188/239/391/413, tree.css:202). A script confirmed every replacement maps back to the original text. tsc, eslint clean, 1336 tests pass.
-- Cycle 3: tokenized the last 5 exact px values in max() (index.css 349/422, nav.css 394, tree.css 170/224). Remaining raw spacing is off-scale only (10/14/18/20/96px, -4px at index.css:494).
+## Current task
+#166 loading and empty-state polish.
 
-- Cycle 4: listed the #164 raw-value exceptions in PR #233's body. No code change.
+## Done
+- Free plan Play of the day picks only general questions; position questions are reserved for Pro.
+- #236: level picker, position/foot choices and Play of the day wait for account data; failed card fetch retries on reconnect.
+- Earlier (#233, merged): exact spacing values moved to tokens (#164), TestMode tests.
 
-- Cycle 5: added `TestMode.test.tsx` (7 tests: hits pass/fail/already-passed, overlay and Close behaviour, undo/restart, count pass). `TestMode` was mocked everywhere and had no direct test. #204 item 3 (next tier line) and most of #166 were already in the code.
+- Cycle 6: #217 and #232 landed as #235 without my review fixes, so ported them here: Menu history popped on tab-bar exit only (code hand-offs replace, so a following push keeps its place; answers Stefan's race concern), unused strings/CSS removed, Areas part chips switch the album page in place. 1405 tests pass.
+
+- Cycle 7: moved the stage/tab-unlock state into `src/lib/useStage.ts` (App.tsx 1073 to 1026 lines, no behaviour change, 1413 tests pass). Still over the 800 cap.
+
+- Cycle 8: finished the `src/App.tsx` split, 1073 to 794 lines (under the 800 cap). New modules: `useStage`, `useLedger`, `useTrainNav`, `usePageHistory`, `useTourStart`, `useSkillLinks`, `AppDialogs`, `TrainMore`. Removed the never-set `goingHome` branch. 1413 tests, tsc, eslint and the production build pass; not checked in a browser.
+
+- Cycle 9: added direct tests for LevelPicker, BranchTabs, TreeSwitch, WeekDots, Dashboard, PracticeBar, PersonalBests, RoutineBlock, LevelUpBanner, NextUpCard, SignInDialog, AccountDialog, LevelTestDialog, LiftLogBlock, LeaderboardProfileDialog, TrainMore, useStage and useTourStart. Note: macOS is case-insensitive, so check for an existing `disclosure.test.tsx`-style file before creating `Foo.test.tsx`.
+
+- Cycle 10: #166 "no flash" check by reading the code: the boot script sets `data-theme` and both `theme-color` metas before paint, and the splash, tokens and manifest all use the same `#0b0c0e` / `#f1f2f5`, so nothing to fix. Removed 26 lines of dead Strength panel CSS. Bundle: the 630 kB main chunk is react-dom (205 kB) plus tree and translation data; Supabase is already split out. No cheap code-splitting win without making tree data async.
+
+- Cycle 11: fixed Stefan's #238 comment: `useStage` no longer saves or seeds a stage while the first cloud sync has failed (it only raises the in-memory stage), so a returning player on a new device keeps their tabs once a later sync succeeds. Two regression tests added.
+
+- Cycle 12: fixed Enzo's #238 review items: Show all loads when the first cloud sync fails (regression test), Play of the day waits on `!progressLoading` instead of the position, share retry has its own `t.share.retry` string, `useCard` settles when Supabase is unavailable. 1551 tests, tsc and eslint pass.
 
 ## Next up
-1. (done in cycle 4) #164 exceptions are listed in the PR body; 10px/20px tokens need Enzo's say.
-2. Split `src/App.tsx` (1057 lines on main, over the 800 cap) once #217 and #232 land.
-3. #204 leftovers: 360px screenshots, real-device and Safari checks (need a device).
+1. Finish #166 (loading and empty-state polish).
+2. Check the App.tsx split in a real browser (history Back, tour, tabs); other files over 400 lines are worth a look too.
+3. More general Play of the day questions (only 3 per level; needs coach review).
+4. #164 10px/20px tokens and #204 device checks need Enzo.
 
 ## Decisions
-- Only exact matches use tokens, so the change is visually a no-op.
-- Branch `auto/skill-tree` is based on main at 5ecca47; open PRs #217 and #232 are untouched.
+- Position questions stay in the data model for Pro (Stefan: free plan is general only).
 
 ## Blocked
-- #214 vs #232 design choice and stage rules (`src/lib/stage.ts` is Stefan's) need Enzo and Stefan.
-- #162, #163, #166 brand work and Play of the day content need Enzo and coach review.
-- #195 Apple Watch needs a device.
+- Enzo's #238 decisions still open: Areas chips (open Train vs album page), free-plan Play of the day, `history.back()` on leaving Menu screens, whether `useStage`/`useLedger` live in lib or components (they import from components today), stage bugs carried from #235 (`useStage.ts` redirect sign-in, `hadActivity` at first render, `applySaved` jump).
+- #217 / #232 / #235 design choice needs Enzo and Stefan.
+- #236 needs a manual two-device check.
 
-## Notes for next cycle
-- Worktree: ~/skill-tree-auto (node_modules is a symlink to ~/skill-tree/node_modules; do not commit it).
-- Full vitest can show 2-4 timeout flakes under load; rerun failing files alone before assuming a regression.
+## Notes for next session
+- #235 edits App.tsx too; expect conflicts with this branch.
+- Run vitest in three shards; rerun a failing file alone before assuming a regression.
