@@ -39,7 +39,7 @@ export function useScreenTour(tab: string, blocked: boolean) {
       setOpen(null);
       // A later step may have scrolled down. It was a first visit, so start at the top again.
       const shown = document.querySelector(".content > .screen:not(.screen-leaving)");
-      if (shown) shown.scrollTop = 0;
+      if (shown) shown.scrollTop = shown.scrollLeft = 0;
     },
   };
 }

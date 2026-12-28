@@ -70,9 +70,11 @@ export function Tutorial({ steps, step, onStep, onClose }: Props) {
     let seen = "";
     let scrolled = false;
     const scroll = () => {
-      const element = document.querySelector(target);
-      element?.scrollIntoView?.({ block: "nearest" });
-      return !!element;
+      const elements = document.querySelectorAll(target);
+      // The last one first: if they don't all fit, the first one wins.
+      elements[elements.length - 1]?.scrollIntoView?.({ block: "nearest" });
+      elements[0]?.scrollIntoView?.({ block: "nearest" });
+      return elements.length > 0;
     };
     const follow = () => {
       scrolled ||= scroll();

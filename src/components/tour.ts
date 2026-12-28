@@ -15,8 +15,8 @@ const S = ".screen:not(.screen-leaving)";
 /** The short tip for each later screen. A step whose target is not on screen is left out. */
 export const SCREEN_TOURS: Record<TipScreen, readonly { id: string; target: string }[]> = {
   progress: [
-    { id: "points", target: `${S} [aria-labelledby="progress-form"]` },
-    { id: "week", target: `${S} [aria-labelledby="progress-week"]` },
+    { id: "points", target: `${S} [aria-labelledby="progress-form"] .card-row` },
+    { id: "week", target: `${S} [aria-labelledby="progress-week"] .card-row` },
     { id: "more", target: `${S} .more-summary` },
   ],
   areas: [
@@ -29,7 +29,7 @@ export const SCREEN_TOURS: Record<TipScreen, readonly { id: string; target: stri
     { id: "week", target: `.training${S} .seg-btn:last-child` },
   ],
   career: [
-    { id: "totals", target: `${S} [aria-labelledby="career-totals"] .career-stats` },
+    { id: "totals", target: `${S} [aria-labelledby="career-totals"] .card-label` },
     { id: "xp", target: `${S} [aria-labelledby="career-xp"] .card-row` },
     { id: "history", target: `${S} [aria-labelledby="career-ratings"] .card-label` },
   ],
