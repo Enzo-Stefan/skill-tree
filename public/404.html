@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Page not found · hapi skill</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { font-family: system-ui, sans-serif; min-height: 100vh; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem; text-align: center; color: #e8e8e8; background: #0b0c0e; }
+    h1 { font-size: 1.6rem; margin: 0; }
+    p { margin: 0; }
+    a { color: #7fd17f; padding: 0.75rem; }
+    /* Light, like the app when the phone is in light mode. */
+  </style>
+  <style id="light" media="(prefers-color-scheme: light)">
+    :root { color-scheme: light; }
+    body { color: #10261c; background: #eef2ea; }
+    a { color: #1f7a4a; }
+  </style>
+  <script>
+    (function () {
+      var choice = null;
+      try { choice = localStorage.getItem('skill-tree:theme'); } catch (e) {}
+      if (choice === 'light' || choice === 'dark') document.getElementById('light').media = choice === 'light' ? 'all' : 'not all';
+    })();
+  </script>
+</head>
+<body>
+  <img src="/logo-mark.svg" alt="" width="72" height="72" />
+  <h1 id="title">Page not found</h1>
+  <p id="note">There is nothing at this address.</p>
+  <a id="home" href="/">Back to hapi skill</a>
+  <script>
+    (function () {
+      var language = null;
+      try { language = localStorage.getItem('skill-tree:language'); } catch (e) {}
+      if (language !== 'es') return;
+      document.documentElement.lang = 'es';
+      document.title = 'Página no encontrada · hapi skill';
+      document.getElementById('title').textContent = 'Página no encontrada';
+      document.getElementById('note').textContent = 'No hay nada en esta dirección.';
+      document.getElementById('home').textContent = 'Volver a hapi skill';
+    })();
+  </script>
+</body>
+</html>

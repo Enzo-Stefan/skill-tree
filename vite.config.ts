@@ -62,6 +62,8 @@ export default defineConfig({
         // og-image.png is only for link previews; no need to store it on phones.
         // The Supabase library is only for signed-in players, so it downloads when someone signs in, not for everyone.
         globIgnores: ['og-image.png', 'assets/supabase-*.js'],
+        // The app lives at "/" only. Other addresses go to the server, so they get the 404 page.
+        navigateFallbackAllowlist: [/^\/(\?.*)?$/],
         // Fonts ship with the app (#22), so the woff2 pattern above stores them for offline use.
       },
     }),
