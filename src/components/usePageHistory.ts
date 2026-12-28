@@ -77,6 +77,7 @@ export function usePageHistory({ tree, trees, link, tabRef, setTab, setPageId, s
         setTab(menuScreen);
         return;
       }
+      if (menuScreen && !isMenuScreen(tabRef.current)) window.history.replaceState({ ...window.history.state, menuScreen: null }, "");
       const step = readTrainNav(window.history.state);
       // Back onto a step of another area (after switching area from inside a part): go back to that area.
       if (step && step.tree !== tree.id && trees.some((x) => x.id === step.tree)) {
