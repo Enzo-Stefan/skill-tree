@@ -368,16 +368,8 @@
 .areas-sub { margin: 10px 0 0; font-size: var(--fs-16); font-weight: var(--fw-semibold); }
 .areas-continue { width: 100%; margin: 0 0 12px; justify-content: center; }
 .menu-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.menu-item { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--glass-border); border-radius: 14px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.menu-item { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--border-card); border-radius: 14px; background: var(--sheen), var(--surface-card); box-shadow: var(--edge-card), var(--shadow-card); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .menu-item svg { width: 18px; height: 18px; color: var(--text-2); }
-.menu-item { background: var(--sheen), var(--surface-card); border-color: var(--border-card); box-shadow: var(--edge-card), var(--shadow-card); }
-@media (hover: hover) {
-  .menu-item:hover { background-color: var(--surface-card-hover); box-shadow: var(--edge-card), var(--shadow-hover); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .menu-item { transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), background-color var(--dur) var(--ease); }
-  .menu-item:active { transform: scale(0.98); }
-}
 .areas-screen .tree-switch { max-width: 100%; }
 .areas-screen .branch-tabs { flex-wrap: wrap; overflow: visible; border: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; margin: 0; }
 
@@ -457,6 +449,13 @@
 .theory-option.creative .theory-tier { color: var(--brand-gold-ink); }
 .theory-text { font-weight: var(--fw-semibold); }
 .menu-item .tabbar-new { margin-left: 10px; margin-right: auto; }
+@media (hover: hover) {
+  .menu-item:hover { background-color: var(--surface-card-hover); box-shadow: var(--edge-card), var(--shadow-hover); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu-item { transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), background-color var(--dur) var(--ease); }
+  .menu-item:active { transform: scale(0.98); }
+}
 
 /* The logo. On phones it sits above every screen; with a side rail it heads the rail. */
 .wordmark { display: block; height: 24px; width: auto; color: var(--fg); }
