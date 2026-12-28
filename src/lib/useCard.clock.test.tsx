@@ -59,6 +59,17 @@ describe("a new card pick against another device's fast clock", () => {
     expect(db.row).toEqual(expect.objectContaining({ player_position: "CB", preferred_foot: "right" }));
   });
 
+  it("keeps a pick made while the progress was still loading", async () => {
+    localStorage.setItem("skill-tree:card", JSON.stringify({ position: "GK", foot: "left", userId: "u1", at: { position: 1000, foot: 1000 } }));
+    otherDevice("CB", "left");
+    const { result, rerender } = renderHook(({ status }: { status: "loading" | "ready" }) => useCard("u1", status), { initialProps: { status: "loading" as "loading" | "ready" } });
+    act(() => result.current.setCard({ position: "ST", foot: "left" }));
+    rerender({ status: "ready" });
+    await waitFor(() => expect(db.writes).toBe(1));
+    expect(db.row).toEqual(expect.objectContaining({ player_position: "ST" }));
+    expect(result.current.card.position).toBe("ST");
+  });
+
   it("keeps the pick when its first save failed and is retried", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const { result } = await loaded();

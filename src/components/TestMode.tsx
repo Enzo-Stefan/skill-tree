@@ -36,21 +36,21 @@ interface Props {
   onChallenge?: (skillId: string) => void;
   /** Where an unfinished test waits if the screen under it goes away, such as on the phone's Back. */
   kept?: TestRuns;
-  /** A kept run is only taken up again at the level step it was started on. */
-  step?: number;
+  /** What the run counts towards, such as the level step. A kept run is only taken up again for the same. */
+  runFor?: string;
 }
 
-export type TestRuns = Map<string, { run: RunState; step: number }>;
+export type TestRuns = Map<string, { run: RunState; runFor: string }>;
 
 const TICK_MS = 100;
 
-export function TestMode({ skill, check, limit, canPass, onPassed, onClose, results, onChallenge, kept, step = 0 }: Props) {
+export function TestMode({ skill, check, limit, canPass, onPassed, onClose, results, onChallenge, kept, runFor = "" }: Props) {
   const dialog = useRef<HTMLDivElement>(null);
   const restoreFocus = useRef(true);
-  const [startStep] = useState(step);
+  const [startedFor] = useState(runFor);
   const [state, dispatch] = useReducer(runReducer, null, () => {
     const left = kept?.get(skill.id);
-    return left && left.step === step && left.run.check === check && left.run.limit === limit ? resumeRun(left.run) : startRun(check, limit);
+    return left && left.runFor === runFor && left.run.check === check && left.run.limit === limit ? resumeRun(left.run) : startRun(check, limit);
   });
   const [now, setNow] = useState(() => Date.now());
   const running = state.phase === "running";
@@ -59,8 +59,8 @@ export function TestMode({ skill, check, limit, canPass, onPassed, onClose, resu
   useEffect(() => {
     // A run with a result is not kept, or a later retest would open already passed.
     if (isUntouched(state) || isOver(state) || saved) kept?.delete(skill.id);
-    else kept?.set(skill.id, { run: state, step: startStep });
-  }, [kept, skill.id, state, saved, startStep]);
+    else kept?.set(skill.id, { run: state, runFor: startedFor });
+  }, [kept, skill.id, state, saved, startedFor]);
   // Closing on purpose drops the count; anything else that takes the test away keeps it.
   const close = () => {
     kept?.delete(skill.id);

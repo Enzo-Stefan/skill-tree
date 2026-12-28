@@ -82,6 +82,14 @@ describe("a kept test run and a later retest", () => {
     expect(count()).toBe("0");
   });
 
+  it("starts again when the skill was passed or undone somewhere else, such as from the toast", () => {
+    const kept: TestRuns = new Map();
+    leaveAfter(kept, 2, true);
+    show(kept, false);
+    openTest();
+    expect(count()).toBe("0");
+  });
+
   it("starts again once the level step has changed", () => {
     const kept: TestRuns = new Map();
     leaveAfter(kept, 2);

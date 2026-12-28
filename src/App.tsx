@@ -724,7 +724,7 @@ export default function App() {
             hasProgress={done.size > 0}
             card={auth.loading || cardIncomplete ? undefined : playerCard}
             onCardChange={setPlayerCard}
-            onShareCard={() => shareProfileCard(ratings, playerCard)}
+            onShareCard={() => shareProfileCard(ratings, auth.loading ? { position: null, foot: null } : playerCard)}
             done={done}
             playerLevelName={playerRungName}
             playerStep={playerStep}

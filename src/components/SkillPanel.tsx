@@ -328,7 +328,7 @@ export function SkillPanel({
           results={keepsTimes}
           onChallenge={onChallenge}
           kept={testRuns}
-          step={levelStep}
+          runFor={`${state}:${levelStep}`}
         />
       )}
     </aside>

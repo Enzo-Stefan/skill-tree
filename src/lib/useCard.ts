@@ -109,7 +109,8 @@ export function useCard(userId: string | null, status: SyncStatus, onMessage?: (
     }
     let active = true;
     let inflight = false;
-    touched.current = UNTOUCHED;
+    // Picks made while the progress was loading are still waiting, and count like ones made now.
+    touched.current = { position: unsaved.current.position !== 0, foot: unsaved.current.foot !== 0 };
     const sync = (): void => {
       if (inflight) return;
       inflight = true;
