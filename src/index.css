@@ -37,6 +37,7 @@ h1, h2 { letter-spacing: var(--tracking-tight); }
 .header { box-shadow: var(--shadow-bar); }
 /* Cards sit on the flat page, so a solid tonal step reads better than a blur and scrolls cheaper. */
 .card:not(.skill), .settings-list, .next-up {
+  position: relative;
   background: var(--surface-card);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;

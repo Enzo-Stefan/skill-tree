@@ -1,6 +1,6 @@
 .app { flex-direction: row; }
 .content { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.train { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.train { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .train[hidden] { display: none; }
 
 .tabbar {
@@ -62,6 +62,7 @@
 }
 
 .screen {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -289,7 +290,7 @@
 .seg { display: inline-flex; border: 1.5px solid var(--chalk-faint); border-radius: 999px; padding: 2px; }
 .seg-btn { border: 0; background: transparent; color: var(--text-2); font: inherit; font-weight: var(--fw-semibold); min-height: 36px; padding: 0 var(--space-4); border-radius: 999px; cursor: pointer; }
 .seg-btn[aria-pressed="true"] { background: var(--chalk-faint); color: var(--chalk); }
-.session { display: flex; flex-direction: column; gap: 10px; padding: var(--space-4); border: 1.5px solid var(--chalk-faint); border-radius: 16px; background: var(--chalk-faint); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.session { position: relative; display: flex; flex-direction: column; gap: 10px; padding: var(--space-4); border: 1px solid var(--border-card); border-radius: 16px; background: var(--sheen), var(--surface-card); box-shadow: var(--edge-card), var(--shadow-card); }
 .session p { margin: 0; max-width: 65ch; }
 .session-title { margin: 0; font-size: var(--fs-18); }
 .checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
@@ -460,11 +461,17 @@
 /* The logo. On phones it sits above every screen; with a side rail it heads the rail. */
 .wordmark { display: block; height: 24px; width: auto; color: var(--fg); }
 .brandbar { display: none; }
+/* The screen scrolls, so it clips at its own edge: on wide screens give card shadows room, same content width. */
+@media (min-width: 940px) and (not ((max-height: 500px) and (pointer: coarse))) {
+  .screen { max-width: 736px; padding-inline: 72px; }
+}
 .tabbar-brand .tabbar-mark { display: none; }
 @media (max-width: 700px), ((max-height: 500px) and (pointer: coarse)) {
   .brandbar { display: flex; flex: none; justify-content: center; padding: calc(env(safe-area-inset-top) + 10px) 0 6px; }
   .content .screen { padding-top: 20px; }
   .content .train .header { padding-top: var(--space-2); }
+  /* The logo sits straight on the backdrop, so a filled header under it would show a seam. */
+  .train .header { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (min-width: 701px) and (max-width: 1499px) and (not ((max-height: 500px) and (pointer: coarse))) {
   .tabbar-brand .tabbar-mark { display: block; }
