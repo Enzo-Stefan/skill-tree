@@ -4,6 +4,7 @@ import type { Auth } from "../auth/useAuth";
 import { AccountDialog } from "./AccountDialog";
 import { SignInDialog } from "./SignInDialog";
 import type { LeaderboardProfileState } from "../lib/useLeaderboardProfile";
+import { resetScreenTips } from "../lib/tutorial";
 import { chooseTheme, THEME_PREFERENCES, themePreference, type ThemePreference } from "../lib/theme";
 import { deviceLanguage, LANGUAGES, savedLanguage, t, type Language } from "../i18n";
 
@@ -104,7 +105,17 @@ export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel,
       <LanguageGroup onLanguage={onLanguage} />
 
       <Group title={t.settings.about}>
-        {onReplayTutorial && <Row label={t.settings.tutorial} sub={t.settings.tutorialSub} chevron onClick={onReplayTutorial} />}
+        <div data-tour="replay">
+          {onReplayTutorial && <Row label={t.settings.tutorial} sub={t.settings.tutorialSub} chevron onClick={onReplayTutorial} />}
+          <Row
+            label={t.settings.tips}
+            sub={t.settings.tipsSub}
+            onClick={() => {
+              resetScreenTips();
+              onMessage?.(t.settings.tipsReset);
+            }}
+          />
+        </div>
         <a className="settings-row" href="/privacy.html">
           <span className="settings-row-text">
             <span>{t.settings.privacy}</span>

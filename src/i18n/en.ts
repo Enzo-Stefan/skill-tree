@@ -279,6 +279,9 @@ export const en = {
     about: "About",
     tutorial: "Show the tutorial",
     tutorialSub: "A short tour of the app",
+    tips: "Show screen tips again",
+    tipsSub: "The short help on each screen",
+    tipsReset: "Tips will show when you open each screen",
     privacy: "Privacy policy",
     privacySub: "What we save and how to delete it",
     feedback: "Send feedback",
@@ -322,6 +325,36 @@ export const en = {
       test: { title: "Take the test", body: "When you're ready, take the test. Pass it to unlock the next skill." },
       tabs: { title: "Progress and Menu", body: "See how far you've come in Progress. Open Menu, then Settings, to change things or replay this tour." },
       settings: { title: "Menu", body: "Open Menu, then Settings, to change things or replay this tour." },
+    },
+  },
+  screenTips: {
+    progress: {
+      points: { title: "Your points", body: "You get points (XP) when you train. Points raise your level." },
+      week: { title: "This week", body: "See the days you trained. Train often to keep your streak." },
+      more: { title: "See more", body: "Tap a row to open it and see more about your progress." },
+    },
+    areas: {
+      switch: { title: "Areas", body: "Tap here to change what you train." },
+      parts: { title: "Parts", body: "Each area has parts. Pick one to see its skills." },
+      album: { title: "Album", body: "Every skill you pass fills a sticker. Tap a sticker to open the skill." },
+    },
+    plan: {
+      views: { title: "Your plan", body: "This is your training plan. Today shows what to do now." },
+      week: { title: "Your week", body: "Tap Week to see your training days and rest days." },
+    },
+    career: {
+      totals: { title: "Your career", body: "Everything you have done since you started." },
+      xp: { title: "Points by week", body: "See how many points you got each week." },
+      history: { title: "Look further down", body: "Here you find your ratings, ranks and best lifts." },
+    },
+    leaderboard: {
+      rank: { title: "Leaderboard", body: "Compare your skills with other players." },
+      join: { title: "Join in", body: "You only appear on the list if you choose to join." },
+      compare: { title: "Who to compare with", body: "Pick the whole world, or only players near you." },
+    },
+    settings: {
+      options: { title: "Settings", body: "Change things here, like colours and language." },
+      again: { title: "Need help again?", body: "You can see the tour and these tips again from here." },
     },
   },
   chooser: {

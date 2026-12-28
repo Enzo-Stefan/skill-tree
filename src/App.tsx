@@ -328,12 +328,6 @@ export default function App() {
     setTourStep(0);
   }
 
-  function endTour() {
-    setTourStep(null);
-    // After the chooser has gone back to where it was.
-    window.setTimeout(() => document.querySelector<HTMLElement>(".chooser-title")?.focus({ preventScroll: true }));
-  }
-
   const { openPage, closePage, poppingMenuScreen } = usePageHistory({
     tree,
     trees,
@@ -784,7 +778,7 @@ export default function App() {
         showToast={showToast}
         tourStep={tourStep}
         setTourStep={setTourStep}
-        endTour={endTour}
+        tab={tab}
         celebration={celebration}
         sharing={sharing}
         setSharing={setSharing}

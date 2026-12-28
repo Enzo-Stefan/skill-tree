@@ -278,6 +278,9 @@ export const es: Strings = {
     about: "Información",
     tutorial: "Ver el tutorial",
     tutorialSub: "Un recorrido corto por la app",
+    tips: "Ver la ayuda de nuevo",
+    tipsSub: "La ayuda corta de cada pantalla",
+    tipsReset: "La ayuda saldrá al abrir cada pantalla",
     privacy: "Política de privacidad",
     privacySub: "Qué guardamos y cómo borrarlo",
     feedback: "Enviar comentarios",
@@ -321,6 +324,36 @@ export const es: Strings = {
       test: { title: "Haz la prueba", body: "Cuando quieras, haz la prueba. Pásala para desbloquear la siguiente habilidad." },
       tabs: { title: "Progreso y Menú", body: "En Progreso ves cuánto has avanzado. Abre Menú y luego Ajustes para cambiar cosas o repetir este recorrido." },
       settings: { title: "Menú", body: "Abre Menú y luego Ajustes para cambiar cosas o repetir este recorrido." },
+    },
+  },
+  screenTips: {
+    progress: {
+      points: { title: "Tus puntos", body: "Ganas puntos (XP) al entrenar. Los puntos suben tu nivel." },
+      week: { title: "Esta semana", body: "Mira los días que entrenaste. Entrena seguido para mantener tu racha." },
+      more: { title: "Ver más", body: "Toca una fila para abrirla y ver más sobre tu progreso." },
+    },
+    areas: {
+      switch: { title: "Áreas", body: "Toca aquí para cambiar lo que entrenas." },
+      parts: { title: "Partes", body: "Cada área tiene partes. Elige una para ver sus habilidades." },
+      album: { title: "Álbum", body: "Cada habilidad que pasas llena un cromo. Toca un cromo para abrir la habilidad." },
+    },
+    plan: {
+      views: { title: "Tu plan", body: "Este es tu plan de entrenamiento. Hoy muestra qué hacer ahora." },
+      week: { title: "Tu semana", body: "Toca Semana para ver tus días de entrenar y de descanso." },
+    },
+    career: {
+      totals: { title: "Tu carrera", body: "Todo lo que has hecho desde que empezaste." },
+      xp: { title: "Puntos por semana", body: "Mira cuántos puntos ganaste cada semana." },
+      history: { title: "Mira más abajo", body: "Aquí están tus valoraciones, rangos y mejores pesos." },
+    },
+    leaderboard: {
+      rank: { title: "Clasificación", body: "Compara tus habilidades con otros jugadores." },
+      join: { title: "Participa", body: "Solo sales en la lista si decides participar." },
+      compare: { title: "Con quién compararte", body: "Elige todo el mundo, o solo jugadores cercanos." },
+    },
+    settings: {
+      options: { title: "Ajustes", body: "Aquí puedes cambiar cosas, como los colores y el idioma." },
+      again: { title: "¿Necesitas ayuda?", body: "Desde aquí puedes ver otra vez el recorrido y esta ayuda." },
     },
   },
   chooser: {
