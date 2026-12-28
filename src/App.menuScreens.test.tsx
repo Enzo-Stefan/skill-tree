@@ -87,18 +87,18 @@ describe("screens opened from Menu", () => {
     await waitFor(() => expect(heading(t.tabs.stats)).toBeTruthy());
   });
 
-  it("goes back with the arrow after Back, Forward onto an older Menu screen entry", async () => {
+  it.each([["settings", "career"], ["settings", "settings"], ["career", "career"]] as const)("goes back with the arrow after Back, Forward onto an older %s entry, then %s", async (first, second) => {
     const popped = (go: () => void) => {
       const pop = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
       go();
       return pop;
     };
     render(<App />);
-    open("settings");
+    open(first);
     await popped(() => fireEvent.click(tabButton("train")));
     await popped(() => window.history.forward());
-    open("career");
-    expect(heading(t.career.career)).toBeTruthy();
+    open(second);
+    expect(back()).not.toBeNull();
     fireEvent.click(back()!);
     await waitFor(() => expect(heading(t.tabs.menu)).toBeTruthy());
   });
