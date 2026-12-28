@@ -33,6 +33,7 @@ import { AreasScreen } from "./components/AreasScreen";
 import { TabBar } from "./components/TabBar";
 import { barTab, isMenuScreen, TABS, type Tab } from "./components/tabs";
 import { MenuScreen } from "./components/MenuScreen";
+import { BackButton } from "./components/BackButton";
 import { CareerView } from "./components/CareerView";
 import { useStage } from "./lib/useStage";
 import { useLedger } from "./lib/useLedger";
@@ -328,12 +329,6 @@ export default function App() {
     setTourStep(0);
   }
 
-  function endTour() {
-    setTourStep(null);
-    // After the chooser has gone back to where it was.
-    window.setTimeout(() => document.querySelector<HTMLElement>(".chooser-title")?.focus({ preventScroll: true }));
-  }
-
   const { openPage, closePage, poppingMenuScreen } = usePageHistory({
     tree,
     trees,
@@ -377,10 +372,11 @@ export default function App() {
     focusSkill(id);
   }
 
-  // The history entry only means something while the sheet is open. After a reload it would be an empty step
-  // that Back appears to do nothing on, so drop its mark.
+  // These marks only mean something while the sheet or Menu screen is open. After a reload they would leave a
+  // step that Back appears to do nothing on, so drop them.
   useEffect(() => {
-    if (window.history.state?.skillSheet) window.history.replaceState({ ...window.history.state, skillSheet: false }, "");
+    const { skillSheet, menuScreen } = window.history.state ?? {};
+    if (skillSheet || menuScreen) window.history.replaceState({ ...window.history.state, skillSheet: false, menuScreen: null }, "");
   }, []);
 
   useSheetHistory(isPhone, sheetOpen, () => closeSheet(), () => setSheetOpen(true), sheetInHistory);
@@ -509,7 +505,7 @@ export default function App() {
 
   function goTo(next: Tab, fromTabBar = false) {
     reveal(next);
-    setFreshTabs((prev) => prev.filter((x) => x !== next));
+    setFreshTabs((prev) => prev.filter((x) => x !== next && !(next === "stats" && x === "progress")));
     if (next === "menu") setMenuDot(false);
     if (next !== tab) {
       const content = document.querySelector<HTMLElement>(".content");
@@ -687,6 +683,7 @@ export default function App() {
             suggestedName={suggested?.name}
             allDone={tree.skills.every((s) => done.has(s.id))}
             onOpenProgress={() => goTo("progress")}
+            onBack={leaveMenuScreen}
             onPickSkill={continueSuggested}
           />
         )}
@@ -708,13 +705,15 @@ export default function App() {
         {tab === "career" && (
           <section className="screen" aria-labelledby="career-title">
             <div className="screen-head">
+              <BackButton onClick={leaveMenuScreen} />
               <h1 id="career-title" className="screen-title">{t.career.career}</h1>
             </div>
             <CareerView tree={tree} done={done} practiceDays={practiceDays} today={today} sessions={sessions.sessions} results={results.results} playerLevelId={playerLevelId} xpEvents={xp.events} ratingHistory={ratingHistory ?? []} liftLog={lifts.log} own={own} />
           </section>
         )}
-        {tab === "progress" && (
+        {(tab === "progress" || tab === "stats") && (
           <ProgressScreen
+            onBack={tab === "stats" ? leaveMenuScreen : undefined}
             tree={tree}
             xp={shownXp}
             ratings={hasLevels ? ratings : undefined}
@@ -741,6 +740,7 @@ export default function App() {
         )}
         {tab === "settings" && (
           <SettingsScreen
+            onBack={leaveMenuScreen}
             auth={accountAuth}
             treeName={tree.shortName ?? tree.title}
             playerLevelName={playerRungName}
@@ -784,7 +784,7 @@ export default function App() {
         showToast={showToast}
         tourStep={tourStep}
         setTourStep={setTourStep}
-        endTour={endTour}
+        tab={tab}
         celebration={celebration}
         sharing={sharing}
         setSharing={setSharing}

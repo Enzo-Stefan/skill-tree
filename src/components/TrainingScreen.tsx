@@ -10,6 +10,7 @@ import { duration, exerciseLine } from "./exerciseAmount";
 import type { PlanState } from "./usePlan";
 import { useRestTimer } from "./useRestTimer";
 import { TimerLine } from "./TimerLine";
+import { BackButton } from "./BackButton";
 
 interface Props {
   tree: Tree;
@@ -25,6 +26,7 @@ interface Props {
   /** Every skill is passed: the empty state says so and links to Progress instead. */
   allDone: boolean;
   onOpenProgress: () => void;
+  onBack?: () => void;
 }
 
 const DAY_STEP = 15;
@@ -34,7 +36,7 @@ function parse(key: DayKey): Date {
   return new Date(y, m - 1, d);
 }
 
-export function TrainingScreen({ tree, state, levelId, today, practiceDays, onFinish, onPickSkill, suggestedName, allDone, onOpenProgress }: Props) {
+export function TrainingScreen({ tree, state, levelId, today, practiceDays, onFinish, onPickSkill, suggestedName, allDone, onOpenProgress, onBack }: Props) {
   const [view, setView] = useState<"today" | "week">("today");
   const { plan } = state;
   // The card is for nothing left to do: every skill passed, or a player with a level and no session planned.
@@ -47,6 +49,7 @@ export function TrainingScreen({ tree, state, levelId, today, practiceDays, onFi
   return (
     <div className="screen training">
       <div className="screen-head">
+        {onBack && <BackButton onClick={onBack} />}
         <h1 className="screen-title">{t.tabs.plan}</h1>
         <div className="seg" role="group" aria-label={t.training.views}>
           {(["today", "week"] as const).map((v) => (
