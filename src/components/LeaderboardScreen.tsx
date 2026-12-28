@@ -8,6 +8,7 @@ import { fetchLeaderboard, flagEmoji, LEADERBOARD_TREE, scopeAvailable, type Lea
 import { formatNumber } from "../lib/progress";
 import { language, t } from "../i18n";
 import { ReportDialog } from "./ReportDialog";
+import { BackButton } from "./BackButton";
 
 const SCOPES: LeaderboardScope[] = ["global", "continent", "hemisphere", "country"];
 
@@ -75,12 +76,10 @@ export function LeaderboardScreen({ tree, auth, profile, profileLoading, profile
   return (
     <div className="screen leaderboard">
       <div className="screen-head">
+        <BackButton onClick={onBack} />
         <h1 className="screen-title" ref={heading} tabIndex={-1}>
           {t.leaderboard.title}
         </h1>
-        <button className="btn pill" type="button" onClick={onBack}>
-          {t.leaderboard.back}
-        </button>
       </div>
 
       {!auth.configured && <p className="card-note">{t.leaderboard.needAccounts}</p>}

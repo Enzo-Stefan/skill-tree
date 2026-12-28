@@ -131,7 +131,7 @@ export function AppDialogs({
         />
       )}
       {tourStep !== null && !welcomeOpen && !pickerOpen && <Tutorial step={tourStep} onStep={setTourStep} onClose={endTour} />}
-      {screenTour && <Tutorial key={screenTour.screen} steps={screenTour.steps} step={screenTour.step} onStep={screenTour.setStep} onClose={screenTour.close} />}
+      {screenTour && <Tutorial key={screenTour.tab} steps={screenTour.steps} step={screenTour.step} onStep={screenTour.setStep} onClose={screenTour.close} />}
       {celebration && <CelebrationBurst key={celebration.n} celebration={celebration} />}
       {sharing && <ShareDialog stats={sharing} onClose={() => setSharing(null)} />}
       {sharingCard && (

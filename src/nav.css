@@ -96,6 +96,10 @@
 .screen-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); }
 .btn.pill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-pill); font-weight: var(--fw-bold); }
 .btn.pill svg { width: 18px; height: 18px; flex-shrink: 0; }
+.btn.screen-back { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+.screen-back svg { width: 22px; height: 22px; }
+/* The arrow stays next to the title; whatever else is in the head goes to the right. */
+.screen-back + .screen-title { margin-right: auto; }
 .card-label { margin: 0; font-size: var(--fs-13); font-weight: var(--fw-semibold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-2); }
 .card-row { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
 .card-aside { font-size: var(--fs-15); color: var(--text-2); font-variant-numeric: tabular-nums; }

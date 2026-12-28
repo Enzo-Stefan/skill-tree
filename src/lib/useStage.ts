@@ -43,7 +43,8 @@ export function useStage({ accountId, authLoading, cloudStatus, hasLeaderboard, 
     (from: number, to: number) => {
       if (showAllRef.current) return;
       const before = unlockedTabs(from, hasLeaderboard);
-      const added = unlockedTabs(to, hasLeaderboard).filter((x) => !before.includes(x));
+      // My stats unlocks with Progress, which is marked new already.
+      const added = unlockedTabs(to, hasLeaderboard).filter((x) => !before.includes(x) && x !== "stats");
       setFreshTabs((prev) => [...prev, ...added.filter((x) => !prev.includes(x))]);
       if (added.some((x) => barTab(x) === "menu")) setMenuDot(true);
     },

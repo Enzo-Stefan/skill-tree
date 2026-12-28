@@ -22,3 +22,6 @@
 @media (max-width: 700px), (max-height: 500px) and (pointer: coarse) {
   .content > .screen { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
+.tour-close { position: absolute; top: var(--space-1); right: var(--space-1); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-2); cursor: pointer; }
+.tour-close svg { width: 18px; height: 18px; }
+.tour-card .tour-count, .dialog.tour-card h2 { padding-right: 40px; }

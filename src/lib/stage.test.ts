@@ -48,15 +48,15 @@ describe("visibleTabs", () => {
 });
 
 describe("menuTabs", () => {
-  it("starts with Settings only, then adds Plan at stage 2 and Career and Leaderboard at stage 3", () => {
+  it("starts with Settings only, then adds My stats at stage 1, Plan at stage 2 and Career and Leaderboard at stage 3", () => {
     expect(menuTabs(0, true)).toEqual(["settings"]);
-    expect(menuTabs(1, true)).toEqual(["settings"]);
-    expect(menuTabs(2, true)).toEqual(["plan", "settings"]);
-    expect(menuTabs(3, true)).toEqual(["plan", "career", "leaderboard", "settings"]);
+    expect(menuTabs(1, true)).toEqual(["stats", "settings"]);
+    expect(menuTabs(2, true)).toEqual(["stats", "plan", "settings"]);
+    expect(menuTabs(3, true)).toEqual(["stats", "plan", "career", "leaderboard", "settings"]);
   });
 
   it("leaves out the Leaderboard for a tree without one", () => {
-    expect(menuTabs(4, false)).toEqual(["plan", "career", "settings"]);
+    expect(menuTabs(4, false)).toEqual(["stats", "plan", "career", "settings"]);
   });
 });
 

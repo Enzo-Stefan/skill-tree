@@ -33,6 +33,7 @@ import { AreasScreen } from "./components/AreasScreen";
 import { TabBar } from "./components/TabBar";
 import { barTab, isMenuScreen, TABS, type Tab } from "./components/tabs";
 import { MenuScreen } from "./components/MenuScreen";
+import { BackButton } from "./components/BackButton";
 import { CareerView } from "./components/CareerView";
 import { useStage } from "./lib/useStage";
 import { useLedger } from "./lib/useLedger";
@@ -681,6 +682,7 @@ export default function App() {
             suggestedName={suggested?.name}
             allDone={tree.skills.every((s) => done.has(s.id))}
             onOpenProgress={() => goTo("progress")}
+            onBack={leaveMenuScreen}
             onPickSkill={continueSuggested}
           />
         )}
@@ -702,13 +704,15 @@ export default function App() {
         {tab === "career" && (
           <section className="screen" aria-labelledby="career-title">
             <div className="screen-head">
+              <BackButton onClick={leaveMenuScreen} />
               <h1 id="career-title" className="screen-title">{t.career.career}</h1>
             </div>
             <CareerView tree={tree} done={done} practiceDays={practiceDays} today={today} sessions={sessions.sessions} results={results.results} playerLevelId={playerLevelId} xpEvents={xp.events} ratingHistory={ratingHistory ?? []} liftLog={lifts.log} own={own} />
           </section>
         )}
-        {tab === "progress" && (
+        {(tab === "progress" || tab === "stats") && (
           <ProgressScreen
+            onBack={tab === "stats" ? leaveMenuScreen : undefined}
             tree={tree}
             xp={shownXp}
             ratings={hasLevels ? ratings : undefined}
@@ -735,6 +739,7 @@ export default function App() {
         )}
         {tab === "settings" && (
           <SettingsScreen
+            onBack={leaveMenuScreen}
             auth={accountAuth}
             treeName={tree.shortName ?? tree.title}
             playerLevelName={playerRungName}

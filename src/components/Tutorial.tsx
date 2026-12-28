@@ -119,6 +119,11 @@ export function Tutorial({ steps, step, onStep, onClose }: Props) {
     <div className="overlay tour" data-dim={!box || undefined}>
       {box && <div className="tour-highlight" aria-hidden="true" style={{ top: box.top, left: box.left, width: box.width, height: box.height }} />}
       <div ref={dialog} className="dialog tour-card" data-at={box?.card ?? "bottom"} role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body">
+        <button type="button" className="tour-close" aria-label={t.tour.close} onClick={onClose}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
         <div aria-live="polite">
           <p className="tour-count">{t.tour.count(step + 1, count)}</p>
           <h2 id="tour-title">{text.title}</h2>

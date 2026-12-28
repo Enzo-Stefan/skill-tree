@@ -39,6 +39,8 @@ export const en = {
     skipForNow: "Skip for now",
   },
   tabs: {
+    stats: "My stats",
+    backToMenu: "Back to Menu",
     label: "Main",
     brand: APP_NAME,
     train: "Train",
@@ -313,6 +315,7 @@ export const en = {
     change: (name: string) => `${name}. Change area`,
   },
   tour: {
+    close: "Close",
     count: (step: number, total: number) => `${step} of ${total}`,
     next: "Next",
     back: "Back",
@@ -589,7 +592,6 @@ export const en = {
   leaderboard: {
     title: "Leaderboard",
     open: "See the leaderboard",
-    back: "Back",
     scopeLabel: "Where",
     scopes: { global: "Worldwide", continent: "Continent", hemisphere: "Hemisphere", country: "Country" },
     testLabel: "Ranked by",

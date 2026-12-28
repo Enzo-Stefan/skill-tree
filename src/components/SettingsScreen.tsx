@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode,
 import { SkeletonRows } from "./Skeleton";
 import type { Auth } from "../auth/useAuth";
 import { AccountDialog } from "./AccountDialog";
+import { BackButton } from "./BackButton";
 import { SignInDialog } from "./SignInDialog";
 import type { LeaderboardProfileState } from "../lib/useLeaderboardProfile";
 import { resetScreenTips } from "../lib/tutorial";
@@ -23,9 +24,10 @@ interface Props {
   showAll?: boolean;
   onShowAll?: (on: boolean) => void;
   onReplayTutorial?: () => void;
+  onBack?: () => void;
 }
 
-export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel, onCopy, onReset, onLanguage, onDeleted, leaderboard, onMessage, onEditProfile, showAll = false, onShowAll, onReplayTutorial }: Props) {
+export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel, onCopy, onReset, onLanguage, onDeleted, leaderboard, onMessage, onEditProfile, showAll = false, onShowAll, onReplayTutorial, onBack }: Props) {
   const [signInOpen, setSignInOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const { account } = auth;
@@ -33,7 +35,10 @@ export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel,
 
   return (
     <div className="screen">
-      <h1 className="screen-title">{t.tabs.settings}</h1>
+      <div className="screen-head">
+        {onBack && <BackButton onClick={onBack} />}
+        <h1 className="screen-title">{t.tabs.settings}</h1>
+      </div>
 
       {onChangeLevel && (
         <Group title={t.settings.training}>

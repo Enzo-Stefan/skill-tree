@@ -37,6 +37,8 @@ export const es: Strings = {
     skipForNow: "Ahora no",
   },
   tabs: {
+    stats: "Mis estadísticas",
+    backToMenu: "Volver al Menú",
     label: "Principal",
     brand: APP_NAME,
     train: "Entrenar",
@@ -312,6 +314,7 @@ export const es: Strings = {
     change: (name: string) => `${name}. Cambiar de área`,
   },
   tour: {
+    close: "Cerrar",
     count: (step: number, total: number) => `${step} de ${total}`,
     next: "Siguiente",
     back: "Atrás",
@@ -591,7 +594,6 @@ export const es: Strings = {
   leaderboard: {
     title: "Clasificación",
     open: "Ver la clasificación",
-    back: "Atrás",
     scopeLabel: "Dónde",
     scopes: { global: "Mundial", continent: "Continente", hemisphere: "Hemisferio", country: "País" },
     testLabel: "Ordenado por",
