@@ -54,7 +54,7 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, rank, 
         </button>
       )}
 
-      <div className="card dash-card">
+      <div className="card dash-card hero">
         <div className="card-row">
           <h2 className="card-label">{t.dashboard.missions}</h2>
           {week.total > 0 && <span className="card-aside strong">{t.dashboard.weekSessions(week.done, week.total)}</span>}

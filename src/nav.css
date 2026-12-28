@@ -191,10 +191,10 @@
     border: 1px solid var(--glass-border);
     border-top-color: var(--glass-border-strong);
     border-radius: 30px;
-    background: color-mix(in srgb, var(--glass-raised) 65%, transparent);
+    background: color-mix(in srgb, var(--surface-raised) 82%, transparent);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
-    box-shadow: var(--glass-edge), var(--shadow-raised);
+    box-shadow: var(--edge-raised), var(--shadow-raised);
   }
   .tabbar-brand, .tabbar-summary { display: none; }
   .tabbar-item {
@@ -235,6 +235,9 @@
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .tabbar { background: var(--glass-solid); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .tabbar { background: var(--glass-solid-raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
   /* Room under the last item for the floating bar, so nothing is stuck behind it. */
   .screen { padding: calc(20px + env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left)); }
@@ -367,6 +370,14 @@
 .menu-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .menu-item { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--glass-border); border-radius: 14px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .menu-item svg { width: 18px; height: 18px; color: var(--text-2); }
+.menu-item { background: var(--surface-card); border-color: var(--border-card); box-shadow: var(--edge-card), var(--shadow-card); }
+@media (hover: hover) {
+  .menu-item:hover { background: var(--surface-card-hover); box-shadow: var(--edge-card), var(--shadow-hover); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu-item { transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), background-color var(--dur) var(--ease); }
+  .menu-item:active { transform: scale(0.98); }
+}
 .areas-screen .tree-switch { max-width: 100%; }
 .areas-screen .branch-tabs { flex-wrap: wrap; overflow: visible; border: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; margin: 0; }
 

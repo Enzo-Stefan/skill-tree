@@ -21,7 +21,7 @@
 .chooser-bar { grid-area: bar; height: 4px; margin-top: var(--space-1); border-radius: var(--radius-pill); background: var(--glass-border); overflow: hidden; }
 .chooser-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent-ink); }
 @media (hover: hover) {
-  .card.chooser-card:hover:not([aria-disabled="true"]) { border-color: var(--glass-border-strong); background: var(--glass-strong); }
+  .card.chooser-card:hover:not([aria-disabled="true"]) { border-color: var(--glass-border-strong); background: var(--surface-card-hover); box-shadow: var(--edge-card), var(--shadow-hover); }
 }
 .card.chooser-card[aria-disabled="true"] { opacity: 0.6; }
 .card.chooser-card[aria-busy="true"] { opacity: 1; cursor: progress; border-color: var(--accent-ink); }
@@ -30,12 +30,12 @@
 .btn.chooser-continue { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 64px; padding: var(--space-3) var(--space-6); border-radius: var(--radius-card); font-size: var(--fs-17); font-weight: var(--fw-bold); text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .chooser-continue .chooser-chevron { color: inherit; }
 .chooser .skill-list .skill-li + .skill-li { margin-top: var(--space-2); }
-.chooser .skill.row { padding: var(--space-3); border: 1px solid var(--glass-border); border-radius: var(--radius-card); background: var(--glass); box-shadow: var(--glass-edge); }
+.chooser .skill.row { padding: var(--space-3); border: 1px solid var(--glass-border); border-radius: var(--radius-card); background: var(--surface-card); box-shadow: var(--edge-card), var(--shadow-card); }
 @media (hover: hover) {
-  .chooser .skill.row:hover { border-color: var(--glass-border-strong); }
+  .chooser .skill.row:hover { border-color: var(--glass-border-strong); background: var(--surface-card-hover); box-shadow: var(--edge-card), var(--shadow-hover); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .card.chooser-card, .chooser .skill.row { transition: transform var(--dur-fast) var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+  .card.chooser-card, .chooser .skill.row { transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease); }
   .card.chooser-card:active:not([aria-disabled="true"]), .chooser .skill.row:active { transform: scale(0.98); }
   .chooser-list .chooser-card, .chooser .skill-list > li { animation: chooser-in var(--dur-slow) var(--ease) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
 }
