@@ -11,6 +11,13 @@ body {
   line-height: 1.45;
 }
 .app { height: 100%; display: flex; flex-direction: column; }
+body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body::before { background: var(--backdrop); }
+body::after {
+  background: radial-gradient(circle, var(--backdrop-dot) 1px, transparent 1.6px) 0 0 / 22px 22px;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 65%);
+  mask-image: linear-gradient(180deg, #000, transparent 65%);
+}
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
 h1, h2 { letter-spacing: var(--tracking-tight); }
@@ -37,7 +44,9 @@ h1, h2 { letter-spacing: var(--tracking-tight); }
   box-shadow: var(--edge-card), var(--shadow-card);
 }
 /* The one primary card of a screen. */
-.card.hero:not(.skill) { background: var(--surface-raised); box-shadow: inset 0 3px 0 var(--accent), var(--shadow-raised); }
+.card.hero:not(.skill) { background-color: var(--surface-raised); box-shadow: inset 0 3px 0 var(--accent), var(--glow-hero), var(--shadow-raised); }
+/* Lit from above. */
+.card:not(.skill), .settings-list, .next-up, .panel, .level-picker, .dialog { background-image: var(--sheen); }
 
 .header {
   display: flex;

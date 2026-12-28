@@ -6,7 +6,7 @@
 .chooser-title:focus { outline: none; }
 .chooser-head { display: flex; align-items: center; gap: var(--space-3); }
 .chooser-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
-.chooser-icon { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 1px solid var(--accent); border-radius: var(--radius-md); background: var(--accent); color: #000000; }
+.chooser-icon { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 1px solid var(--accent); border-radius: var(--radius-md); background: var(--accent); color: #000000; box-shadow: var(--shadow-btn-primary); }
 .chooser-icon svg { width: 24px; height: 24px; }
 .chooser-chevron { width: 20px; height: 20px; flex-shrink: 0; color: var(--text-2); }
 .card.chooser-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon name chevron" "icon count chevron" "icon bar chevron"; align-items: center; column-gap: var(--space-4); row-gap: var(--space-1); width: 100%; min-height: 88px; padding: var(--space-4); text-align: left; }
@@ -21,7 +21,7 @@
 .chooser-bar { grid-area: bar; height: 4px; margin-top: var(--space-1); border-radius: var(--radius-pill); background: var(--glass-border); overflow: hidden; }
 .chooser-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent-ink); }
 @media (hover: hover) {
-  .card.chooser-card:hover:not([aria-disabled="true"]) { border-color: var(--glass-border-strong); background: var(--surface-card-hover); box-shadow: var(--edge-card), var(--shadow-hover); }
+  .card.chooser-card:hover:not([aria-disabled="true"]) { border-color: var(--glass-border-strong); background-color: var(--surface-card-hover); box-shadow: var(--edge-card), var(--shadow-hover); }
 }
 .card.chooser-card[aria-disabled="true"] { opacity: 0.6; }
 .card.chooser-card[aria-busy="true"] { opacity: 1; cursor: progress; border-color: var(--accent-ink); }
@@ -30,9 +30,9 @@
 .btn.chooser-continue { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 64px; padding: var(--space-3) var(--space-6); border-radius: var(--radius-card); font-size: var(--fs-17); font-weight: var(--fw-bold); text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .chooser-continue .chooser-chevron { color: inherit; }
 .chooser .skill-list .skill-li + .skill-li { margin-top: var(--space-2); }
-.chooser .skill.row { padding: var(--space-3); border: 1px solid var(--glass-border); border-radius: var(--radius-card); background: var(--surface-card); box-shadow: var(--edge-card), var(--shadow-card); }
+.chooser .skill.row { padding: var(--space-3); border: 1px solid var(--glass-border); border-radius: var(--radius-card); background: var(--sheen), var(--surface-card); box-shadow: var(--edge-card), var(--shadow-card); }
 @media (hover: hover) {
-  .chooser .skill.row:hover { border-color: var(--glass-border-strong); background: var(--surface-card-hover); box-shadow: var(--edge-card), var(--shadow-hover); }
+  .chooser .skill.row:hover { border-color: var(--glass-border-strong); background-color: var(--surface-card-hover); box-shadow: var(--edge-card), var(--shadow-hover); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .card.chooser-card, .chooser .skill.row { transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease); }

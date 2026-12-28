@@ -30,18 +30,28 @@
 
   /* Depth: the page (--bg) is the base, cards sit on it, sheets and dialogs float above.
      On black a shadow barely shows, so dark depth comes from lighter surfaces and a top highlight. */
-  --surface-card: #181818;
-  --surface-card-hover: #202020;
-  --surface-raised: #262626;
-  --border-card: rgba(255, 255, 255, 0.05);
-  --edge-card: inset 0 1px 0 rgba(255, 255, 255, 0.11);
-  --edge-raised: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.6), 0 8px 20px rgba(0, 0, 0, 0.45);
-  --shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.6), 0 14px 30px rgba(0, 0, 0, 0.6);
-  --shadow-bar: 0 4px 18px rgba(0, 0, 0, 0.55);
-  --shadow-btn: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow-btn-primary: 0 4px 16px rgba(184, 255, 47, 0.22);
-  --shadow-press: 0 0 0 rgba(0, 0, 0, 0);
+  --surface-card: #1b1b1b;
+  --surface-card-hover: #242424;
+  --surface-raised: #282828;
+  --border-card: rgba(255, 255, 255, 0.08);
+  --edge-card: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --edge-raised: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --shadow-card: 0 2px 4px rgba(0, 0, 0, 0.7), 0 14px 30px -4px rgba(0, 0, 0, 0.8);
+  --shadow-hover: 0 3px 6px rgba(0, 0, 0, 0.7), 0 22px 44px -6px rgba(0, 0, 0, 0.9);
+  --shadow-bar: 0 6px 24px rgba(0, 0, 0, 0.65);
+  --shadow-btn: 0 2px 6px rgba(0, 0, 0, 0.6);
+  --shadow-btn-primary: inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 6px 22px rgba(184, 255, 47, 0.32);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 70%);
+  --glow-hero: 0 0 0 1px rgba(184, 255, 47, 0.35), 0 16px 48px -12px rgba(184, 255, 47, 0.4);
+
+  /* The page behind the screens: two soft glows and a dot grid that fades out. Static, so it costs little. */
+  --backdrop:
+    radial-gradient(120% 55% at 50% -8%, rgba(184, 255, 47, 0.2), transparent 70%),
+    radial-gradient(90% 55% at 105% 72%, rgba(184, 255, 47, 0.11), transparent 70%),
+    radial-gradient(80% 45% at -10% 45%, rgba(120, 200, 255, 0.07), transparent 70%),
+    var(--bg);
+  --backdrop-dot: rgba(255, 255, 255, 0.13);
+  --shadow-press: inset 0 2px 4px rgba(0, 0, 0, 0.25);
   --hover: rgba(184, 255, 47, 0.12);
 
   --btn-primary-bg: var(--accent);
@@ -182,16 +192,24 @@
   --glass-solid: #ffffff;
   --glass-solid-raised: #ffffff;
   --surface-card: #ffffff;
-  --surface-card-hover: #fafafa;
+  --surface-card-hover: #fbfdf7;
   --surface-raised: #ffffff;
-  --border-card: rgba(0, 0, 0, 0.08);
+  --border-card: rgba(0, 0, 0, 0.07);
   --edge-card: inset 0 0 0 rgba(0, 0, 0, 0);
   --edge-raised: inset 0 0 0 rgba(0, 0, 0, 0);
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.1), 0 8px 22px rgba(0, 0, 0, 0.11);
-  --shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.1), 0 16px 34px rgba(0, 0, 0, 0.17);
-  --shadow-bar: 0 3px 16px rgba(0, 0, 0, 0.12);
-  --shadow-btn: 0 1px 3px rgba(0, 0, 0, 0.14);
-  --shadow-btn-primary: 0 3px 10px rgba(0, 0, 0, 0.2);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(30, 50, 0, 0.025));
+  --glow-hero: 0 0 0 1px rgba(90, 140, 0, 0.45), 0 18px 44px -12px rgba(120, 180, 0, 0.55);
+  --backdrop:
+    radial-gradient(120% 55% at 50% -8%, rgba(184, 255, 47, 0.42), transparent 70%),
+    radial-gradient(90% 55% at 105% 72%, rgba(184, 255, 47, 0.3), transparent 70%),
+    radial-gradient(80% 45% at -10% 45%, rgba(120, 200, 255, 0.18), transparent 70%),
+    #eef0ea;
+  --backdrop-dot: rgba(0, 0, 0, 0.13);
+  --shadow-card: 0 2px 4px rgba(20, 35, 0, 0.09), 0 14px 30px -6px rgba(20, 35, 0, 0.2);
+  --shadow-hover: 0 3px 6px rgba(20, 35, 0, 0.11), 0 22px 40px -8px rgba(20, 35, 0, 0.27);
+  --shadow-bar: 0 6px 22px rgba(20, 35, 0, 0.14);
+  --shadow-btn: 0 2px 6px rgba(20, 35, 0, 0.18);
+  --shadow-btn-primary: inset 0 -3px 0 rgba(0, 0, 0, 0.16), 0 6px 18px rgba(60, 95, 0, 0.3);
   --hover: rgba(184, 255, 47, 0.35);
   --btn-primary-bg: var(--accent);
   --btn-primary-fg: #000000;
@@ -205,7 +223,7 @@
   --danger: #b04545;
   --danger-text: #9e2f2f;
   --overlay: rgba(0, 0, 0, 0.3);
-  --shadow-raised: 0 4px 12px rgba(0, 0, 0, 0.1), 0 24px 56px rgba(0, 0, 0, 0.18);
+  --shadow-raised: 0 4px 12px rgba(20, 35, 0, 0.13), 0 26px 56px -6px rgba(20, 35, 0, 0.28);
   --sheet-shadow: rgba(0, 0, 0, 0.14);
   --finish-glass: #000000;
   --finish-frost: #b8ff2f;
