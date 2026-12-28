@@ -101,6 +101,50 @@ describe("screens opened from Menu", () => {
     await waitFor(() => expect(heading(t.tabs.stats)).toBeTruthy());
   });
 
+  it.each(screens)("goes back from %s to Menu with the arrow", async (to, name) => {
+    render(<App />);
+    open(to);
+    expect(heading(name)).toBeTruthy();
+    fireEvent.click(back()!);
+    await waitFor(() => expect(heading(t.tabs.menu)).toBeTruthy());
+    expect(window.history.state?.menuScreen ?? null).toBeNull();
+    expect((document.activeElement as HTMLElement).dataset.tab).toBe(to);
+  });
+
+  // Changing the language reloads the page, and the history entry keeps what it said before.
+  it("goes back to Menu after a reload on a Menu screen", async () => {
+    window.history.replaceState({ menuScreen: "settings" }, "");
+    render(<App />);
+    open("stats");
+    fireEvent.click(back()!);
+    await waitFor(() => expect(heading(t.tabs.menu)).toBeTruthy());
+  });
+
+  it("goes back from My stats with the browser's Back, and Forward reopens it", async () => {
+    render(<App />);
+    open("stats");
+    window.history.back();
+    await waitFor(() => expect(heading(t.tabs.menu)).toBeTruthy());
+    window.history.forward();
+    await waitFor(() => expect(heading(t.tabs.stats)).toBeTruthy());
+  });
+
+  it.each([["settings", "settings"], ["career", "career"]] as const)("goes back with the arrow after Back, Forward onto an older %s entry, then %s", async (first, second) => {
+    const popped = (go: () => void) => {
+      const pop = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
+      go();
+      return pop;
+    };
+    render(<App />);
+    open(first);
+    await popped(() => fireEvent.click(tabButton("train")));
+    await popped(() => window.history.forward());
+    open(second);
+    expect(back()).not.toBeNull();
+    fireEvent.click(back()!);
+    await waitFor(() => expect(heading(t.tabs.menu)).toBeTruthy());
+  });
+
   it("still reaches Menu when the screen has no history step of its own", () => {
     render(<App />);
     open("plan");
