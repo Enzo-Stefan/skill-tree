@@ -6,6 +6,7 @@ import { createCloudSaver, emptyProgress, type SavedProgress } from "./cloud";
 import {
   belongsToOtherAccount,
   forgetOtherAccount,
+  isSyncedAccountKey,
   isSyncedHere,
   loadAccountCopy,
   loadAccountProgress,
@@ -18,6 +19,7 @@ import {
   syncedAccount,
 } from "./sync";
 import { getOwner, setOwner } from "./localOwner";
+import { keepFor, loadKept, releaseKeptProgress } from "./kept";
 
 export type SyncStatus = "off" | "loading" | "ready" | "error";
 
@@ -28,9 +30,10 @@ interface Options {
   /** `foreign` is true when what this device held belonged to another account, so it was set aside. */
   apply: (p: SavedProgress, foreign: boolean) => void;
   onMessage: (message: string) => void;
+  reload?: () => void;
 }
 
-export function useCloudSync({ tree, userId, progress, apply, onMessage }: Options) {
+export function useCloudSync({ tree, userId, progress, apply, onMessage, reload = () => window.location.reload() }: Options) {
   const [loadState, setStatus] = useState<SyncStatus>("off");
   const [statusFor, setStatusFor] = useState<string | null>(null);
   // Right after an account switch the state still describes the previous account.
@@ -40,8 +43,24 @@ export function useCloudSync({ tree, userId, progress, apply, onMessage }: Optio
   const lastSynced = useRef<SavedProgress | null>(null);
   const seen = useRef(progress);
   const fromAccount = useRef<SavedProgress | null>(null);
-  const latest = useRef({ progress, apply, onMessage });
-  latest.current = { progress, apply, onMessage };
+  const latest = useRef({ progress, apply, onMessage, reload });
+  latest.current = { progress, apply, onMessage, reload };
+  // Whose data this tab holds in memory. Another tab can change who the stored data belongs to, and then
+  // nothing here may be saved as that account's, so the tab starts again from storage.
+  const [openedFor] = useState(() => syncedAccount(tree.id));
+  const holds = useRef(openedFor);
+  const outdated = useCallback(() => {
+    const owner = syncedAccount(tree.id);
+    return owner !== null && owner !== holds.current;
+  }, [tree]);
+
+  useEffect(() => {
+    const changed = (e: StorageEvent) => {
+      if (isSyncedAccountKey(tree.id, e.key) && outdated()) latest.current.reload();
+    };
+    window.addEventListener("storage", changed);
+    return () => window.removeEventListener("storage", changed);
+  }, [tree, outdated]);
 
   useEffect(() => {
     if (sameProgress(progress, seen.current)) return;
@@ -61,16 +80,26 @@ export function useCloudSync({ tree, userId, progress, apply, onMessage }: Optio
     let active = true;
     setStatusFor(userId);
     setStatus("loading");
+    if (outdated()) {
+      latest.current.reload();
+      return;
+    }
     const snapshot = latest.current.progress;
     const foreign = belongsToOtherAccount(tree.id, userId);
     const previousAccount = foreign ? syncedAccount(tree.id) : null;
     const firstHere = !isSyncedHere(tree.id, userId);
-    const merge = foreign ? false : shouldMerge(tree.id, userId);
-    const base = loadAccountCopy(tree.id, userId);
+    // Both before any await: the account copy is about to be replaced, and later taps are not the other account's.
+    if (previousAccount) keepFor(tree, previousAccount);
+    if (isSyncedHere(tree.id, userId)) releaseKeptProgress(tree.id, userId);
+    const kept = loadKept(tree.id, userId);
+    const local = kept?.progress ?? (foreign ? emptyProgress() : snapshot);
+    const merge = !!kept?.progress || (!foreign && shouldMerge(tree.id, userId));
+    const base = kept?.progress ? kept.base : loadAccountCopy(tree.id, userId);
     loadSupabase()
       .then(async (client) => {
         if (!client) throw new Error("Accounts aren't set up.");
-        const fromCloud = await loadAccountProgress(client, userId, tree, foreign ? emptyProgress() : snapshot, merge, base);
+        const fromCloud = await loadAccountProgress(client, userId, tree, local, merge, base, !!kept?.progress);
+        releaseKeptProgress(tree.id, userId);
         if (!active) return;
         saveAccountCopy(tree.id, userId, fromCloud);
         const changedMeanwhile = !sameProgress(latest.current.progress, snapshot);
@@ -80,6 +109,7 @@ export function useCloudSync({ tree, userId, progress, apply, onMessage }: Optio
           forgetOtherAccount(tree.id);
         }
         markSyncedHere(tree.id, userId);
+        holds.current = syncedAccount(tree.id); // not userId: storage may refuse the write
         saver.current = createCloudSaver(
           client,
           userId,
@@ -91,7 +121,8 @@ export function useCloudSync({ tree, userId, progress, apply, onMessage }: Optio
           800,
           (saved, upToDate) => {
             if (active) saveAccountCopy(tree.id, userId, saved);
-            if (upToDate) setUnsavedChanges(tree.id, false);
+            // A save that finishes late must not clear the next account's flag.
+            if (upToDate && isSyncedHere(tree.id, userId)) setUnsavedChanges(tree.id, false);
           },
         );
         lastSynced.current = loaded;
@@ -114,7 +145,7 @@ export function useCloudSync({ tree, userId, progress, apply, onMessage }: Optio
       saver.current = null;
       lastSynced.current = null;
     };
-  }, [tree, userId, attempt]);
+  }, [tree, userId, attempt, outdated]);
 
   useEffect(() => {
     if (status !== "error" && status !== "ready") return;

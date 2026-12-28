@@ -10,6 +10,8 @@ const liftsSyncedKey = (treeId: string) => `skill-tree:${treeId}:synced-lifts`;
 const resultsSyncedKey = (treeId: string) => `skill-tree:${treeId}:synced-results`;
 const unsavedKey = (treeId: string) => `skill-tree:${treeId}:unsaved`;
 
+export const isSyncedAccountKey = (treeId: string, key: string | null) => key === syncedKey(treeId);
+
 export function syncedAccount(treeId: string): string | null {
   try {
     return localStorage.getItem(syncedKey(treeId));
@@ -108,7 +110,8 @@ export function saveAccountCopy(treeId: string, userId: string, p: SavedProgress
   }
 }
 
-export function rebaseProgress(tree: Tree, account: SavedProgress | null, base: SavedProgress, local: SavedProgress): SavedProgress {
+/** `yieldRung`: keep the account's level and streak start if they moved since `base`, for changes set aside long ago. */
+export function rebaseProgress(tree: Tree, account: SavedProgress | null, base: SavedProgress, local: SavedProgress, yieldRung = false): SavedProgress {
   const l = cleanProgress(tree, local);
   if (!account) return l;
   const a = cleanProgress(tree, account);
@@ -121,10 +124,8 @@ export function rebaseProgress(tree: Tree, account: SavedProgress | null, base: 
     for (const x of from) if (!after.has(x)) out.delete(x);
     return [...out];
   };
-  const rungChanged =
-    l.playerLevel !== b.playerLevel ||
-    l.playerStep !== b.playerStep ||
-    l.streak.since !== b.streak.since;
+  const moved = (p: SavedProgress) => p.playerLevel !== b.playerLevel || p.playerStep !== b.playerStep || p.streak.since !== b.streak.since;
+  const rungChanged = moved(l) && !(yieldRung && moved(a));
   const rung = rungChanged ? l : a;
   const askedWeek = l.streak.askedWeek !== b.streak.askedWeek ? l.streak.askedWeek : rung.streak.askedWeek;
   return {
@@ -155,10 +156,11 @@ export async function loadAccountProgress(
   local: SavedProgress,
   merge: boolean,
   base: SavedProgress | null = null,
+  setAside = false,
 ): Promise<SavedProgress> {
   if (merge && base) {
     const cloud = await fetchCloudProgress(client, userId, tree.id);
-    const rebased = rebaseProgress(tree, cloud, base, local);
+    const rebased = rebaseProgress(tree, cloud, base, local, setAside);
     await saveCloudProgress(client, userId, tree.id, rebased);
     return rebased;
   }

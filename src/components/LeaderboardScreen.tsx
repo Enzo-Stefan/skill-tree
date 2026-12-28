@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SkeletonRows } from "./Skeleton";
 import type { LeaderboardProfile, LeaderboardRow, LeaderboardScope, Tree } from "../types";
 import type { Auth } from "../auth/useAuth";
@@ -54,7 +54,8 @@ export function LeaderboardScreen({ tree, auth, profile, profileLoading, profile
     };
   }, [signedIn, supported, available, scope, tree.id, sprintOnly, reload, profile?.leaderboardOptIn]);
 
-  useEffect(() => {
+  // A layout effect, so the listener is there as soon as the failure is on screen.
+  useLayoutEffect(() => {
     if (!failed) return;
     const retry = () => setReload((n) => n + 1);
     window.addEventListener("online", retry);
