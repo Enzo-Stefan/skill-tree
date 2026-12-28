@@ -46,8 +46,8 @@ export default defineConfig({
         name: APP_NAME,
         short_name: APP_NAME,
         description: 'Learn football the way you level up in a game. Pass the test, unlock the next skill.',
-        theme_color: '#0b0c0e',
-        background_color: '#0b0c0e',
+        theme_color: '#000000',
+        background_color: '#000000',
         display: 'standalone',
         start_url: '/',
         icons: [

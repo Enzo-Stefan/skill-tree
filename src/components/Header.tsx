@@ -28,7 +28,7 @@ export function Header({ tree, doneCount, playerLevelName, onChangeLevel }: Prop
       </div>
       {onChangeLevel && (
         <div className="actions">
-          <button className="btn" type="button" onClick={onChangeLevel}>
+          <button className="btn primary" type="button" onClick={onChangeLevel}>
             {t.header.level(playerLevelName ?? null)}
           </button>
         </div>

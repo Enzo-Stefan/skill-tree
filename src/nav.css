@@ -37,10 +37,10 @@
   transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 .tabbar-item svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--text-2); }
-.tabbar-new { display: inline-block; flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-ink); }
+.tabbar-new { display: inline-block; flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 .tabbar-item:hover:not([aria-current]) { background: var(--hover); }
-.tabbar-item[aria-current="page"] { background: color-mix(in srgb, var(--accent-ink) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-ink) 40%, transparent); color: var(--accent-ink); font-weight: var(--fw-semibold); }
-.tabbar-item[aria-current="page"] svg { color: var(--accent-ink); }
+.tabbar-item[aria-current="page"] { background: var(--accent); box-shadow: none; color: #000000; font-weight: var(--fw-semibold); }
+.tabbar-item[aria-current="page"] svg { color: #000000; }
 .tabbar-glass { display: none; }
 .tabbar-mark { width: 32px; height: 32px; flex-shrink: 0; }
 .tabbar-summary {
@@ -132,7 +132,7 @@
 .branch-bar { display: grid; grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: 40px; }
 .branch-bar-name { font-size: var(--fs-15); }
 .branch-bar-track { height: 6px; border-radius: var(--radius-pill); background: var(--glass-border); overflow: hidden; }
-.branch-bar-track span { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--c-ink); }
+.branch-bar-track span { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--accent); }
 .branch-bar-count { font-size: var(--fs-15); color: var(--text-2); text-align: right; font-variant-numeric: tabular-nums; }
 
 .settings-group { display: flex; flex-direction: column; gap: 6px; }
@@ -191,7 +191,7 @@
     border: 1px solid var(--glass-border);
     border-top-color: var(--glass-border-strong);
     border-radius: 30px;
-    background: linear-gradient(180deg, var(--glass), transparent 55%), color-mix(in srgb, var(--glass-raised) 65%, transparent);
+    background: color-mix(in srgb, var(--glass-raised) 65%, transparent);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
     box-shadow: var(--glass-edge), var(--shadow-raised);
@@ -215,15 +215,15 @@
   .tabbar-item svg { width: 24px; height: 24px; color: inherit; stroke-width: 1.6; }
   .tabbar-item:not([aria-current]) svg { color: var(--text-2); }
   .tabbar-item:hover:not([aria-current]) { background: transparent; }
-  .tabbar-item[aria-current="page"] { background: transparent; box-shadow: none; color: var(--accent-ink); }
+  .tabbar-item[aria-current="page"] { background: transparent; box-shadow: none; color: #000000; }
   .tabbar-glass {
     display: block;
     position: absolute;
     grid-area: 1 / 1 / 2 / 2;
     inset: 0;
     border-radius: var(--radius-tab);
-    background: color-mix(in srgb, var(--accent-ink) 14%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-ink) 40%, transparent);
+    background: var(--accent);
+    box-shadow: none;
     pointer-events: none;
     transform: translateX(calc(var(--tab-index) * 100%));
     transition: transform var(--dur-glide) var(--ease-glide);
@@ -446,3 +446,15 @@
 .theory-option.creative .theory-tier { color: var(--brand-gold-ink); }
 .theory-text { font-weight: var(--fw-semibold); }
 .menu-item .tabbar-new { margin-left: 10px; margin-right: auto; }
+
+/* The logo. On phones it sits above every screen; with a side rail it heads the rail. */
+.wordmark { display: block; height: 22px; width: auto; color: var(--fg); }
+.brandbar { display: none; }
+.tabbar-brand .tabbar-mark { display: none; }
+@media (max-width: 700px), ((max-height: 500px) and (pointer: coarse)) {
+  .brandbar { display: flex; flex: none; justify-content: center; padding: calc(env(safe-area-inset-top) + 10px) 0 6px; }
+}
+@media (min-width: 701px) and (max-width: 1499px) and (not ((max-height: 500px) and (pointer: coarse))) {
+  .tabbar-brand .tabbar-mark { display: block; }
+  .tabbar-brand .wordmark { display: none; }
+}

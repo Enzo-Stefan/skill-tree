@@ -11,8 +11,10 @@ import './skeleton.css'
 import './touch.css'
 import App from './App.tsx'
 import { startTheme } from './lib/theme.ts'
+import { startAppIcon } from './lib/appIcon.ts'
 
 startTheme()
+startAppIcon()
 
 const AdminEntry = lazy(() => import('./admin/AdminEntry.tsx'))
 const wantsAdmin = window.location.hash === '#admin'
@@ -23,7 +25,7 @@ const splash = (
   </div>
 )
 
-createRoot(document.getElementById('root')!).render(
+const show = () => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {wantsAdmin ? (
       <Suspense fallback={splash}>
@@ -36,3 +38,15 @@ createRoot(document.getElementById('root')!).render(
     )}
   </StrictMode>,
 )
+
+// The splash in index.html spells out the logo. Leave it up until that has played, unless motion is turned down.
+const SPLASH_MS = 1550
+const animates = window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches
+// The dot has filled the screen by then, so the app fades in from lime.
+function open() {
+  const wipe = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'splash-wipe' }))
+  wipe.addEventListener('animationend', () => wipe.remove())
+  show()
+}
+if (animates) setTimeout(open, Math.max(0, SPLASH_MS - performance.now()))
+else show()

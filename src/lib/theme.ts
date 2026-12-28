@@ -3,7 +3,7 @@ export type Theme = "light" | "dark";
 
 export const THEME_PREFERENCES: readonly ThemePreference[] = ["auto", "light", "dark"];
 export const THEME_KEY = "skill-tree:theme";
-export const THEME_COLORS: Record<Theme, string> = { light: "#f1f2f5", dark: "#0b0c0e" };
+export const THEME_COLORS: Record<Theme, string> = { light: "#ffffff", dark: "#000000" };
 
 const LIGHT_QUERY = "(prefers-color-scheme: light)";
 

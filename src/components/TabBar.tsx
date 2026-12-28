@@ -1,3 +1,4 @@
+import { Wordmark } from "./Wordmark";
 import type { CSSProperties } from "react";
 import { t } from "../i18n";
 import { TABS, type BarTab, type Tab } from "./tabs";
@@ -16,7 +17,7 @@ interface Props {
 export function TabBar({ active, tabs = TABS, fresh = [], onChange, rank, summary }: Props) {
   return (
     <nav className="tabbar" aria-label={t.tabs.label} style={{ "--tab-count": tabs.length } as CSSProperties}>
-      <span className="tabbar-brand"><img className="tabbar-mark" src="/logo-mark.svg" alt="" width="32" height="32" />{t.tabs.brand}</span>
+      <span className="tabbar-brand"><img className="tabbar-mark" src="/logo-mark.svg" alt="" width="32" height="32" /><Wordmark /></span>
       <span className="tabbar-glass" aria-hidden="true" style={{ "--tab-index": tabs.indexOf(active) } as CSSProperties} />
       {tabs.map((tab) => (
         <button

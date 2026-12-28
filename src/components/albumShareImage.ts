@@ -8,7 +8,7 @@ import { t } from "../i18n";
 export const STORY_WIDTH = 1080;
 export const STORY_HEIGHT = 1920;
 
-const EDGE = "rgba(11, 12, 14, 0.6)";
+const EDGE = "rgba(0, 0, 0, 0.6)";
 const FOIL: Record<MasteryTier, string> = { bronze: TIER_BRONZE, silver: TIER_SILVER, gold: TIER_GOLD };
 
 export interface CardSlot {
@@ -114,7 +114,7 @@ function card(ctx: CanvasRenderingContext2D, slot: CardSlot, x: number, y: numbe
   const ink = mutedBranchColor(slot.color);
   roundedRect(ctx, x, y, w, h, r);
   if (slot.state === "done") {
-    ctx.fillStyle = "#15171a";
+    ctx.fillStyle = "#0d0d0d";
     ctx.fill();
     ctx.globalAlpha = 0.16;
     ctx.fillStyle = ink;
@@ -168,7 +168,7 @@ export function drawStickerCardImage(ctx: CanvasRenderingContext2D, stats: Stick
   ctx.translate(STORY_WIDTH / 2, y + (w * 2) / 3);
   ctx.rotate(-0.035);
   ctx.translate(-STORY_WIDTH / 2, -(y + (w * 2) / 3));
-  ctx.shadowColor = "rgba(11, 12, 14, 0.8)";
+  ctx.shadowColor = "rgba(0, 0, 0, 0.8)";
   ctx.shadowBlur = 60;
   ctx.shadowOffsetY = 24;
   card(ctx, stats.card, x, y, w);
