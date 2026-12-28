@@ -18,6 +18,7 @@ import {
   syncedAccount,
 } from "./sync";
 import { getOwner, setOwner } from "./localOwner";
+import { keepFor, loadKept, releaseKeptProgress } from "./kept";
 
 export type SyncStatus = "off" | "loading" | "ready" | "error";
 
@@ -65,12 +66,18 @@ export function useCloudSync({ tree, userId, progress, apply, onMessage }: Optio
     const foreign = belongsToOtherAccount(tree.id, userId);
     const previousAccount = foreign ? syncedAccount(tree.id) : null;
     const firstHere = !isSyncedHere(tree.id, userId);
-    const merge = foreign ? false : shouldMerge(tree.id, userId);
-    const base = loadAccountCopy(tree.id, userId);
+    // Both before any await: the account copy is about to be replaced, and later taps are not the other account's.
+    if (previousAccount) keepFor(tree.id, previousAccount, snapshot);
+    if (isSyncedHere(tree.id, userId)) releaseKeptProgress(tree.id, userId);
+    const kept = loadKept(tree.id, userId);
+    const local = kept?.progress ?? (foreign ? emptyProgress() : snapshot);
+    const merge = !!kept?.progress || (!foreign && shouldMerge(tree.id, userId));
+    const base = kept?.progress ? kept.base : loadAccountCopy(tree.id, userId);
     loadSupabase()
       .then(async (client) => {
         if (!client) throw new Error("Accounts aren't set up.");
-        const fromCloud = await loadAccountProgress(client, userId, tree, foreign ? emptyProgress() : snapshot, merge, base);
+        const fromCloud = await loadAccountProgress(client, userId, tree, local, merge, base);
+        releaseKeptProgress(tree.id, userId);
         if (!active) return;
         saveAccountCopy(tree.id, userId, fromCloud);
         const changedMeanwhile = !sameProgress(latest.current.progress, snapshot);
@@ -91,7 +98,8 @@ export function useCloudSync({ tree, userId, progress, apply, onMessage }: Optio
           800,
           (saved, upToDate) => {
             if (active) saveAccountCopy(tree.id, userId, saved);
-            if (upToDate) setUnsavedChanges(tree.id, false);
+            // A save that finishes late must not clear the next account's flag.
+            if (upToDate && isSyncedHere(tree.id, userId)) setUnsavedChanges(tree.id, false);
           },
         );
         lastSynced.current = loaded;

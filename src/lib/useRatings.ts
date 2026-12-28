@@ -3,6 +3,7 @@ import type { Tree } from "../types";
 import { loadSupabase } from "../auth/client";
 import type { SyncStatus } from "./useCloudSync";
 import { belongsToAnother, setOwner } from "./localOwner";
+import { loadKept, releaseKeptLedger } from "./kept";
 import { computeRatings, levelStepOf, type Mastery, type Ratings } from "./ratings";
 import { fetchSnapshots, loadSnapshots, mergeSnapshots, pushSnapshots, recordWeek, sameSnapshots, saveSnapshots, type RatingSnapshot } from "./ratingHistory";
 
@@ -45,13 +46,15 @@ export function useRatings(
         if (!client || !active) return;
         const { history: mine, ratings: now, today: day } = latest.current;
         const foreign = belongsToAnother(tree.id, "ratings", userId);
-        const merged = recordWeek(mergeSnapshots(await fetchSnapshots(client, tree.id), foreign ? [] : mine), day, now, new Date().toISOString());
+        const local = mergeSnapshots(loadKept(tree.id, userId)?.ratings, foreign ? [] : mine);
+        const merged = recordWeek(mergeSnapshots(await fetchSnapshots(client, tree.id), local), day, now, new Date().toISOString());
         if (!active) return;
         accountReady.current = userId;
         setOwner(tree.id, "ratings", userId);
         if (foreign) setHistory(merged);
         else setHistory((current) => (sameSnapshots(current, merged) ? current : mergeSnapshots(current, merged)));
         await pushSnapshots(client, tree.id, merged);
+        releaseKeptLedger(tree.id, userId, "ratings");
       })
       .catch((e: unknown) => console.warn("Rating history sync failed", e));
     return () => {

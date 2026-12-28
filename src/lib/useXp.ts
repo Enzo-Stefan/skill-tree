@@ -5,6 +5,7 @@ import type { SyncStatus } from "./useCloudSync";
 import { mergeEvents, recordPassDayEvents, resetLedger, totalXp, xpLevel, type XpEvent, type XpLevel } from "./xp";
 import { dayKey } from "./streak";
 import { belongsToAnother, setOwner } from "./localOwner";
+import { loadKept, releaseKeptLedger } from "./kept";
 import { applyStreakRewards } from "./streakRewards";
 import { recordPass, recordRetest, tiersOf, type RetestResult } from "./mastery";
 import type { MasteryTier } from "./xp";
@@ -71,7 +72,8 @@ export function useXp(tree: Tree, userId: string | null, status: SyncStatus, don
       .then(async (client) => {
         if (!client || !active) return;
         const foreign = belongsToAnother(tree.id, "xp", userId);
-        const merged = mergeEvents(await fetchXp(client, tree.id), foreign ? [] : latest.current.events);
+        const local = mergeEvents(loadKept(tree.id, userId)?.xp, foreign ? [] : latest.current.events);
+        const merged = mergeEvents(await fetchXp(client, tree.id), local);
         const now = follow(tree, merged, latest.current.done, latest.current.practiceDays, latest.current.extra, new Date().toISOString());
         if (!active) return;
         accountReady.current = userId;
@@ -82,6 +84,7 @@ export function useXp(tree: Tree, userId: string | null, status: SyncStatus, don
           setEvents((current) => (sameEvents(current, next) ? current : mergeEvents(current, next)));
         }
         await pushXp(client, tree.id, now);
+        releaseKeptLedger(tree.id, userId, "xp");
       })
       .catch((e: unknown) => console.warn("XP sync failed", e));
     return () => {

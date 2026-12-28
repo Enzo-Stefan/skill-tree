@@ -1,0 +1,238 @@
+// @vitest-environment jsdom
+// A player's unsynced progress must survive another account using the same device, and must never reach that account.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, renderHook } from "@testing-library/react";
+import { football } from "../data/football";
+import { emptyProgress, type SavedProgress } from "./cloud";
+import { loadProgress, saveProgress } from "./progress";
+import { syncedAccount } from "./sync";
+import { useCloudSync } from "./useCloudSync";
+import { useXp } from "./useXp";
+import { useRatings } from "./useRatings";
+import { saveSnapshots } from "./ratingHistory";
+
+const T = football.id;
+type Row = Record<string, unknown>;
+const server = vi.hoisted(() => ({
+  progress: new Map<string, Record<string, unknown>>(),
+  xp: new Map<string, Map<string, Record<string, unknown>>>(),
+  ratings: new Map<string, Map<string, Record<string, unknown>>>(),
+  /** Who the client is signed in as; row level security answers for that account only. */
+  session: "A",
+  loadFails: false,
+  saveFails: false,
+}));
+
+vi.mock("../auth/client", () => {
+  const offline = { error: { message: "offline" } };
+  const from = (table: string) => {
+    let user = "";
+    const rows = () => [...((table === "xp_events" ? server.xp : server.ratings).get(server.session)?.values() ?? [])];
+    const query: Record<string, unknown> = {
+      select: () => query,
+      order: () => query,
+      eq: (column: string, value: string) => {
+        if (column === "user_id") user = value;
+        return query;
+      },
+      limit: async () => ({ data: rows(), error: null }),
+      maybeSingle: async () => (server.loadFails ? { data: null, ...offline } : { data: server.progress.get(user) ?? null, error: null }),
+      upsert: async (value: Record<string, unknown>) => {
+        if (server.saveFails || value.user_id !== server.session) return offline;
+        server.progress.set(value.user_id as string, value);
+        return { error: null };
+      },
+    };
+    return query;
+  };
+  const rpc = async (name: string, args: Record<string, unknown>) => {
+    if (server.saveFails) return { error: { message: "offline" } };
+    const [store, list, key] = name === "save_xp_events" ? [server.xp, args.p_events, "event_key"] as const : [server.ratings, args.p_snapshots, "week"] as const;
+    const mine = store.get(server.session) ?? new Map<string, Record<string, unknown>>();
+    for (const e of list as Record<string, unknown>[]) mine.set(String(e[key] ?? e.key), "key" in e ? { ...e, event_key: e.key } : e);
+    store.set(server.session, mine);
+    return { error: null };
+  };
+  return { loadSupabase: vi.fn(async () => ({ from, rpc })) };
+});
+
+const toRow = (userId: string, p: Partial<SavedProgress>): Row => {
+  const full = { ...emptyProgress(), ...p };
+  return {
+    user_id: userId,
+    tree_id: T,
+    done: full.done,
+    player_level: full.playerLevel,
+    player_step: full.playerStep,
+    practice_days: full.practiceDays,
+    streak_since: full.streak.since,
+    streak_asked_week: full.streak.askedWeek,
+    lift_log: full.liftLog,
+    results: full.results,
+    sessions: full.sessions,
+  };
+};
+const rowDone = (user: string) => [...((server.progress.get(user)?.done as string[]) ?? [])].sort();
+const xpKeys = (user: string) => [...(server.xp.get(user)?.keys() ?? [])];
+const tick = () => act(async () => void (await vi.advanceTimersByTimeAsync(900)));
+
+/**
+ * One tab of the app: the progress is read from storage when it opens (as after a sign-in reload), lives in
+ * memory, and is written back when it changes.
+ */
+function openTab(userId: string | null, withXp = false) {
+  const start = { userId, progress: { ...emptyProgress(), done: [...loadProgress(football)] } };
+  let current = start;
+  const hook = renderHook(
+    (props: typeof start) => {
+      const apply = (p: SavedProgress) => {
+        current = { ...current, progress: p };
+        saveProgress(T, new Set(p.done));
+        queueMicrotask(() => act(() => hook.rerender(current)));
+      };
+      const cloud = useCloudSync({ tree: football, ...props, apply, onMessage: vi.fn() });
+      const done = new Set(props.progress.done);
+      const xp = useXp(football, withXp ? props.userId : null, cloud.status, done, props.progress.practiceDays);
+      useRatings(football, withXp ? props.userId : null, cloud.status, done, null, 1, "2026-12-28", xp.mastery);
+      return { cloud, xp };
+    },
+    { initialProps: start },
+  );
+  const set = (next: Partial<typeof start>) => {
+    current = { ...current, ...next };
+    hook.rerender(current);
+  };
+  return {
+    ...hook,
+    shown: () => [...current.progress.done].sort(),
+    signIn(id: string | null) {
+      if (id) server.session = id;
+      set({ userId: id });
+    },
+    setDone(done: string[]) {
+      saveProgress(T, new Set(done));
+      set({ progress: { ...current.progress, done } });
+    },
+  };
+}
+
+/** Signing in with Google reloads the page. */
+async function visit(userId: string, withXp = false) {
+  cleanup();
+  server.session = userId;
+  const tab = openTab(userId, withXp);
+  await tick();
+  return tab;
+}
+
+/** A passes bc1 and unticks bc2, neither reaches the account, and A is signed out. */
+async function unsyncedWork(withXp = false) {
+  server.progress.set("A", toRow("A", { done: ["root", "bc2"] }));
+  server.progress.set("B", toRow("B", { done: ["root"] }));
+  const a = await visit("A", withXp);
+  server.saveFails = true;
+  a.setDone(["root", "bc1"]);
+  await tick();
+  return a;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date("2026-12-28T12:00:00Z") });
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  server.progress.clear();
+  server.xp.clear();
+  server.ratings.clear();
+  server.loadFails = false;
+  server.saveFails = false;
+  server.session = "A";
+  localStorage.clear();
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe("A's unsynced progress when B uses the same device", () => {
+  it("is synced when A signs in again, and never reaches B", async () => {
+    await unsyncedWork();
+    server.saveFails = false;
+    const b = await visit("B");
+    expect(b.shown()).toEqual(["root"]);
+    const again = await visit("A");
+    expect(again.shown()).toEqual(["bc1", "root"]);
+    expect(rowDone("A")).toEqual(["bc1", "root"]);
+    expect(rowDone("B")).toEqual(["root"]);
+  });
+
+  it("is replayed onto what another device saved to A meanwhile", async () => {
+    await unsyncedWork();
+    server.saveFails = false;
+    await visit("B");
+    server.progress.set("A", toRow("A", { done: ["root", "bc2", "bc3"] }));
+    await visit("A");
+    expect(rowDone("A")).toEqual(["bc1", "bc3", "root"]);
+  });
+
+  it("stays kept when the save on A's return fails", async () => {
+    await unsyncedWork();
+    server.saveFails = false;
+    await visit("B");
+    server.saveFails = true;
+    await visit("A");
+    server.saveFails = false;
+    const again = await visit("A");
+    expect(again.shown()).toEqual(["bc1", "root"]);
+    expect(rowDone("A")).toEqual(["bc1", "root"]);
+    expect(rowDone("B")).toEqual(["root"]);
+  });
+
+  it("does not pick up B's changes when B's first load fails and is retried", async () => {
+    await unsyncedWork();
+    server.saveFails = false;
+    server.loadFails = true;
+    const b = await visit("B");
+    b.setDone(["root", "bc1", "bc3"]);
+    server.loadFails = false;
+    act(() => void window.dispatchEvent(new Event("online")));
+    await tick();
+    expect(syncedAccount(T)).toBe("B");
+    await visit("A");
+    expect(rowDone("A")).toEqual(["bc1", "root"]);
+  });
+
+  it("keeps nothing for a player with nothing unsynced, so it cannot undo another device's changes", async () => {
+    server.progress.set("A", toRow("A", { done: ["root", "bc1"] }));
+    server.progress.set("B", toRow("B", { done: ["root"] }));
+    await visit("A");
+    await visit("B");
+    server.progress.set("A", toRow("A", { done: ["root"] }));
+    await visit("A");
+    expect(rowDone("A")).toEqual(["root"]);
+  });
+
+  it("keeps A's XP that never reached the account, and gives none of it to B", async () => {
+    const a = await unsyncedWork(true);
+    act(() => a.result.current.xp.recordPass("bc1", 1));
+    await tick();
+    expect(xpKeys("A")).not.toContain("skill:bc1:pass");
+    server.saveFails = false;
+    await visit("B", true);
+    expect(xpKeys("B").filter((k) => k.includes("bc1"))).toEqual([]);
+    const again = await visit("A", true);
+    expect(server.xp.get("A")?.get("skill:bc1:pass")?.active).toBe(true);
+    expect(again.result.current.xp.mastery.bc1).toBe("bronze");
+    expect(xpKeys("B").filter((k) => k.includes("bc1"))).toEqual([]);
+  });
+
+  it("keeps a week of A's rating history that never reached the account, and gives it to nobody else", async () => {
+    await unsyncedWork(true);
+    cleanup();
+    saveSnapshots(T, [{ week: "2026-12-14", ratings: {}, overall: 50, at: "2026-12-15T00:00:00.000Z" }]);
+    server.saveFails = false;
+    await visit("B", true);
+    expect(server.ratings.get("B")?.has("2026-12-14")).toBeFalsy();
+    await visit("A", true);
+    expect(server.ratings.get("A")?.has("2026-12-14")).toBe(true);
+  });
+});
