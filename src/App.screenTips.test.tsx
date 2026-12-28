@@ -168,6 +168,14 @@ describe("screen tips", () => {
     expect(card()).not.toBeNull();
   });
 
+  // A small target leaves room for the card on a phone held sideways.
+  it("highlights one part on Areas, not the whole list", () => {
+    render(<App />);
+    open("areas");
+    const found = document.querySelectorAll(SCREEN_TOURS.areas.find((s) => s.id === "parts")!.target);
+    expect([...found].map((e) => e.classList.contains("branch-tab"))).toEqual([true]);
+  });
+
   it("has between one and three steps for every screen", () => {
     for (const to of TIP_SCREENS) {
       expect(SCREEN_TOURS[to].map((s) => s.id).sort()).toEqual(Object.keys(t.screenTips[to]).sort());

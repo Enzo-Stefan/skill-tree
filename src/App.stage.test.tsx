@@ -120,6 +120,20 @@ describe("App progressive tabs", () => {
     window.history.replaceState(null, "", "/");
   });
 
+  it("clears the Progress dot when the same stats are opened from Menu", () => {
+    const first = tree().skills.find((s) => s.requires.length === 0)!;
+    window.history.replaceState(null, "", skillUrl(window.location.href, first.id, tree().id));
+    render(<App />);
+    fireEvent.click(screen.getAllByRole("button", { name: t.testMode.open })[0]);
+    fireEvent.click(screen.getByText("mock-pass"));
+    const dot = () => document.querySelector('.tabbar [data-tab="progress"] .tabbar-new');
+    expect(dot()).not.toBeNull();
+    fireEvent.click(menuTab());
+    fireEvent.click(document.querySelector<HTMLElement>('.menu-item[data-tab="stats"]')!);
+    expect(dot()).toBeNull();
+    window.history.replaceState(null, "", "/");
+  });
+
   it("puts the new dot on Menu and on the entry that unlocked, and clears Menu's once it is opened", () => {
     const chain: string[] = [];
     while (chain.length < 3) chain.push(tree().skills.find((s) => !chain.includes(s.id) && s.requires.every((r) => chain.includes(r)))!.id);

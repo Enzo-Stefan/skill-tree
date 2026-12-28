@@ -78,6 +78,20 @@ describe("screens opened from Menu", () => {
     await waitFor(() => expect(heading(t.tabs.menu)).toBeTruthy());
   });
 
+  // Leaving by the tab bar and then pressing Forward leaves an older Menu entry under the next one.
+  it("goes back to Menu when the entry below names another Menu screen", async () => {
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+    render(<App />);
+    open("settings");
+    fireEvent.click(tabButton("train"));
+    await settle();
+    window.history.forward();
+    await settle();
+    open("career");
+    fireEvent.click(back()!);
+    await waitFor(() => expect(heading(t.tabs.menu)).toBeTruthy());
+  });
+
   it("goes back from My stats with the browser's Back, and Forward reopens it", async () => {
     render(<App />);
     open("stats");

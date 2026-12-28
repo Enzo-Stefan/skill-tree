@@ -505,7 +505,7 @@ export default function App() {
 
   function goTo(next: Tab, fromTabBar = false) {
     reveal(next);
-    setFreshTabs((prev) => prev.filter((x) => x !== next));
+    setFreshTabs((prev) => prev.filter((x) => x !== next && !(next === "stats" && x === "progress")));
     if (next === "menu") setMenuDot(false);
     if (next !== tab) {
       const content = document.querySelector<HTMLElement>(".content");
