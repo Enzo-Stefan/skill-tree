@@ -213,7 +213,7 @@
   --hover: rgba(184, 255, 47, 0.35);
   --btn-primary-bg: var(--accent);
   --btn-primary-fg: #000000;
-  --btn-border: rgba(0, 0, 0, 0.45);
+  --btn-border: rgba(0, 0, 0, 0.55);
   --btn-border-hover: #000000;
   --node-done-glow: 0 2px 10px rgba(0, 0, 0, 0.18);
   --node-ring: rgba(184, 255, 47, 0.5);

@@ -35,3 +35,8 @@
   .content[data-dir="back"] > .screen:not(.screen-leaving) { animation-name: tab-back; }
   .content > .train:not([hidden]) { animation: tab-fade-in var(--dur-glide) var(--ease-glide); }
 }
+
+/* No press shrink when motion is turned down. */
+@media (prefers-reduced-motion: reduce) {
+  .close:active, .level-option:active:not(.locked), .branch-tab:active, .next-up:active { transform: none; }
+}
