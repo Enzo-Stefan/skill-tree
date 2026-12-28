@@ -1,6 +1,6 @@
 ---
 name: ui-checker
-description: Runs the hapi skill app in headless Chromium and checks a UI change on phone and laptop sizes, in light and dark mode. Use after changing anything in src/components, App.tsx or the CSS, before pushing a PR. Reports overflow, contrast failures, console errors and screenshots.
+description: Runs the skill tree app in headless Chromium and checks a UI change on phone and laptop sizes, in light and dark mode. Use after changing anything in src/components, App.tsx or the CSS, before pushing a PR. Reports overflow, contrast failures, console errors and screenshots.
 tools: Bash, Read, Grep, Glob
 model: sonnet
 ---

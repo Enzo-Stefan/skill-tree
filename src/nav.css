@@ -448,7 +448,7 @@
 .menu-item .tabbar-new { margin-left: 10px; margin-right: auto; }
 
 /* The logo. On phones it sits above every screen; with a side rail it heads the rail. */
-.wordmark { display: block; height: 22px; width: auto; color: var(--fg); }
+.wordmark { display: block; height: 24px; width: auto; color: var(--fg); }
 .brandbar { display: none; }
 .tabbar-brand .tabbar-mark { display: none; }
 @media (max-width: 700px), ((max-height: 500px) and (pointer: coarse)) {

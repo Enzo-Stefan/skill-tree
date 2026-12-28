@@ -115,8 +115,8 @@ describe("trainingIcs", () => {
     expect(es.training.calendarNote(45)).toContain("duplicado");
   });
 
-  it("identifies the product as hapi skill", () => {
-    expect(field(trainingIcs(input()), "PRODID")).toBe("-//hapi skill//Training plan//EN");
+  it("identifies the product as skill tree", () => {
+    expect(field(trainingIcs(input()), "PRODID")).toBe("-//skill tree//Training plan//EN");
   });
 
   it("throws RangeError for a start hour, length or reminder out of range", () => {
@@ -140,7 +140,7 @@ describe("escapeText", () => {
   });
 
   it("escapes a comma inside a sentence", () => {
-    expect(escapeText("Training, in hapi skill")).toBe("Training\\, in hapi skill");
+    expect(escapeText("Training, in skill tree")).toBe("Training\\, in skill tree");
   });
 
   it("leaves text without special characters unchanged", () => {
