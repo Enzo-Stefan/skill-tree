@@ -2,10 +2,11 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { loadSupabase } from "../auth/client";
 import { t } from "../i18n";
 import type { SyncStatus } from "./useCloudSync";
-import { fetchCard, NO_STAMPS, saveCard, type CardStamps, type PlayerCard, type StampedCard } from "./ratingHistory";
-import { EMPTY_STORED, loadStored, mergeCard, reconcileCard, sameCard, sameStamped, storeCard, type Touched } from "./cardStore";
+import { fetchCard, NO_STAMPS, saveCard, UNTOUCHED, type CardStamps, type PlayerCard, type StampedCard, type Touched } from "./ratingHistory";
+import { EMPTY_STORED, loadStored, mergeCard, reconcileCard, sameCard, sameStamped, storeCard } from "./cardStore";
 
-const UNTOUCHED: Touched = { position: false, foot: false };
+/** Numbers the pick still to be saved in each field; 0 when there is none. */
+const SAVED = { position: 0, foot: 0 };
 
 interface CardState {
   card: PlayerCard;
@@ -25,6 +26,8 @@ export function useCard(userId: string | null, status: SyncStatus, onMessage?: (
   const owner = useRef<string | null>(initial.userId);
   const stamps = useRef<CardStamps>(initial.at);
   const touched = useRef<Touched>(UNTOUCHED);
+  const unsaved = useRef(SAVED);
+  const picks = useRef(0);
   const accountReady = useRef<string | null>(null);
   const [settledFor, setSettledFor] = useState<string | null>(null);
   const [failedFor, setFailedFor] = useState<string | null>(null);
@@ -62,19 +65,26 @@ export function useCard(userId: string | null, status: SyncStatus, onMessage?: (
     accountReady.current = null;
     saveFailed.current = false;
     touched.current = UNTOUCHED;
+    unsaved.current = SAVED;
     show(mine.card, mine.at);
   }, [userId, authLoading, show]);
 
   const enqueueSave = useCallback((id: string, value: PlayerCard, at: CardStamps) => {
+    const sent = unsaved.current;
     saves.current = saves.current
       .then(async () => {
         const client = await loadSupabase();
-        const saved = client ? await saveCard(client, id, value, at) : undefined;
+        const saved = client ? await saveCard(client, id, value, at, { position: sent.position !== 0, foot: sent.foot !== 0 }) : undefined;
         saveFailed.current = false;
         failureShown.current = false;
         // Another device may have changed the other field since this one loaded the card.
         if (!saved || accountReady.current !== id) return;
+        const now = unsaved.current;
+        unsaved.current = { position: now.position === sent.position ? 0 : now.position, foot: now.foot === sent.foot ? 0 : now.foot };
         const merged = mergeCard(saved, { ...latest.current, at: stamps.current });
+        // A pick made while this save ran has its own save coming, so it stays on screen.
+        if (unsaved.current.position) [merged.position, merged.at.position] = [latest.current.position, stamps.current.position];
+        if (unsaved.current.foot) [merged.foot, merged.at.foot] = [latest.current.foot, stamps.current.foot];
         show({ position: merged.position, foot: merged.foot }, merged.at);
         storeCard(latest.current, id, merged.at);
       })
@@ -116,6 +126,9 @@ export function useCard(userId: string | null, status: SyncStatus, onMessage?: (
           setFailedFor(null);
           const account: StampedCard = { ...fetched, at: fetched.at ?? NO_STAMPS };
           const merged = reconcileCard(account, { ...latest.current, at: stamps.current }, owner.current, userId, touched.current);
+          // A pick that lost to the account's card is no longer waiting to be saved.
+          if (merged.position !== latest.current.position) unsaved.current = { ...unsaved.current, position: 0 };
+          if (merged.foot !== latest.current.foot) unsaved.current = { ...unsaved.current, foot: 0 };
           owner.current = userId;
           accountReady.current = userId;
           setSettledFor(userId);
@@ -123,6 +136,7 @@ export function useCard(userId: string | null, status: SyncStatus, onMessage?: (
           show(value, merged.at);
           storeCard(value, userId, merged.at);
           if (!sameStamped(merged, account)) await enqueueSave(userId, value, merged.at);
+          else unsaved.current = SAVED;
         })
         .catch((e: unknown) => {
           if (active) {
@@ -157,6 +171,10 @@ export function useCard(userId: string | null, status: SyncStatus, onMessage?: (
       // Always later than the stamp it replaces, which may come from a device whose clock runs ahead.
       const after = (at: number | null) => Math.max(now, (at ?? 0) + 1);
       stamps.current = { position: next.position !== before.position ? after(stamps.current.position) : stamps.current.position, foot: next.foot !== before.foot ? after(stamps.current.foot) : stamps.current.foot };
+      if (userId) {
+        const pick = ++picks.current;
+        unsaved.current = { position: next.position !== before.position ? pick : unsaved.current.position, foot: next.foot !== before.foot ? pick : unsaved.current.foot };
+      }
       latest.current = next;
       setCardState(next);
       owner.current = userId ?? owner.current;

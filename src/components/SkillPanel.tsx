@@ -121,6 +121,12 @@ export function SkillPanel({
   const nextTierLevel = retestable && nextTier ? levelStepName(tree, nextTier.step) : null;
   const touch = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
 
+  // Passing or undoing from the panel ends any test run left unfinished.
+  const passOrUndoSkill = (change: (id: string) => void) => {
+    testRuns?.delete(skill.id);
+    change(skill.id);
+  };
+
   const headline = (
     <>
       <h2 id={headingId} ref={heading} tabIndex={-1}>
@@ -183,7 +189,7 @@ export function SkillPanel({
   const passOrUndo = (
     <>
       {state === "available" && !testOnly && (
-        <button className={passSecondary ? "btn" : "btn primary"} type="button" onClick={() => onComplete(skill.id)}>
+        <button className={passSecondary ? "btn" : "btn primary"} type="button" onClick={() => passOrUndoSkill(onComplete)}>
           {t.panel.passed}
         </button>
       )}
@@ -198,7 +204,7 @@ export function SkillPanel({
         (dependents.length ? (
           <p className="hint">{t.panel.undoFirst(dependents.map((d) => d.name))}</p>
         ) : (
-          <button className="btn" type="button" onClick={() => onUndo(skill.id)}>
+          <button className="btn" type="button" onClick={() => passOrUndoSkill(onUndo)}>
             {t.panel.undo}
           </button>
         ))}
@@ -322,6 +328,7 @@ export function SkillPanel({
           results={keepsTimes}
           onChallenge={onChallenge}
           kept={testRuns}
+          step={levelStep}
         />
       )}
     </aside>

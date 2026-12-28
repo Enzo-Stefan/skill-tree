@@ -42,7 +42,7 @@ describe("useCard", () => {
     vi.mocked(fetchCard).mockResolvedValue(acct({ position: "GK", foot: null }));
     const { result } = renderHook(() => useCard("u1", "ready"));
     await waitFor(() => expect(result.current.card).toEqual({ position: "GK", foot: "both" }));
-    expect(saveCard).toHaveBeenCalledWith(expect.anything(), "u1", { position: "GK", foot: "both" }, expect.anything());
+    expect(saveCard).toHaveBeenCalledWith(expect.anything(), "u1", { position: "GK", foot: "both" }, expect.anything(), expect.anything());
     expect(JSON.parse(localStorage.getItem("skill-tree:card")!)).toEqual(expect.objectContaining({ position: "GK", foot: "both", userId: "u1" }));
   });
 
@@ -64,7 +64,7 @@ describe("useCard", () => {
     localStorage.setItem("skill-tree:card", JSON.stringify({ position: "DEF", foot: "right", userId: "u1" }));
     const { result } = renderHook(() => useCard("u1", "ready"));
     expect(result.current.card).toEqual({ position: "DEF", foot: "right" });
-    await waitFor(() => expect(saveCard).toHaveBeenCalledWith(expect.anything(), "u1", { position: "DEF", foot: "right" }, expect.anything()));
+    await waitFor(() => expect(saveCard).toHaveBeenCalledWith(expect.anything(), "u1", { position: "DEF", foot: "right" }, expect.anything(), expect.anything()));
     expect(result.current.card).toEqual({ position: "DEF", foot: "right" });
   });
 
@@ -82,7 +82,7 @@ describe("useCard", () => {
     await waitFor(() => expect(fetchCard).toHaveBeenCalled());
     act(() => result.current.setCard({ position: "MID", foot: null }));
     await act(async () => release(acct({ position: "GK", foot: null })));
-    await waitFor(() => expect(saveCard).toHaveBeenCalledWith(expect.anything(), "u1", { position: "MID", foot: null }, expect.anything()));
+    await waitFor(() => expect(saveCard).toHaveBeenCalledWith(expect.anything(), "u1", { position: "MID", foot: null }, expect.anything(), expect.anything()));
     expect(result.current.card).toEqual({ position: "MID", foot: null });
   });
 
@@ -111,7 +111,7 @@ describe("useCard", () => {
     await waitFor(() => expect(fetchCard).toHaveBeenCalledTimes(1));
     act(() => result.current.setCard({ position: "DEF", foot: "right" }));
     await waitFor(() => expect(saveCard).toHaveBeenCalledTimes(1));
-    expect(saveCard).toHaveBeenLastCalledWith(expect.anything(), "u1", { position: "DEF", foot: "right" }, expect.anything());
+    expect(saveCard).toHaveBeenLastCalledWith(expect.anything(), "u1", { position: "DEF", foot: "right" }, expect.anything(), expect.anything());
   });
 
   it("keeps the choice in this browser when the account calls fail", async () => {

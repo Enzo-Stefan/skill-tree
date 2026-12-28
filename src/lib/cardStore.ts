@@ -1,4 +1,4 @@
-import { FEET, mergeCard, NO_STAMPS, SAVED_POSITIONS, type CardStamps, type PlayerCard, type StampedCard } from "./ratingHistory";
+import { FEET, laterThan, mergeCard, NO_STAMPS, SAVED_POSITIONS, type CardStamps, type PlayerCard, type StampedCard, type Touched } from "./ratingHistory";
 
 export { mergeCard };
 
@@ -20,11 +20,6 @@ export const sameStamped = (a: StampedCard, b: StampedCard): boolean => sameCard
 
 const cleanStamp = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : null);
 
-export interface Touched {
-  position: boolean;
-  foot: boolean;
-}
-
 export interface StoredCard {
   card: PlayerCard;
   at: CardStamps;
@@ -33,15 +28,13 @@ export interface StoredCard {
 
 export const EMPTY_STORED: StoredCard = { card: EMPTY_CARD, at: NO_STAMPS, userId: null };
 
-const later = (local: number | null, account: number | null): number | null => (account === null ? local : Math.max(local ?? 0, account + 1));
-
 export function reconcileCard(account: StampedCard, local: StampedCard, owner: string | null, userId: string, touched: Touched): StampedCard {
   const base = owner === null || owner === userId ? mergeCard(account, local) : account;
   return {
     position: touched.position ? local.position : base.position,
     foot: touched.foot ? local.foot : base.foot,
     // A pick made now is newer than what the account held, even if another device's clock runs ahead.
-    at: { position: touched.position ? later(local.at.position, account.at.position) : base.at.position, foot: touched.foot ? later(local.at.foot, account.at.foot) : base.at.foot },
+    at: { position: touched.position ? laterThan(local.at.position, account.at.position) : base.at.position, foot: touched.foot ? laterThan(local.at.foot, account.at.foot) : base.at.foot },
   };
 }
 

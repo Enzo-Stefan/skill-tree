@@ -127,6 +127,17 @@ describe("while the account is still loading", () => {
     await waitFor(() => expect(picker()).not.toBeNull());
   });
 
+  it("does not show another account's full card while sign-in is being checked", async () => {
+    store.set("skill-tree:card", JSON.stringify({ position: "ST", foot: "right", userId: "a" }));
+    account.user = null;
+    account.loading = true;
+    store.set("skill-tree:show-all:guest", "1");
+    render(<App />);
+    openCard();
+    await settle();
+    expect(screen.queryByRole("radiogroup", { name: t.playerCard.position })).toBeNull();
+  });
+
   it("does not offer to pick a level before the progress has arrived", async () => {
     render(<App />);
     openCard();

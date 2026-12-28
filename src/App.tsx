@@ -722,7 +722,7 @@ export default function App() {
             ratings={hasLevels ? ratings : undefined}
             ratingHistory={ratingHistory}
             hasProgress={done.size > 0}
-            card={cardIncomplete ? undefined : playerCard}
+            card={auth.loading || cardIncomplete ? undefined : playerCard}
             onCardChange={setPlayerCard}
             onShareCard={() => shareProfileCard(ratings, playerCard)}
             done={done}

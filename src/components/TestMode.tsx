@@ -36,27 +36,31 @@ interface Props {
   onChallenge?: (skillId: string) => void;
   /** Where an unfinished test waits if the screen under it goes away, such as on the phone's Back. */
   kept?: TestRuns;
+  /** A kept run is only taken up again at the level step it was started on. */
+  step?: number;
 }
 
-export type TestRuns = Map<string, RunState>;
+export type TestRuns = Map<string, { run: RunState; step: number }>;
 
 const TICK_MS = 100;
 
-export function TestMode({ skill, check, limit, canPass, onPassed, onClose, results, onChallenge, kept }: Props) {
+export function TestMode({ skill, check, limit, canPass, onPassed, onClose, results, onChallenge, kept, step = 0 }: Props) {
   const dialog = useRef<HTMLDivElement>(null);
   const restoreFocus = useRef(true);
+  const [startStep] = useState(step);
   const [state, dispatch] = useReducer(runReducer, null, () => {
     const left = kept?.get(skill.id);
-    return left && left.check === check && left.limit === limit ? resumeRun(left) : startRun(check, limit);
+    return left && left.step === step && left.run.check === check && left.run.limit === limit ? resumeRun(left.run) : startRun(check, limit);
   });
   const [now, setNow] = useState(() => Date.now());
   const running = state.phase === "running";
   const busy = running && state.startedAt !== null;
   const [saved, setSaved] = useState<SavedResult | null>(null);
   useEffect(() => {
-    if (isUntouched(state) || saved) kept?.delete(skill.id);
-    else kept?.set(skill.id, state);
-  }, [kept, skill.id, state, saved]);
+    // A run with a result is not kept, or a later retest would open already passed.
+    if (isUntouched(state) || isOver(state) || saved) kept?.delete(skill.id);
+    else kept?.set(skill.id, { run: state, step: startStep });
+  }, [kept, skill.id, state, saved, startStep]);
   // Closing on purpose drops the count; anything else that takes the test away keeps it.
   const close = () => {
     kept?.delete(skill.id);
@@ -353,6 +357,10 @@ function resultText(phase: Phase): string {
 
 function isUntouched(state: RunState): boolean {
   return state.past.length === 0 && state.side === 0 && state.tries === 0 && state.count === 0 && state.times.length === 0 && state.startedAt === null && (state.phase === "ready" || state.phase === "running");
+}
+
+function isOver(state: RunState): boolean {
+  return state.phase === "passed" || state.phase === "failed" || state.phase === "finished";
 }
 
 function useWakeLock() {
