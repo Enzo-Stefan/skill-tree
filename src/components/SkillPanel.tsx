@@ -38,6 +38,8 @@ interface Props {
   onTogglePlan?: () => void;
   onCopyLink?: (id: string) => void;
   onOpenPage?: (id: string) => void;
+  /** Opens another skill, from the names a locked skill is waiting on. */
+  onOpenSkill?: (id: string) => void;
   onChallenge?: (skillId: string) => void;
   hidden?: boolean;
   passSecondary?: boolean;
@@ -66,6 +68,7 @@ export function SkillPanel({
   onTogglePlan,
   onCopyLink,
   onOpenPage,
+  onOpenSkill,
   onChallenge,
   hidden = false,
   passSecondary = false,
@@ -100,9 +103,7 @@ export function SkillPanel({
   const branch = tree.branches.find((b) => b.id === skill.branch);
   const color = branch?.color ?? "var(--fg-2)";
   const label = branch?.name ?? (skill.requires.length === 0 ? t.panel.startHere : t.panel.finalSkill);
-  const missing = skill.requires
-    .filter((r) => !done.has(r))
-    .map((r) => tree.skills.find((s) => s.id === r)?.name);
+  const missing = skill.requires.filter((r) => !done.has(r)).flatMap((r) => tree.skills.filter((s) => s.id === r));
   const dependents = completedDependents(tree, done, skill.id);
   const keepsTimes = results && skill.check?.kind === "time" && resultDirection(tree, skill) !== null ? results : undefined;
   const best = keepsTimes ? bestResult(tree, keepsTimes.results, skill.id) : null;
@@ -121,7 +122,19 @@ export function SkillPanel({
         {skill.name}
       </h2>
       <span className={`status ${state}`}>{t.panel.status[state]}</span>
-      {state === "locked" && <p className="hint">{t.panel.finishFirst(missing.filter((n) => n !== undefined))}</p>}
+      {state === "locked" &&
+        (onOpenSkill ? (
+          <div className="finish-first">
+            <p className="hint">{t.panel.finishFirstLabel}</p>
+            {missing.map((s) => (
+              <button key={s.id} className="btn" type="button" onClick={() => onOpenSkill(s.id)}>
+                {s.name}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="hint">{t.panel.finishFirst(missing.map((s) => s.name))}</p>
+        ))}
       {onOpenPage && (
         <button className="link-btn" type="button" onClick={() => onOpenPage(skill.id)}>
           {t.panel.openPage}
@@ -136,8 +149,10 @@ export function SkillPanel({
       {skill.video && <SkillVideo key={skill.id} link={skill.video} title={skill.name} />}
     </div>
   );
+  // Taking the test is the main action; "I passed the test" is for a player who already did it elsewhere.
+  const testLeads = state === "available" && runnable && !passSecondary;
   const startTest = runnable && (
-    <button className="btn" type="button" onClick={() => setTestFor(skill.id)}>
+    <button className={testLeads ? "btn primary" : "btn"} type="button" onClick={() => setTestFor(skill.id)}>
       {timeOnly ? t.testMode.timeAgain : t.testMode.open}
     </button>
   );
@@ -165,7 +180,7 @@ export function SkillPanel({
           <span className="lift-date">{t.lifts.on(best.date)}</span>
         </p>
       )}
-      {/* On laptops Start test stays inside the test; on phones it sits next to "I passed the test". */}
+      {/* On laptops Start test stays inside the test; on phones it comes first in the actions under it. */}
       {!isSheet && runnable && (
         <div className="test-open">
           {startTest}
@@ -176,13 +191,13 @@ export function SkillPanel({
   );
   const passOrUndo = (
     <>
+      {isSheet && startTest}
       {state === "available" && !testOnly && (
-        <button className={passSecondary ? "btn" : "btn primary"} type="button" onClick={() => onComplete(skill.id)}>
+        <button className={passSecondary || testLeads ? "btn" : "btn primary"} type="button" onClick={() => onComplete(skill.id)}>
           {t.panel.passed}
         </button>
       )}
       {state === "available" && testOnly && <p className="hint">{t.panel.testRequired}</p>}
-      {isSheet && startTest}
       {state === "done" && skill.branch && onShareCard && (
         <button className="btn" type="button" onClick={() => onShareCard(skill.id)}>
           {t.panel.shareCard}

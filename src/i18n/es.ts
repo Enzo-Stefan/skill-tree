@@ -130,7 +130,7 @@ export const es: Strings = {
   },
   dashboard: {
     label: "Tu panel",
-    continue: "Seguir entrenando",
+    todaySession: "Sesión de hoy",
     rank: (name: string) => `Rango: ${name}`,
     football: "Progreso general",
     skillsDone: (done: number, total: number) => `${done} de ${total} habilidades`,
@@ -409,6 +409,7 @@ export const es: Strings = {
     showLess: "Mostrar menos",
     showMore: (hasVideo: boolean, swipe: boolean) =>
       `${swipe ? "Desliza hacia arriba para ver" : "Ver"} ${hasVideo ? "el ejercicio, el vídeo y el consejo" : "el ejercicio y el consejo"}`,
+    finishFirstLabel: "Termina primero:",
     finishFirst: (skills: string[]) => `Termina primero: ${skills.join(", ")}.`,
     drill: "El ejercicio",
     test: "Supera la prueba",
@@ -432,6 +433,9 @@ export const es: Strings = {
     tierTop: "Superada en el paso más alto, así que esta habilidad no puede subir más.",
   },
   testMode: {
+    closeWarning: "¿Cerrar la prueba? Perderás tu resultado.",
+    keepGoing: "Seguir",
+    closeAnyway: "Cerrar prueba",
     overLimit: " (fuera de tiempo)",
     open: "Empezar prueba",
     timeAgain: "Cronometrar otra vez",

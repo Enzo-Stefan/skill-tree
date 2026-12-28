@@ -49,7 +49,7 @@ describe("Train actions", () => {
     expect(getByRole("button", { name: t.practice.trained }).getAttribute("aria-pressed")).toBe("true");
   });
 
-  it("leaves the primary style to Continue training when a level-up is due", () => {
+  it("leaves the primary style to today's session when a level-up is due", () => {
     const { container } = render(<LevelUpBanner onYes={noop} onLater={noop} />);
     expect(container.querySelectorAll(".btn")).toHaveLength(2);
     expect(container.querySelector(".btn.primary")).toBeNull();
@@ -72,7 +72,7 @@ describe("Train dashboard", () => {
         tree={football}
         xp={xp}
         done={new Set(["root"])}
-        plan={{ days: [], unplaced: [] }}
+        plan={{ days: [{ date: "2026-12-02", rest: false, items: [{ skillId: football.skills.find((x) => x.routine)!.id, minutes: 15, heavy: false }], minutes: 15 }], unplaced: [] }}
         ticks={new Set()}
         sessions={[]}
         today="2026-12-02"
@@ -95,7 +95,7 @@ describe("Train dashboard", () => {
     for (const selector of ["#practice", ".dash-rank"]) expect(container.querySelector(selector)!.closest("details"), selector).not.toBeNull();
   });
 
-  it("shows no Continue training button before any skill is passed", () => {
+  it("shows no today's session button before any skill is passed", () => {
     const { container } = render(
       <Dashboard
         tree={football}
@@ -136,7 +136,7 @@ describe("Train dashboard", () => {
     expect(queryByRole("button", { name: t.practice.train })).toBeNull();
   });
 
-  it("keeps Next up behind the tap on a day with a session, so Continue is the one action", () => {
+  it("keeps Next up behind the tap on a day with a session, so the session is the one action", () => {
     const skill = football.skills.find((s) => s.routine)!;
     const { container } = render(
       <Dashboard

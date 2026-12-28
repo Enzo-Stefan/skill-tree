@@ -70,6 +70,18 @@ describe("closing", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it("asks before Close drops a run that has taps in it", () => {
+    const { onClose } = open(untimedHits());
+    fireEvent.click(screen.getByRole("button", { name: t.testMode.hit }));
+    fireEvent.click(screen.getByRole("button", { name: t.testMode.close }));
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: t.testMode.keepGoing }));
+    expect(screen.queryByText(t.testMode.closeWarning)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: t.testMode.close }));
+    fireEvent.click(screen.getByRole("button", { name: t.testMode.closeAnyway }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it("undoes the last tap and restarts from a clean state", () => {
     open(untimedHits());
     fireEvent.click(screen.getByRole("button", { name: t.testMode.hit }));

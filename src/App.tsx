@@ -564,6 +564,7 @@ export default function App() {
         }}
         onCopyLink={copySkillLink}
         onOpenPage={beside ? openPage : undefined}
+        onOpenSkill={beside ? select : openPage}
         onChallenge={challengeMate}
         hidden={beside && isPhone && (pickerOpen || testOpen || placementId !== null)}
         passSecondary={beside && !isPhone && branchId !== null && done.size === 0}
