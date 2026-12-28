@@ -4,14 +4,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { football } from "../data/football";
 import { emptyProgress, type SavedProgress } from "./cloud";
-import { loadProgress, saveProgress } from "./progress";
+import { loadProgress, savePlayerLevel, saveProgress } from "./progress";
 import { syncedAccount } from "./sync";
 import { useCloudSync } from "./useCloudSync";
 import { useXp } from "./useXp";
 import { useRatings } from "./useRatings";
 import { saveSnapshots } from "./ratingHistory";
+import { dropKept, loadKept } from "./kept";
 
 const T = football.id;
+const levels = football.playerLevels!;
 type Row = Record<string, unknown>;
 const server = vi.hoisted(() => ({
   progress: new Map<string, Record<string, unknown>>(),
@@ -210,6 +212,30 @@ describe("A's unsynced progress when B uses the same device", () => {
     expect(rowDone("A")).toEqual(["bc1", "root"]);
   });
 
+  it("leaves a level the account moved to since on another device", async () => {
+    const a = await unsyncedWork();
+    savePlayerLevel(T, levels[0]!.id);
+    server.saveFails = false;
+    await visit("B");
+    server.progress.set("A", toRow("A", { done: ["root", "bc2"], playerLevel: levels[1]!.id }));
+    await visit("A");
+    expect(server.progress.get("A")?.player_level).toBe(levels[1]!.id);
+    expect(rowDone("A")).toEqual(["bc1", "root"]);
+    a.unmount();
+  });
+
+  it("forgets what was kept for a deleted account, and keeps nothing more for it", async () => {
+    await unsyncedWork();
+    server.saveFails = false;
+    await visit("B");
+    expect(loadKept(T, "A")).not.toBeNull();
+    dropKept("A");
+    expect(loadKept(T, "A")).toBeNull();
+    localStorage.setItem(`skill-tree:${T}:synced-account`, "A");
+    await visit("B");
+    expect(loadKept(T, "A")).toBeNull();
+  });
+
   it("keeps nothing for a player with nothing unsynced, so it cannot undo another device's changes", async () => {
     server.progress.set("A", toRow("A", { done: ["root", "bc1"] }));
     server.progress.set("B", toRow("B", { done: ["root"] }));
@@ -296,6 +322,24 @@ describe("two tabs", () => {
     await tick();
     expect(xpKeys("B").filter((k) => k.includes("bc1") || k.includes("2026-12-01"))).toEqual([]);
     expect(server.ratings.get("B")?.has("2026-12-14")).toBeFalsy();
+  });
+
+  it("keeps what a newer tab saved when an older tab is first to set the progress aside", async () => {
+    server.progress.set("A", toRow("A", { done: ["root"] }));
+    server.progress.set("B", toRow("B", { done: ["root"] }));
+    const old = openTab("A");
+    await tick();
+    // A newer tab passes bc1 (saved to the account), then bc2 while offline.
+    server.progress.set("A", toRow("A", { done: ["root", "bc1"] }));
+    localStorage.setItem(`skill-tree:${T}:account-copy`, JSON.stringify({ userId: "A", progress: { ...emptyProgress(), done: ["root", "bc1"] } }));
+    saveProgress(T, new Set(["root", "bc1", "bc2"]));
+    localStorage.setItem(`skill-tree:${T}:unsaved`, "1");
+    old.signIn(null);
+    await tick();
+    old.signIn("B");
+    await tick();
+    await visit("A");
+    expect(rowDone("A")).toEqual(["bc1", "bc2", "root"]);
   });
 
   it("reloads as soon as the other tab changes the account, keeping B's unsaved changes for the reload", async () => {

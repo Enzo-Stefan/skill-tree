@@ -1,5 +1,6 @@
 import type { Auth } from "../auth/useAuth";
 import { flushSaves } from "../lib/flushSaves";
+import { dropKept } from "../lib/kept";
 import { chooseLanguage, t, type Language } from "../i18n";
 
 interface Options {
@@ -20,7 +21,10 @@ export function useAccountActions({ auth, cloud, flushCard, showToast }: Options
     },
     deleteAccount: async () => {
       cloud.discard();
-      return auth.deleteAccount();
+      const id = auth.account?.id;
+      const error = await auth.deleteAccount();
+      if (!error && id) dropKept(id);
+      return error;
     },
   };
   async function switchLanguage(code: Language | null) {

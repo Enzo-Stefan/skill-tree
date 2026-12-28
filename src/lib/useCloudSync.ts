@@ -89,7 +89,7 @@ export function useCloudSync({ tree, userId, progress, apply, onMessage, reload 
     const previousAccount = foreign ? syncedAccount(tree.id) : null;
     const firstHere = !isSyncedHere(tree.id, userId);
     // Both before any await: the account copy is about to be replaced, and later taps are not the other account's.
-    if (previousAccount) keepFor(tree.id, previousAccount, snapshot);
+    if (previousAccount) keepFor(tree, previousAccount);
     if (isSyncedHere(tree.id, userId)) releaseKeptProgress(tree.id, userId);
     const kept = loadKept(tree.id, userId);
     const local = kept?.progress ?? (foreign ? emptyProgress() : snapshot);
@@ -98,7 +98,7 @@ export function useCloudSync({ tree, userId, progress, apply, onMessage, reload 
     loadSupabase()
       .then(async (client) => {
         if (!client) throw new Error("Accounts aren't set up.");
-        const fromCloud = await loadAccountProgress(client, userId, tree, local, merge, base);
+        const fromCloud = await loadAccountProgress(client, userId, tree, local, merge, base, !!kept?.progress);
         releaseKeptProgress(tree.id, userId);
         if (!active) return;
         saveAccountCopy(tree.id, userId, fromCloud);

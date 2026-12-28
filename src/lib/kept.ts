@@ -1,6 +1,12 @@
 // What an account had on this device that may not have reached it yet, set aside when another account signs
 // in. It is stored under the owner's id and only that account reads it again.
+import type { Tree } from "../types";
 import type { SavedProgress } from "./cloud";
+import { loadLiftLog } from "./lifts";
+import { loadPlayerLevel, loadPlayerStep, loadProgress } from "./progress";
+import { loadResults } from "./results";
+import { loadSessions } from "./sessions";
+import { loadPracticeDays, loadStreakState } from "./streak";
 import { getOwner } from "./localOwner";
 import { mergeSnapshots, loadSnapshots, type RatingSnapshot } from "./ratingHistory";
 import { hasUnsavedChanges, loadAccountCopy } from "./sync";
@@ -18,6 +24,39 @@ interface Kept {
 }
 
 const key = (treeId: string, userId: string) => `skill-tree:${treeId}:kept:${userId}`;
+const deletedKey = (userId: string) => `skill-tree:deleted-account:${userId}`;
+
+// What the device holds, not what a tab has in memory: an old tab's list would undo what a newer tab saved.
+function storedProgress(tree: Tree): SavedProgress {
+  return {
+    done: [...loadProgress(tree)],
+    playerLevel: loadPlayerLevel(tree),
+    playerStep: loadPlayerStep(tree.id),
+    practiceDays: loadPracticeDays(tree.id),
+    streak: loadStreakState(tree.id),
+    liftLog: loadLiftLog(tree),
+    results: loadResults(tree),
+    sessions: loadSessions(tree),
+  };
+}
+
+/** Removes everything set aside for a deleted account, and stops anything more being set aside for it. */
+export function dropKept(userId: string): void {
+  try {
+    localStorage.setItem(deletedKey(userId), "1");
+    for (const k of Object.keys(localStorage)) if (k.endsWith(`:kept:${userId}`)) localStorage.removeItem(k);
+  } catch {
+    // Storage can be blocked, and then nothing was kept either.
+  }
+}
+
+function isDeleted(userId: string): boolean {
+  try {
+    return localStorage.getItem(deletedKey(userId)) === "1";
+  } catch {
+    return false;
+  }
+}
 
 export function loadKept(treeId: string, userId: string): Kept | null {
   try {
@@ -41,15 +80,16 @@ function store(treeId: string, userId: string, kept: Kept): void {
   }
 }
 
-/** Called before another account's data replaces `owner`'s. `progress` is what the device shows now. */
-export function keepFor(treeId: string, owner: string, progress: SavedProgress): void {
+/** Called before another account's data replaces `owner`'s. */
+export function keepFor(tree: Tree, owner: string): void {
+  const treeId = tree.id;
   const before = loadKept(treeId, owner);
-  if (before && !before.open) return;
+  if (isDeleted(owner) || (before && !before.open)) return;
   const theirs = (kind: string) => [null, owner].includes(getOwner(treeId, kind));
   const unsaved = hasUnsavedChanges(treeId);
   store(treeId, owner, {
     open: false,
-    progress: unsaved ? progress : null,
+    progress: unsaved ? storedProgress(tree) : null,
     base: unsaved ? loadAccountCopy(treeId, owner) : null,
     // A retest changes no progress, so the ledger is kept whether or not the progress was saved.
     xp: mergeEvents(before?.xp, theirs("xp") ? loadXp(treeId) : []),
