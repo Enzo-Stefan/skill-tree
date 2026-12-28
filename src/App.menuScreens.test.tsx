@@ -87,6 +87,22 @@ describe("screens opened from Menu", () => {
     await waitFor(() => expect(heading(t.tabs.stats)).toBeTruthy());
   });
 
+  it("goes back with the arrow after Back, Forward onto an older Menu screen entry", async () => {
+    const popped = (go: () => void) => {
+      const pop = new Promise<void>((resolve) => window.addEventListener("popstate", () => resolve(), { once: true }));
+      go();
+      return pop;
+    };
+    render(<App />);
+    open("settings");
+    await popped(() => fireEvent.click(tabButton("train")));
+    await popped(() => window.history.forward());
+    open("career");
+    expect(heading(t.career.career)).toBeTruthy();
+    fireEvent.click(back()!);
+    await waitFor(() => expect(heading(t.tabs.menu)).toBeTruthy());
+  });
+
   it("still reaches Menu when the screen has no history step of its own", () => {
     render(<App />);
     open("plan");

@@ -68,7 +68,7 @@ export function usePageHistory({ tree, trees, link, tabRef, setTab, setPageId, s
         return;
       }
       const menuScreen = window.history.state?.menuScreen;
-      if (isMenuScreen(tabRef.current) && !menuScreen) {
+      if (isMenuScreen(tabRef.current) && menuScreen !== tabRef.current) {
         setTab("menu");
         return;
       }
