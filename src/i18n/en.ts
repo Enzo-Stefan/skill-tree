@@ -643,6 +643,7 @@ export const en = {
     edit: "Name and place",
     leave: "Leave the leaderboard",
     leaveSub: "Your row disappears right away",
+    loading: "Loading your leaderboard profile…",
     loadFailed: "Failed to load your leaderboard profile. Check your connection and try again.",
     retry: "Retry",
     needAccount: "Sign in to join the leaderboard.",

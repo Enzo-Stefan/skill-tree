@@ -116,7 +116,7 @@ export function AppDialogs({
           setPickerOpen(true);
         }}
       />
-      {profileOpen && !leaderboard.error && (
+      {profileOpen && !leaderboard.loading && !leaderboard.error && (
         <LeaderboardProfileDialog
           initial={leaderboard.profile}
           onClose={() => setProfileOpen(false)}

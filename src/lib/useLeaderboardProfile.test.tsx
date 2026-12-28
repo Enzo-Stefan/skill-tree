@@ -37,4 +37,17 @@ describe("useLeaderboardProfile", () => {
     expect(result.current.error).toBe(false);
     expect(fetchProfile).toHaveBeenCalledTimes(2);
   });
+
+  it("is loading from the first render and refuses to save until the profile has arrived", async () => {
+    vi.mocked(fetchProfile).mockReset().mockReturnValueOnce(new Promise(() => undefined));
+    const seen: boolean[] = [];
+    const { result } = renderHook(() => {
+      const state = useLeaderboardProfile("u1");
+      seen.push(state.loading);
+      return state;
+    });
+    expect(seen[0]).toBe(true);
+    expect(await result.current.save(profile)).toBe("failed");
+    expect(saveProfile).not.toHaveBeenCalled();
+  });
 });

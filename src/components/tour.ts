@@ -21,7 +21,7 @@ export const SCREEN_TOURS: Record<TipScreen, readonly { id: string; target: stri
   ],
   areas: [
     { id: "switch", target: `${S} .tree-switch` },
-    { id: "parts", target: `${S} .branch-tabs` },
+    { id: "parts", target: `${S} .branch-tab:first-child` },
     { id: "album", target: `${S} .album-head` },
   ],
   plan: [
