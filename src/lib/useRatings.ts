@@ -44,19 +44,28 @@ export function useRatings(
       return;
     }
     let active = true;
+    // As for XP: another player's history is put down before the request, not after it.
+    const stored = belongsToAnother(tree.id, "ratings", userId);
+    if (stored || (holds.current !== null && holds.current !== userId)) {
+      const { ratings: now, today: day } = latest.current;
+      const fresh = recordWeek(stored ? [] : loadSnapshots(tree.id), day, now, new Date().toISOString());
+      setOwner(tree.id, "ratings", userId);
+      holds.current = userId;
+      saveSnapshots(tree.id, fresh);
+      latest.current.history = fresh;
+      setHistory(fresh);
+    }
     loadSupabase()
       .then(async (client) => {
         if (!client || !active) return;
         const { history: mine, ratings: now, today: day } = latest.current;
-        const foreign = (holds.current !== null && holds.current !== userId) || belongsToAnother(tree.id, "ratings", userId);
-        const local = mergeSnapshots(loadKept(tree.id, userId)?.ratings, foreign ? [] : mine);
+        const local = mergeSnapshots(loadKept(tree.id, userId)?.ratings, mine);
         const merged = recordWeek(mergeSnapshots(await fetchSnapshots(client, tree.id), local), day, now, new Date().toISOString());
         if (!active) return;
         accountReady.current = userId;
         setOwner(tree.id, "ratings", userId);
         holds.current = userId;
-        if (foreign) setHistory(merged);
-        else setHistory((current) => (sameSnapshots(current, merged) ? current : mergeSnapshots(current, merged)));
+        setHistory((current) => (sameSnapshots(current, merged) ? current : mergeSnapshots(current, merged)));
         await pushSnapshots(client, tree.id, merged);
         releaseKeptLedger(tree.id, userId, "ratings");
       })
