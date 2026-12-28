@@ -21,6 +21,8 @@ const server = vi.hoisted(() => ({
   session: "A",
   loadFails: false,
   saveFails: false,
+  /** Holds back the XP and rating reads, so a tab can be opened while another is still syncing. */
+  gate: Promise.resolve(),
 }));
 
 vi.mock("../auth/client", () => {
@@ -35,7 +37,11 @@ vi.mock("../auth/client", () => {
         if (column === "user_id") user = value;
         return query;
       },
-      limit: async () => ({ data: rows(), error: null }),
+      limit: async () => {
+        const data = () => rows();
+        await server.gate;
+        return { data: data(), error: null };
+      },
       maybeSingle: async () => (server.loadFails ? { data: null, ...offline } : { data: server.progress.get(user) ?? null, error: null }),
       upsert: async (value: Record<string, unknown>) => {
         if (server.saveFails || value.user_id !== server.session) return offline;
@@ -146,6 +152,7 @@ beforeEach(() => {
   server.loadFails = false;
   server.saveFails = false;
   server.session = "A";
+  server.gate = Promise.resolve();
   reload.mockClear();
   localStorage.clear();
 });
@@ -270,6 +277,26 @@ describe("two tabs", () => {
       expect(xpKeys("B").filter((k) => /bc[12]/.test(k))).toEqual([]);
       expect(reload).toHaveBeenCalled();
     });
+
+  it("gives B none of A's XP or ratings when a tab reloads while the other is still syncing them", async () => {
+    server.progress.set("A", toRow("A", { done: ["root", "bc1"], practiceDays: ["2026-12-01"] }));
+    server.progress.set("B", toRow("B", { done: ["root"] }));
+    await visit("A", true);
+    saveSnapshots(T, [{ week: "2026-12-14", ratings: {}, overall: 50, at: "2026-12-15T00:00:00.000Z" }]);
+    cleanup();
+    let release = () => {};
+    server.gate = new Promise<void>((resolve) => (release = resolve));
+    server.session = "B";
+    openTab("B", true);
+    await tick();
+    const reloaded = openTab(null, true);
+    release();
+    await tick();
+    reloaded.signIn("B");
+    await tick();
+    expect(xpKeys("B").filter((k) => k.includes("bc1") || k.includes("2026-12-01"))).toEqual([]);
+    expect(server.ratings.get("B")?.has("2026-12-14")).toBeFalsy();
+  });
 
   it("reloads as soon as the other tab changes the account, keeping B's unsaved changes for the reload", async () => {
     server.progress.set("B", toRow("B", { done: ["root"] }));

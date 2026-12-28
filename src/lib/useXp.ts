@@ -4,7 +4,7 @@ import { loadSupabase } from "../auth/client";
 import type { SyncStatus } from "./useCloudSync";
 import { mergeEvents, recordPassDayEvents, resetLedger, totalXp, xpLevel, type XpEvent, type XpLevel } from "./xp";
 import { dayKey } from "./streak";
-import { belongsToAnother, setOwner } from "./localOwner";
+import { belongsToAnother, getOwner, setOwner } from "./localOwner";
 import { loadKept, releaseKeptLedger } from "./kept";
 import { applyStreakRewards } from "./streakRewards";
 import { recordPass, recordRetest, tiersOf, type RetestResult } from "./mastery";
@@ -49,6 +49,9 @@ function follow(tree: Tree, current: XpEvent[], done: Set<string>, practiceDays:
 
 export function useXp(tree: Tree, userId: string | null, status: SyncStatus, done: Set<string>, practiceDays: string[], extra: XpExtra = { streakWeeks: 0, levelIndex: -1, results: 0 }): XpState {
   const [events, setEvents] = useState<XpEvent[]>(() => loadXp(tree.id));
+  // Whose ledger was loaded into memory. Another tab can change the stored owner while this one still holds it.
+  const [openedFor] = useState(() => getOwner(tree.id, "xp"));
+  const holds = useRef(openedFor);
   const accountReady = useRef<string | null>(null);
   const { streakWeeks, streakSince = null, levelIndex, results, sessions, today, missionKeys } = extra;
   const latest = useRef({ events, status, done, practiceDays, extra });
@@ -71,13 +74,14 @@ export function useXp(tree: Tree, userId: string | null, status: SyncStatus, don
     loadSupabase()
       .then(async (client) => {
         if (!client || !active) return;
-        const foreign = belongsToAnother(tree.id, "xp", userId);
+        const foreign = (holds.current !== null && holds.current !== userId) || belongsToAnother(tree.id, "xp", userId);
         const local = mergeEvents(loadKept(tree.id, userId)?.xp, foreign ? [] : latest.current.events);
         const merged = mergeEvents(await fetchXp(client, tree.id), local);
         const now = follow(tree, merged, latest.current.done, latest.current.practiceDays, latest.current.extra, new Date().toISOString());
         if (!active) return;
         accountReady.current = userId;
         setOwner(tree.id, "xp", userId);
+        holds.current = userId;
         if (foreign) setEvents(now);
         else {
           const next = mergeEvents(now, latest.current.events);
