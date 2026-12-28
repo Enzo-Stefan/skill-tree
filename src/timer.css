@@ -1,5 +1,5 @@
 .timer-line { display: block; align-self: stretch; height: 5px; border-radius: var(--radius-pill); background: var(--glass-border-strong); overflow: hidden; }
-.timer-line-bar { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; }
+.timer-line-bar { display: block; height: 100%; width: 100%; background: var(--accent-ink); transform-origin: left; }
 .timer-line[data-mode="drain"][data-phase="running"] .timer-line-bar { animation: timer-drain linear both; }
 .timer-line[data-mode="fill"][data-phase="running"] .timer-line-bar { animation: timer-fill linear both; }
 .timer-line[data-over] .timer-line-bar { background: var(--danger); }

@@ -37,7 +37,7 @@
   transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 .tabbar-item svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--text-2); }
-.tabbar-new { display: inline-block; flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.tabbar-new { display: inline-block; flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-ink); }
 .tabbar-item:hover:not([aria-current]) { background: var(--hover); }
 .tabbar-item[aria-current="page"] { background: var(--accent); box-shadow: none; color: #000000; font-weight: var(--fw-semibold); }
 .tabbar-item[aria-current="page"] svg { color: #000000; }
@@ -132,7 +132,7 @@
 .branch-bar { display: grid; grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: 40px; }
 .branch-bar-name { font-size: var(--fs-15); }
 .branch-bar-track { height: 6px; border-radius: var(--radius-pill); background: var(--glass-border); overflow: hidden; }
-.branch-bar-track span { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--accent); }
+.branch-bar-track span { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--accent-ink); }
 .branch-bar-count { font-size: var(--fs-15); color: var(--text-2); text-align: right; font-variant-numeric: tabular-nums; }
 
 .settings-group { display: flex; flex-direction: column; gap: 6px; }
@@ -453,8 +453,15 @@
 .tabbar-brand .tabbar-mark { display: none; }
 @media (max-width: 700px), ((max-height: 500px) and (pointer: coarse)) {
   .brandbar { display: flex; flex: none; justify-content: center; padding: calc(env(safe-area-inset-top) + 10px) 0 6px; }
+  .content .screen { padding-top: 20px; }
+  .content .train .header { padding-top: var(--space-2); }
 }
 @media (min-width: 701px) and (max-width: 1499px) and (not ((max-height: 500px) and (pointer: coarse))) {
   .tabbar-brand .tabbar-mark { display: block; }
   .tabbar-brand .wordmark { display: none; }
+}
+/* A phone on its side has little height: keep the logo, but smaller. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .brandbar { padding: calc(env(safe-area-inset-top) + 4px) 0 2px; }
+  .brandbar .wordmark { height: 16px; }
 }

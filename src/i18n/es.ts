@@ -432,6 +432,7 @@ export const es: Strings = {
     tierTop: "Superada en el paso más alto, así que esta habilidad no puede subir más.",
   },
   testMode: {
+    overLimit: " (fuera de tiempo)",
     open: "Empezar prueba",
     timeAgain: "Cronometrar otra vez",
     openHint: "Cuenta o cronometra la prueba por ti en el campo.",

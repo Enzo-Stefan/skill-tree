@@ -432,6 +432,7 @@ export const en = {
     tierTop: "Passed at the top step, so this skill can't go further.",
   },
   testMode: {
+    overLimit: " (over the limit)",
     open: "Start test",
     timeAgain: "Time it again",
     openHint: "Counts or times the test for you at the pitch.",

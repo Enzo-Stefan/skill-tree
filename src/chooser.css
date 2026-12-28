@@ -19,7 +19,7 @@
 .chooser-count { grid-area: count; font-size: var(--fs-13); font-variant-numeric: tabular-nums; color: var(--text-2); }
 .chooser-card .chooser-chevron { grid-area: chevron; justify-self: end; }
 .chooser-bar { grid-area: bar; height: 4px; margin-top: var(--space-1); border-radius: var(--radius-pill); background: var(--glass-border); overflow: hidden; }
-.chooser-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.chooser-bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent-ink); }
 @media (hover: hover) {
   .card.chooser-card:hover:not([aria-disabled="true"]) { border-color: var(--glass-border-strong); background: var(--glass-strong); }
 }

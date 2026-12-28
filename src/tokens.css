@@ -41,8 +41,8 @@
   --branch-mix: 100%;
   --branch-grey: #ffffff;
 
-  --danger: #ffffff;
-  --danger-text: #ffffff;
+  --danger: #c96a6a;
+  --danger-text: #f0a8a8;
 
   --overlay: rgba(0, 0, 0, 0.6);
   --shadow-raised: 0 24px 48px rgba(0, 0, 0, 0.6);
@@ -150,6 +150,8 @@
   --fg: #000000;
   --fg-2: #4d4d4d;
   --fg-3: rgba(0, 0, 0, 0.32);
+  --tier-bronze: #8a8a8a;
+  --brand-silver: #000000;
   --brand-gold-ink: #000000;
   --brand-silver-ink: #000000;
   --accent-ink: #000000;
@@ -174,8 +176,8 @@
   --unlock-glow: rgba(184, 255, 47, 0.9);
   --branch-mix: 0%;
   --branch-grey: #000000;
-  --danger: #000000;
-  --danger-text: #000000;
+  --danger: #b04545;
+  --danger-text: #9e2f2f;
   --overlay: rgba(0, 0, 0, 0.3);
   --shadow-raised: 0 24px 48px rgba(0, 0, 0, 0.12);
   --sheet-shadow: rgba(0, 0, 0, 0.14);

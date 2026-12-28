@@ -47,8 +47,10 @@
         .wm-all, .wm-kill, .wm-dot { animation: 0.7s cubic-bezier(0.32, 0.72, 0, 1) 0.45s backwards; }
         .wm-all { animation-name: wm-centre; }
         .wm-kill, .wm-dot { animation-name: wm-slide; }
-        .wm-dot { transform-box: fill-box; transform-origin: center; animation: wm-slide 0.7s cubic-bezier(0.32, 0.72, 0, 1) 0.45s backwards, wm-grow 0.35s cubic-bezier(0.6, 0, 0.9, 0.4) 1.2s forwards; }
-        .wm-tree { animation: wm-fade 0.12s linear 1.2s forwards; }
+        .wm-dot { transform-box: fill-box; transform-origin: center; }
+        /* main.tsx adds splash-leave once the app has loaded, so a slow connection keeps showing the logo. */
+        .splash-leave .wm-dot { animation: wm-grow 0.35s cubic-bezier(0.6, 0, 0.9, 0.4) forwards; }
+        .splash-leave .wm-tree { animation: wm-fade 0.12s linear forwards; }
       }
       @keyframes wm-fade { to { opacity: 0; } }
       @keyframes wm-grow { to { scale: 60; } }

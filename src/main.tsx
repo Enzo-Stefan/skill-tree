@@ -39,14 +39,25 @@ const show = () => createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-// The splash in index.html spells out the logo. Leave it up until that has played, unless motion is turned down.
-const SPLASH_MS = 1550
-const animates = window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches
-// The dot has filled the screen by then, so the app fades in from lime.
+// The splash in index.html spells out the logo. With the app loaded, let that finish, grow the dot over the
+// screen and fade the app in from lime.
+const GROW_MS = 350
 function open() {
   const wipe = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'splash-wipe' }))
   wipe.addEventListener('animationend', () => wipe.remove())
   show()
 }
-if (animates) setTimeout(open, Math.max(0, SPLASH_MS - performance.now()))
-else show()
+let leaving = false
+function leave() {
+  if (leaving) return
+  leaving = true
+  document.querySelector('.splash')?.classList.add('splash-leave')
+  setTimeout(open, GROW_MS)
+}
+if (window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
+  // The animation's own clock: it starts when the page is first drawn, which can be long after the request.
+  const intro = document.querySelector('.wm-dot')?.getAnimations?.() ?? []
+  void Promise.all(intro.map((a) => a.finished)).then(leave, leave)
+  // A background tab does not run animations; do not wait for them forever.
+  setTimeout(leave, 3000)
+} else show()
