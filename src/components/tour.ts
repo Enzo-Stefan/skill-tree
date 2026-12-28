@@ -17,7 +17,7 @@ export const SCREEN_TOURS: Record<TipScreen, readonly { id: string; target: stri
   progress: [
     { id: "points", target: `${S} [aria-labelledby="progress-form"]` },
     { id: "week", target: `${S} [aria-labelledby="progress-week"]` },
-    { id: "more", target: `${S} .disclosure` },
+    { id: "more", target: `${S} .more-summary` },
   ],
   areas: [
     { id: "switch", target: `${S} .tree-switch` },
@@ -35,7 +35,7 @@ export const SCREEN_TOURS: Record<TipScreen, readonly { id: string; target: stri
   ],
   leaderboard: [
     { id: "rank", target: `.leaderboard${S} .screen-title` },
-    { id: "join", target: `.leaderboard${S} > section.card` },
+    { id: "join", target: `.leaderboard${S} [data-tour="join"]` },
     { id: "compare", target: `.leaderboard${S} .lb-tabs` },
   ],
   settings: [

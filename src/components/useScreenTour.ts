@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { saveScreenTipSeen, screenTipSeen, TIP_SCREENS, type TipScreen } from "../lib/tutorial";
 import { t } from "../i18n";
 import { SCREEN_TOURS } from "./tour";
@@ -13,16 +13,20 @@ interface Open {
  *  something else is in front (the Train tour, a dialog) or the screen is still loading. */
 export function useScreenTour(tab: string, blocked: boolean) {
   const [open, setOpen] = useState<Open | null>(null);
+  // Decided on arrival, so resetting the tips while on a screen waits for the next visit.
+  const visit = useRef({ tab: "", due: false });
   useEffect(() => {
     setOpen((prev) => (prev?.screen === tab ? prev : null));
     const screen = TIP_SCREENS.find((name) => name === tab);
+    if (visit.current.tab !== tab) visit.current = { tab, due: !!screen && !screenTipSeen(screen) };
     // The second check is for dialogs a screen opens itself.
-    if (blocked || !screen || screenTipSeen(screen) || document.querySelector('[aria-modal="true"]')) return;
+    if (blocked || !screen || !visit.current.due || document.querySelector('[aria-modal="true"]')) return;
     const texts: Record<string, { title: string; body: string }> = t.screenTips[screen];
     const steps = SCREEN_TOURS[screen]
       .filter(({ target }) => document.querySelector(target))
       .map(({ id, target }) => ({ target, ...texts[id] }));
     if (!steps.length) return;
+    visit.current.due = false;
     saveScreenTipSeen(screen);
     setOpen({ screen, steps, step: 0 });
   }, [tab, blocked]);

@@ -329,32 +329,32 @@ export const en = {
   },
   screenTips: {
     progress: {
-      points: { title: "Your points", body: "You get points (XP) when you train. Points raise your level." },
-      week: { title: "This week", body: "See the days you trained. Train often to keep your streak." },
+      points: { title: "Your points", body: "You get points (XP) when you train. Points raise your form level." },
+      week: { title: "This week", body: "See the days you trained. Train 3 days a week to keep your streak." },
       more: { title: "See more", body: "Tap a row to open it and see more about your progress." },
     },
     areas: {
       switch: { title: "Areas", body: "Tap here to change what you train." },
       parts: { title: "Parts", body: "Each area has parts. Pick one to see its skills." },
-      album: { title: "Album", body: "Every skill you pass fills a sticker. Tap a sticker to open the skill." },
+      album: { title: "Album", body: "Each skill you pass adds a sticker. Tap a sticker to open the skill." },
     },
     plan: {
-      views: { title: "Your plan", body: "This is your training plan. Today shows what to do now." },
+      views: { title: "Your plan", body: "This is your training plan. The Today view shows what to do now." },
       week: { title: "Your week", body: "Tap Week to see your training days and rest days." },
     },
     career: {
       totals: { title: "Your career", body: "Everything you have done since you started." },
-      xp: { title: "Points by week", body: "See how many points you got each week." },
-      history: { title: "Look further down", body: "Here you find your ratings, ranks and best lifts." },
+      xp: { title: "XP per week", body: "See your XP for the last 8 weeks." },
+      history: { title: "Look further down", body: "Here you find your ratings and ranks." },
     },
     leaderboard: {
       rank: { title: "Leaderboard", body: "Compare your skills with other players." },
       join: { title: "Join in", body: "You only appear on the list if you choose to join." },
-      compare: { title: "Who to compare with", body: "Pick the whole world, or only players near you." },
+      compare: { title: "Who to compare with", body: "Pick Worldwide, or your continent or country." },
     },
     settings: {
       options: { title: "Settings", body: "Change things here, like colours and language." },
-      again: { title: "Need help again?", body: "You can see the tour and these tips again from here." },
+      again: { title: "Need help again?", body: "See the tutorial and these tips again from here." },
     },
   },
   chooser: {

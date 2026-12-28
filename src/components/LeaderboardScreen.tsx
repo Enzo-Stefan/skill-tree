@@ -86,7 +86,7 @@ export function LeaderboardScreen({ tree, auth, profile, profileLoading, profile
       {!auth.configured && <p className="card-note">{t.leaderboard.needAccounts}</p>}
       {auth.configured && auth.loading && !auth.account && <SkeletonRows label={t.leaderboard.loading} />}
       {auth.configured && !auth.loading && !auth.account && (
-        <section className="card">
+        <section className="card" data-tour="join">
           <p className="card-note">{t.leaderboard.needSignIn}</p>
           <button className="btn primary" type="button" onClick={onSignIn}>
             {t.leaderboard.signIn}
@@ -104,7 +104,7 @@ export function LeaderboardScreen({ tree, auth, profile, profileLoading, profile
       )}
 
       {signedIn && !profileLoading && !profileError && !profile?.leaderboardOptIn && (
-        <section className="card">
+        <section className="card" data-tour="join">
           <p className="card-note">{t.leaderboard.notJoined}</p>
           <button className="btn primary" type="button" onClick={onEditProfile}>
             {t.leaderboard.join}

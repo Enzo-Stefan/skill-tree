@@ -105,17 +105,16 @@ export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel,
       <LanguageGroup onLanguage={onLanguage} />
 
       <Group title={t.settings.about}>
-        <div data-tour="replay">
-          {onReplayTutorial && <Row label={t.settings.tutorial} sub={t.settings.tutorialSub} chevron onClick={onReplayTutorial} />}
-          <Row
-            label={t.settings.tips}
-            sub={t.settings.tipsSub}
-            onClick={() => {
-              resetScreenTips();
-              onMessage?.(t.settings.tipsReset);
-            }}
-          />
-        </div>
+        {onReplayTutorial && <Row tour="replay" label={t.settings.tutorial} sub={t.settings.tutorialSub} chevron onClick={onReplayTutorial} />}
+        <Row
+          tour="replay"
+          label={t.settings.tips}
+          sub={t.settings.tipsSub}
+          onClick={() => {
+            resetScreenTips();
+            onMessage?.(t.settings.tipsReset);
+          }}
+        />
         <a className="settings-row" href="/privacy.html">
           <span className="settings-row-text">
             <span>{t.settings.privacy}</span>
@@ -188,11 +187,12 @@ interface RowProps {
   checked?: boolean;
   toggle?: boolean;
   lang?: string;
+  tour?: string;
   onClick: () => void;
   radio?: { tabIndex: number; ref: Ref<HTMLButtonElement>; onKeyDown: (e: KeyboardEvent) => void };
 }
 
-function Row({ label, sub, value, icon, chevron, danger, checked, toggle, lang, onClick, radio }: RowProps) {
+function Row({ label, sub, value, icon, chevron, danger, checked, toggle, lang, tour, onClick, radio }: RowProps) {
   return (
     <button
       className={`settings-row${danger ? " danger" : ""}`}
@@ -202,6 +202,7 @@ function Row({ label, sub, value, icon, chevron, danger, checked, toggle, lang, 
       aria-checked={radio || toggle ? !!checked : undefined}
       aria-current={!radio && !toggle && checked ? "true" : undefined}
       lang={lang}
+      data-tour={tour}
       onClick={onClick}
     >
       {icon}

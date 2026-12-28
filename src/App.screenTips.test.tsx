@@ -12,14 +12,43 @@ import App from "./App";
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
 window.scrollTo = () => {};
+const auth = vi.hoisted(() => ({ configured: false, loading: false, userId: null as string | null, profile: null as Record<string, unknown> | null, profileFails: false }));
 vi.mock("./auth/useAuth", () => ({
-  useAuth: () => ({ configured: false, account: null, loading: false, signInWithGoogle: async () => null, signOut: async () => {}, deleteAccount: async () => null }),
+  useAuth: () => ({
+    configured: auth.configured,
+    account: auth.userId ? { id: auth.userId, name: "Player", email: null, avatarUrl: null } : null,
+    loading: auth.loading,
+    signInWithGoogle: async () => null,
+    signOut: async () => {},
+    deleteAccount: async () => null,
+  }),
 }));
+vi.mock("./auth/client", () => {
+  const from = (table: string) => {
+    const one = async () =>
+      table === "profiles" && auth.profileFails ? { data: null, error: { message: "no" } } : { data: table === "profiles" ? auth.profile : null, error: null };
+    const query: Record<string, unknown> = {
+      select: () => query,
+      eq: () => query,
+      order: () => query,
+      limit: () => query,
+      maybeSingle: one,
+      upsert: async () => ({ error: null }),
+      insert: async () => ({ error: null }),
+      then: (done: (value: unknown) => unknown, failed?: (reason: unknown) => unknown) => Promise.resolve({ data: [], error: null }).then(done, failed),
+    };
+    return query;
+  };
+  const client = { from, rpc: async () => ({ data: [], error: null }) };
+  return { accountsConfigured: true, mayHaveSession: () => false, loadSupabase: async () => client };
+});
 
 let phone = false;
 beforeEach(() => {
   localStorage.clear();
   phone = false;
+  Object.assign(auth, { configured: false, loading: false, userId: null, profile: null, profileFails: false });
+  localStorage.setItem("skill-tree:welcome-skipped", "1");
   window.history.replaceState(null, "", "/");
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: phone && query.includes("max-width: 700px"), media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
   // A player who has done the first tour and unlocked every screen.
@@ -72,6 +101,71 @@ describe("screen tips", () => {
     render(<App />);
     open(to);
     expect(card()).toBeNull();
+  });
+
+  // Every step must find its target, or it is silently left out.
+  it.each([
+    ["progress", ["points", "week", "more"]],
+    ["areas", ["switch", "parts", "album"]],
+    ["plan", ["views", "week"]],
+    ["career", ["totals", "xp", "history"]],
+    ["leaderboard", ["rank"]],
+    ["settings", ["options", "again"]],
+  ] as const)("shows every step that fits on %s", (to, ids) => {
+    render(<App />);
+    open(to);
+    const texts: Record<string, { title: string }> = t.screenTips[to];
+    expect(readAll()).toEqual(ids.map((id) => texts[id].title));
+  });
+
+  const settle = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 50))));
+  const steps = t.screenTips.leaderboard;
+  function signedIn(profile: Record<string, unknown> | null) {
+    Object.assign(auth, { configured: true, userId: "u1", profile });
+    localStorage.setItem("skill-tree:show-all:u1", "1");
+  }
+
+  it("does not ask a player who already joined to join, when the account arrives late", async () => {
+    Object.assign(auth, { configured: true, loading: true });
+    const view = render(<App />);
+    open("leaderboard");
+    signedIn({ display_name: "Sam", leaderboard_opt_in: true });
+    auth.loading = false;
+    view.rerender(<App />);
+    await settle();
+    expect(readAll()).toEqual([steps.rank.title, steps.compare.title]);
+  });
+
+  it("shows how to join to a player who has not", async () => {
+    signedIn(null);
+    render(<App />);
+    await settle();
+    open("leaderboard");
+    await settle();
+    expect(readAll()).toEqual([steps.rank.title, steps.join.title, steps.compare.title]);
+  });
+
+  it("does not point the join step at a loading error", async () => {
+    signedIn(null);
+    auth.profileFails = true;
+    render(<App />);
+    await settle();
+    open("leaderboard");
+    await settle();
+    expect(readAll()).toEqual([steps.rank.title, steps.compare.title]);
+  });
+
+  it("stays away after a reset until Settings is opened again, even when a dialog closes", () => {
+    render(<App />);
+    open("settings");
+    click(t.tour.skip);
+    click(new RegExp(`^${t.settings.tips}`));
+    click(new RegExp(`^${t.settings.yourLevel}`));
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(tabButton("train"));
+    open("settings");
+    expect(card()).not.toBeNull();
   });
 
   it("has between one and three steps for every screen", () => {

@@ -17,6 +17,8 @@ export function useLeaderboardProfile(userId: string | null): LeaderboardProfile
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // Whose profile has arrived. Until it matches, the effect below may not even have started yet.
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
@@ -37,7 +39,9 @@ export function useLeaderboardProfile(userId: string | null): LeaderboardProfile
         if (active) setError(true);
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (!active) return;
+        setLoading(false);
+        setLoadedFor(userId);
       });
     return () => {
       active = false;
@@ -66,5 +70,5 @@ export function useLeaderboardProfile(userId: string | null): LeaderboardProfile
     return (await save({ ...profile, leaderboardOptIn: false })) === null;
   }, [profile, save]);
 
-  return { profile, loading, error, retry, save, leave };
+  return { profile, loading: loading || (!!userId && loadedFor !== userId), error, retry, save, leave };
 }
