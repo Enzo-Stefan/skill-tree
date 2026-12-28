@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { football } from "../data/football";
 import { weights } from "../data/weights";
 import { t } from "../i18n";
 import type { Skill, TestCheck } from "../types";
-import { TestMode } from "./TestMode";
+import { TestMode, type TestRuns } from "./TestMode";
 import { isRunnable, type RunnableCheck } from "./testRun";
 
 afterEach(cleanup);
@@ -88,5 +88,34 @@ describe("TestMode with a count check", () => {
     open(found);
     for (let i = 0; i < check.needed; i++) fireEvent.click(screen.getByRole("button", { name: t.testMode.addLabel }));
     expect(screen.getByText(t.testMode.passed)).toBeTruthy();
+  });
+});
+
+describe("a kept test that was running", () => {
+  afterEach(() => vi.useRealTimers());
+
+  function leaveAndComeBack(found: { skill: Skill; check: RunnableCheck }, start: string) {
+    vi.useFakeTimers();
+    const kept: TestRuns = new Map();
+    const show = () => render(<TestMode skill={found.skill} check={found.check} limit={null} canPass onPassed={vi.fn()} onClose={vi.fn()} kept={kept} />);
+    show();
+    fireEvent.click(screen.getByRole("button", { name: start }));
+    cleanup();
+    act(() => void vi.advanceTimersByTime(3_600_000));
+    show();
+    act(() => void vi.advanceTimersByTime(500));
+  }
+
+  it("does not pass a hold that ran out while the test was closed", () => {
+    leaveAndComeBack(pick((c) => c.kind === "hold"), t.testMode.start);
+    expect(screen.queryByText(t.testMode.passed)).toBeNull();
+    expect(screen.queryByText(t.testMode.sideDone)).toBeNull();
+    expect(screen.getByRole("button", { name: t.testMode.start })).toBeTruthy();
+  });
+
+  it("gives no hit for a timed try that ran out while the test was closed", () => {
+    leaveAndComeBack(pick((c) => c.kind === "hits" && c.seconds !== undefined), t.testMode.startTry);
+    expect(document.querySelector(".test-number")!.textContent).toBe("0");
+    expect(screen.getByRole("button", { name: t.testMode.startTry })).toBeTruthy();
   });
 });

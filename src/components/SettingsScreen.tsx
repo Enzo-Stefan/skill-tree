@@ -73,7 +73,9 @@ export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel,
 
       {showAccount && account && leaderboard && onEditProfile && (
         <Group title={t.leaderboardProfile.group}>
-          {leaderboard.error ? (
+          {leaderboard.loading ? (
+            <SkeletonRows label={t.leaderboardProfile.loading} rows={1} />
+          ) : leaderboard.error ? (
             <Row label={t.leaderboardProfile.loadFailed} sub={t.leaderboardProfile.retry} chevron onClick={leaderboard.retry} />
           ) : (
             <Row
@@ -84,7 +86,7 @@ export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel,
               onClick={onEditProfile}
             />
           )}
-          {!leaderboard.error && leaderboard.profile?.leaderboardOptIn && (
+          {!leaderboard.loading && !leaderboard.error && leaderboard.profile?.leaderboardOptIn && (
             <Row
               label={t.leaderboardProfile.leave}
               sub={t.leaderboardProfile.leaveSub}

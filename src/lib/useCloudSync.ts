@@ -25,12 +25,16 @@ interface Options {
   tree: Tree;
   userId: string | null;
   progress: SavedProgress;
-  apply: (p: SavedProgress) => void;
+  /** `foreign` is true when what this device held belonged to another account, so it was set aside. */
+  apply: (p: SavedProgress, foreign: boolean) => void;
   onMessage: (message: string) => void;
 }
 
 export function useCloudSync({ tree, userId, progress, apply, onMessage }: Options) {
-  const [status, setStatus] = useState<SyncStatus>("off");
+  const [loadState, setStatus] = useState<SyncStatus>("off");
+  const [statusFor, setStatusFor] = useState<string | null>(null);
+  // Right after an account switch the state still describes the previous account.
+  const status: SyncStatus = !userId ? "off" : statusFor === userId ? loadState : "loading";
   const [attempt, setAttempt] = useState(0);
   const saver = useRef<ReturnType<typeof createCloudSaver> | null>(null);
   const lastSynced = useRef<SavedProgress | null>(null);
@@ -55,6 +59,7 @@ export function useCloudSync({ tree, userId, progress, apply, onMessage }: Optio
       return;
     }
     let active = true;
+    setStatusFor(userId);
     setStatus("loading");
     const snapshot = latest.current.progress;
     const foreign = belongsToOtherAccount(tree.id, userId);
@@ -93,7 +98,7 @@ export function useCloudSync({ tree, userId, progress, apply, onMessage }: Optio
         if (changedMeanwhile) saver.current.save(loaded);
         else setUnsavedChanges(tree.id, false);
         fromAccount.current = sameProgress(loaded, latest.current.progress) ? null : loaded;
-        latest.current.apply(loaded);
+        latest.current.apply(loaded, foreign);
         setStatus("ready");
         if (firstHere) latest.current.onMessage(t.sync.signedIn);
       })

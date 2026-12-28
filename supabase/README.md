@@ -46,6 +46,19 @@ Players delete their own account from the app (tap their name, then **Delete acc
 
 `profiles` (display name, country, continent, city, hemisphere, opt-in), `leaderboard_scores` (filled by a trigger on `progress`, never by the app) and `leaderboard_reports`. Players read only their own profile; nobody reads scores or reports directly. The ranking comes from `public.leaderboard(...)`, which returns opted-in players only and never the city. The Report button in the app calls `report_row(row_key, reason)`, and admins read the reports through `admin_list_reports`. Run 005 before the app version that uses it ships. The SQL is tested with `npm test` (`supabase/tests/`), which runs the migrations in an in-memory Postgres.
 
+## Player card and ratings (008, 010, 011, 012)
+
+`player_cards` (position and preferred foot, with when each was last changed) and `rating_snapshots` (one row per player, tree and week). Players read only their own rows, and the leaderboard never shows them. Snapshots are written through `save_rating_snapshots()`.
+
+Set up (once, in the SQL editor, in this order, each before the app version that uses it ships):
+
+1. `migrations/008_ratings.sql`: the two tables. Needs 001.
+2. `migrations/010_ratings_fixes.sql`: without it, saving a card that already exists fails with "permission denied". It also limits snapshots to real weeks and known trees.
+3. `migrations/011_player_card_stamps.sql`: the two "last changed" times, so the newer change wins across devices.
+4. `migrations/012_player_positions.sql`: allows the detailed positions (GK, RB, CB and the rest).
+
+Running 010, 011 or 012 twice is safe. If you ever run 008 again, run 010 and 011 again right after: 008 puts back the older `save_rating_snapshots()` and takes away the write permissions 010 and 011 added, so card saves fail.
+
 ## Report emails (notify-report)
 
 `supabase/functions/notify-report` emails the admins for every new report. It needs migration 006 first (it counts open reports by `status`). At most 10 emails an hour, then one summary email, then none until the hour passes. The email is plain text: report id, reported player's name, the reason, the open count and a link to `/#admin`. It has no reporter and no user id.
