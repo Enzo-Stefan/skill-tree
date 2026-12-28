@@ -105,7 +105,7 @@ export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel,
       <LanguageGroup onLanguage={onLanguage} />
 
       <Group title={t.settings.about}>
-        {onReplayTutorial && <Row tour="replay" label={t.settings.tutorial} sub={t.settings.tutorialSub} chevron onClick={onReplayTutorial} />}
+        {onReplayTutorial && <Row label={t.settings.tutorial} sub={t.settings.tutorialSub} chevron onClick={onReplayTutorial} />}
         <Row
           tour="replay"
           label={t.settings.tips}

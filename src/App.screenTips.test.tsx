@@ -184,12 +184,16 @@ describe("screen tips", () => {
     expect(screenTipSeen("progress")).toBe(true);
   });
 
-  it("keeps focus in the card and gives it back to the screen's title", () => {
+  it.each([
+    ["career", t.career.career],
+    ["areas", t.areas.title],
+  ] as const)("keeps focus in the card, then gives it to the %s title", async (to, heading) => {
     render(<App />);
-    open("career");
+    open(to);
     expect(card()!.contains(document.activeElement)).toBe(true);
     click(t.tour.skip);
-    expect(document.activeElement?.textContent).toBe(t.career.career);
+    await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 10))));
+    expect(document.activeElement?.textContent).toBe(heading);
   });
 
   it("closes when the player leaves the screen, and does not come back", () => {

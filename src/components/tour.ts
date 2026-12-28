@@ -17,7 +17,7 @@ export const SCREEN_TOURS: Record<TipScreen, readonly { id: string; target: stri
   progress: [
     { id: "points", target: `${S} [aria-labelledby="progress-form"] .card-row` },
     { id: "week", target: `${S} [aria-labelledby="progress-week"] .card-row` },
-    { id: "more", target: `${S} .more-summary` },
+    { id: "more", target: `${S} > details.more:first-of-type .more-summary` },
   ],
   areas: [
     { id: "switch", target: `${S} .tree-switch` },

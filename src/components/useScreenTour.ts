@@ -39,7 +39,15 @@ export function useScreenTour(tab: string, blocked: boolean) {
       setOpen(null);
       // A later step may have scrolled down. It was a first visit, so start at the top again.
       const shown = document.querySelector(".content > .screen:not(.screen-leaving)");
-      if (shown) shown.scrollTop = shown.scrollLeft = 0;
+      if (!shown) return;
+      shown.scrollTop = shown.scrollLeft = 0;
+      // What had focus before may be gone (Areas) or the fading copy of the last screen (laptop).
+      // Later, because the card holds on to focus until it is gone.
+      window.setTimeout(() => {
+        const title = shown.querySelector<HTMLElement>(".screen-title");
+        title?.setAttribute("tabindex", "-1");
+        title?.focus({ preventScroll: true });
+      });
     },
   };
 }
