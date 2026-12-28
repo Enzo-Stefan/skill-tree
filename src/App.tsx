@@ -372,10 +372,11 @@ export default function App() {
     focusSkill(id);
   }
 
-  // The history entry only means something while the sheet is open. After a reload it would be an empty step
-  // that Back appears to do nothing on, so drop its mark.
+  // These marks only mean something while the sheet or Menu screen is open. After a reload they would leave a
+  // step that Back appears to do nothing on, so drop them.
   useEffect(() => {
-    if (window.history.state?.skillSheet) window.history.replaceState({ ...window.history.state, skillSheet: false }, "");
+    const { skillSheet, menuScreen } = window.history.state ?? {};
+    if (skillSheet || menuScreen) window.history.replaceState({ ...window.history.state, skillSheet: false, menuScreen: null }, "");
   }, []);
 
   useSheetHistory(isPhone, sheetOpen, () => closeSheet(), () => setSheetOpen(true), sheetInHistory);

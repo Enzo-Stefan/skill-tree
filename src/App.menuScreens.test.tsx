@@ -69,6 +69,15 @@ describe("screens opened from Menu", () => {
     expect((document.activeElement as HTMLElement).dataset.tab).toBe(to);
   });
 
+  // Changing the language reloads the page, and the history entry keeps what it said before.
+  it("goes back to Menu after a reload on a Menu screen", async () => {
+    window.history.replaceState({ menuScreen: "settings" }, "");
+    render(<App />);
+    open("stats");
+    fireEvent.click(back()!);
+    await waitFor(() => expect(heading(t.tabs.menu)).toBeTruthy());
+  });
+
   it("goes back from My stats with the browser's Back, and Forward reopens it", async () => {
     render(<App />);
     open("stats");
