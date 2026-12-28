@@ -341,6 +341,11 @@
 .rest-days { display: inline-flex; gap: 2px; }
 .rest-day { min-width: 44px; min-height: 44px; padding: 0; border: 1.5px solid var(--chalk-faint); }
 .rest-day[aria-pressed="true"] { border-color: var(--gold-text); color: var(--gold-text); }
+/* Seven 44px buttons are wider than a 320px screen, so there they share the row. */
+@media (max-width: 360px) {
+  .rest-days { display: flex; width: 100%; }
+  .rest-day { flex: 1; min-width: 0; }
+}
 
 @media (min-width: 701px) and (max-width: 1499px) and (not ((max-height: 500px) and (pointer: coarse))) {
   :root { --rail-w: 72px; }

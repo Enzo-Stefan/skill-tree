@@ -127,7 +127,11 @@ export function SkillPanel({
           <div className="finish-first">
             <p className="hint">{t.panel.finishFirstLabel}</p>
             {missing.map((s) => (
-              <button key={s.id} className="btn" type="button" onClick={() => onOpenSkill(s.id)}>
+              <button key={s.id} className="btn" type="button" onClick={() => {
+                  onOpenSkill(s.id);
+                  // The button goes away with the locked skill, so focus moves to the name of the one opened.
+                  heading.current?.focus({ preventScroll: true });
+                }}>
                 {s.name}
               </button>
             ))}

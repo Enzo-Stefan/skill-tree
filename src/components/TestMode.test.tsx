@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { football } from "../data/football";
 import { weights } from "../data/weights";
 import { t } from "../i18n";
@@ -80,6 +80,47 @@ describe("closing", () => {
     fireEvent.click(screen.getByRole("button", { name: t.testMode.close }));
     fireEvent.click(screen.getByRole("button", { name: t.testMode.closeAnyway }));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks in the pause between tries, runs and sides", () => {
+    vi.useFakeTimers();
+    const after = (id: string, act: () => void) => {
+      const skill = [...football.skills, ...weights.skills].find((s) => s.id === id)!;
+      const { onClose } = open({ skill, check: skill.check as RunnableCheck });
+      act();
+      fireEvent.click(screen.getByRole("button", { name: t.testMode.close }));
+      expect(onClose, id).not.toHaveBeenCalled();
+      expect(screen.getByText(t.testMode.closeWarning), id).toBeTruthy();
+      cleanup();
+    };
+    const tap = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+    after("bc5", () => {
+      tap(t.testMode.startTry);
+      tap(t.testMode.miss);
+    });
+    after("ft2", () => {
+      tap(t.testMode.start);
+      tap(t.testMode.stop);
+    });
+    after("cr2", () => {
+      tap(t.testMode.start);
+      act(() => void vi.advanceTimersByTime(46_000));
+      tap(t.testMode.nextSide);
+    });
+    vi.useRealTimers();
+  });
+
+  it("drops the question on Start again, and returns focus to Close on Keep going", () => {
+    open(untimedHits());
+    const tap = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+    tap(t.testMode.hit);
+    tap(t.testMode.close);
+    tap(t.testMode.keepGoing);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: t.testMode.close }));
+    tap(t.testMode.close);
+    tap(t.testMode.restart);
+    tap(t.testMode.hit);
+    expect(screen.queryByText(t.testMode.closeWarning)).toBeNull();
   });
 
   it("undoes the last tap and restarts from a clean state", () => {
