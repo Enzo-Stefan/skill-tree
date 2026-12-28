@@ -48,6 +48,8 @@ h1, h2 { letter-spacing: var(--tracking-tight); }
 .card.hero:not(.skill) { background-color: var(--surface-raised); box-shadow: inset 0 3px 0 var(--accent), var(--glow-hero), var(--shadow-raised); }
 /* Lit from above. */
 .card:not(.skill), .settings-list, .next-up, .panel, .level-picker, .dialog { background-image: var(--sheen); }
+/* Sideways, the half sheet ends in a solid button bar, so no shading that would show a strip against it. */
+@media (max-height: 500px) and (pointer: coarse) { .panel.sheet:not(.full) { background-image: none; } }
 
 .header {
   display: flex;
