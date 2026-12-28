@@ -75,6 +75,7 @@ const toRow = (userId: string, p: Partial<SavedProgress>): Row => {
 const rowDone = (user: string) => [...((server.progress.get(user)?.done as string[]) ?? [])].sort();
 const xpKeys = (user: string) => [...(server.xp.get(user)?.keys() ?? [])];
 const tick = () => act(async () => void (await vi.advanceTimersByTimeAsync(900)));
+const reload = vi.fn();
 
 /**
  * One tab of the app: the progress is read from storage when it opens (as after a sign-in reload), lives in
@@ -90,7 +91,7 @@ function openTab(userId: string | null, withXp = false) {
         saveProgress(T, new Set(p.done));
         queueMicrotask(() => act(() => hook.rerender(current)));
       };
-      const cloud = useCloudSync({ tree: football, ...props, apply, onMessage: vi.fn() });
+      const cloud = useCloudSync({ tree: football, ...props, apply, onMessage: vi.fn(), reload });
       const done = new Set(props.progress.done);
       const xp = useXp(football, withXp ? props.userId : null, cloud.status, done, props.progress.practiceDays);
       useRatings(football, withXp ? props.userId : null, cloud.status, done, null, 1, "2026-12-28", xp.mastery);
@@ -145,6 +146,7 @@ beforeEach(() => {
   server.loadFails = false;
   server.saveFails = false;
   server.session = "A";
+  reload.mockClear();
   localStorage.clear();
 });
 afterEach(() => {
@@ -234,5 +236,53 @@ describe("A's unsynced progress when B uses the same device", () => {
     expect(server.ratings.get("B")?.has("2026-12-14")).toBeFalsy();
     await visit("A", true);
     expect(server.ratings.get("A")?.has("2026-12-14")).toBe(true);
+  });
+});
+
+describe("two tabs", () => {
+  /** Tab 1 has A's progress in memory. A signs out, B signs in on tab 2, and tab 1 hears of it. */
+  async function switchInOtherTab(unsavedByB: boolean, withXp: boolean) {
+    server.progress.set("A", toRow("A", { done: ["root", "bc1", "bc2"] }));
+    server.progress.set("B", toRow("B", { done: ["root"] }));
+    const tab1 = openTab("A", withXp);
+    await tick();
+    tab1.signIn(null);
+    await tick();
+    const tab2 = openTab("B", withXp);
+    server.session = "B";
+    await tick();
+    if (unsavedByB) {
+      server.saveFails = true;
+      tab2.setDone(["root", "bc3"]);
+      await tick();
+      server.saveFails = false;
+    }
+    tab1.signIn("B");
+    await tick();
+    return tab1;
+  }
+
+  for (const unsavedByB of [true, false])
+    it(`does not merge A's progress or XP into B (B ${unsavedByB ? "has" : "has no"} unsaved changes)`, async () => {
+      await switchInOtherTab(unsavedByB, true);
+      expect(rowDone("B")).not.toContain("bc1");
+      expect(rowDone("B")).not.toContain("bc2");
+      expect(xpKeys("B").filter((k) => /bc[12]/.test(k))).toEqual([]);
+      expect(reload).toHaveBeenCalled();
+    });
+
+  it("reloads as soon as the other tab changes the account, keeping B's unsaved changes for the reload", async () => {
+    server.progress.set("B", toRow("B", { done: ["root"] }));
+    server.progress.set("A", toRow("A", { done: ["root", "bc1"] }));
+    const tab1 = await visit("A");
+    localStorage.setItem(`skill-tree:${T}:synced-account`, "B");
+    localStorage.setItem(`skill-tree:${T}:unsaved`, "1");
+    saveProgress(T, new Set(["root", "bc3"]));
+    act(() => void window.dispatchEvent(new StorageEvent("storage", { key: `skill-tree:${T}:synced-account`, newValue: "B" })));
+    expect(reload).toHaveBeenCalled();
+    tab1.unmount();
+    const fresh = await visit("B");
+    expect(fresh.shown()).toEqual(["bc3", "root"]);
+    expect(rowDone("B")).toEqual(["bc3", "root"]);
   });
 });

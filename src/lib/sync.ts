@@ -10,6 +10,8 @@ const liftsSyncedKey = (treeId: string) => `skill-tree:${treeId}:synced-lifts`;
 const resultsSyncedKey = (treeId: string) => `skill-tree:${treeId}:synced-results`;
 const unsavedKey = (treeId: string) => `skill-tree:${treeId}:unsaved`;
 
+export const isSyncedAccountKey = (treeId: string, key: string | null) => key === syncedKey(treeId);
+
 export function syncedAccount(treeId: string): string | null {
   try {
     return localStorage.getItem(syncedKey(treeId));
