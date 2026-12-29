@@ -180,7 +180,6 @@ export default function App() {
   const nextUp = pickerOpen || testOpen || placementId ? null : levelUpDue(tree, rung, practiceDays, today, streakState);
   const nextForTest = levelUpDue(tree, rung, practiceDays, today, streakState);
   const placementRung: Rung | null = placementId ? { levelId: placementId, step: 1 } : null;
-
   const progress: SavedProgress = useMemo(
     () => ({ done: [...done], playerLevel: playerLevelId, playerStep, practiceDays, streak: streakState, liftLog: lifts.log, results: results.results, sessions: sessions.sessions }),
     [done, playerLevelId, playerStep, practiceDays, streakState, lifts.log, results.results, sessions.sessions],

@@ -55,4 +55,40 @@ describe("Tab on the phone sheet", () => {
     expect(document.activeElement).toBe(undo);
     toast.remove();
   });
+
+  // jsdom moves no focus on Tab, so "not prevented and not moved" means the browser's own Tab runs.
+  const leftToTheBrowser = () => {
+    expect(document.activeElement).toBe(document.body);
+    expect(fireEvent.keyDown(window, { key: "Tab" })).toBe(true);
+    expect(document.activeElement).toBe(document.body);
+  };
+
+  it("does not jump to the top after Swipe up removes itself", () => {
+    panel("bc1", { sheet: true });
+    const more = document.querySelector<HTMLButtonElement>(".sheet-more")!;
+    more.focus();
+    fireEvent.click(more);
+    leftToTheBrowser();
+  });
+
+  it("does not jump to the top after the play button is replaced by the video", () => {
+    panel(football.skills.find((s) => s.video)!.id, { sheet: true });
+    const play = document.querySelector<HTMLButtonElement>(".video-poster")!;
+    play.focus();
+    fireEvent.click(play);
+    expect(document.querySelector(".panel iframe")).not.toBeNull();
+    leftToTheBrowser();
+  });
+
+  it("lets Tab go while the sheet is sliding away", () => {
+    const main = document.body.appendChild(document.createElement("main"));
+    main.setAttribute("data-sheet-closing", "true");
+    const behind = document.body.appendChild(document.createElement("button"));
+    panel("bc1", { sheet: true });
+    behind.focus();
+    fireEvent.keyDown(window, { key: "Tab" });
+    expect(document.activeElement).toBe(behind);
+    main.remove();
+    behind.remove();
+  });
 });

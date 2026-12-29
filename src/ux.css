@@ -32,11 +32,12 @@
   .app .tabbar .tabbar-item .tabbar-new { position: static; }
 }
 
-/* The narrow side rail names each icon. */
+/* The narrow side rail names each icon, and widens with the text so no name breaks. */
 @media (min-width: 701px) and (max-width: 1499px) and (not ((max-height: 500px) and (pointer: coarse))) {
+  :root { --rail-w: max(72px, 4.5rem); }
   .app .tabbar { padding-inline: 4px; }
   .app .tabbar .tabbar-item { flex-direction: column; gap: 2px; min-height: 56px; font-size: var(--fs-12); text-align: center; }
-  .app .tabbar .tabbar-item span:not(.tabbar-new) { position: static; width: auto; max-width: 100%; height: auto; overflow: visible; clip-path: none; white-space: normal; overflow-wrap: anywhere; }
+  .app .tabbar .tabbar-item span:not(.tabbar-new):not(.sr-only) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: nowrap; }
 }
 
 /* Very large text can make a dialog taller than the screen; its last button must stay reachable. */

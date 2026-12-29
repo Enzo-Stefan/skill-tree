@@ -101,7 +101,7 @@ export function SkillPanel({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !document.querySelector(".overlay")) onCloseRef.current?.();
       // The sheet covers the screen behind it, so Tab stays inside while nothing else is on top.
-      if (e.key === "Tab" && !document.querySelector(".overlay, .dialog")) keepTabInside(e, sheetRef.current);
+      if (e.key === "Tab" && !document.querySelector(".overlay, .dialog, [data-sheet-closing]")) keepTabInside(e, sheetRef.current);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -367,6 +367,8 @@ function keepTabInside(e: KeyboardEvent, box: HTMLElement | null) {
   const toast = [...document.querySelectorAll(".toast")].flatMap(inside);
   const groups = [sheet, toast].filter((g) => g.length > 0);
   const active = document.activeElement as HTMLElement;
+  // A button that removes itself leaves focus on the page; the browser's own Tab carries on from that spot.
+  if (active === document.body) return;
   const at = groups.findIndex((g) => g.includes(active));
   if (at === -1 && box.contains(active) && active !== box) return;
   const step = e.shiftKey ? -1 : 1;
