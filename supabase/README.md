@@ -80,6 +80,10 @@ A failed email does not fail the report. The webhook is asynchronous, so a mail 
 
 `own_achievements` holds the trophies and skills players add themselves in the Career view. Players read their own rows and write through `save_own_achievements()`, which keeps at most 100 live entries and 5000 rows in total (deleted ones included) per player and sport; a deleted entry stays as an empty row so it is not restored by another device. Its XP (50 each, at most 10) is worked out in the app, is never written to `xp_events` and is not read by the leaderboard. Run `migrations/013_own_achievements.sql` to sync them across devices. Until then they are saved in the browser only. Then run `migrations/014_own_achievements_errors.sql`, which makes `save_own_achievements()` skip an entry with a missing id or a bad value instead of failing the whole save.
 
+## Size limits (015)
+
+Run `migrations/015_progress_limits.sql`. It stops one account from filling the database: `public.progress` accepts only the trees that exist, and each of its lists has a size limit. A new tree has to be added to the list in a new migration, run **before** the app version with that tree goes live, or saving it fails.
+
 ## Free plan
 
 Free projects pause after a week with no activity. If sign-in stops working, open the project
