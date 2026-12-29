@@ -14,7 +14,9 @@ import { usePageHistory } from "./components/usePageHistory";
 import { PlayOfTheDay } from "./components/PlayOfTheDay";
 import { THEORY_TREE } from "./data/theory";
 import { clearAnswer } from "./lib/theory";
-import { hasNewActivity } from "./lib/stage";
+import { hasNewActivity, NO_ACTIVITY } from "./lib/stage";
+import { syncedAccount } from "./lib/sync";
+import type { TestRuns } from "./components/TestMode";
 import { SkillPanel } from "./components/SkillPanel";
 import { SkillPage } from "./components/SkillPage";
 import { usePageFocus } from "./lib/usePageFocus";
@@ -34,6 +36,7 @@ import { AreasScreen } from "./components/AreasScreen";
 import { TabBar } from "./components/TabBar";
 import { barTab, isMenuScreen, TABS, type Tab } from "./components/tabs";
 import { MenuScreen } from "./components/MenuScreen";
+import { BackButton } from "./components/BackButton";
 import { CareerView } from "./components/CareerView";
 import { useStage } from "./lib/useStage";
 import { useLedger } from "./lib/useLedger";
@@ -81,12 +84,13 @@ import { useCloudSync } from "./lib/useCloudSync";
 import { levelStepOf } from "./lib/ratings";
 import { atTopStep, nextTier } from "./lib/mastery";
 import { useCard } from "./lib/useCard";
+import { useAccountActions } from "./components/useAccountActions";
 import { LeaderboardScreen } from "./components/LeaderboardScreen";
 import { challengeCards } from "./lib/dashboard";
 import { AppDialogs } from "./components/AppDialogs";
 import { useLeaderboardProfile } from "./lib/useLeaderboardProfile";
 import { LEADERBOARD_TREE } from "./lib/leaderboardApi";
-import { chooseLanguage, language, t, type Language } from "./i18n";
+import { language, t } from "./i18n";
 
 const trees = treesIn(language);
 
@@ -186,9 +190,12 @@ export default function App() {
   const leaderboard = useLeaderboardProfile(auth.account?.id ?? null);
   const hasLeaderboard = tree.id === LEADERBOARD_TREE;
   const accountId = auth.account?.id ?? null;
+  // Test counts left by Back, so opening the test again carries on. Each account gets its own.
+  const { testRuns } = useMemo(() => ({ accountId, testRuns: new Map() as TestRuns }), [accountId]);
   const cloud = useCloudSync({ tree, userId: auth.account?.id ?? null, progress, apply: applySaved, onMessage: showToast });
   const { showAll, stage, tabs, freshTabs, setFreshTabs, setMenuDot, barFresh, noteActivity, chooseShowAll, reveal } = useStage({
     accountId,
+    dataOwner: () => syncedAccount(tree.id),
     authLoading: auth.loading,
     cloudStatus: cloud.status,
     hasLeaderboard,
@@ -205,41 +212,28 @@ export default function App() {
     setTab,
   });
   const [profileOpen, setProfileOpen] = useState(false);
-  const { card: playerCard, setCard: setPlayerCard, pending: cardPending } = useCard(auth.account?.id ?? null, cloud.status, showToast);
+  const { card: playerCard, setCard: setPlayerCard, pending: cardPending, failed: cardFailed, flush: flushCard } = useCard(accountId, cloud.status, showToast, auth.loading);
   const progressLoading = auth.loading || (!!auth.account && (cloud.status === "off" || cloud.status === "loading"));
-  const cardUnknown = auth.loading || cardPending;
+  const levelUnknown = progressLoading && playerLevelId === null;
+  const changeLevel = hasLevels && !levelUnknown ? openPicker : undefined;
+  const cardUnknown = auth.loading || cardPending || cardFailed;
   const cardIncomplete = cardUnknown && (playerCard.position === null || playerCard.foot === null);
-  const accountAuth = {
-    ...auth,
-    signOut: async () => {
-      await cloud.flush();
-      await auth.signOut();
-    },
-    deleteAccount: async () => {
-      cloud.discard();
-      return auth.deleteAccount();
-    },
-  };
+  const { accountAuth, flushAll, switchLanguage } = useAccountActions({ auth, cloud, flushCard, showToast });
 
   const treeChoices = treeSummaries(trees, tree, upcomingTrees).map((choice) =>
     choice.active ? { ...choice, done: tree.skills.filter((s) => done.has(s.id)).length } : choice,
   );
 
   async function switchToTree(id: string) {
-    await Promise.race([cloud.flush(), new Promise((resolve) => window.setTimeout(resolve, 3000))]);
+    await flushAll();
     window.history.replaceState(window.history.state, "", withoutSkillParam(window.location.href));
     switchTree(trees, tree, id);
   }
 
-  async function switchLanguage(code: Language | null) {
-    await Promise.race([cloud.flush(), new Promise((resolve) => window.setTimeout(resolve, 3000))]);
-    if (chooseLanguage(code) === "notSaved") showToast(t.app.languageNotSaved);
-  }
-
-  function applySaved(p: SavedProgress) {
+  function applySaved(p: SavedProgress, foreign: boolean) {
     const saved = { practiceDays: p.practiceDays, streakSince: p.streak.since, sessions: p.sessions ?? [], liftLog: p.liftLog ?? [], results: p.results ?? [] };
     const local = { practiceDays, streakSince: streakState.since, sessions: sessions.sessions, liftLog: lifts.log, results: results.results };
-    if (hasNewActivity(saved, local)) {
+    if (hasNewActivity(saved, foreign ? NO_ACTIVITY : local)) {
       noteActivity(true);
     }
     setDone(new Set(p.done));
@@ -248,13 +242,17 @@ export default function App() {
     sessions.replace(p.sessions ?? []);
     setPracticeDays(p.practiceDays);
     savePracticeDays(tree.id, p.practiceDays);
+    setPlayerLevelId(p.playerLevel);
+    setPlayerStep(p.playerStep);
+    updateStreak(p.streak);
     if (p.playerLevel) {
-      setPlayerLevelId(p.playerLevel);
       savePlayerLevel(tree.id, p.playerLevel);
-      setPlayerStep(p.playerStep);
       savePlayerStep(tree.id, p.playerStep);
-      updateStreak(p.streak);
       setPickerOpen(false);
+    } else if (playerLevelId !== null) {
+      // An account without a level (another account, or reset elsewhere). A guest's own level arrives merged in `p`.
+      clearPlayerLevel(tree.id);
+      setLevelAsked(false);
     }
   }
 
@@ -329,12 +327,6 @@ export default function App() {
     setTourStep(0);
   }
 
-  function endTour() {
-    setTourStep(null);
-    // After the chooser has gone back to where it was.
-    window.setTimeout(() => document.querySelector<HTMLElement>(".chooser-title")?.focus({ preventScroll: true }));
-  }
-
   const { openPage, closePage, poppingMenuScreen } = usePageHistory({
     tree,
     trees,
@@ -378,10 +370,11 @@ export default function App() {
     focusSkill(id);
   }
 
-  // The history entry only means something while the sheet is open. After a reload it would be an empty step
-  // that Back appears to do nothing on, so drop its mark.
+  // These marks only mean something while the sheet or Menu screen is open. After a reload they would leave a
+  // step that Back appears to do nothing on, so drop them.
   useEffect(() => {
-    if (window.history.state?.skillSheet) window.history.replaceState({ ...window.history.state, skillSheet: false }, "");
+    const { skillSheet, menuScreen } = window.history.state ?? {};
+    if (skillSheet || menuScreen) window.history.replaceState({ ...window.history.state, skillSheet: false, menuScreen: null }, "");
   }, []);
 
   useSheetHistory(isPhone, sheetOpen, () => closeSheet(), () => setSheetOpen(true), sheetInHistory);
@@ -419,6 +412,7 @@ export default function App() {
     clearAnswer(tree.id);
     planState.clearTicks();
     setTestOpen(false);
+    testRuns.clear();
     setSelectedId(tree.skills[0].id);
     setBranchId(null);
     saveActiveBranch(tree.id, null);
@@ -510,7 +504,7 @@ export default function App() {
 
   function goTo(next: Tab, fromTabBar = false) {
     reveal(next);
-    setFreshTabs((prev) => prev.filter((x) => x !== next));
+    setFreshTabs((prev) => prev.filter((x) => x !== next && !(next === "stats" && x === "progress")));
     if (next === "menu") setMenuDot(false);
     if (next !== tab) {
       const content = document.querySelector<HTMLElement>(".content");
@@ -528,7 +522,9 @@ export default function App() {
       poppingMenuScreen.current = true;
       window.history.back();
     } else if (leavingMenuScreen) window.history.replaceState({ ...window.history.state, menuScreen: null }, "");
-    if (pageId) {
+    // From the tab bar the page's history entries are taken off too, or Back would have steps that show nothing.
+    if (pageId && fromTabBar) closePage();
+    else if (pageId) {
       window.history.replaceState(window.history.state, "", withoutSkillParam(window.location.href));
       setPageId(null);
     }
@@ -552,7 +548,7 @@ export default function App() {
         onClose={beside && isPhone ? () => closeSheet() : undefined}
         playerLevelName={playerRungName}
         target={targetFor(tree, skill, rung, language)}
-        onChangeLevel={openPicker}
+        onChangeLevel={levelUnknown ? undefined : openPicker}
         lifts={lifts}
         timeLimit={timeLimit(tree, skill, rung)}
         results={results}
@@ -562,6 +558,7 @@ export default function App() {
           if (!planState.added.includes(id)) reveal("plan", true);
           planState.toggleAdded(id);
         }}
+        testRuns={testRuns}
         onCopyLink={copySkillLink}
         onOpenPage={beside ? openPage : undefined}
         onOpenSkill={beside ? select : openPage}
@@ -589,9 +586,9 @@ export default function App() {
             tree={tree}
             doneCount={done.size}
             playerLevelName={playerRungName}
-            onChangeLevel={hasLevels ? openPicker : undefined}
+            onChangeLevel={changeLevel}
           />
-          {nextUp && !stepHere && <LevelUpBanner onYes={() => setTestOpen(true)} onLater={askLater} />}
+          {nextUp && !stepHere && !progressLoading && <LevelUpBanner onYes={() => setTestOpen(true)} onLater={askLater} />}
           <main data-sheet-closing={sheetExit.closing || undefined}>
             <div className="train-col">
               <TrainChooser
@@ -691,6 +688,7 @@ export default function App() {
             suggestedName={suggested?.name}
             allDone={tree.skills.every((s) => done.has(s.id))}
             onOpenProgress={() => goTo("progress")}
+            onBack={leaveMenuScreen}
             onPickSkill={continueSuggested}
           />
         )}
@@ -712,21 +710,23 @@ export default function App() {
         {tab === "career" && (
           <section className="screen" aria-labelledby="career-title">
             <div className="screen-head">
+              <BackButton onClick={leaveMenuScreen} />
               <h1 id="career-title" className="screen-title">{t.career.career}</h1>
             </div>
             <CareerView tree={tree} done={done} practiceDays={practiceDays} today={today} sessions={sessions.sessions} results={results.results} playerLevelId={playerLevelId} xpEvents={xp.events} ratingHistory={ratingHistory ?? []} liftLog={lifts.log} own={own} />
           </section>
         )}
-        {tab === "progress" && (
+        {(tab === "progress" || tab === "stats") && (
           <ProgressScreen
+            onBack={tab === "stats" ? leaveMenuScreen : undefined}
             tree={tree}
             xp={shownXp}
             ratings={hasLevels ? ratings : undefined}
             ratingHistory={ratingHistory}
             hasProgress={done.size > 0}
-            card={cardIncomplete ? undefined : playerCard}
+            card={auth.loading || cardIncomplete ? undefined : playerCard}
             onCardChange={setPlayerCard}
-            onShareCard={() => shareProfileCard(ratings, playerCard)}
+            onShareCard={() => shareProfileCard(ratings, auth.loading ? { position: null, foot: null } : playerCard)}
             done={done}
             playerLevelName={playerRungName}
             playerStep={playerStep}
@@ -745,10 +745,11 @@ export default function App() {
         )}
         {tab === "settings" && (
           <SettingsScreen
+            onBack={leaveMenuScreen}
             auth={accountAuth}
             treeName={tree.shortName ?? tree.title}
             playerLevelName={playerRungName}
-            onChangeLevel={hasLevels ? openPicker : undefined}
+            onChangeLevel={changeLevel}
             onCopy={copy}
             onReset={reset}
             onLanguage={(code) => void switchLanguage(code)}
@@ -788,7 +789,7 @@ export default function App() {
         showToast={showToast}
         tourStep={tourStep}
         setTourStep={setTourStep}
-        endTour={endTour}
+        tab={tab}
         celebration={celebration}
         sharing={sharing}
         setSharing={setSharing}

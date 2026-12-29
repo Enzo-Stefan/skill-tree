@@ -39,6 +39,8 @@ export const en = {
     skipForNow: "Skip for now",
   },
   tabs: {
+    stats: "My stats",
+    backToMenu: "Back to Menu",
     label: "Main",
     brand: APP_NAME,
     train: "Train",
@@ -281,6 +283,9 @@ export const en = {
     about: "About",
     tutorial: "Show the tutorial",
     tutorialSub: "A short tour of the app",
+    tips: "Show screen tips again",
+    tipsSub: "The short help on each screen",
+    tipsReset: "Tips will show when you open each screen",
     privacy: "Privacy policy",
     privacySub: "What we save and how to delete it",
     feedback: "Send feedback",
@@ -312,6 +317,7 @@ export const en = {
     change: (name: string) => `${name}. Change area`,
   },
   tour: {
+    close: "Close",
     count: (step: number, total: number) => `${step} of ${total}`,
     next: "Next",
     back: "Back",
@@ -335,6 +341,36 @@ export const en = {
     skills: "Skills",
     xp: "XP",
     week: "Days this week",
+  },
+  screenTips: {
+    progress: {
+      points: { title: "Your points", body: "You get points (XP) when you train. Points raise your form level." },
+      week: { title: "This week", body: "See the days you trained. Train 3 days a week to keep your streak." },
+      more: { title: "See more", body: "Tap a row to open it and see more about your progress." },
+    },
+    areas: {
+      switch: { title: "Areas", body: "Tap here to change what you train." },
+      parts: { title: "Parts", body: "Each area has parts. Pick one to see its skills." },
+      album: { title: "Album", body: "Each skill you pass adds a sticker. Tap a sticker to open the skill." },
+    },
+    plan: {
+      views: { title: "Your plan", body: "This is your training plan. The Today view shows what to do now." },
+      week: { title: "Your week", body: "Tap Week to see your training days and rest days." },
+    },
+    career: {
+      totals: { title: "Your career", body: "Everything you have done since you started." },
+      xp: { title: "XP per week", body: "See your XP for the last 8 weeks." },
+      history: { title: "Look further down", body: "Here you find your ratings and ranks." },
+    },
+    leaderboard: {
+      rank: { title: "Leaderboard", body: "Compare your skills with other players." },
+      join: { title: "Join in", body: "You only appear on the list if you choose to join." },
+      compare: { title: "Who to compare with", body: "Pick Worldwide, or your continent or country." },
+    },
+    settings: {
+      options: { title: "Settings", body: "Change things here, like colours and language." },
+      again: { title: "Need help again?", body: "See the tutorial and these tips again from here." },
+    },
   },
   chooser: {
     areaTitle: "What do you want to train?",
@@ -573,7 +609,6 @@ export const en = {
   leaderboard: {
     title: "Leaderboard",
     open: "See the leaderboard",
-    back: "Back",
     scopeLabel: "Where",
     scopes: { global: "Worldwide", continent: "Continent", hemisphere: "Hemisphere", country: "Country" },
     testLabel: "Ranked by",
@@ -625,6 +660,7 @@ export const en = {
     edit: "Name and place",
     leave: "Leave the leaderboard",
     leaveSub: "Your row disappears right away",
+    loading: "Loading your leaderboard profile…",
     loadFailed: "Failed to load your leaderboard profile. Check your connection and try again.",
     retry: "Retry",
     needAccount: "Sign in to join the leaderboard.",

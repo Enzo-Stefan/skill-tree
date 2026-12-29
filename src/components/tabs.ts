@@ -1,12 +1,12 @@
 import { can, FEATURE_STAGE, type Feature } from "../lib/stage";
 
-export type Tab = "train" | "areas" | "progress" | "menu" | "plan" | "career" | "leaderboard" | "settings";
+export type Tab = "train" | "areas" | "progress" | "menu" | "stats" | "plan" | "career" | "leaderboard" | "settings";
 
 export type BarTab = "train" | "progress" | "menu";
 
 export const TABS: BarTab[] = ["train", "progress", "menu"];
 
-export const MENU_SCREENS: Tab[] = ["plan", "career", "leaderboard", "settings"];
+export const MENU_SCREENS: Tab[] = ["stats", "plan", "career", "leaderboard", "settings"];
 
 export const isMenuScreen = (tab: Tab): boolean => MENU_SCREENS.includes(tab);
 
@@ -15,7 +15,7 @@ export const barTab = (tab: Tab): BarTab => {
   return TABS.find((bar) => bar === tab) ?? "menu";
 };
 
-const GATED: Partial<Record<Tab, Feature>> = { progress: "progress", plan: "plan", career: "career", leaderboard: "leaderboard" };
+const GATED: Partial<Record<Tab, Feature>> = { progress: "progress", stats: "progress", plan: "plan", career: "career", leaderboard: "leaderboard" };
 
 export function stageForTab(tab: Tab): number {
   const feature = GATED[tab];

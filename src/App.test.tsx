@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { football } from "./data/football";
 import { nextSkill, saveProgress } from "./lib/progress";
 import { t } from "./i18n";
+import { saveScreenTipSeen, TIP_SCREENS } from "./lib/tutorial";
 import App from "./App";
 
 afterEach(cleanup);
@@ -24,6 +25,8 @@ const showAll = () => localStorage.setItem("skill-tree:show-all:guest", "1");
 const continueButtons = () => screen.queryAllByRole("button", { name: /^Continue:/ });
 
 beforeEach(() => localStorage.clear());
+// The screen tips have their own tests.
+beforeEach(() => TIP_SCREENS.forEach(saveScreenTipSeen));
 
 describe("App More section", () => {
   it("has the area pill but no Strength handle", () => {
