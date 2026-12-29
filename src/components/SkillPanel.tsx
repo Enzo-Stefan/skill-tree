@@ -100,6 +100,8 @@ export function SkillPanel({
     if (!isSheet || hidden) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !document.querySelector(".overlay")) onCloseRef.current?.();
+      // The sheet covers the screen behind it, so Tab stays inside while nothing else is on top.
+      if (e.key === "Tab" && !document.querySelector(".overlay, .dialog")) keepTabInside(e, sheetRef.current);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -324,10 +326,11 @@ export function SkillPanel({
             </span>
           </div>
           {headline}
-          {drill}
+          {/* The test and both ways to pass it stay together, above the drill and its video. */}
           {testBlock}
-          {rest}
           {state !== "locked" && <div className="panel-actions">{passOrUndo}</div>}
+          {drill}
+          {rest}
         </div>
       )}
 
@@ -352,4 +355,26 @@ export function SkillPanel({
       )}
     </aside>
   );
+}
+
+const FOCUSABLE = "button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, iframe";
+
+/** Tab goes round the sheet and, when one is showing, the toast, whose Undo would otherwise be out of reach. */
+function keepTabInside(e: KeyboardEvent, box: HTMLElement | null) {
+  if (!box) return;
+  const inside = (el: Element) => [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((f) => f.checkVisibility?.() ?? true);
+  const sheet = inside(box);
+  const toast = [...document.querySelectorAll(".toast")].flatMap(inside);
+  const groups = [sheet, toast].filter((g) => g.length > 0);
+  const active = document.activeElement as HTMLElement;
+  const at = groups.findIndex((g) => g.includes(active));
+  if (at === -1 && box.contains(active) && active !== box) return;
+  const step = e.shiftKey ? -1 : 1;
+  const group = groups[at];
+  if (group && active !== group[e.shiftKey ? 0 : group.length - 1]) return;
+  const next = groups[at === -1 ? 0 : (at + step + groups.length) % groups.length];
+  const target = next?.[e.shiftKey ? next.length - 1 : 0];
+  if (!target) return;
+  e.preventDefault();
+  target.focus();
 }

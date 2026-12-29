@@ -215,6 +215,7 @@ export const es: Strings = {
     ratingsTitle: "Valoraciones en el tiempo",
     ratingsNote: "Cada línea tiene su propia escala y muestra un punto por semana registrada, así que las semanas no están igualmente espaciadas y las líneas no se pueden comparar entre ramas.",
     ratingsEmpty: "Tus valoraciones por rama aparecerán aquí cuando se registre una semana.",
+    ratingsSoon: "Tu evolución aparecerá aquí cuando haya valoraciones de dos semanas.",
     lineValues: (first: number, last: number) => `${first} a ${last}`,
     lineLabel: (branch: string, first: number, last: number) => `La valoración de ${branch} pasó de ${first} a ${last}`,
     ranksTitle: "Rangos alcanzados",

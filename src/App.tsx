@@ -91,9 +91,7 @@ import { AppDialogs } from "./components/AppDialogs";
 import { useLeaderboardProfile } from "./lib/useLeaderboardProfile";
 import { LEADERBOARD_TREE } from "./lib/leaderboardApi";
 import { language, t } from "./i18n";
-
 const trees = treesIn(language);
-
 export default function App() {
   const [link] = useState(() => skillFromSearch(trees, window.location.search));
   const [tree] = useState(() => link?.tree ?? activeTree(trees));

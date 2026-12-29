@@ -217,6 +217,7 @@ export const en = {
     ratingsTitle: "Ratings over time",
     ratingsNote: "Each line has its own scale and shows one point per tracked week, so weeks are not evenly spaced and lines are not comparable between branches.",
     ratingsEmpty: "Your branch ratings will show here once a week has been tracked.",
+    ratingsSoon: "Your trend shows here after two weeks of ratings.",
     lineValues: (first: number, last: number) => `${first} to ${last}`,
     lineLabel: (branch: string, first: number, last: number) => `${branch} rating went from ${first} to ${last}`,
     ranksTitle: "Ranks reached",

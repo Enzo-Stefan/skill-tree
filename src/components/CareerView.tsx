@@ -40,6 +40,8 @@ export function CareerView({ tree, done, practiceDays, today, sessions, results,
   const allXp = useMemo(() => [...xpEvents, ...ownXpEvents(own?.items ?? [])], [xpEvents, own]);
   const weeks = useMemo(() => xpPerWeek(allXp, today, XP_WEEKS), [allXp, today]);
   const lines = useMemo(() => branchLines(tree, ratingHistory), [tree, ratingHistory]);
+  // One tracked week draws only dots, which reads as an empty chart.
+  const hasTrend = lines.some((l) => l.points);
   const ranks = useMemo(() => ranksReached(tree, done, xpEvents), [tree, done, xpEvents]);
   const { hours, minutes } = splitMinutes(totals.minutes);
   const maxWeek = Math.max(1, ...weeks.map((w) => w.xp));
@@ -96,8 +98,8 @@ export function CareerView({ tree, done, practiceDays, today, sessions, results,
         <h2 className="card-label" id="career-ratings">
           {t.career.ratingsTitle}
         </h2>
-        {lines.length === 0 ? (
-          <p className="card-note">{t.career.ratingsEmpty}</p>
+        {!hasTrend ? (
+          <p className="card-note">{lines.length === 0 ? t.career.ratingsEmpty : t.career.ratingsSoon}</p>
         ) : (
           <ul className="career-lines">
             {lines.map((l) => {
@@ -117,7 +119,7 @@ export function CareerView({ tree, done, practiceDays, today, sessions, results,
             })}
           </ul>
         )}
-        {lines.length > 0 && <p className="card-note">{t.career.ratingsNote}</p>}
+        {hasTrend && <p className="card-note">{t.career.ratingsNote}</p>}
       </section>
 
       <section className="card" aria-labelledby="career-ranks">

@@ -32,12 +32,11 @@ describe("CareerView", () => {
     expect(screen.getAllByText("Before tracking").length).toBeGreaterThan(0);
   });
 
-  it("draws a single rating snapshot as a round dot, not a stretched circle", () => {
+  it("says when the trend will show instead of drawing one week as dots", () => {
     const { container } = render(<CareerView {...base} ratingHistory={[snapshot("2026-11-16", 40)]} />);
-    const dot = container.querySelector(".career-lines svg line");
-    expect(dot).not.toBeNull();
-    expect(dot?.getAttribute("stroke-linecap")).toBe("round");
-    expect(container.querySelector(".career-lines svg circle")).toBeNull();
+    expect(screen.getByText(t.career.ratingsSoon)).toBeTruthy();
+    expect(container.querySelector(".career-lines")).toBeNull();
+    expect(screen.queryByText(t.career.ratingsNote)).toBeNull();
   });
 
   it("draws a polyline for two or more snapshots", () => {
