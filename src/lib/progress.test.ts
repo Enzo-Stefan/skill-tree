@@ -343,9 +343,9 @@ describe("numbers in the reader's language", () => {
   it("builds the copy text from the words it's given, English by default", async () => {
     const { progressSummary } = await import("./progress");
     const english = progressSummary(football, new Set(["root"]), { levelId: "beginner", step: 2 });
-    expect(english.split("\n")[0]).toBe("My hapi skill: 1/32 skills, rank Sunday League. Training at Beginner 2.");
+    expect(english.split("\n")[0]).toBe("My skill tree: 1/32 skills, rank Sunday League. Training at Beginner 2.");
     const words = { headline: (title: string, d: number, total: number, rank: string) => `Mi ${title}: ${d}/${total}, ${rank}.`, training: (r: string) => ` En ${r}.` };
-    expect(progressSummary(football, new Set(["root"]), null, words).split("\n")[0]).toBe("Mi hapi skill: 1/32, Sunday League.");
+    expect(progressSummary(football, new Set(["root"]), null, words).split("\n")[0]).toBe("Mi skill tree: 1/32, Sunday League.");
   });
 
   it("builds the Spanish copy text from es.summary, with the level line", async () => {
@@ -354,7 +354,7 @@ describe("numbers in the reader's language", () => {
     const { treesIn } = await import("../data");
     const footballEs = treesIn("es")[0];
     const text = progressSummary(footballEs, new Set(["root"]), { levelId: "beginner", step: 2 }, es.summary);
-    expect(text.split("\n")[0]).toBe("Mi hapi skill: 1/32 habilidades, rango Liga de barrio. Entreno en Principiante 2.");
+    expect(text.split("\n")[0]).toBe("Mi skill tree: 1/32 habilidades, rango Liga de barrio. Entreno en Principiante 2.");
     expect(text.split("\n")[1]).toBe("Control: 0/5");
   });
 });

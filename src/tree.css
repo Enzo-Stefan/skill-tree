@@ -129,11 +129,14 @@
   gap: 2px;
   border-radius: var(--radius-pill);
   border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--brand-edge);
   background: var(--m);
   z-index: 1;
 }
 .mastery i { width: 4px; height: 4px; border-radius: 50%; background: var(--on-brand); }
 .mastery.silver { --m: var(--brand-silver); }
+/* Silver is white in dark mode and black in light mode, so its dots follow the page colour. */
+.mastery.silver i { background: var(--bg); }
 .mastery.gold { --m: var(--brand-gold); }
 .skill.available .skill-node { border: 2px solid var(--fg); background: var(--glass-strong); box-shadow: 0 0 0 4px var(--node-ring); }
 .skill.done .skill-node { border-color: var(--c-ink, var(--fg)); background: color-mix(in srgb, var(--c-ink, var(--fg)) 16%, var(--glass-solid)); color: var(--fg); box-shadow: var(--node-done-glow); }

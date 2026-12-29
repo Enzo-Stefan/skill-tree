@@ -309,6 +309,7 @@ function Display({ state, now }: { state: RunState; now: number }) {
           {state.times.map((time, i) => (
             <li key={i} className={state.limit !== null && time >= state.limit ? "slow" : undefined}>
               {formatClock(time, true, language)}
+              {state.limit !== null && time >= state.limit && <span className="sr-only">{t.testMode.overLimit}</span>}
             </li>
           ))}
         </ol>

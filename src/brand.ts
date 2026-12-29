@@ -1,1 +1,1 @@
-export const APP_NAME = "hapi skill";
+export const APP_NAME = "skill tree";

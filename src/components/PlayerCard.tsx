@@ -151,7 +151,7 @@ export function PlayerCard({ tree, ratings, history, hasProgress, rank, card, on
                 <li key={b.id}>
                   <span className="player-ratings-name">{b.name}</span>
                   <span className="player-ratings-bar" aria-hidden="true">
-                    <span style={{ width: `${value}%`, background: b.color } as CSSProperties} />
+                    <span style={{ width: `${value}%`, background: "var(--accent-ink)" } as CSSProperties} />
                   </span>
                   <strong>
                     {value}

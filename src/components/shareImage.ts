@@ -5,16 +5,16 @@ import { t } from "../i18n";
 export const SHARE_WIDTH = 1080;
 export const SHARE_HEIGHT = 1350;
 
-export const BG = "#0b0c0e";
-export const FG = "#f3f4f6";
-export const FG_2 = "#a7adb9";
-export const FG_FAINT = "rgba(201, 209, 227, 0.16)";
-export const TIER_GOLD = "#f2c14e";
-export const TIER_SILVER = "#c9d1e3";
-export const TIER_BRONZE = "#b4783c";
-export const GLOW = "rgba(201, 209, 227, 0.07)";
-export const GLOW_CLEAR = "rgba(201, 209, 227, 0)";
-/** Same recipe as --branch-mix and --branch-grey in index.css: a branch colour is this much itself, the rest grey. */
+export const BG = "#000000";
+export const FG = "#ffffff";
+export const FG_2 = "rgba(255, 255, 255, 0.72)";
+export const FG_FAINT = "rgba(255, 255, 255, 0.16)";
+export const TIER_GOLD = "#b8ff2f";
+export const TIER_SILVER = "#ffffff";
+export const TIER_BRONZE = "rgba(255, 255, 255, 0.5)";
+export const GLOW = "rgba(0, 0, 0, 0)";
+export const GLOW_CLEAR = "rgba(0, 0, 0, 0)";
+/** Same recipe as --branch-mix and --branch-grey: a branch colour is this much itself, the rest grey. */
 const BRANCH_MIX = 0.55;
 const BRANCH_GREY = [0x8c, 0x8c, 0x8c];
 export const BODY = '-apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';

@@ -7,6 +7,7 @@ import { SignInDialog } from "./SignInDialog";
 import type { LeaderboardProfileState } from "../lib/useLeaderboardProfile";
 import { resetScreenTips } from "../lib/tutorial";
 import { chooseTheme, THEME_PREFERENCES, themePreference, type ThemePreference } from "../lib/theme";
+import { APP_ICONS, chooseAppIcon, savedAppIcon, type AppIcon } from "../lib/appIcon";
 import { deviceLanguage, LANGUAGES, savedLanguage, t, type Language } from "../i18n";
 
 interface Props {
@@ -108,6 +109,7 @@ export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel,
       )}
 
       <ThemeGroup onMessage={onMessage} />
+      <IconGroup onMessage={onMessage} />
 
       <LanguageGroup onLanguage={onLanguage} />
 
@@ -293,6 +295,24 @@ function ThemeGroup({ onMessage }: { onMessage?: (text: string) => void }) {
         ))}
       </div>
     </section>
+  );
+}
+
+function IconGroup({ onMessage }: { onMessage?: (text: string) => void }) {
+  const [choice, setChoice] = useState(savedAppIcon);
+  const names: Record<AppIcon, string> = { dark: t.settings.themeDark, light: t.settings.themeLight };
+
+  function pick(next: AppIcon) {
+    setChoice(next);
+    if (!chooseAppIcon(next)) onMessage?.(t.settings.themeNotSaved);
+  }
+
+  return (
+    <Group title={t.settings.appIcon}>
+      {APP_ICONS.map((option) => (
+        <Row key={option} label={names[option]} sub={option === "dark" ? t.settings.appIconSub : undefined} checked={choice === option} onClick={() => pick(option)} />
+      ))}
+    </Group>
   );
 }
 

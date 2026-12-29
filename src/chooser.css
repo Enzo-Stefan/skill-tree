@@ -6,7 +6,7 @@
 .chooser-title:focus { outline: none; }
 .chooser-head { display: flex; align-items: center; gap: var(--space-3); }
 .chooser-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
-.chooser-icon { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-ink); }
+.chooser-icon { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 1px solid var(--accent); border-radius: var(--radius-md); background: var(--accent); color: #000000; }
 .chooser-icon svg { width: 24px; height: 24px; }
 .chooser-chevron { width: 20px; height: 20px; flex-shrink: 0; color: var(--text-2); }
 .card.chooser-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon name chevron" "icon count chevron" "icon bar chevron"; align-items: center; column-gap: var(--space-4); row-gap: var(--space-1); width: 100%; min-height: 88px; padding: var(--space-4); text-align: left; }

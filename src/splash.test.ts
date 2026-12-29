@@ -27,6 +27,11 @@ describe("startup splash", () => {
     expect(parsed.querySelector("noscript p.splash-note")?.textContent).toContain("needs JavaScript");
   });
 
+  it("does not grow the dot over the screen until the app says it has loaded", () => {
+    const grow = [...html.matchAll(/^\s*(\S.*?)\s*\{[^}]*wm-grow 0/gm)].map((m) => m[1]);
+    expect(grow).toEqual([".splash-leave .wm-dot"]);
+  });
+
   it("offers a retry only once the splash has been up for 8 seconds", () => {
     vi.useFakeTimers();
     loadSplash();

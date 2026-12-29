@@ -271,6 +271,8 @@ export const es: Strings = {
     themeAutoSub: "Igual que tu teléfono",
     themeLight: "Claro",
     themeDark: "Oscuro",
+    appIcon: "Icono de la app",
+    appIconSub: "Se usa la próxima vez que añadas la app a tu pantalla de inicio",
     themeNotSaved: "Este navegador no pudo guardar tu elección, así que dura hasta que recargues.",
     language: "Idioma",
     phoneLanguage: "El de tu teléfono",
@@ -466,6 +468,7 @@ export const es: Strings = {
     tierTop: "Superada en el paso más alto, así que esta habilidad no puede subir más.",
   },
   testMode: {
+    overLimit: " (fuera de tiempo)",
     open: "Empezar prueba",
     timeAgain: "Cronometrar otra vez",
     openHint: "Cuenta o cronometra la prueba por ti en el campo.",

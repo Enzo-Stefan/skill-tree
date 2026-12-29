@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Wordmark } from "./components/Wordmark";
 import { treesIn, upcomingTrees } from "./data";
 import { activeBranch, activeTree, saveActiveBranch, saveActiveTree, switchTree, treeSummaries } from "./lib/activeTree";
 import { Header } from "./components/Header";
@@ -578,6 +579,7 @@ export default function App() {
         summary={[t.header.skillsCount(done.size, tree.skills.length), ...(playerRungName ? [playerRungName] : [])]}
       />
       <div className="content">
+        <div className="brandbar"><Wordmark /></div>
         <div className="train" hidden={tab !== "train" || pageId !== null} ref={trainRef}>
           <Header
             tree={tree}

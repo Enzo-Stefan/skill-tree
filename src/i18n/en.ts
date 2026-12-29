@@ -272,6 +272,8 @@ export const en = {
     themeAutoSub: "Same as your phone",
     themeLight: "Light",
     themeDark: "Dark",
+    appIcon: "App icon",
+    appIconSub: "Used the next time you add the app to your home screen",
     themeNotSaved: "This browser couldn't save your choice, so it lasts until you reload.",
     language: "Language",
     phoneLanguage: "Same as your phone",
@@ -466,6 +468,7 @@ export const en = {
     tierTop: "Passed at the top step, so this skill can't go further.",
   },
   testMode: {
+    overLimit: " (over the limit)",
     open: "Start test",
     timeAgain: "Time it again",
     openHint: "Counts or times the test for you at the pitch.",
