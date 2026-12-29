@@ -12,6 +12,7 @@ import { SkillItem } from "./SkillTree";
 import { ChooserIcon } from "./ChooserIcon";
 import { Chevron } from "./Chevron";
 import type { TrainNav } from "./trainNav";
+import { TrainHero, type HeroStats } from "./TrainHero";
 import { t } from "../i18n";
 import "../chooser.css";
 
@@ -30,9 +31,10 @@ interface Props {
   onPickPart: (branchId: string) => void;
   onBack: () => void;
   onOpenSkill: (skillId: string) => void;
+  stats?: HeroStats;
 }
 
-export function TrainChooser({ tree, trees, done, tiers, nav, suggested, celebration, switching, onPickArea, onPickPart, onBack, onOpenSkill }: Props) {
+export function TrainChooser({ tree, trees, done, tiers, nav, suggested, celebration, switching, onPickArea, onPickPart, onBack, onOpenSkill, stats }: Props) {
   const branch = tree.branches.find((b) => b.id === nav?.branch) ?? null;
   const step = !nav ? "areas" : branch ? branch.id : "parts";
   const heading = useRef<HTMLHeadingElement>(null);
@@ -103,12 +105,9 @@ export function TrainChooser({ tree, trees, done, tiers, nav, suggested, celebra
 
   if (!nav) {
     return (
-      <section className="chooser">
+      <section className={`chooser${done.size > 0 && suggested ? " has-hero" : ""}`}>
         {done.size > 0 && suggested && (
-          <button type="button" className="btn primary chooser-continue" data-skill-id={suggested.id} onClick={() => onOpenSkill(suggested.id)}>
-            {t.chooser.continue(suggested.name)}
-            <Chevron />
-          </button>
+          <TrainHero tree={tree} done={done} skill={suggested} stats={stats} onStart={() => onOpenSkill(suggested.id)} onAllSkills={() => switching === null && onPickArea(tree.id)} />
         )}
         {title(t.chooser.areaTitle)}
         <ul className="chooser-list">

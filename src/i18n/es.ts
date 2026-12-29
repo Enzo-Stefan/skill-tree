@@ -332,6 +332,16 @@ export const es: Strings = {
       settings: { title: "Menú", body: "Abre Menú y luego Ajustes para cambiar cosas o repetir este recorrido." },
     },
   },
+  hero: {
+    title: "Sube tu",
+    titleMark: "nivel.",
+    start: "Empezar a entrenar",
+    browse: "Ver habilidades",
+    streak: "Semanas de racha",
+    skills: "Habilidades",
+    xp: "XP",
+    week: "Días esta semana",
+  },
   screenTips: {
     progress: {
       points: { title: "Tus puntos", body: "Ganas puntos (XP) al entrenar. Los puntos suben tu nivel de forma." },
@@ -365,7 +375,6 @@ export const es: Strings = {
   chooser: {
     areaTitle: "¿Qué quieres entrenar?",
     partTitle: "¿Qué parte?",
-    continue: (skill: string) => `Continuar: ${skill}`,
     backToAreas: "Volver a las áreas",
     backToParts: "Volver a las partes",
     seeAll: "Ver todo",
