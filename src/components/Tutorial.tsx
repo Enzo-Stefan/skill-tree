@@ -22,6 +22,8 @@ interface Box {
 }
 
 const SETTLE_MS = 350;
+/** The space between the target and the ring around it, so the ring does not cut into its text. */
+const PAD = 6;
 
 function trainText(id: (typeof TOUR_STEPS)[number]["id"]) {
   const noProgressTab = id === "tabs" && !document.querySelector('.tabbar [data-tab="progress"]');
@@ -33,10 +35,10 @@ function boxAround(selector: string): Box | null {
   const rects = [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
   if (!rects.length) return null;
   const { innerWidth: w, innerHeight: h } = window;
-  const top = Math.max(0, Math.min(...rects.map((r) => r.top)));
-  const left = Math.max(0, Math.min(...rects.map((r) => r.left)));
-  const bottom = Math.min(h, Math.max(...rects.map((r) => r.bottom)));
-  const right = Math.min(w, Math.max(...rects.map((r) => r.right)));
+  const top = Math.max(0, Math.min(...rects.map((r) => r.top)) - PAD);
+  const left = Math.max(0, Math.min(...rects.map((r) => r.left)) - PAD);
+  const bottom = Math.min(h, Math.max(...rects.map((r) => r.bottom)) + PAD);
+  const right = Math.min(w, Math.max(...rects.map((r) => r.right)) + PAD);
   const sideways = h <= 500 && w > h && Math.max(left, w - right) >= 200;
   const card = sideways ? (left > w - right ? "left" : "right") : top > h - bottom ? "top" : "bottom";
   return { top, left, width: Math.max(0, right - left), height: Math.max(0, bottom - top), card };
