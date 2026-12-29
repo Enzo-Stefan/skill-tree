@@ -9,10 +9,10 @@ const weightsContent: Tree = {
   shortName: "Strength",
   tagline: "Get stronger, faster and harder to injure. Form first, then weight.",
   branches: [
-    { id: "lg", name: "Legs", color: "#b8ff2f" },
-    { id: "pw", name: "Power", color: "#b8ff2f" },
-    { id: "cr", name: "Core", color: "#b8ff2f" },
-    { id: "ip", name: "Injury-Proof", color: "#b8ff2f" },
+    { id: "lg", name: "Legs", color: "#ff9a62" },
+    { id: "pw", name: "Power", color: "#f2c14e" },
+    { id: "cr", name: "Core", color: "#7cc6fe" },
+    { id: "ip", name: "Injury-Proof", color: "#5fd39a" },
   ],
   skills: [
     {

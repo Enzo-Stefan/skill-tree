@@ -63,8 +63,8 @@
   --node-ring: rgba(184, 255, 47, 0.2);
   --unlock-glow: rgba(184, 255, 47, 0.75);
 
-  --branch-mix: 100%;
-  --branch-grey: #ffffff;
+  --branch-mix: 55%;
+  --branch-grey: #8c8c8c;
 
   --danger: #c96a6a;
   --danger-text: #f0a8a8;
@@ -199,12 +199,9 @@
   --edge-raised: inset 0 0 0 rgba(0, 0, 0, 0);
   --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(30, 50, 0, 0.025));
   --glow-hero: 0 0 0 1px rgba(90, 140, 0, 0.45), 0 18px 44px -12px rgba(120, 180, 0, 0.55);
-  --backdrop:
-    radial-gradient(120% 55% at 50% -8%, rgba(184, 255, 47, 0.42), transparent 70%),
-    radial-gradient(90% 55% at 105% 72%, rgba(184, 255, 47, 0.3), transparent 70%),
-    radial-gradient(80% 45% at -10% 45%, rgba(120, 200, 255, 0.18), transparent 70%),
-    #eef0ea;
-  --backdrop-dot: rgba(0, 0, 0, 0.13);
+  /* No glows or dots on the light page: they turned its top pale green and hid the logo's lime dot. */
+  --backdrop: var(--bg);
+  --backdrop-dot: transparent;
   --shadow-card: 0 2px 4px rgba(20, 35, 0, 0.09), 0 14px 30px -6px rgba(20, 35, 0, 0.2);
   --shadow-hover: 0 3px 6px rgba(20, 35, 0, 0.11), 0 22px 40px -8px rgba(20, 35, 0, 0.27);
   --shadow-bar: 0 6px 22px rgba(20, 35, 0, 0.14);
@@ -218,8 +215,8 @@
   --node-done-glow: 0 2px 10px rgba(0, 0, 0, 0.18);
   --node-ring: rgba(184, 255, 47, 0.5);
   --unlock-glow: rgba(184, 255, 47, 0.9);
-  --branch-mix: 0%;
-  --branch-grey: #000000;
+  --branch-mix: 60%;
+  --branch-grey: #6b6b6b;
   --danger: #b04545;
   --danger-text: #9e2f2f;
   --overlay: rgba(0, 0, 0, 0.3);

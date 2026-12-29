@@ -4,7 +4,8 @@ import { loadSupabase } from "../auth/client";
 import type { SyncStatus } from "./useCloudSync";
 import { mergeEvents, recordPassDayEvents, resetLedger, totalXp, xpLevel, type XpEvent, type XpLevel } from "./xp";
 import { dayKey } from "./streak";
-import { belongsToAnother, setOwner } from "./localOwner";
+import { belongsToAnother, getOwner, setOwner } from "./localOwner";
+import { loadKept, releaseKeptLedger } from "./kept";
 import { applyStreakRewards } from "./streakRewards";
 import { recordPass, recordRetest, tiersOf, type RetestResult } from "./mastery";
 import type { MasteryTier } from "./xp";
@@ -48,6 +49,9 @@ function follow(tree: Tree, current: XpEvent[], done: Set<string>, practiceDays:
 
 export function useXp(tree: Tree, userId: string | null, status: SyncStatus, done: Set<string>, practiceDays: string[], extra: XpExtra = { streakWeeks: 0, levelIndex: -1, results: 0 }): XpState {
   const [events, setEvents] = useState<XpEvent[]>(() => loadXp(tree.id));
+  // Whose ledger was loaded into memory. Another tab can change the stored owner while this one still holds it.
+  const [openedFor] = useState(() => getOwner(tree.id, "xp"));
+  const holds = useRef(openedFor);
   const accountReady = useRef<string | null>(null);
   const { streakWeeks, streakSince = null, levelIndex, results, sessions, today, missionKeys } = extra;
   const latest = useRef({ events, status, done, practiceDays, extra });
@@ -67,23 +71,41 @@ export function useXp(tree: Tree, userId: string | null, status: SyncStatus, don
       return;
     }
     let active = true;
+    // Another player's ledger is put down before the request, so a failed one cannot leave this player adding
+    // to it. keepFor() set the other player's copy aside when the progress switched.
+    const stored = belongsToAnother(tree.id, "xp", userId);
+    const foreign = stored || (holds.current !== null && holds.current !== userId);
+    if (foreign) {
+      const fresh = stored ? [] : loadXp(tree.id);
+      setOwner(tree.id, "xp", userId);
+      holds.current = userId;
+      saveXp(tree.id, fresh);
+      latest.current.events = fresh;
+      setEvents(fresh);
+    }
     loadSupabase()
       .then(async (client) => {
         if (!client || !active) return;
-        const foreign = belongsToAnother(tree.id, "xp", userId);
-        const merged = mergeEvents(await fetchXp(client, tree.id), foreign ? [] : latest.current.events);
+        const local = mergeEvents(loadKept(tree.id, userId)?.xp, latest.current.events);
+        const merged = mergeEvents(await fetchXp(client, tree.id), local);
         const now = follow(tree, merged, latest.current.done, latest.current.practiceDays, latest.current.extra, new Date().toISOString());
         if (!active) return;
         accountReady.current = userId;
         setOwner(tree.id, "xp", userId);
-        if (foreign) setEvents(now);
+        holds.current = userId;
+        if (foreign) setEvents((current) => mergeEvents(current, now));
         else {
           const next = mergeEvents(now, latest.current.events);
           setEvents((current) => (sameEvents(current, next) ? current : mergeEvents(current, next)));
         }
         await pushXp(client, tree.id, now);
+        releaseKeptLedger(tree.id, userId, "xp");
       })
-      .catch((e: unknown) => console.warn("XP sync failed", e));
+      .catch((e: unknown) => {
+        console.warn("XP sync failed", e);
+        // Show the new player's own XP from their progress, as far as it can be worked out here.
+        if (active && foreign) setEvents((current) => follow(tree, current, latest.current.done, latest.current.practiceDays, latest.current.extra, new Date().toISOString()));
+      });
     return () => {
       active = false;
     };

@@ -140,8 +140,6 @@
 .mastery.gold { --m: var(--brand-gold); }
 .skill.available .skill-node { border: 2px solid var(--fg); background: var(--glass-strong); box-shadow: 0 0 0 4px var(--node-ring); }
 .skill.done .skill-node { border-color: var(--c-ink, var(--fg)); background: color-mix(in srgb, var(--c-ink, var(--fg)) 16%, var(--glass-solid)); color: var(--fg); box-shadow: var(--node-done-glow); }
-/* On white a grey node looks switched off, so a passed skill is filled lime. */
-:root[data-theme="light"] .skill.done .skill-node { background: var(--accent); }
 .skill.available .card-art { color: var(--fg); }
 .skill.locked .skill-node { border: 1.5px dashed var(--fg-2); background: transparent; color: var(--fg-2); }
 .skill.locked .card-art { color: var(--fg-2); opacity: 0.75; }

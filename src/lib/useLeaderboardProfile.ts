@@ -14,20 +14,22 @@ export interface LeaderboardProfileState {
 
 export function useLeaderboardProfile(userId: string | null): LeaderboardProfileState {
   const [profile, setProfile] = useState<LeaderboardProfile | null>(null);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  // True from the first render with an account, so nothing can be edited before the profile has arrived.
+  const loading = userId !== null && loadedFor !== userId;
+  const retry = useCallback(() => {
+    setLoadedFor(null);
+    setAttempt((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     setProfile(null);
     setError(false);
-    if (!userId) {
-      setLoading(false);
-      return;
-    }
+    setLoadedFor(null);
+    if (!userId) return;
     let active = true;
-    setLoading(true);
     loadSupabase()
       .then((client) => (client ? fetchProfile(client, userId) : null))
       .then((p) => {
@@ -37,7 +39,7 @@ export function useLeaderboardProfile(userId: string | null): LeaderboardProfile
         if (active) setError(true);
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) setLoadedFor(userId);
       });
     return () => {
       active = false;
@@ -46,7 +48,7 @@ export function useLeaderboardProfile(userId: string | null): LeaderboardProfile
 
   const save = useCallback(
     async (next: LeaderboardProfile) => {
-      if (!userId || error) return "failed" as const;
+      if (!userId || loading || error) return "failed" as const;
       try {
         const client = await loadSupabase();
         if (!client) return "failed" as const;
@@ -58,7 +60,7 @@ export function useLeaderboardProfile(userId: string | null): LeaderboardProfile
         return "failed" as const;
       }
     },
-    [userId, error],
+    [userId, loading, error],
   );
 
   const leave = useCallback(async () => {
@@ -66,5 +68,5 @@ export function useLeaderboardProfile(userId: string | null): LeaderboardProfile
     return (await save({ ...profile, leaderboardOptIn: false })) === null;
   }, [profile, save]);
 
-  return { profile, loading, error, retry, save, leave };
+  return { profile: loading ? null : profile, loading, error: !loading && error, retry, save, leave };
 }

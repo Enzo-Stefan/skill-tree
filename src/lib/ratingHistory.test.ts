@@ -117,7 +117,26 @@ describe("position and preferred foot", () => {
 
   it("saves them against the player's own id", async () => {
     const upsert = vi.fn().mockResolvedValue({ error: null });
-    await saveCard({ from: () => ({ upsert }) } as unknown as SupabaseClient, "u1", { position: "GK", foot: null }, { position: Date.parse("2026-11-26T10:00:00.000Z"), foot: null });
+    await saveCard(cardClient(null, upsert), "u1", { position: "GK", foot: null }, { position: Date.parse("2026-11-26T10:00:00.000Z"), foot: null });
     expect(upsert).toHaveBeenCalledWith({ user_id: "u1", player_position: "GK", preferred_foot: null, position_at: "2026-11-26T10:00:00.000Z", foot_at: null }, { onConflict: "user_id" });
   });
+
+  it("keeps the newer field another device saved, whichever field this one changed", async () => {
+    const upsert = vi.fn().mockResolvedValue({ error: null });
+    const client = cardClient({ player_position: "GK", preferred_foot: "left", position_at: T1, foot_at: T2 }, upsert);
+    const saved = await saveCard(client, "u1", { position: "ST", foot: "right" }, { position: Date.parse(T2), foot: Date.parse(T1) });
+    expect(upsert).toHaveBeenCalledWith({ user_id: "u1", player_position: "ST", preferred_foot: "left", position_at: T2, foot_at: T2 }, { onConflict: "user_id" });
+    expect(saved).toEqual({ position: "ST", foot: "left", at: { position: Date.parse(T2), foot: Date.parse(T2) } });
+  });
+
+  it("does not write when the row cannot be read first", async () => {
+    const upsert = vi.fn();
+    const client = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: { message: "offline" } }) }) }), upsert }) } as unknown as SupabaseClient;
+    await expect(saveCard(client, "u1", { position: "GK", foot: null })).rejects.toThrow("offline");
+    expect(upsert).not.toHaveBeenCalled();
+  });
 });
+
+function cardClient(row: Record<string, unknown> | null, upsert: unknown): SupabaseClient {
+  return { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: row, error: null }) }) }), upsert }) } as unknown as SupabaseClient;
+}

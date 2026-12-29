@@ -10,7 +10,7 @@ interface Props {
 }
 
 export function MenuScreen({ showLeaderboard, stage = MAX_STAGE, fresh = [], onOpen }: Props) {
-  const labels: Partial<Record<Tab, string>> = { plan: t.tabs.plan, career: t.career.career, leaderboard: t.leaderboard.title, settings: t.tabs.settings };
+  const labels: Partial<Record<Tab, string>> = { stats: t.tabs.stats, plan: t.tabs.plan, career: t.career.career, leaderboard: t.leaderboard.title, settings: t.tabs.settings };
   const items = menuTabs(stage, showLeaderboard).map((tab) => ({ tab, label: labels[tab] ?? tab }));
   return (
     <section className="screen menu-screen" aria-labelledby="menu-title">

@@ -37,6 +37,8 @@ export const es: Strings = {
     skipForNow: "Ahora no",
   },
   tabs: {
+    stats: "Mis estadísticas",
+    backToMenu: "Volver al Menú",
     label: "Principal",
     brand: APP_NAME,
     train: "Entrenar",
@@ -280,6 +282,9 @@ export const es: Strings = {
     about: "Información",
     tutorial: "Ver el tutorial",
     tutorialSub: "Un recorrido corto por la app",
+    tips: "Ver los consejos de nuevo",
+    tipsSub: "Los consejos cortos de cada pantalla",
+    tipsReset: "Los consejos saldrán al abrir cada pantalla",
     privacy: "Política de privacidad",
     privacySub: "Qué guardamos y cómo borrarlo",
     feedback: "Enviar comentarios",
@@ -311,6 +316,7 @@ export const es: Strings = {
     change: (name: string) => `${name}. Cambiar de área`,
   },
   tour: {
+    close: "Cerrar",
     count: (step: number, total: number) => `${step} de ${total}`,
     next: "Siguiente",
     back: "Atrás",
@@ -323,6 +329,36 @@ export const es: Strings = {
       test: { title: "Haz la prueba", body: "Cuando quieras, haz la prueba. Pásala para desbloquear la siguiente habilidad." },
       tabs: { title: "Progreso y Menú", body: "En Progreso ves cuánto has avanzado. Abre Menú y luego Ajustes para cambiar cosas o repetir este recorrido." },
       settings: { title: "Menú", body: "Abre Menú y luego Ajustes para cambiar cosas o repetir este recorrido." },
+    },
+  },
+  screenTips: {
+    progress: {
+      points: { title: "Tus puntos", body: "Ganas puntos (XP) al entrenar. Los puntos suben tu nivel de forma." },
+      week: { title: "Esta semana", body: "Mira los días que entrenaste. Entrena 3 días por semana para mantener tu racha." },
+      more: { title: "Ver más", body: "Toca una fila para abrirla y ver más sobre tu progreso." },
+    },
+    areas: {
+      switch: { title: "Áreas", body: "Toca aquí para cambiar lo que entrenas." },
+      parts: { title: "Partes", body: "Cada área tiene partes. Elige una para ver sus habilidades." },
+      album: { title: "Álbum", body: "Cada habilidad que pasas añade un cromo. Toca un cromo para abrir la habilidad." },
+    },
+    plan: {
+      views: { title: "Tu plan", body: "Este es tu plan de entrenamiento. La vista Hoy muestra qué hacer ahora." },
+      week: { title: "Tu semana", body: "Toca Semana para ver tus días de entrenar y de descanso." },
+    },
+    career: {
+      totals: { title: "Tu carrera", body: "Todo lo que has hecho desde que empezaste." },
+      xp: { title: "XP por semana", body: "Mira tu XP de las últimas 8 semanas." },
+      history: { title: "Mira más abajo", body: "Aquí están tus valoraciones y rangos." },
+    },
+    leaderboard: {
+      rank: { title: "Clasificación", body: "Compara tus habilidades con otros jugadores." },
+      join: { title: "Únete", body: "Solo sales en la lista si decides unirte." },
+      compare: { title: "Con quién compararte", body: "Elige Mundial, o tu continente o país." },
+    },
+    settings: {
+      options: { title: "Ajustes", body: "Aquí puedes cambiar cosas, como los colores y el idioma." },
+      again: { title: "¿Necesitas ayuda?", body: "Desde aquí puedes ver otra vez el tutorial y estos consejos." },
     },
   },
   chooser: {
@@ -565,7 +601,6 @@ export const es: Strings = {
   leaderboard: {
     title: "Clasificación",
     open: "Ver la clasificación",
-    back: "Atrás",
     scopeLabel: "Dónde",
     scopes: { global: "Mundial", continent: "Continente", hemisphere: "Hemisferio", country: "País" },
     testLabel: "Ordenado por",
@@ -617,6 +652,7 @@ export const es: Strings = {
     edit: "Nombre y lugar",
     leave: "Salir de la clasificación",
     leaveSub: "Tu fila desaparece enseguida",
+    loading: "Cargando tu perfil de la clasificación…",
     loadFailed: "No se pudo cargar tu perfil de la clasificación. Revisa tu conexión e inténtalo de nuevo.",
     retry: "Reintentar",
     needAccount: "Inicia sesión para unirte a la clasificación.",
