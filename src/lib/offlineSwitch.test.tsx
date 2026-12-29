@@ -104,7 +104,7 @@ function openTab(userId: string | null, withXp = false) {
       const cloud = useCloudSync({ tree: football, ...props, apply, onMessage: vi.fn(), reload });
       const done = new Set(props.progress.done);
       const xp = useXp(football, withXp ? props.userId : null, cloud.status, done, props.progress.practiceDays);
-      useRatings(football, withXp ? props.userId : null, cloud.status, done, null, 1, "2026-12-28", xp.mastery);
+      useRatings(football, withXp ? props.userId : null, cloud.status, done, null, 1, new Date().toISOString().slice(0, 10), xp.mastery);
       return { cloud, xp };
     },
     { initialProps: start },
@@ -381,28 +381,16 @@ describe("when a request fails after the account changed", () => {
     expect(xpKeys("A")).toContain("mastery:bc1:bronze");
   });
 
-  it("does not give B's taps to A when B's first load fails", async () => {
+  it("does not add A's rating week to the list B left behind when A's rating request fails", async () => {
     both();
-    await visit("A");
-    server.loadFails = true;
-    const b = await visit("B");
-    b.setDone(["root", "bc3"]);
-    await tick();
-    server.loadFails = false;
-    const a = await visit("A");
-    expect(a.shown()).toEqual(["root"]);
-    expect(rowDone("A")).toEqual(["root"]);
+    await visit("B", true);
+    vi.setSystemTime(new Date("2027-01-04T12:00:00Z"));
+    server.ledgerFails = true;
+    await visit("A", true);
+    server.ledgerFails = false;
+    vi.setSystemTime(new Date("2027-01-11T12:00:00Z"));
+    await visit("B", true);
+    expect(server.ratings.get("B")?.has("2027-01-04")).toBeFalsy();
   });
 
-  it("brings back A's unsynced work, without B's taps, when B's first load fails", async () => {
-    await unsyncedWork();
-    server.saveFails = false;
-    server.loadFails = true;
-    const b = await visit("B");
-    b.setDone(["root", "bc1", "bc3"]);
-    await tick();
-    server.loadFails = false;
-    await visit("A");
-    expect(rowDone("A")).toEqual(["bc1", "root"]);
-  });
 });

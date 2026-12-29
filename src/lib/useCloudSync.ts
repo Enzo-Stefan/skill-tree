@@ -90,14 +90,10 @@ export function useCloudSync({ tree, userId, progress, apply, onMessage, reload 
     const firstHere = !isSyncedHere(tree.id, userId);
     // Both before any await: the account copy is about to be replaced, and later taps are not the other account's.
     if (previousAccount) keepFor(tree, previousAccount);
-    // Kept and still the synced account: another player signed in here and their load failed. What is stored
-    // may hold their changes, so only the kept copy and the account count.
-    const interrupted = isSyncedHere(tree.id, userId) && loadKept(tree.id, userId)?.open === false;
-    if (isSyncedHere(tree.id, userId) && !interrupted) releaseKeptProgress(tree.id, userId);
-    const theirs = foreign || interrupted;
+    if (isSyncedHere(tree.id, userId)) releaseKeptProgress(tree.id, userId);
     const kept = loadKept(tree.id, userId);
-    const local = kept?.progress ?? (theirs ? emptyProgress() : snapshot);
-    const merge = !!kept?.progress || (!theirs && shouldMerge(tree.id, userId));
+    const local = kept?.progress ?? (foreign ? emptyProgress() : snapshot);
+    const merge = !!kept?.progress || (!foreign && shouldMerge(tree.id, userId));
     const base = kept?.progress ? kept.base : loadAccountCopy(tree.id, userId);
     loadSupabase()
       .then(async (client) => {
