@@ -4,7 +4,7 @@ import type { TipScreen } from "../lib/tutorial";
 export const TOUR_STEPS = [
   { id: "area", screen: "areas", target: ".chooser-list" },
   { id: "part", screen: "parts", target: ".chooser-list" },
-  { id: "skill", screen: "skill", target: ".panel .drill" },
+  { id: "skill", screen: "skill", target: ".panel h2" },
   { id: "test", screen: "skill", target: ".panel .test" },
   { id: "tabs", screen: "areas", target: '.tabbar [data-tab="progress"], .tabbar [data-tab="menu"]' },
 ] as const;

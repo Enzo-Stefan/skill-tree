@@ -1,0 +1,44 @@
+/* Fixes from the UI review, on top of PR 251. Kept in one file, loaded last. */
+
+/* A 44px target that keeps the row at its old height. */
+.test-head .close { min-height: 44px; margin-block: -5px; }
+
+/* Large text: a long title shrinks instead of breaking a word, and a settings label keeps a readable width. */
+.screen .screen-title { font-size: min(var(--fs-32), 12vw); }
+.settings-list .settings-row { flex-wrap: wrap; }
+.settings-list .settings-row-text { flex: 1 1 5em; min-width: min(5em, 100%); }
+
+/* Week plan with large text (or very little room): the day goes above its sessions. Measured in em,
+   so it follows the text size, which a screen-width media query does not. */
+.week-plan { container-type: inline-size; }
+@container (max-width: 20em) {
+  .screen .week-plan li { grid-template-columns: minmax(0, 1fr) 22px; row-gap: var(--space-2); }
+  .screen .week-plan-day { grid-column: 1; grid-row: 1; flex-direction: row; flex-wrap: wrap; column-gap: var(--space-2); min-width: 0; }
+  .screen .week-plan-items { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
+  .screen .week-plan-mark { grid-column: 2; grid-row: 1; }
+}
+
+/* Phones: the two test buttons share a row, so both fit in the half sheet. */
+@media (max-width: 700px) {
+  .panel.sheet .panel-actions .btn { flex: 1 1 7.5rem; min-width: 0; padding-inline: 10px; }
+}
+
+/* A phone on its side: a one-line header and a lower tab bar leave more of the screen for the content. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .train .header { padding-block: 2px; }
+  .train .header .brand { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-3); }
+  .app .tabbar { margin-bottom: calc(4px + env(safe-area-inset-bottom)); padding-block: 3px; }
+  .app .tabbar .tabbar-item { flex-direction: row; gap: var(--space-2); min-height: 44px; }
+  .app .tabbar .tabbar-item .tabbar-new { position: static; }
+}
+
+/* The narrow side rail names each icon, and widens with the text so no name breaks. */
+@media (min-width: 701px) and (max-width: 1499px) and (not ((max-height: 500px) and (pointer: coarse))) {
+  :root { --rail-w: max(72px, 4.5rem); }
+  .app .tabbar { padding-inline: 4px; }
+  .app .tabbar .tabbar-item { flex-direction: column; gap: 2px; min-height: 56px; font-size: var(--fs-12); text-align: center; }
+  .app .tabbar .tabbar-item span:not(.tabbar-new):not(.sr-only) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: nowrap; }
+}
+
+/* Very large text can make a dialog taller than the screen; its last button must stay reachable. */
+.overlay .dialog:not(.test-mode):not(.tour-card) { max-height: calc(100dvh - 2 * var(--space-4)); overflow-y: auto; }

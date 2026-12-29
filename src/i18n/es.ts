@@ -215,6 +215,7 @@ export const es: Strings = {
     ratingsTitle: "Valoraciones en el tiempo",
     ratingsNote: "Cada línea tiene su propia escala y muestra un punto por semana registrada, así que las semanas no están igualmente espaciadas y las líneas no se pueden comparar entre ramas.",
     ratingsEmpty: "Tus valoraciones por rama aparecerán aquí cuando se registre una semana.",
+    ratingsSoon: "Tu evolución aparecerá aquí cuando haya valoraciones de dos semanas.",
     lineValues: (first: number, last: number) => `${first} a ${last}`,
     lineLabel: (branch: string, first: number, last: number) => `La valoración de ${branch} pasó de ${first} a ${last}`,
     ranksTitle: "Rangos alcanzados",
@@ -325,7 +326,7 @@ export const es: Strings = {
     steps: {
       area: { title: "Elige un área", body: "Empieza por elegir qué quieres entrenar." },
       part: { title: "Elige una parte", body: "Cada área tiene partes. Elige una para ver sus habilidades." },
-      skill: { title: "Abre una habilidad", body: "Toca una habilidad para abrirla. El ejercicio es cómo la practicas." },
+      skill: { title: "Abre una habilidad", body: "Toca una habilidad para abrirla. Verás su prueba y el ejercicio para practicarla." },
       test: { title: "Haz la prueba", body: "Cuando quieras, haz la prueba. Pásala para desbloquear la siguiente habilidad." },
       tabs: { title: "Progreso y Menú", body: "En Progreso ves cuánto has avanzado. Abre Menú y luego Ajustes para cambiar cosas o repetir este recorrido." },
       settings: { title: "Menú", body: "Abre Menú y luego Ajustes para cambiar cosas o repetir este recorrido." },

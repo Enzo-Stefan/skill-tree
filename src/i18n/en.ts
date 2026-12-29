@@ -217,6 +217,7 @@ export const en = {
     ratingsTitle: "Ratings over time",
     ratingsNote: "Each line has its own scale and shows one point per tracked week, so weeks are not evenly spaced and lines are not comparable between branches.",
     ratingsEmpty: "Your branch ratings will show here once a week has been tracked.",
+    ratingsSoon: "Your trend shows here after two weeks of ratings.",
     lineValues: (first: number, last: number) => `${first} to ${last}`,
     lineLabel: (branch: string, first: number, last: number) => `${branch} rating went from ${first} to ${last}`,
     ranksTitle: "Ranks reached",
@@ -326,7 +327,7 @@ export const en = {
     steps: {
       area: { title: "Pick an area", body: "Start by choosing what you want to train." },
       part: { title: "Pick a part", body: "Each area has parts. Choose one to see its skills." },
-      skill: { title: "Open a skill", body: "Tap a skill to open it. The drill is how you practise it." },
+      skill: { title: "Open a skill", body: "Tap a skill to open it. You'll find its test and the drill to practise it." },
       test: { title: "Take the test", body: "When you're ready, take the test. Pass it to unlock the next skill." },
       tabs: { title: "Progress and Menu", body: "See how far you've come in Progress. Open Menu, then Settings, to change things or replay this tour." },
       settings: { title: "Menu", body: "Open Menu, then Settings, to change things or replay this tour." },
