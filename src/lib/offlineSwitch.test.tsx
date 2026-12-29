@@ -23,6 +23,8 @@ const server = vi.hoisted(() => ({
   session: "A",
   loadFails: false,
   saveFails: false,
+  /** Fails only the XP and rating reads. */
+  ledgerFails: false,
   /** Holds back the XP and rating reads, so a tab can be opened while another is still syncing. */
   gate: Promise.resolve(),
 }));
@@ -42,7 +44,7 @@ vi.mock("../auth/client", () => {
       limit: async () => {
         const data = () => rows();
         await server.gate;
-        return { data: data(), error: null };
+        return server.ledgerFails ? { data: null, ...offline } : { data: data(), error: null };
       },
       maybeSingle: async () => (server.loadFails ? { data: null, ...offline } : { data: server.progress.get(user) ?? null, error: null }),
       upsert: async (value: Record<string, unknown>) => {
@@ -102,7 +104,7 @@ function openTab(userId: string | null, withXp = false) {
       const cloud = useCloudSync({ tree: football, ...props, apply, onMessage: vi.fn(), reload });
       const done = new Set(props.progress.done);
       const xp = useXp(football, withXp ? props.userId : null, cloud.status, done, props.progress.practiceDays);
-      useRatings(football, withXp ? props.userId : null, cloud.status, done, null, 1, "2026-12-28", xp.mastery);
+      useRatings(football, withXp ? props.userId : null, cloud.status, done, null, 1, new Date().toISOString().slice(0, 10), xp.mastery);
       return { cloud, xp };
     },
     { initialProps: start },
@@ -153,6 +155,7 @@ beforeEach(() => {
   server.ratings.clear();
   server.loadFails = false;
   server.saveFails = false;
+  server.ledgerFails = false;
   server.session = "A";
   server.gate = Promise.resolve();
   reload.mockClear();
@@ -356,4 +359,38 @@ describe("two tabs", () => {
     expect(fresh.shown()).toEqual(["bc3", "root"]);
     expect(rowDone("B")).toEqual(["bc3", "root"]);
   });
+});
+
+describe("when a request fails after the account changed", () => {
+  const both = () => {
+    server.progress.set("A", toRow("A", { done: ["root"] }));
+    server.progress.set("B", toRow("B", { done: ["root"] }));
+  };
+
+  it("does not add A's XP to the list B left behind when A's XP request fails", async () => {
+    both();
+    await visit("B", true);
+    server.ledgerFails = true;
+    const a = await visit("A", true);
+    act(() => a.result.current.xp.recordPass("bc1", 1));
+    await tick();
+    server.ledgerFails = false;
+    await visit("B", true);
+    expect(xpKeys("B").filter((k) => k.includes("bc1"))).toEqual([]);
+    await visit("A", true);
+    expect(xpKeys("A")).toContain("mastery:bc1:bronze");
+  });
+
+  it("does not add A's rating week to the list B left behind when A's rating request fails", async () => {
+    both();
+    await visit("B", true);
+    vi.setSystemTime(new Date("2027-01-04T12:00:00Z"));
+    server.ledgerFails = true;
+    await visit("A", true);
+    server.ledgerFails = false;
+    vi.setSystemTime(new Date("2027-01-11T12:00:00Z"));
+    await visit("B", true);
+    expect(server.ratings.get("B")?.has("2027-01-04")).toBeFalsy();
+  });
+
 });
