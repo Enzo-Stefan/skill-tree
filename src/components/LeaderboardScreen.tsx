@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SkeletonRows } from "./Skeleton";
 import type { LeaderboardProfile, LeaderboardRow, LeaderboardScope, Tree } from "../types";
 import type { Auth } from "../auth/useAuth";
@@ -8,6 +8,7 @@ import { fetchLeaderboard, flagEmoji, LEADERBOARD_TREE, scopeAvailable, type Lea
 import { formatNumber } from "../lib/progress";
 import { language, t } from "../i18n";
 import { ReportDialog } from "./ReportDialog";
+import { BackButton } from "./BackButton";
 
 const SCOPES: LeaderboardScope[] = ["global", "continent", "hemisphere", "country"];
 
@@ -53,7 +54,8 @@ export function LeaderboardScreen({ tree, auth, profile, profileLoading, profile
     };
   }, [signedIn, supported, available, scope, tree.id, sprintOnly, reload, profile?.leaderboardOptIn]);
 
-  useEffect(() => {
+  // A layout effect, so the listener is there as soon as the failure is on screen.
+  useLayoutEffect(() => {
     if (!failed) return;
     const retry = () => setReload((n) => n + 1);
     window.addEventListener("online", retry);
@@ -75,18 +77,16 @@ export function LeaderboardScreen({ tree, auth, profile, profileLoading, profile
   return (
     <div className="screen leaderboard">
       <div className="screen-head">
+        <BackButton onClick={onBack} />
         <h1 className="screen-title" ref={heading} tabIndex={-1}>
           {t.leaderboard.title}
         </h1>
-        <button className="btn pill" type="button" onClick={onBack}>
-          {t.leaderboard.back}
-        </button>
       </div>
 
       {!auth.configured && <p className="card-note">{t.leaderboard.needAccounts}</p>}
       {auth.configured && auth.loading && !auth.account && <SkeletonRows label={t.leaderboard.loading} />}
       {auth.configured && !auth.loading && !auth.account && (
-        <section className="card">
+        <section className="card" data-tour="join">
           <p className="card-note">{t.leaderboard.needSignIn}</p>
           <button className="btn primary" type="button" onClick={onSignIn}>
             {t.leaderboard.signIn}
@@ -104,7 +104,7 @@ export function LeaderboardScreen({ tree, auth, profile, profileLoading, profile
       )}
 
       {signedIn && !profileLoading && !profileError && !profile?.leaderboardOptIn && (
-        <section className="card">
+        <section className="card" data-tour="join">
           <p className="card-note">{t.leaderboard.notJoined}</p>
           <button className="btn primary" type="button" onClick={onEditProfile}>
             {t.leaderboard.join}
@@ -144,7 +144,7 @@ export function LeaderboardScreen({ tree, auth, profile, profileLoading, profile
 
           <div id="lb-panel" role="tabpanel" aria-labelledby={`lb-tab-${scope}`} aria-live="polite">
             {!supported && <p className="card-note">{t.leaderboard.empty}</p>}
-            {supported && !available && (
+            {supported && !available && !profileLoading && !profileError && (
               <section className="card">
                 <p className="card-note">{t.leaderboard.needLocation[scope as Exclude<LeaderboardScope, "global">]}</p>
                 <button className="btn" type="button" onClick={onEditProfile}>

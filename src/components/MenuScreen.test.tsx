@@ -10,11 +10,12 @@ describe("MenuScreen", () => {
   it("opens each screen it lists", () => {
     const onOpen = vi.fn();
     render(<MenuScreen showLeaderboard onOpen={onOpen} />);
+    fireEvent.click(screen.getByRole("button", { name: t.tabs.stats }));
     fireEvent.click(screen.getByRole("button", { name: t.tabs.plan }));
     fireEvent.click(screen.getByRole("button", { name: t.career.career }));
     fireEvent.click(screen.getByRole("button", { name: t.leaderboard.title }));
     fireEvent.click(screen.getByRole("button", { name: t.tabs.settings }));
-    expect(onOpen.mock.calls.map((c) => c[0])).toEqual(["plan", "career", "leaderboard", "settings"]);
+    expect(onOpen.mock.calls.map((c) => c[0])).toEqual(["stats", "plan", "career", "leaderboard", "settings"]);
   });
 
   it("hides the Leaderboard row when the tree has no leaderboard", () => {

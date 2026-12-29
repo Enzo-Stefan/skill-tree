@@ -3,7 +3,7 @@ import type { Tree } from "../types";
 import { completedDependents, skillState } from "../lib/progress";
 import { SkillVideo } from "./SkillVideo";
 import { LiftLogBlock } from "./LiftLogBlock";
-import { TestMode } from "./TestMode";
+import { TestMode, type TestRuns } from "./TestMode";
 import { RoutineBlock } from "./RoutineBlock";
 import { isRunnable } from "./testRun";
 import { needsTest } from "../lib/testGate";
@@ -28,8 +28,10 @@ interface Props {
   atTopStep?: boolean;
   playerLevelName: string | null;
   target: string | null;
-  onChangeLevel: () => void;
+  /** Left out while the account is loading, so no level is offered before it is known. */
+  onChangeLevel?: () => void;
   onClose?: () => void;
+  testRuns?: TestRuns;
   lifts?: LiftLog;
   timeLimit?: number | null;
   results?: Results;
@@ -55,6 +57,7 @@ export function SkillPanel({
   levelStep = 0,
   atTopStep = false,
   onClose,
+  testRuns,
   playerLevelName,
   target,
   onChangeLevel,
@@ -76,7 +79,10 @@ export function SkillPanel({
   const mainRef = useRef<HTMLDivElement>(null);
   const headingId = `skill-${skill.id}-title`;
   const isSheet = Boolean(onClose);
-  const [testFor, setTestFor] = useState<string | null>(null);
+  // An account change brings new kept runs, which closes a test opened before it.
+  const [test, setTest] = useState<{ skill: string; runs?: TestRuns } | null>(null);
+  const testFor = test && test.runs === testRuns ? test.skill : null;
+  const setTestFor = (id: string | null) => setTest(id === null ? null : { skill: id, runs: testRuns });
   const onCloseRef = useRef(onClose);
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -114,6 +120,12 @@ export function SkillPanel({
   const testOnly = needsTest(skill) && isRunnable(skill.check);
   const nextTierLevel = retestable && nextTier ? levelStepName(tree, nextTier.step) : null;
   const touch = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
+
+  // Passing or undoing from the panel ends any test run left unfinished.
+  const passOrUndoSkill = (change: (id: string) => void) => {
+    testRuns?.delete(skill.id);
+    change(skill.id);
+  };
 
   const headline = (
     <>
@@ -154,7 +166,7 @@ export function SkillPanel({
               {t.panel.changeLevel}
             </button>
           </p>
-        ) : (
+        ) : onChangeLevel && (
           <button className="link-btn" type="button" onClick={onChangeLevel}>
             {t.panel.pickLevelForTarget}
           </button>
@@ -177,7 +189,7 @@ export function SkillPanel({
   const passOrUndo = (
     <>
       {state === "available" && !testOnly && (
-        <button className={passSecondary ? "btn" : "btn primary"} type="button" onClick={() => onComplete(skill.id)}>
+        <button className={passSecondary ? "btn" : "btn primary"} type="button" onClick={() => passOrUndoSkill(onComplete)}>
           {t.panel.passed}
         </button>
       )}
@@ -192,7 +204,7 @@ export function SkillPanel({
         (dependents.length ? (
           <p className="hint">{t.panel.undoFirst(dependents.map((d) => d.name))}</p>
         ) : (
-          <button className="btn" type="button" onClick={() => onUndo(skill.id)}>
+          <button className="btn" type="button" onClick={() => passOrUndoSkill(onUndo)}>
             {t.panel.undo}
           </button>
         ))}
@@ -315,6 +327,8 @@ export function SkillPanel({
           onClose={() => setTestFor(null)}
           results={keepsTimes}
           onChallenge={onChallenge}
+          kept={testRuns}
+          runFor={`${state}:${levelStep}`}
         />
       )}
     </aside>

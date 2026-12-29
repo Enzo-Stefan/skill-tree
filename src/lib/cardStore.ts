@@ -1,4 +1,6 @@
-import { FEET, NO_STAMPS, SAVED_POSITIONS, type CardStamps, type PlayerCard, type StampedCard } from "./ratingHistory";
+import { FEET, laterThan, mergeCard, NO_STAMPS, SAVED_POSITIONS, type CardStamps, type PlayerCard, type StampedCard, type Touched } from "./ratingHistory";
+
+export { mergeCard };
 
 const KEY = "skill-tree:card";
 
@@ -12,28 +14,11 @@ export function cleanCard(raw: unknown): PlayerCard {
   };
 }
 
-function pickField<T>(account: T | null, accountAt: number | null, local: T | null, localAt: number | null): { value: T | null; at: number | null } {
-  if ((localAt ?? 0) > (accountAt ?? 0)) return { value: local, at: localAt };
-  if ((accountAt ?? 0) > (localAt ?? 0)) return { value: account, at: accountAt };
-  return { value: account ?? local, at: accountAt ?? localAt };
-}
-
-export function mergeCard(account: StampedCard, local: StampedCard): StampedCard {
-  const position = pickField(account.position, account.at.position, local.position, local.at.position);
-  const foot = pickField(account.foot, account.at.foot, local.foot, local.at.foot);
-  return { position: position.value, foot: foot.value, at: { position: position.at, foot: foot.at } };
-}
-
 export const sameCard = (a: PlayerCard, b: PlayerCard): boolean => a.position === b.position && a.foot === b.foot;
 
 export const sameStamped = (a: StampedCard, b: StampedCard): boolean => sameCard(a, b) && a.at.position === b.at.position && a.at.foot === b.at.foot;
 
 const cleanStamp = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : null);
-
-export interface Touched {
-  position: boolean;
-  foot: boolean;
-}
 
 export interface StoredCard {
   card: PlayerCard;
@@ -41,14 +26,15 @@ export interface StoredCard {
   userId: string | null;
 }
 
-const EMPTY_STORED: StoredCard = { card: EMPTY_CARD, at: NO_STAMPS, userId: null };
+export const EMPTY_STORED: StoredCard = { card: EMPTY_CARD, at: NO_STAMPS, userId: null };
 
 export function reconcileCard(account: StampedCard, local: StampedCard, owner: string | null, userId: string, touched: Touched): StampedCard {
   const base = owner === null || owner === userId ? mergeCard(account, local) : account;
   return {
     position: touched.position ? local.position : base.position,
     foot: touched.foot ? local.foot : base.foot,
-    at: { position: touched.position ? local.at.position : base.at.position, foot: touched.foot ? local.at.foot : base.at.foot },
+    // A pick made now is newer than what the account held, even if another device's clock runs ahead.
+    at: { position: touched.position ? laterThan(local.at.position, account.at.position) : base.at.position, foot: touched.foot ? laterThan(local.at.foot, account.at.foot) : base.at.foot },
   };
 }
 

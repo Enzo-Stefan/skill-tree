@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Tree } from "../types";
 import { loadSupabase } from "../auth/client";
 import type { SyncStatus } from "./useCloudSync";
-import { belongsToAnother, setOwner } from "./localOwner";
+import { belongsToAnother, getOwner, setOwner } from "./localOwner";
+import { loadKept, releaseKeptLedger } from "./kept";
 import { computeRatings, levelStepOf, type Mastery, type Ratings } from "./ratings";
 import { fetchSnapshots, loadSnapshots, mergeSnapshots, pushSnapshots, recordWeek, sameSnapshots, saveSnapshots, type RatingSnapshot } from "./ratingHistory";
 
@@ -23,6 +24,9 @@ export function useRatings(
 ): RatingsState {
   const ratings = useMemo(() => computeRatings({ tree, done, levelStep: levelStepOf(tree, levelId, step), mastery }), [tree, done, levelId, step, mastery]);
   const [history, setHistory] = useState<RatingSnapshot[]>(() => loadSnapshots(tree.id));
+  // Whose ledger was loaded into memory. Another tab can change the stored owner while this one still holds it.
+  const [openedFor] = useState(() => getOwner(tree.id, "ratings"));
+  const holds = useRef(openedFor);
   const accountReady = useRef<string | null>(null);
   const latest = useRef({ history, ratings, today });
   latest.current = { history, ratings, today };
@@ -40,18 +44,30 @@ export function useRatings(
       return;
     }
     let active = true;
+    // As for XP: another player's history is put down before the request, not after it.
+    const stored = belongsToAnother(tree.id, "ratings", userId);
+    if (stored || (holds.current !== null && holds.current !== userId)) {
+      const { ratings: now, today: day } = latest.current;
+      const fresh = recordWeek(stored ? [] : loadSnapshots(tree.id), day, now, new Date().toISOString());
+      setOwner(tree.id, "ratings", userId);
+      holds.current = userId;
+      saveSnapshots(tree.id, fresh);
+      latest.current.history = fresh;
+      setHistory(fresh);
+    }
     loadSupabase()
       .then(async (client) => {
         if (!client || !active) return;
         const { history: mine, ratings: now, today: day } = latest.current;
-        const foreign = belongsToAnother(tree.id, "ratings", userId);
-        const merged = recordWeek(mergeSnapshots(await fetchSnapshots(client, tree.id), foreign ? [] : mine), day, now, new Date().toISOString());
+        const local = mergeSnapshots(loadKept(tree.id, userId)?.ratings, mine);
+        const merged = recordWeek(mergeSnapshots(await fetchSnapshots(client, tree.id), local), day, now, new Date().toISOString());
         if (!active) return;
         accountReady.current = userId;
         setOwner(tree.id, "ratings", userId);
-        if (foreign) setHistory(merged);
-        else setHistory((current) => (sameSnapshots(current, merged) ? current : mergeSnapshots(current, merged)));
+        holds.current = userId;
+        setHistory((current) => (sameSnapshots(current, merged) ? current : mergeSnapshots(current, merged)));
         await pushSnapshots(client, tree.id, merged);
+        releaseKeptLedger(tree.id, userId, "ratings");
       })
       .catch((e: unknown) => console.warn("Rating history sync failed", e));
     return () => {
