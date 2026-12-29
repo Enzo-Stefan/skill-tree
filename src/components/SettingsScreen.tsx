@@ -2,8 +2,10 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode,
 import { SkeletonRows } from "./Skeleton";
 import type { Auth } from "../auth/useAuth";
 import { AccountDialog } from "./AccountDialog";
+import { BackButton } from "./BackButton";
 import { SignInDialog } from "./SignInDialog";
 import type { LeaderboardProfileState } from "../lib/useLeaderboardProfile";
+import { resetScreenTips } from "../lib/tutorial";
 import { chooseTheme, THEME_PREFERENCES, themePreference, type ThemePreference } from "../lib/theme";
 import { APP_ICONS, chooseAppIcon, savedAppIcon, type AppIcon } from "../lib/appIcon";
 import { deviceLanguage, LANGUAGES, savedLanguage, t, type Language } from "../i18n";
@@ -23,9 +25,10 @@ interface Props {
   showAll?: boolean;
   onShowAll?: (on: boolean) => void;
   onReplayTutorial?: () => void;
+  onBack?: () => void;
 }
 
-export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel, onCopy, onReset, onLanguage, onDeleted, leaderboard, onMessage, onEditProfile, showAll = false, onShowAll, onReplayTutorial }: Props) {
+export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel, onCopy, onReset, onLanguage, onDeleted, leaderboard, onMessage, onEditProfile, showAll = false, onShowAll, onReplayTutorial, onBack }: Props) {
   const [signInOpen, setSignInOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const { account } = auth;
@@ -33,7 +36,10 @@ export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel,
 
   return (
     <div className="screen">
-      <h1 className="screen-title">{t.tabs.settings}</h1>
+      <div className="screen-head">
+        {onBack && <BackButton onClick={onBack} />}
+        <h1 className="screen-title">{t.tabs.settings}</h1>
+      </div>
 
       {onChangeLevel && (
         <Group title={t.settings.training}>
@@ -68,7 +74,9 @@ export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel,
 
       {showAccount && account && leaderboard && onEditProfile && (
         <Group title={t.leaderboardProfile.group}>
-          {leaderboard.error ? (
+          {leaderboard.loading ? (
+            <SkeletonRows label={t.leaderboardProfile.loading} rows={1} />
+          ) : leaderboard.error ? (
             <Row label={t.leaderboardProfile.loadFailed} sub={t.leaderboardProfile.retry} chevron onClick={leaderboard.retry} />
           ) : (
             <Row
@@ -79,7 +87,7 @@ export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel,
               onClick={onEditProfile}
             />
           )}
-          {!leaderboard.error && leaderboard.profile?.leaderboardOptIn && (
+          {!leaderboard.loading && !leaderboard.error && leaderboard.profile?.leaderboardOptIn && (
             <Row
               label={t.leaderboardProfile.leave}
               sub={t.leaderboardProfile.leaveSub}
@@ -107,6 +115,15 @@ export function SettingsScreen({ auth, treeName, playerLevelName, onChangeLevel,
 
       <Group title={t.settings.about}>
         {onReplayTutorial && <Row label={t.settings.tutorial} sub={t.settings.tutorialSub} chevron onClick={onReplayTutorial} />}
+        <Row
+          tour="replay"
+          label={t.settings.tips}
+          sub={t.settings.tipsSub}
+          onClick={() => {
+            resetScreenTips();
+            onMessage?.(t.settings.tipsReset);
+          }}
+        />
         <a className="settings-row" href="/privacy.html">
           <span className="settings-row-text">
             <span>{t.settings.privacy}</span>
@@ -179,11 +196,12 @@ interface RowProps {
   checked?: boolean;
   toggle?: boolean;
   lang?: string;
+  tour?: string;
   onClick: () => void;
   radio?: { tabIndex: number; ref: Ref<HTMLButtonElement>; onKeyDown: (e: KeyboardEvent) => void };
 }
 
-function Row({ label, sub, value, icon, chevron, danger, checked, toggle, lang, onClick, radio }: RowProps) {
+function Row({ label, sub, value, icon, chevron, danger, checked, toggle, lang, tour, onClick, radio }: RowProps) {
   return (
     <button
       className={`settings-row${danger ? " danger" : ""}`}
@@ -193,6 +211,7 @@ function Row({ label, sub, value, icon, chevron, danger, checked, toggle, lang, 
       aria-checked={radio || toggle ? !!checked : undefined}
       aria-current={!radio && !toggle && checked ? "true" : undefined}
       lang={lang}
+      data-tour={tour}
       onClick={onClick}
     >
       {icon}

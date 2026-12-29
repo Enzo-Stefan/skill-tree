@@ -68,7 +68,8 @@ export function usePageHistory({ tree, trees, link, tabRef, setTab, setPageId, s
         return;
       }
       const menuScreen = window.history.state?.menuScreen;
-      if (isMenuScreen(tabRef.current) && !menuScreen) {
+      // Also when the entry names another screen: leaving by the tab bar and going Forward leaves one of those.
+      if (isMenuScreen(tabRef.current) && menuScreen !== tabRef.current) {
         setTab("menu");
         return;
       }
@@ -76,6 +77,7 @@ export function usePageHistory({ tree, trees, link, tabRef, setTab, setPageId, s
         setTab(menuScreen);
         return;
       }
+      if (menuScreen && !isMenuScreen(tabRef.current)) window.history.replaceState({ ...window.history.state, menuScreen: null }, "");
       const step = readTrainNav(window.history.state);
       // Back onto a step of another area (after switching area from inside a part): go back to that area.
       if (step && step.tree !== tree.id && trees.some((x) => x.id === step.tree)) {

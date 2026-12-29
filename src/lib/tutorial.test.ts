@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { football } from "../data/football";
 import { weights } from "../data/weights";
 import { savePlayerLevel, saveProgress } from "./progress";
 import { savePracticeDays } from "./streak";
-import { saveTutorialSeen, tutorialDue } from "./tutorial";
+import { resetScreenTips, saveScreenTipSeen, saveTutorialSeen, screenTipSeen, TIP_SCREENS, tutorialDue } from "./tutorial";
 
 const trees = [football, weights];
 
@@ -24,5 +24,30 @@ describe("tutorialDue", () => {
   ])("is false with %s in any area", (_, save) => {
     save();
     expect(tutorialDue(trees)).toBe(false);
+  });
+});
+
+describe("screen tips", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("remembers each screen on its own, until reset", () => {
+    expect(screenTipSeen("progress")).toBe(false);
+    saveScreenTipSeen("progress");
+    expect(screenTipSeen("progress")).toBe(true);
+    expect(screenTipSeen("career")).toBe(false);
+    saveScreenTipSeen("career");
+    resetScreenTips();
+    expect(TIP_SCREENS.filter(screenTipSeen)).toEqual([]);
+  });
+
+  it("is not shown twice in a visit when storage can't be written", () => {
+    const write = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    saveScreenTipSeen("plan");
+    expect(screenTipSeen("plan")).toBe(true);
+    resetScreenTips();
+    expect(screenTipSeen("plan")).toBe(false);
+    write.mockRestore();
   });
 });

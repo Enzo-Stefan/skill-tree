@@ -79,4 +79,9 @@ describe("SettingsScreen appearance", () => {
     expect(document.activeElement).toBe(dark);
     expect(document.documentElement.dataset.theme).toBe("dark");
   });
+
+  it("offers no profile editing while the profile is loading", () => {
+    renderSettings({ profile: null, loading: true, error: false, retry: vi.fn(), save: vi.fn(), leave: vi.fn() });
+    expect(screen.queryByText(t.leaderboardProfile.status.off)).toBeNull();
+  });
 });

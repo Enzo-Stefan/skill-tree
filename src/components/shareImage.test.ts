@@ -24,8 +24,8 @@ describe("share image stats", () => {
 });
 
 describe("mutedBranchColor", () => {
-  it("keeps the colour at full strength and falls back to grey for non-hex input", () => {
-    expect(mutedBranchColor("#b8ff2f")).toBe("rgb(184, 255, 47)");
+  it("mixes 55% of the colour with grey and falls back to grey for non-hex input", () => {
+    expect(mutedBranchColor("#ffffff")).toBe("rgb(203, 203, 203)");
     expect(mutedBranchColor("#8c8c8c")).toBe("rgb(140, 140, 140)");
     expect(mutedBranchColor("red")).toBe("rgb(140, 140, 140)");
   });

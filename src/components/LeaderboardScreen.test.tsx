@@ -152,4 +152,22 @@ describe("LeaderboardScreen loading and failure", () => {
     expect(screen.queryByRole("alert")).toBeNull();
     expect(fetchLeaderboard).toHaveBeenCalledTimes(2);
   });
+
+  // The CI flake: the connection came back after the error was on screen but before the listener was attached.
+  it("is already listening for the connection when the failure appears", async () => {
+    const { fetchLeaderboard } = await import("../lib/leaderboardApi");
+    vi.mocked(fetchLeaderboard).mockReset();
+    vi.mocked(fetchLeaderboard).mockRejectedValueOnce(new Error("offline")).mockResolvedValue({ top: [], me: null });
+    let reconnected = false;
+    const observer = new MutationObserver(() => {
+      if (reconnected || !screen.queryByRole("alert")) return;
+      reconnected = true;
+      window.dispatchEvent(new Event("online"));
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    show(auth);
+    expect(await screen.findByText(t.leaderboard.empty)).toBeTruthy();
+    observer.disconnect();
+    expect(fetchLeaderboard).toHaveBeenCalledTimes(2);
+  });
 });

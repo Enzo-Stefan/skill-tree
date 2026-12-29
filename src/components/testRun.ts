@@ -62,6 +62,12 @@ export function startRun(check: RunnableCheck, limit: number | null): RunState {
   return { ...fresh(check, 0), check, limit, past: [] };
 }
 
+/** A run taken up again. A try whose clock was running is dropped, or the time away would count. */
+export function resumeRun(left: RunState): RunState {
+  if (left.startedAt === null) return left;
+  return { ...left, phase: "ready", startedAt: null, count: 0, past: left.check.kind === "hits" ? left.past : [] };
+}
+
 export function elapsed(state: RunState, now: number): number {
   return state.startedAt === null ? 0 : Math.max(0, (now - state.startedAt) / 1000);
 }

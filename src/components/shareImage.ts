@@ -14,8 +14,8 @@ export const TIER_SILVER = "#ffffff";
 export const TIER_BRONZE = "rgba(255, 255, 255, 0.5)";
 export const GLOW = "rgba(0, 0, 0, 0)";
 export const GLOW_CLEAR = "rgba(0, 0, 0, 0)";
-/** Branch colours in the picture: this much of the colour itself, the rest grey. */
-const BRANCH_MIX = 1;
+/** Same recipe as --branch-mix and --branch-grey: a branch colour is this much itself, the rest grey. */
+const BRANCH_MIX = 0.55;
 const BRANCH_GREY = [0x8c, 0x8c, 0x8c];
 export const BODY = '-apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 

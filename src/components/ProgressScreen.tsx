@@ -14,6 +14,7 @@ import { DashboardChallenges } from "./DashboardChallenges";
 import type { ChallengeCard } from "../lib/dashboard";
 import { MAX_STAGE, can } from "../lib/stage";
 import { PlayerCard } from "./PlayerCard";
+import { BackButton } from "./BackButton";
 import type { Ratings } from "../lib/ratings";
 import type { PlayerCard as Card, RatingSnapshot } from "../lib/ratingHistory";
 
@@ -41,10 +42,12 @@ interface Props {
   /** Opens the share picture of the player card. */
   onShareCard?: () => void;
   stage?: number;
+  /** Set when opened from Menu as My stats. */
+  onBack?: () => void;
 }
 
 export function ProgressScreen(props: Props) {
-  const { tree, done, playerLevelName, playerStep, levelTestAhead, practiceDays, today, daysThisWeek, weekCanCount, streakWeeks, liftLog, onShare, onPickLevel, challenges, xp, ratings, ratingHistory, hasProgress, card, onCardChange, onShareCard, stage = MAX_STAGE } = props;
+  const { tree, done, playerLevelName, playerStep, levelTestAhead, practiceDays, today, daysThisWeek, weekCanCount, streakWeeks, liftLog, onShare, onPickLevel, challenges, xp, ratings, ratingHistory, hasProgress, card, onCardChange, onShareCard, stage = MAX_STAGE, onBack } = props;
   const daysLeft = Math.max(0, PRACTICE_DAYS_PER_WEEK - daysThisWeek);
 
   // Picking a level here removes the Pick your level button, so the picker can't hand focus back
@@ -61,7 +64,8 @@ export function ProgressScreen(props: Props) {
   return (
     <div className="screen">
       <div className="screen-head">
-        <h1 className="screen-title">{t.tabs.progress}</h1>
+        {onBack && <BackButton onClick={onBack} />}
+        <h1 className="screen-title">{onBack ? t.tabs.stats : t.tabs.progress}</h1>
         <button className="btn primary pill" type="button" onClick={onShare}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M12 3v13" />

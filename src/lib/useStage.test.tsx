@@ -226,4 +226,15 @@ describe("useStage when the account becomes known after the first render", () =>
     rerender({ accountId: "u1", authLoading: false, cloudStatus: "ready" });
     expect(result.current.stage).toBe(4);
   });
+
+  it("does not show the first account's Show all to a second one whose first sync fails", () => {
+    store.set("skill-tree:show-all:a", "1");
+    const props = { accountId: "a", cloudStatus: "ready" };
+    const { result, rerender } = run(props);
+    expect(result.current.showAll).toBe(true);
+    props.accountId = "b";
+    props.cloudStatus = "error";
+    rerender({ passed: 0 });
+    expect(result.current.showAll).toBe(false);
+  });
 });

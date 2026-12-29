@@ -63,8 +63,8 @@
   --node-ring: rgba(184, 255, 47, 0.2);
   --unlock-glow: rgba(184, 255, 47, 0.75);
 
-  --branch-mix: 100%;
-  --branch-grey: #ffffff;
+  --branch-mix: 55%;
+  --branch-grey: #8c8c8c;
 
   --danger: #c96a6a;
   --danger-text: #f0a8a8;
@@ -215,8 +215,8 @@
   --node-done-glow: 0 2px 10px rgba(0, 0, 0, 0.18);
   --node-ring: rgba(184, 255, 47, 0.5);
   --unlock-glow: rgba(184, 255, 47, 0.9);
-  --branch-mix: 0%;
-  --branch-grey: #000000;
+  --branch-mix: 60%;
+  --branch-grey: #6b6b6b;
   --danger: #b04545;
   --danger-text: #9e2f2f;
   --overlay: rgba(0, 0, 0, 0.3);
