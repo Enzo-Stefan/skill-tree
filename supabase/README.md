@@ -69,7 +69,7 @@ A failed email does not fail the report. The webhook is asynchronous, so a mail 
 
 ## Size limits (015)
 
-Run `migrations/015_progress_limits.sql`. It stops one account from filling the database: `public.progress` accepts only the trees that exist, and each of its lists has a size limit. A new tree has to be added to the list in a new migration.
+Run `migrations/015_progress_limits.sql`. It stops one account from filling the database: `public.progress` accepts only the trees that exist, and each of its lists has a size limit. A new tree has to be added to the list in a new migration, run **before** the app version with that tree goes live, or saving it fails.
 
 ## Free plan
 
