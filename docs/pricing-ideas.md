@@ -25,9 +25,9 @@ The other view: a Pro subscription is quicker to build than a team plan and woul
 
 Check the current rules; these can change.
 
-- **Your age.** Payment providers and app stores require an adult account holder. A parent or guardian may need to own the account.
+- **Account holder.** Check who is allowed to hold the payment and app store accounts.
 - **App stores.** Apple and Google take a share of digital sales, often 15% to 30%, and usually require their own payment system inside the app. Developer accounts cost money.
 - **Players under 18.** Purchases by children, and their data, have extra legal rules.
-- **Tax and school rules.** Income may need declaring, and a student visa or school may limit running a business.
+- **Tax and other rules.** Check which apply before earning anything.
 - **Privacy page.** It has to name any payment company before the first payment.
 - **Who owns it.** Agree with each other in writing how money is split.
