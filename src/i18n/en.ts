@@ -332,6 +332,16 @@ export const en = {
       settings: { title: "Menu", body: "Open Menu, then Settings, to change things or replay this tour." },
     },
   },
+  hero: {
+    title: "Level up your",
+    titleMark: "game.",
+    start: "Start training",
+    browse: "Browse skills",
+    streak: "Week streak",
+    skills: "Skills",
+    xp: "XP",
+    week: "Days this week",
+  },
   screenTips: {
     progress: {
       points: { title: "Your points", body: "You get points (XP) when you train. Points raise your form level." },
@@ -365,7 +375,6 @@ export const en = {
   chooser: {
     areaTitle: "What do you want to train?",
     partTitle: "Which part?",
-    continue: (skill: string) => `Continue: ${skill}`,
     backToAreas: "Back to areas",
     backToParts: "Back to parts",
     seeAll: "See all",
