@@ -19,14 +19,31 @@
   --glass-faint: rgba(255, 255, 255, 0.03);
   --glass: rgba(255, 255, 255, 0.05);
   --glass-strong: rgba(255, 255, 255, 0.1);
-  --glass-raised: rgba(0, 0, 0, 0.75);
-  --glass-bar: rgba(0, 0, 0, 0.65);
+  --glass-raised: rgba(34, 34, 34, 0.95);
+  --glass-bar: rgba(24, 24, 24, 0.86);
   --glass-border: rgba(255, 255, 255, 0.14);
   --glass-border-strong: rgba(255, 255, 255, 0.26);
   --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --glass-blur: blur(24px) saturate(1.6);
   --glass-solid: #0d0d0d;
-  --glass-solid-raised: #141414;
+  --glass-solid-raised: #222222;
+
+  /* Depth: the page (--bg) is the base, cards sit on it, sheets and dialogs float above.
+     On black a shadow barely shows, so dark depth comes from lighter surfaces and a top highlight. */
+  --surface-card: #1b1b1b;
+  --surface-card-hover: #242424;
+  --surface-raised: #282828;
+  --border-card: rgba(255, 255, 255, 0.08);
+  --edge-card: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --edge-raised: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --shadow-card: 0 2px 4px rgba(0, 0, 0, 0.7), 0 14px 30px -4px rgba(0, 0, 0, 0.8);
+  --shadow-hover: 0 3px 6px rgba(0, 0, 0, 0.7), 0 22px 44px -6px rgba(0, 0, 0, 0.9);
+  --shadow-bar: 0 6px 24px rgba(0, 0, 0, 0.65);
+  --shadow-btn: 0 2px 6px rgba(0, 0, 0, 0.6);
+  --shadow-btn-primary: inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 6px 22px rgba(184, 255, 47, 0.32);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 70%);
+  --glow-hero: 0 0 0 1px rgba(184, 255, 47, 0.35), 0 16px 48px -12px rgba(184, 255, 47, 0.4);
+  --shadow-press: inset 0 2px 4px rgba(0, 0, 0, 0.25);
   --hover: rgba(184, 255, 47, 0.12);
 
   --btn-primary-bg: var(--accent);
@@ -44,8 +61,8 @@
   --danger: #c96a6a;
   --danger-text: #f0a8a8;
 
-  --overlay: rgba(0, 0, 0, 0.6);
-  --shadow-raised: 0 24px 48px rgba(0, 0, 0, 0.6);
+  --overlay: rgba(0, 0, 0, 0.72);
+  --shadow-raised: 0 4px 12px rgba(0, 0, 0, 0.5), 0 24px 56px rgba(0, 0, 0, 0.7);
   --video-bg: #000000;
 
   --finish-glass: #ffffff;
@@ -159,17 +176,30 @@
   --glass-faint: rgba(255, 255, 255, 0.35);
   --glass: rgba(255, 255, 255, 0.55);
   --glass-strong: rgba(255, 255, 255, 0.8);
-  --glass-raised: rgba(255, 255, 255, 0.8);
+  --glass-raised: rgba(255, 255, 255, 0.96);
   --glass-bar: rgba(255, 255, 255, 0.75);
   --glass-border: rgba(0, 0, 0, 0.12);
   --glass-border-strong: rgba(0, 0, 0, 0.22);
   --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   --glass-solid: #ffffff;
   --glass-solid-raised: #ffffff;
+  --surface-card: #ffffff;
+  --surface-card-hover: #fbfdf7;
+  --surface-raised: #ffffff;
+  --border-card: rgba(0, 0, 0, 0.07);
+  --edge-card: inset 0 0 0 rgba(0, 0, 0, 0);
+  --edge-raised: inset 0 0 0 rgba(0, 0, 0, 0);
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(30, 50, 0, 0.025));
+  --glow-hero: 0 0 0 1px rgba(90, 140, 0, 0.45), 0 18px 44px -12px rgba(120, 180, 0, 0.55);
+  --shadow-card: 0 2px 4px rgba(20, 35, 0, 0.09), 0 14px 30px -6px rgba(20, 35, 0, 0.2);
+  --shadow-hover: 0 3px 6px rgba(20, 35, 0, 0.11), 0 22px 40px -8px rgba(20, 35, 0, 0.27);
+  --shadow-bar: 0 6px 22px rgba(20, 35, 0, 0.14);
+  --shadow-btn: 0 2px 6px rgba(20, 35, 0, 0.18);
+  --shadow-btn-primary: inset 0 -3px 0 rgba(0, 0, 0, 0.16), 0 6px 18px rgba(60, 95, 0, 0.3);
   --hover: rgba(184, 255, 47, 0.35);
   --btn-primary-bg: var(--accent);
   --btn-primary-fg: #000000;
-  --btn-border: rgba(0, 0, 0, 0.3);
+  --btn-border: rgba(0, 0, 0, 0.55);
   --btn-border-hover: #000000;
   --node-done-glow: 0 2px 10px rgba(0, 0, 0, 0.18);
   --node-ring: rgba(184, 255, 47, 0.5);
@@ -179,7 +209,7 @@
   --danger: #b04545;
   --danger-text: #9e2f2f;
   --overlay: rgba(0, 0, 0, 0.3);
-  --shadow-raised: 0 24px 48px rgba(0, 0, 0, 0.12);
+  --shadow-raised: 0 4px 12px rgba(20, 35, 0, 0.13), 0 26px 56px -6px rgba(20, 35, 0, 0.28);
   --sheet-shadow: rgba(0, 0, 0, 0.14);
   --finish-glass: #000000;
   --finish-frost: #b8ff2f;
