@@ -24,7 +24,7 @@ const xp: XpState = {
   recordPlay: () => {},
 };
 
-function show(done: Set<string>) {
+function show(done: Set<string>, plan: Parameters<typeof Dashboard>[0]["plan"] = { days: [], unplaced: [] }) {
   const onOpenSkill = vi.fn();
   const onOpenToday = vi.fn();
   render(
@@ -32,7 +32,7 @@ function show(done: Set<string>) {
       tree={football}
       xp={xp}
       done={done}
-      plan={{ days: [], unplaced: [] }}
+      plan={plan}
       ticks={new Set()}
       sessions={[]}
       today={TODAY}
@@ -50,7 +50,7 @@ describe("Dashboard", () => {
     show(new Set());
     expect(screen.getByText(t.dashboard.noMissions)).toBeTruthy();
     expect(screen.getByText(t.dashboard.recentEmpty)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: new RegExp(t.dashboard.continue) })).toBeNull();
+    expect(screen.queryByRole("button", { name: new RegExp(t.dashboard.todaySession) })).toBeNull();
     expect(screen.getByRole("progressbar", { name: t.dashboard.football }).getAttribute("aria-valuenow")).toBe("0");
   });
 
@@ -62,12 +62,15 @@ describe("Dashboard", () => {
     expect(screen.getByRole("progressbar", { name: t.dashboard.football }).getAttribute("aria-valuenow")).toBe("1");
   });
 
-  it("opens the next skill from Continue when there is no session planned", () => {
-    const first = football.skills.find((s) => s.requires.length === 0)!;
-    const done = new Set([first.id]);
-    const { onOpenSkill, onOpenToday } = show(done);
-    fireEvent.click(screen.getByRole("button", { name: new RegExp(t.dashboard.continue) }));
-    expect(onOpenSkill).toHaveBeenCalledWith(nextSkill(football, done));
-    expect(onOpenToday).not.toHaveBeenCalled();
+  it("leaves the next skill to the button above the areas when no session is planned", () => {
+    show(new Set(["root"]));
+    expect(document.querySelector(".dash-continue")).toBeNull();
+  });
+
+  it("opens today's plan from the session button", () => {
+    const skill = football.skills.find((s) => s.routine)!;
+    const { onOpenToday } = show(new Set(["root"]), { days: [{ date: TODAY, rest: false, items: [{ skillId: skill.id, minutes: 15, heavy: false }], minutes: 15 }], unplaced: [] });
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(t.dashboard.todaySession) }));
+    expect(onOpenToday).toHaveBeenCalled();
   });
 });

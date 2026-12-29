@@ -325,6 +325,7 @@
 .week-plan-day span { color: var(--text-2); }
 .week-plan-items { display: flex; flex-wrap: wrap; gap: 6px 10px; }
 .week-plan-item { display: inline-flex; gap: 6px; align-items: baseline; }
+.week-plan-time { white-space: nowrap; }
 .week-plan-item.heavy { font-weight: var(--fw-bold); }
 .week-plan-mark svg { width: 22px; height: 22px; color: var(--gold-text); }
 .calendar-export { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
@@ -333,10 +334,22 @@
 .stepper { display: inline-flex; align-items: center; gap: var(--space-3); font-variant-numeric: tabular-nums; }
 .stepper .btn { min-width: 44px; min-height: 44px; }
 @media (max-width: 700px) { .week-plan li { grid-template-columns: 84px minmax(0, 1fr) 22px; } }
+/* The narrowest phones: the day goes above its sessions, so skill names get the full width. */
+@media (max-width: 360px) {
+  .week-plan li { grid-template-columns: minmax(0, 1fr) 22px; row-gap: var(--space-2); }
+  .week-plan-day { grid-column: 1; grid-row: 1; flex-direction: row; gap: var(--space-2); }
+  .week-plan-items { grid-column: 1 / -1; grid-row: 2; }
+  .week-plan-mark { grid-column: 2; grid-row: 1; }
+}
 @media (prefers-reduced-motion: reduce) { .seg-btn, .rest-btn { transition: none; } }
 .rest-days { display: inline-flex; gap: 2px; }
 .rest-day { min-width: 44px; min-height: 44px; padding: 0; border: 1.5px solid var(--chalk-faint); }
 .rest-day[aria-pressed="true"] { border-color: var(--gold-text); color: var(--gold-text); }
+/* Seven 44px buttons are wider than a 320px screen, so there they share the row. */
+@media (max-width: 360px) {
+  .rest-days { display: flex; width: 100%; }
+  .rest-day { flex: 1; min-width: 0; }
+}
 
 @media (min-width: 701px) and (max-width: 1499px) and (not ((max-height: 500px) and (pointer: coarse))) {
   :root { --rail-w: 72px; }

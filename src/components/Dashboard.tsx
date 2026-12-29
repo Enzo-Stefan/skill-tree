@@ -43,14 +43,11 @@ export function Dashboard({ tree, xp, done, plan, ticks, sessions, today, rank, 
 
   return (
     <section className="dash" aria-label={t.dashboard.label}>
-      {target && done.size > 0 && (
-        <button
-          type="button"
-          className="btn primary dash-continue"
-          onClick={() => (target.kind === "session" ? onOpenToday() : onOpenSkill(target.skill))}
-        >
-          <span className="dash-continue-title">{t.dashboard.continue}</span>
-          <span className="dash-continue-sub">{names.get(target.kind === "session" ? target.skillId : target.skill.id)}</span>
+      {/* Only today's session: "Continue: <skill>" above the areas already opens the next skill. */}
+      {target?.kind === "session" && done.size > 0 && (
+        <button type="button" className="btn primary dash-continue" onClick={onOpenToday}>
+          <span className="dash-continue-title">{t.dashboard.todaySession}</span>
+          <span className="dash-continue-sub">{names.get(target.skillId)}</span>
         </button>
       )}
 

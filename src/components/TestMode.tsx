@@ -70,6 +70,8 @@ export function TestMode({ skill, check, limit, canPass, onPassed, onClose, resu
     if (isUntouched(state)) close();
   };
   useModalFocus(dialog, safeClose, restoreFocus);
+  const [confirming, setConfirming] = useState(false);
+  const closeButton = useRef<HTMLButtonElement>(null);
   useWakeLock();
 
   useEffect(() => {
@@ -108,6 +110,14 @@ export function TestMode({ skill, check, limit, canPass, onPassed, onClose, resu
   const line = lineState(state, now, stoppedAfter);
 
   const toSave = results ? runResult(state) : null;
+  // Closing drops the run, so ask first while there is something to lose: taps, a finished side,
+  // a pass not yet marked, or a time not yet saved.
+  const unsaved = toSave !== null && !saved;
+  const over = state.phase === "failed" || state.phase === "finished" || (state.phase === "passed" && !canPass);
+  const worthKeeping = !isUntouched(state) && (!over || unsaved);
+  // Or the question would come back by itself with the next tap.
+  // Starting the clock answers it too: Close is off while the clock runs.
+  if (confirming && (busy || !worthKeeping)) setConfirming(false);
   function saveTime() {
     if (toSave === null || !results) return;
     setSaved(results.add(skill.id, toSave));
@@ -127,6 +137,7 @@ export function TestMode({ skill, check, limit, canPass, onPassed, onClose, resu
   const tap = (action: "hit" | "miss" | "add") => dispatch({ type: action, now: Date.now() });
   const restart = () => {
     setSaved(null);
+    setConfirming(false);
     dispatch({ type: "restart" });
   };
   const sides = sideCount(check);
@@ -144,10 +155,24 @@ export function TestMode({ skill, check, limit, canPass, onPassed, onClose, resu
       >
         <div className="test-head">
           <h2 id={titleId}>{t.testMode.title(skill.name)}</h2>
-          <button className="close" type="button" onClick={close} disabled={busy}>
+          <button ref={closeButton} className="close" type="button" onClick={() => (worthKeeping ? setConfirming(true) : close())} disabled={busy}>
             {t.testMode.close}
           </button>
         </div>
+        {confirming && worthKeeping && (
+          <div className="test-confirm" role="alert">
+            <p>{t.testMode.closeWarning}</p>
+            <button className="btn primary" type="button" autoFocus onClick={() => {
+              setConfirming(false);
+              closeButton.current?.focus();
+            }}>
+              {t.testMode.keepGoing}
+            </button>
+            <button className="btn" type="button" onClick={close}>
+              {t.testMode.closeAnyway}
+            </button>
+          </div>
+        )}
         <p className="test-goal">
           {sides > 1 && <span className="test-side">{t.testMode.side(state.side + 1, sides)}</span>}
           {goalText(check, limit)}

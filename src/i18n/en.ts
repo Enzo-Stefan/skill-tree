@@ -134,7 +134,7 @@ export const en = {
   },
   dashboard: {
     label: "Your dashboard",
-    continue: "Continue training",
+    todaySession: "Today's session",
     rank: (name: string) => `Rank: ${name}`,
     football: "Overall progress",
     skillsDone: (done: number, total: number) => `${done} of ${total} skills`,
@@ -445,6 +445,7 @@ export const en = {
     showLess: "Show less",
     showMore: (hasVideo: boolean, swipe: boolean): string =>
       `${swipe ? "Swipe up for" : "Show"} ${hasVideo ? "the drill, video and tip" : "the drill and tip"}`,
+    finishFirstLabel: "Finish these first:",
     finishFirst: (skills: string[]) => `Finish these first: ${skills.join(", ")}.`,
     drill: "The drill",
     test: "Pass the test",
@@ -468,6 +469,9 @@ export const en = {
     tierTop: "Passed at the top step, so this skill can't go further.",
   },
   testMode: {
+    closeWarning: "Close the test? Your result will be lost.",
+    keepGoing: "Keep going",
+    closeAnyway: "Close test",
     overLimit: " (over the limit)",
     open: "Start test",
     timeAgain: "Time it again",

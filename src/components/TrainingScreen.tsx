@@ -222,7 +222,7 @@ function WeekView({ days, skills, today, trained, state, unplaced }: { days: Pla
                   d.items.map((it, i) => (
                     <span key={i} className={`week-plan-item${it.heavy ? " heavy" : ""}`}>
                       {skills.get(it.skillId)!.name}
-                      <span className="hint">{t.training.minutes(it.minutes)}</span>
+                      <span className="hint week-plan-time">{t.training.minutes(it.minutes)}</span>
                     </span>
                   ))
                 )}

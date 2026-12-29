@@ -70,6 +70,70 @@ describe("closing", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it("asks before Close drops a run that has taps in it", () => {
+    const { onClose } = open(untimedHits());
+    fireEvent.click(screen.getByRole("button", { name: t.testMode.hit }));
+    fireEvent.click(screen.getByRole("button", { name: t.testMode.close }));
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: t.testMode.keepGoing }));
+    expect(screen.queryByText(t.testMode.closeWarning)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: t.testMode.close }));
+    fireEvent.click(screen.getByRole("button", { name: t.testMode.closeAnyway }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks in the pause between tries, runs and sides", () => {
+    vi.useFakeTimers();
+    const after = (id: string, act: () => void) => {
+      const skill = [...football.skills, ...weights.skills].find((s) => s.id === id)!;
+      const { onClose } = open({ skill, check: skill.check as RunnableCheck });
+      act();
+      fireEvent.click(screen.getByRole("button", { name: t.testMode.close }));
+      expect(onClose, id).not.toHaveBeenCalled();
+      expect(screen.getByText(t.testMode.closeWarning), id).toBeTruthy();
+      cleanup();
+    };
+    const tap = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+    after("bc5", () => {
+      tap(t.testMode.startTry);
+      tap(t.testMode.miss);
+    });
+    after("ft2", () => {
+      tap(t.testMode.start);
+      tap(t.testMode.stop);
+    });
+    after("cr2", () => {
+      tap(t.testMode.start);
+      act(() => void vi.advanceTimersByTime(46_000));
+      tap(t.testMode.nextSide);
+    });
+    vi.useRealTimers();
+  });
+
+  it("drops the question on Start again, and returns focus to Close on Keep going", () => {
+    open(untimedHits());
+    const tap = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+    tap(t.testMode.hit);
+    tap(t.testMode.close);
+    tap(t.testMode.keepGoing);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: t.testMode.close }));
+    tap(t.testMode.close);
+    tap(t.testMode.restart);
+    tap(t.testMode.hit);
+    expect(screen.queryByText(t.testMode.closeWarning)).toBeNull();
+  });
+
+  it("drops the question when the next run is started without answering", () => {
+    const skill = football.skills.find((s) => s.id === "ft2")!;
+    open({ skill, check: skill.check as RunnableCheck });
+    const tap = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+    tap(t.testMode.start);
+    tap(t.testMode.stop);
+    tap(t.testMode.close);
+    tap(t.testMode.start);
+    expect(screen.queryByRole("button", { name: t.testMode.closeAnyway })).toBeNull();
+  });
+
   it("undoes the last tap and restarts from a clean state", () => {
     open(untimedHits());
     fireEvent.click(screen.getByRole("button", { name: t.testMode.hit }));
@@ -117,5 +181,20 @@ describe("a kept test that was running", () => {
     leaveAndComeBack(pick((c) => c.kind === "hits" && c.seconds !== undefined), t.testMode.startTry);
     expect(document.querySelector(".test-number")!.textContent).toBe("0");
     expect(screen.getByRole("button", { name: t.testMode.startTry })).toBeTruthy();
+  });
+});
+
+describe("closing a kept test", () => {
+  it("keeps it while asking, and drops it on Close test", () => {
+    const found = untimedHits();
+    const kept: TestRuns = new Map();
+    const onClose = vi.fn();
+    render(<TestMode skill={found.skill} check={found.check} limit={null} canPass onPassed={vi.fn()} onClose={onClose} kept={kept} />);
+    fireEvent.click(screen.getByRole("button", { name: t.testMode.hit }));
+    fireEvent.click(screen.getByRole("button", { name: t.testMode.close }));
+    expect(kept.has(found.skill.id)).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: t.testMode.closeAnyway }));
+    expect(kept.has(found.skill.id)).toBe(false);
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });
