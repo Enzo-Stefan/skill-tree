@@ -72,6 +72,8 @@ const LOCK = "M7 11h10v8H7zM9 11V8a3 3 0 0 1 6 0v3";
 function Tile({ x, y, s, e, fill, icon, soft }: { x: number; y: number; s: number; e: number; fill: string; icon: "tick" | "play" | "lock"; soft?: string }) {
   return (
     <g transform={`translate(${x} ${y})`} filter={soft ? `url(#hero-${soft})` : "url(#hero-drop)"}>
+      {/* A black tile hangs below the circle, so on the black page it needs an edge of its own. */}
+      {fill === "#000000" && <rect width={s} height={s + e} rx={s * 0.28} fill="none" stroke="#b8ff2f" strokeWidth="3" />}
       <rect y={e} width={s} height={s} rx={s * 0.28} fill="#000000" />
       <rect width={s} height={s} rx={s * 0.28} fill={fill} />
       <g transform={`translate(${s * 0.27} ${s * 0.27}) scale(${(s * 0.46) / 24})`} fill="none" strokeLinecap="round" strokeLinejoin="round">
