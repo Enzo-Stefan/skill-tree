@@ -95,7 +95,8 @@ export function TestMode({ skill, check, limit, canPass, onPassed, onClose, resu
   const over = state.phase === "failed" || state.phase === "finished" || (state.phase === "passed" && !canPass);
   const worthKeeping = !isUntouched(state) && (!over || unsaved);
   // Or the question would come back by itself with the next tap.
-  if (confirming && !worthKeeping) setConfirming(false);
+  // Starting the clock answers it too: Close is off while the clock runs.
+  if (confirming && (busy || !worthKeeping)) setConfirming(false);
   function saveTime() {
     if (toSave === null || !results) return;
     setSaved(results.add(skill.id, toSave));

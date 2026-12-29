@@ -123,6 +123,17 @@ describe("closing", () => {
     expect(screen.queryByText(t.testMode.closeWarning)).toBeNull();
   });
 
+  it("drops the question when the next run is started without answering", () => {
+    const skill = football.skills.find((s) => s.id === "ft2")!;
+    open({ skill, check: skill.check as RunnableCheck });
+    const tap = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+    tap(t.testMode.start);
+    tap(t.testMode.stop);
+    tap(t.testMode.close);
+    tap(t.testMode.start);
+    expect(screen.queryByRole("button", { name: t.testMode.closeAnyway })).toBeNull();
+  });
+
   it("undoes the last tap and restarts from a clean state", () => {
     open(untimedHits());
     fireEvent.click(screen.getByRole("button", { name: t.testMode.hit }));
