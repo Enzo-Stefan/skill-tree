@@ -478,6 +478,9 @@
 @media (min-width: 940px) and (not ((max-height: 500px) and (pointer: coarse))) {
   .screen { max-width: 736px; padding-inline: 72px; }
 }
+@media (min-width: 701px) and (max-width: 939px) and (not ((max-height: 500px) and (pointer: coarse))) {
+  .screen { max-width: 688px; padding-inline: 48px; }
+}
 .tabbar-brand .tabbar-mark { display: none; }
 @media (max-width: 700px), ((max-height: 500px) and (pointer: coarse)) {
   .brandbar { display: flex; flex: none; justify-content: center; padding: calc(env(safe-area-inset-top) + 10px) 0 6px; }
