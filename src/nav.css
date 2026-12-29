@@ -492,7 +492,7 @@
   .brandbar { display: flex; flex: none; justify-content: center; padding: calc(env(safe-area-inset-top) + 10px) 0 6px; }
   .content .screen { padding-top: 20px; }
   .content .train .header { padding-top: var(--space-2); }
-  /* The logo sits straight on the backdrop, so a filled header under it would show a seam. */
+  /* The logo sits straight on the page, so a filled header under it would show a seam. */
   .train .header { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (min-width: 701px) and (max-width: 1499px) and (not ((max-height: 500px) and (pointer: coarse))) {

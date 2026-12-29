@@ -43,14 +43,6 @@
   --shadow-btn-primary: inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 6px 22px rgba(184, 255, 47, 0.32);
   --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 70%);
   --glow-hero: 0 0 0 1px rgba(184, 255, 47, 0.35), 0 16px 48px -12px rgba(184, 255, 47, 0.4);
-
-  /* The page behind the screens: two soft glows and a dot grid that fades out. Static, so it costs little. */
-  --backdrop:
-    radial-gradient(120% 55% at 50% -8%, rgba(184, 255, 47, 0.2), transparent 70%),
-    radial-gradient(90% 55% at 105% 72%, rgba(184, 255, 47, 0.11), transparent 70%),
-    radial-gradient(80% 45% at -10% 45%, rgba(120, 200, 255, 0.07), transparent 70%),
-    var(--bg);
-  --backdrop-dot: rgba(255, 255, 255, 0.13);
   --shadow-press: inset 0 2px 4px rgba(0, 0, 0, 0.25);
   --hover: rgba(184, 255, 47, 0.12);
 
@@ -199,9 +191,6 @@
   --edge-raised: inset 0 0 0 rgba(0, 0, 0, 0);
   --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(30, 50, 0, 0.025));
   --glow-hero: 0 0 0 1px rgba(90, 140, 0, 0.45), 0 18px 44px -12px rgba(120, 180, 0, 0.55);
-  /* No glows or dots on the light page: they turned its top pale green and hid the logo's lime dot. */
-  --backdrop: var(--bg);
-  --backdrop-dot: transparent;
   --shadow-card: 0 2px 4px rgba(20, 35, 0, 0.09), 0 14px 30px -6px rgba(20, 35, 0, 0.2);
   --shadow-hover: 0 3px 6px rgba(20, 35, 0, 0.11), 0 22px 40px -8px rgba(20, 35, 0, 0.27);
   --shadow-bar: 0 6px 22px rgba(20, 35, 0, 0.14);
