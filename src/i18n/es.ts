@@ -325,6 +325,16 @@ export const es: Strings = {
       settings: { title: "Menú", body: "Abre Menú y luego Ajustes para cambiar cosas o repetir este recorrido." },
     },
   },
+  hero: {
+    title: "Sube tu",
+    titleMark: "nivel.",
+    start: "Empezar a entrenar",
+    allSkills: "Todas las habilidades",
+    streak: (n: number) => n === 1 ? "Racha de 1 semana" : `Racha de ${n} semanas`,
+    skills: "Habilidades",
+    xp: "XP",
+    week: "Días esta semana",
+  },
   chooser: {
     areaTitle: "¿Qué quieres entrenar?",
     partTitle: "¿Qué parte?",

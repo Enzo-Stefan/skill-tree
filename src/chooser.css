@@ -27,8 +27,37 @@
 .card.chooser-card[aria-busy="true"] { opacity: 1; cursor: progress; border-color: var(--accent-ink); }
 .btn.chooser-back { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; padding-left: var(--space-3); }
 .chooser > .btn:not(.chooser-back, .primary) { min-height: 44px; }
-.btn.chooser-continue { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 64px; padding: var(--space-3) var(--space-6); border-radius: var(--radius-card); font-size: var(--fs-17); font-weight: var(--fw-bold); text-align: left; white-space: normal; overflow-wrap: anywhere; }
-.chooser-continue .chooser-chevron { color: inherit; }
+/* The hero: a big headline beside a layered skill tree, one button, then the numbers. */
+.hero-train { display: flex; flex-direction: column; gap: var(--space-4); }
+.hero-eyebrow { margin: 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: var(--fs-12); font-weight: var(--fw-semibold); letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-2); }
+.hero-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+.hero-title { grid-area: 1 / 1 / 2 / 3; position: relative; z-index: 1; justify-self: start; max-width: min(62%, 4.6em); margin: 0; font-size: clamp(2.25rem, 12vw, 3.5rem); line-height: 0.98; font-weight: 900; font-style: italic; letter-spacing: -0.055em; pointer-events: none; }
+.hero-mark { display: inline-block; padding-right: 0.1em; color: var(--accent); }
+:root[data-theme="light"] .hero-mark { color: inherit; background: linear-gradient(transparent 58%, var(--accent) 58%, var(--accent) 92%, transparent 92%); }
+.hero-art { grid-area: 1 / 2; position: relative; cursor: pointer; }
+.hero-art svg { display: block; width: 115%; margin-left: -10%; height: auto; }
+.hero-pill { position: absolute; top: 0; right: 0; padding: var(--space-2) var(--space-3); border: 1px solid #333333; border-radius: var(--radius-pill); background: #000000; color: #ffffff; font-size: var(--fs-12); font-weight: var(--fw-semibold); box-shadow: var(--shadow-card); }
+.hero-next { margin: 0; font-size: var(--fs-15); color: var(--text-2); }
+.hero-next strong { display: block; font-size: var(--fs-17); color: var(--fg); overflow-wrap: anywhere; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); }
+.btn.chooser-continue { min-height: 56px; padding-inline: var(--space-8); border-radius: var(--radius-pill); font-size: var(--fs-17); font-weight: var(--fw-bold); }
+.hero-actions .link-btn { min-height: 44px; }
+.hero-stats { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-8); margin: var(--space-2) 0 0; padding-top: var(--space-4); border-top: 1px solid var(--glass-border); }
+.hero-stats div { display: flex; flex-direction: column-reverse; }
+.hero-stats dt { font-size: var(--fs-12); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); }
+.hero-stats dd { margin: 0; font-size: var(--fs-28); font-weight: 800; font-style: italic; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+@media (max-height: 640px) {
+  .hero-train { gap: var(--space-2); }
+  .chooser.has-hero { padding-top: var(--space-3); }
+  .hero-art svg { width: 82%; margin-left: 12%; }
+  .hero-title { font-size: 2rem; }
+}
+/* Under the hero the areas are a second choice, so their cards are compact. */
+.has-hero .chooser-title { margin-top: var(--space-4); font-size: var(--fs-22); }
+.has-hero .card.chooser-card.area { grid-template-areas: "icon name chevron" "icon count chevron" "icon bar chevron"; min-height: 88px; padding: var(--space-4); }
+.has-hero .chooser-card.area .chooser-name { margin-top: 0; font-size: var(--fs-17); }
+.has-hero .chooser-card.area .chooser-icon { width: 44px; height: 44px; }
+.has-hero .chooser-card.area .chooser-icon svg { width: 24px; height: 24px; }
 .chooser .skill-list .skill-li + .skill-li { margin-top: var(--space-2); }
 .chooser .skill.row { padding: var(--space-3); border: 1px solid var(--glass-border); border-radius: var(--radius-card); background: var(--sheen), var(--surface-card); box-shadow: var(--edge-card), var(--shadow-card); }
 @media (hover: hover) {

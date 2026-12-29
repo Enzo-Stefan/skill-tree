@@ -326,6 +326,16 @@ export const en = {
       settings: { title: "Menu", body: "Open Menu, then Settings, to change things or replay this tour." },
     },
   },
+  hero: {
+    title: "Level up your",
+    titleMark: "game.",
+    start: "Start training",
+    allSkills: "All skills",
+    streak: (n: number) => `${n}-week streak`,
+    skills: "Skills",
+    xp: "XP",
+    week: "Days this week",
+  },
   chooser: {
     areaTitle: "What do you want to train?",
     partTitle: "Which part?",

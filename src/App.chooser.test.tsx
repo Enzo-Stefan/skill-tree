@@ -302,7 +302,7 @@ describe("Train chooser", () => {
     const next = document.querySelector<HTMLButtonElement>(".chooser-continue")!;
     fireEvent.click(next);
     const id = next.getAttribute("data-skill-id")!;
-    expect(next.textContent).toBe(t.chooser.continue(football.skills.find((s) => s.id === id)!.name));
+    expect(next.getAttribute("aria-label")).toBe(t.chooser.continue(football.skills.find((s) => s.id === id)!.name));
     expect(document.querySelector(".panel h2")?.textContent).toBe(football.skills.find((s) => s.id === id)!.name);
     expect(picker()).toBeNull();
   });

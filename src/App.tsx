@@ -607,6 +607,7 @@ export default function App() {
                 onPickPart={openPart}
                 onBack={stepBack}
                 onOpenSkill={select}
+                stats={{ xp: shownXp.total, daysThisWeek: daysThisWeek(practiceDays, today), streakWeeks: streak }}
               />
               {!view && tree.id === THEORY_TREE && !progressLoading && (
                 <div className="train-play">

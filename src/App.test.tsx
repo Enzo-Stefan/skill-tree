@@ -157,7 +157,7 @@ describe("App continue button", () => {
     saveProgress(football.id, done);
     home();
     expect(continueButtons()).toHaveLength(1);
-    expect(continueButtons()[0].textContent).toContain(next.name);
+    expect(continueButtons()[0].getAttribute("aria-label")).toContain(next.name);
     expect(document.querySelector(".panel")).toBeNull();
     fireEvent.click(continueButtons()[0]);
     expect(document.querySelector(".panel h2")?.textContent).toBe(next.name);
