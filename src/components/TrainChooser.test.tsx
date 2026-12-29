@@ -36,11 +36,11 @@ describe("TrainChooser", () => {
 
   it("offers Continue only once something is done and a skill is suggested", () => {
     const { onOpenSkill } = show({ done: new Set([start.id]), suggested: football.skills[1] });
-    fireEvent.click(screen.getByRole("button", { name: new RegExp(t.chooser.continue(football.skills[1].name)) }));
+    fireEvent.click(screen.getByRole("button", { name: t.hero.start }));
     expect(onOpenSkill).toHaveBeenCalledWith(football.skills[1].id);
     cleanup();
     show({ suggested: football.skills[1] });
-    expect(screen.queryByRole("button", { name: /Continue/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: t.hero.start })).toBeNull();
   });
 
   it("ignores taps on an area while another is opening", () => {
@@ -76,5 +76,29 @@ describe("TrainChooser", () => {
     expect(onOpenSkill).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: t.chooser.backToParts }));
     expect(onBack).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the Train hero", () => {
+  const started = { done: new Set([start.id]), suggested: football.skills[1] };
+  const numbers = () => [...document.querySelectorAll(".hero-stats div")].map((d) => [d.querySelector("dt")!.textContent, d.querySelector("dd")!.textContent]);
+
+  it("shows skills, XP, days and the streak once there is one", () => {
+    show({ ...started, stats: { xp: 300, daysThisWeek: 2, streakWeeks: 3 } });
+    expect(numbers()).toEqual([
+      [t.hero.skills, `1/${football.skills.length}`],
+      [t.hero.xp, "300"],
+      [t.hero.week, "2"],
+      [t.hero.streak, "3"],
+    ]);
+    cleanup();
+    show({ ...started, stats: { xp: 0, daysThisWeek: 0, streakWeeks: 0 } });
+    expect(numbers().map(([label]) => label)).not.toContain(t.hero.streak);
+  });
+
+  it("opens this area's parts from Browse skills", () => {
+    const { onPickArea } = show(started);
+    fireEvent.click(screen.getByRole("button", { name: t.hero.browse }));
+    expect(onPickArea).toHaveBeenCalledWith(football.id);
   });
 });

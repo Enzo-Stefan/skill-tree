@@ -336,8 +336,8 @@ export const en = {
     title: "Level up your",
     titleMark: "game.",
     start: "Start training",
-    allSkills: "All skills",
-    streak: (n: number) => `${n}-week streak`,
+    browse: "Browse skills",
+    streak: "Week streak",
     skills: "Skills",
     xp: "XP",
     week: "Days this week",
@@ -375,7 +375,6 @@ export const en = {
   chooser: {
     areaTitle: "What do you want to train?",
     partTitle: "Which part?",
-    continue: (skill: string) => `Continue: ${skill}`,
     backToAreas: "Back to areas",
     backToParts: "Back to parts",
     seeAll: "See all",

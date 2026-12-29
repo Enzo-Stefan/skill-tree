@@ -335,8 +335,8 @@ export const es: Strings = {
     title: "Sube tu",
     titleMark: "nivel.",
     start: "Empezar a entrenar",
-    allSkills: "Todas las habilidades",
-    streak: (n: number) => n === 1 ? "Racha de 1 semana" : `Racha de ${n} semanas`,
+    browse: "Ver habilidades",
+    streak: "Semanas de racha",
     skills: "Habilidades",
     xp: "XP",
     week: "Días esta semana",
@@ -374,7 +374,6 @@ export const es: Strings = {
   chooser: {
     areaTitle: "¿Qué quieres entrenar?",
     partTitle: "¿Qué parte?",
-    continue: (skill: string) => `Continuar: ${skill}`,
     backToAreas: "Volver a las áreas",
     backToParts: "Volver a las partes",
     seeAll: "Ver todo",
