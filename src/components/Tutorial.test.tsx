@@ -20,3 +20,15 @@ describe("Tutorial tabs step", () => {
     expect(screen.getByRole("dialog", { name: text.title }).textContent).toContain(text.body);
   });
 });
+
+describe("Tutorial highlight", () => {
+  it.each([
+    ["leaves space around the target", new DOMRect(20, 100, 200, 30), { top: "94px", left: "14px", width: "212px", height: "42px" }],
+    ["stays on the screen", new DOMRect(2, 3, 200, 30), { top: "0px", left: "0px", width: "208px", height: "39px" }],
+  ])("%s", (_, rect, style) => {
+    document.body.innerHTML = '<div class="chooser-list"></div>';
+    document.querySelector(".chooser-list")!.getBoundingClientRect = () => rect;
+    const { container } = render(<Tutorial step={0} onStep={() => {}} onClose={() => {}} />);
+    expect(container.querySelector<HTMLElement>(".tour-highlight")!.style).toMatchObject(style);
+  });
+});
